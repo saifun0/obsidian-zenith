@@ -15,8 +15,10 @@ import { getTodayString } from '../../../core/dateUtils';
 import { openFileAtLine } from '../../../core/openInVault';
 import { TaskStatusControl } from './taskStatusUi';
 import { TaskEditorModal } from './TaskEditorModal';
+import { SubtaskEditorModal } from './SubtaskEditorModal';
 import { SubtaskTree, flattenSubtasks } from './SubtaskList';
-import { TaskAttachments } from './TaskAttachments';
+import { TaskAttachmentOpenContext, TaskAttachments } from './TaskAttachments';
+import { TaskLinkPickerModal } from './TaskLinkPickerModal';
 import { TaskTimerButton } from './TaskTimerButton';
 import { showLineMenu } from './taskMenu';
 import { undoClosing, useTaskActions } from './useTaskActions';
@@ -31,6 +33,8 @@ import type { Closing } from '../services/closingTasks';
 import { useBranchAnchors } from './useBranchAnchors';
 import { useSortableRows, type SortableRow } from './useSortableRows';
 import type { DropPosition } from '../services/taskMove';
+import { linkTaskToLine, type LinkableItem } from '../services/taskLink';
+import { plainTitle } from '../services/titleLinks';
 import { TaskTitle } from './TaskTitle';
 
 // ── Helpers ──────────────────────────────────────────
@@ -143,6 +147,8 @@ export const TaskItem: FC<TaskItemProps> = ({
     const { app } = useApp();
     const t = useTranslation();
     const [editing, setEditing] = useState(false);
+    const [linkingTask, setLinkingTask] = useState(false);
+    const [openedLinked, setOpenedLinked] = useState<LinkableItem | null>(null);
     // Bumped by "add subtask"; the tree opens its field in response.
     const [addSignal, setAddSignal] = useState(0);
     const subtasksOn = useFeature('tasks.subtasks');
@@ -245,6 +251,8 @@ export const TaskItem: FC<TaskItemProps> = ({
                 onStatus: (s) => void changeStatus(s),
                 onSchedule: dimmed ? undefined : (to) => void schedule(to),
                 onAddSubtask: subtasksOn && !dimmed ? addSubtask : undefined,
+                onLinkTask:
+                    attachmentsOn && !dimmed ? () => setLinkingTask(true) : undefined,
                 onGoal:
                     goalsOn && !task.goal
                     ? {
@@ -546,21 +554,23 @@ export const TaskItem: FC<TaskItemProps> = ({
                     </div>
 
                     {(showDetails && attachments.length > 0) || (subtasksOn && showDetails) ? (
-                        <div className="zenith-trow__details">
-                            {attachments.length > 0 && (
-                                <TaskAttachments attachments={attachments} />
-                            )}
-                            {subtasksOn && (
-                                <SubtaskTree
-                                    filePath={task.filePath}
-                                    parentLine={task.lineNumber}
-                                    subtasks={task.subtasks}
-                                    sortable={subtaskSortable}
-                                    openAdd={addSignal}
-                                    reorderable={dragOn && subtasksReorderable}
-                                />
-                            )}
-                        </div>
+                        <TaskAttachmentOpenContext.Provider value={setOpenedLinked}>
+                            <div className="zenith-trow__details">
+                                {attachments.length > 0 && (
+                                    <TaskAttachments attachments={attachments} />
+                                )}
+                                {subtasksOn && (
+                                    <SubtaskTree
+                                        filePath={task.filePath}
+                                        parentLine={task.lineNumber}
+                                        subtasks={task.subtasks}
+                                        sortable={subtaskSortable}
+                                        openAdd={addSignal}
+                                        reorderable={dragOn && subtasksReorderable}
+                                    />
+                                )}
+                            </div>
+                        </TaskAttachmentOpenContext.Provider>
                     ) : null}
                 </div>
             </div>
@@ -569,6 +579,42 @@ export const TaskItem: FC<TaskItemProps> = ({
                 <TaskEditorModal
                     editTask={task}
                     onClose={() => setEditing(false)}
+                    onSaved={() => reload()}
+                />
+            )}
+            {linkingTask && (
+                <TaskLinkPickerModal
+                    title={t('tasks.linkPicker.titleFor', { name: plainTitle(task.title) })}
+                    excludeKey={`${task.filePath}:${task.lineNumber}`}
+                    existingAttachments={task.attachments}
+                    onClose={() => setLinkingTask(false)}
+                    onPick={(picked) => {
+                        setLinkingTask(false);
+                        void linkTaskToLine(
+                            app,
+                            useZenithStore.getState().tasks,
+                            task,
+                            picked
+                        ).then((ok) => {
+                            if (!ok) return;
+                            if (!open) setDetailsOpen(key, true);
+                            void reload();
+                        });
+                    }}
+                />
+            )}
+            {openedLinked?.task && (
+                <TaskEditorModal
+                    editTask={openedLinked.task}
+                    onClose={() => setOpenedLinked(null)}
+                    onSaved={() => reload()}
+                />
+            )}
+            {openedLinked && !openedLinked.task && openedLinked.subtask && (
+                <SubtaskEditorModal
+                    filePath={openedLinked.filePath}
+                    subtask={openedLinked.subtask}
+                    onClose={() => setOpenedLinked(null)}
                     onSaved={() => reload()}
                 />
             )}

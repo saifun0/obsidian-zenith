@@ -917,7 +917,13 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
 
                 {attachmentsOn && (
                     <section className="zenith-tsheet__section">
-                        <AttachmentField value={attachments} onChange={setAttachments} />
+                        <AttachmentField
+                            value={attachments}
+                            onChange={setAttachments}
+                            excludeKey={
+                                editTask ? `${editTask.filePath}:${editTask.lineNumber}` : undefined
+                            }
+                        />
                     </section>
                 )}
             </div>

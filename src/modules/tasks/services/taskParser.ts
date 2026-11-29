@@ -237,6 +237,7 @@ export class TaskParser {
             cancelledDate: parsed.cancelledDate,
             recurrence: parsed.recurrence,
             ref: parsed.ref,
+            blockId: parsed.blockId,
             needs: parsed.needs,
             subtasks: this.buildSubtasks(childrenByParent, item.lineNumber),
             filePath: file.path,
@@ -277,6 +278,7 @@ export class TaskParser {
                 doneDate: parsed.doneDate,
                 cancelledDate: parsed.cancelledDate,
                 ref: parsed.ref,
+                blockId: parsed.blockId,
                 needs: parsed.needs,
                 subtasks: this.buildSubtasks(childrenByParent, k.lineNumber),
             };

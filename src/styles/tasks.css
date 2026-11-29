@@ -1063,7 +1063,8 @@ input.zenith-hours__input:focus {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    max-width: 240px;
+    height: auto;
+    max-width: 280px;
     padding: 3px 9px;
     border: 1px solid var(--background-modifier-border);
     border-radius: 999px;
@@ -1079,6 +1080,57 @@ input.zenith-hours__input:focus {
     border-color: var(--interactive-accent);
 }
 .zenith-root button.zenith-attachments__link.is-task { color: var(--zenith-success, #3fb950); }
+.zenith-root button.zenith-attachments__link.is-closed { color: var(--text-faint); }
+.zenith-attachments__link.is-closed .zenith-attachments__label { text-decoration: line-through; }
+
+/* Linked tasks that share a parent: the parent's trail as a quiet header, and
+   the links under it on a rail, nesting as deep as the parents do. A group
+   takes a line of its own; lone chips keep wrapping beside each other. */
+.zenith-attachments__group {
+    flex: 1 1 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.zenith-attachments__group-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+.zenith-attachments__group-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-left: 6px;
+    padding-left: 12px;
+    border-left: 1px solid var(--background-modifier-border);
+}
+.zenith-root button.zenith-attachments__group-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    height: auto;
+    padding: 1px 2px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-faint);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+.zenith-root button.zenith-attachments__group-head:hover {
+    color: var(--text-muted);
+}
+.zenith-attachments__group-head.is-closed .zenith-attachments__label {
+    text-decoration: line-through;
+}
+
+.zenith-subtask__attachments {
+    padding: 2px 0 6px 29px;
+}
 
 .zenith-attachments__label {
     overflow: hidden;

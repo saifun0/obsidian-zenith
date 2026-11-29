@@ -17,6 +17,7 @@ import { VaultFilePickerModal } from '../../../components/shared/VaultFilePicker
 import { QuickAddTaskModal } from '../../../modules/tasks/QuickAddTaskModal';
 import { TaskEditorModal } from '../../../modules/tasks/components/TaskEditorModal';
 import { SubtaskEditorModal } from '../../../modules/tasks/components/SubtaskEditorModal';
+import { TaskLinkPickerModal } from '../../../modules/tasks/components/TaskLinkPickerModal';
 import { ImageLightbox } from '../../../modules/tasks/components/ImageLightbox';
 import type { TaskAttachment } from '../../../modules/tasks/services/taskDetails';
 import { ContentDetailModal } from '../../../modules/content/components/ContentDetailModal';
@@ -388,6 +389,21 @@ export const MODAL_CATALOG: readonly ModalEntry[] = [
                 />
             );
         },
+    },
+    {
+        id: 'taskLinkPicker',
+        name: 'TaskLinkPickerModal',
+        owner: 'tasks',
+        kind: 'react',
+        render: ({ report }, onClose) => (
+            <TaskLinkPickerModal
+                onClose={onClose}
+                onPick={(item) => {
+                    report(item.plain);
+                    onClose();
+                }}
+            />
+        ),
     },
     {
         id: 'lightbox',

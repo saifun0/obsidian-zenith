@@ -1,30 +1,52 @@
-import React, { useState, type FC } from 'react';
-import { TFile } from 'obsidian';
+import React, { createContext, useContext, useMemo, useState, type FC } from 'react';
+import { Keymap, TFile } from 'obsidian';
 import { CheckSquare, FileText, ImageOff, Link2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
-import { useZenithStore } from '../../../store';
-import { ImageLightbox } from './ImageLightbox';
 import { useTranslation } from '../../../core/i18n';
+import { openFileAtLine } from '../../../core/openInVault';
+import { useZenithStore } from '../../../store';
 import type { TaskAttachment } from '../services/taskDetails';
+import {
+    collectLinkableItems,
+    groupTaskLinks,
+    isClosedItem,
+    resolveFromItems,
+    type LinkableItem,
+    type TaskLinkNode,
+} from '../services/taskLink';
+import { ImageLightbox } from './ImageLightbox';
+import { StatusBox } from './taskStatusUi';
 
 /**
- * A task's attachments, as shown in the list.
- *
- * Pictures are shown, everything else is named — a thumbnail of a note is a
- * grey rectangle, and a row of them would say less than the note's title does.
- * The pictures are small on purpose: this is a task list, and an attachment is
- * a reminder that something is attached, not the thing itself.
+ * Optional handler provided by the enclosing task/editor view so clicking a
+ * linked task or subtask chip opens its editor directly (without introducing a
+ * circular import between `TaskAttachments` and `TaskEditorModal`).
  */
+export const TaskAttachmentOpenContext = createContext<((item: LinkableItem) => void) | null>(null);
+
+/**
+ * A task's or subtask's attachments, as shown in the list.
+ *
+ * Pictures are shown, everything else is named. Linked tasks and subtasks are
+ * resolved against the live task store so their checkbox state and current
+ * title stay up to date, and a click opens the linked task or subtask itself
+ * (Mod-click opens its line in the note).
+ */
+
+/** An attachment shown as it is: a note, a web link, or a task not in the store. */
+interface Plain {
+    type: 'plain';
+    entry: Entry;
+}
+
+/** An attachment with its place in the list, which keeps keys apart for duplicates. */
+interface Entry {
+    attachment: TaskAttachment;
+    index: number;
+}
 
 const isUrl = (target: string): boolean => /^https?:\/\//i.test(target);
 
-/**
- * Resolve an attachment to something the browser can load.
- *
- * `getFirstLinkpathDest` is the fallback that makes a bare "photo.png" work the
- * way it does everywhere else in Obsidian — without it only a full vault path
- * would render.
- */
 function useResolvedSrc(target: string): string {
     const { app } = useApp();
     if (isUrl(target)) return target;
@@ -65,32 +87,162 @@ const Thumb: FC<{ attachment: TaskAttachment; onOpen: (src: string) => void }> =
 export const TaskAttachments: FC<{ attachments: TaskAttachment[] }> = ({ attachments }) => {
     const t = useTranslation();
     const { app } = useApp();
+    const openLinkedItem = useContext(TaskAttachmentOpenContext);
     const align = useZenithStore((s) => s.settings.taskImageAlign);
     const size = useZenithStore((s) => s.settings.taskImageSize);
+    const tasks = useZenithStore((s) => s.tasks);
     const [viewing, setViewing] = useState<{ attachment: TaskAttachment; src: string } | null>(
         null
     );
 
-    const images = attachments.filter((a) => a.kind === 'image');
-    const rest = attachments.filter((a) => a.kind !== 'image');
+    const hasTaskLinks = attachments.some((a) => a.kind === 'task');
+    const linkableItems = useMemo(
+        () => (hasTaskLinks ? collectLinkableItems(tasks) : []),
+        [hasTaskLinks, tasks]
+    );
 
-    const open = (attachment: TaskAttachment) => {
+    const images = attachments.filter((a) => a.kind === 'image');
+    const rest = useMemo(() => attachments.filter((a) => a.kind !== 'image'), [attachments]);
+
+    const itemsByKey = useMemo(
+        () => new Map(linkableItems.map((item) => [item.key, item])),
+        [linkableItems]
+    );
+
+    /* Links that resolve to live tasks gather under their shared parents; the
+       rest (notes, web links, tasks that are not in the store) stay plain chips
+       where they stand. The first linked task holds the place of the tree. */
+    const nodes = useMemo((): Array<TaskLinkNode<Entry> | Plain> => {
+        const resolved: Array<{ entry: Entry; item: LinkableItem }> = [];
+        const out: Array<TaskLinkNode<Entry> | Plain | 'tree'> = [];
+        rest.forEach((attachment, index) => {
+            const item =
+                attachment.kind === 'task'
+                    ? resolveFromItems(linkableItems, attachment)
+                    : undefined;
+            if (item) {
+                if (resolved.length === 0) out.push('tree');
+                resolved.push({ entry: { attachment, index }, item });
+            } else {
+                out.push({ type: 'plain', entry: { attachment, index } });
+            }
+        });
+        const tree = groupTaskLinks(resolved);
+        return out.flatMap((n) => (n === 'tree' ? tree : [n]));
+    }, [rest, linkableItems]);
+
+    const open = (
+        e: React.MouseEvent,
+        attachment: TaskAttachment,
+        linked?: LinkableItem
+    ) => {
+        e.stopPropagation();
         if (isUrl(attachment.target)) {
             window.open(attachment.target, '_blank');
             return;
         }
-        // `openLinkText` resolves the same way a click in a note would, so a
-        // heading link lands on the heading rather than the top of the file.
-        void app.workspace.openLinkText(attachment.target, '', false);
+        const mod = Keymap.isModEvent(e.nativeEvent);
+        if (linked) {
+            if (!mod && openLinkedItem) {
+                openLinkedItem(linked);
+                return;
+            }
+            void openFileAtLine(app, linked.filePath, linked.lineNumber - 1, { newTab: !!mod });
+            return;
+        }
+        void app.workspace.openLinkText(attachment.target, '', mod);
+    };
+
+    const chip = (
+        key: string,
+        attachment: TaskAttachment,
+        label: string,
+        linked?: LinkableItem
+    ) => {
+        const closed = !!linked && isClosedItem(linked);
+        return (
+            <button
+                key={key}
+                type="button"
+                className={[
+                    'zenith-attachments__link',
+                    `is-${attachment.kind}`,
+                    closed ? 'is-closed' : '',
+                ]
+                    .filter(Boolean)
+                    .join(' ')}
+                onClick={(e) => open(e, attachment, linked)}
+                title={`${t(`tasks.attach.kind.${attachment.kind}`)} · ${
+                    linked ? `${linked.noteName} · ${label}` : attachment.target
+                }`}
+            >
+                {attachment.kind === 'task' ? (
+                    linked ? (
+                        <StatusBox status={linked.status} size={12} />
+                    ) : (
+                        <CheckSquare size={12} />
+                    )
+                ) : attachment.kind === 'link' ? (
+                    <Link2 size={12} />
+                ) : (
+                    <FileText size={12} />
+                )}
+                <span className="zenith-attachments__label">{label}</span>
+            </button>
+        );
+    };
+
+    const renderNode = (node: TaskLinkNode<Entry> | Plain): React.ReactNode => {
+        if (node.type === 'plain') {
+            const a = node.entry.attachment;
+            return chip(`a:${node.entry.index}`, a, a.label ?? a.target);
+        }
+        if (node.type === 'link') {
+            const { attachment, index } = node.entry;
+            return chip(`a:${index}`, attachment, node.label, node.item);
+        }
+        const anchor = itemsByKey.get(node.key);
+        const head =
+            node.self.length > 0 ? (
+                node.self.map(({ entry, item }) =>
+                    chip(`a:${entry.index}`, entry.attachment, node.label, item)
+                )
+            ) : (
+                <button
+                    type="button"
+                    className={`zenith-attachments__group-head ${
+                        anchor && isClosedItem(anchor) ? 'is-closed' : ''
+                    }`}
+                    title={anchor ? `${anchor.noteName} · ${node.label}` : node.label}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        if (!anchor) return;
+                        if (!Keymap.isModEvent(e.nativeEvent) && openLinkedItem) {
+                            openLinkedItem(anchor);
+                            return;
+                        }
+                        void openFileAtLine(app, anchor.filePath, anchor.lineNumber - 1, {
+                            newTab: !!Keymap.isModEvent(e.nativeEvent),
+                        });
+                    }}
+                >
+                    {anchor && <StatusBox status={anchor.status} size={11} />}
+                    <span className="zenith-attachments__label">{node.label}</span>
+                </button>
+            );
+        return (
+            <div key={`group:${node.key}`} className="zenith-attachments__group">
+                <div className="zenith-attachments__group-row">{head}</div>
+                <div className="zenith-attachments__group-body">
+                    {node.children.map((child) => renderNode(child))}
+                </div>
+            </div>
+        );
     };
 
     return (
         <div className="zenith-attachments">
             {images.length > 0 && (
-                /* The size travels as a custom property, not as `width`. An
-                   inline width would outrank every stylesheet rule, including
-                   the one that caps thumbnails on a narrow pane — the cap would
-                   silently never apply. */
                 <div
                     className={`zenith-attachments__images is-${align}`}
                     style={{ '--zenith-thumb': `${size}px` } as React.CSSProperties}
@@ -121,26 +273,7 @@ export const TaskAttachments: FC<{ attachments: TaskAttachment[] }> = ({ attachm
 
             {rest.length > 0 && (
                 <div className="zenith-attachments__links">
-                    {rest.map((attachment, i) => (
-                        <button
-                            key={`${attachment.target}:${i}`}
-                            type="button"
-                            className={`zenith-attachments__link is-${attachment.kind}`}
-                            onClick={() => open(attachment)}
-                            title={`${t(`tasks.attach.kind.${attachment.kind}`)} · ${attachment.target}`}
-                        >
-                            {attachment.kind === 'task' ? (
-                                <CheckSquare size={12} />
-                            ) : attachment.kind === 'link' ? (
-                                <Link2 size={12} />
-                            ) : (
-                                <FileText size={12} />
-                            )}
-                            <span className="zenith-attachments__label">
-                                {attachment.label ?? attachment.target}
-                            </span>
-                        </button>
-                    ))}
+                    {nodes.map((node) => renderNode(node))}
                 </div>
             )}
         </div>

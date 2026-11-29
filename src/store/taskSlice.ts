@@ -37,6 +37,8 @@ export interface TaskExtras {
      * its steps in other notes this way (`goalTree`).
      */
     ref?: string;
+    /** Obsidian's trailing `^block-id` on the line (without the `^`), used by `→ [[Note#^id|…]]` task links. */
+    blockId?: string;
     /** The Tasks plugin's `⛔`: the ids of the tasks this one waits on. */
     needs?: string[];
     /** `🎯` — what it asks for, hours or times, in all or a week (`taskHours`). */

@@ -37,26 +37,57 @@ interface ModalProps {
  */
 export const DialogInlineContext = createContext(false);
 
+/** Nesting depth of stacked React `<Modal>` dialogs, so child modals always sit and act above parents. */
+const ModalDepthContext = createContext(0);
+
 /**
  * Whether a key was pressed in an Obsidian modal opened over this dialog — the
  * vault picture list opened from a form, say.
- *
- * Such a key is not the dialog's. Escape there means "close the list", and if
- * the dialog took it too, one press would throw away the whole form; Shift+Tab
- * would pull focus out of the list and back into the form behind it.
- *
- * "Over" is told by document order, because both sit on the same modal layer
- * and the later one is drawn on top. A modal that comes *before* the dialog —
- * the settings window a profile preview was opened from — is underneath, and
- * its keys still belong to the dialog. A modal no longer in the document at all
- * is one Obsidian closed on this very keypress, before it reached us.
  */
-function fromModalAbove(e: KeyboardEvent, panel: HTMLElement | null): boolean {
+function fromModalAbove(e: KeyboardEvent, panel: HTMLElement | null, depth: number): boolean {
     const target = e.target as Partial<Element> | null;
-    const modal = target?.closest?.('.modal-container');
-    if (!modal || !panel) return false;
-    if (!modal.isConnected) return true;
-    return (panel.compareDocumentPosition(modal) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const obsModal = target?.closest?.('.modal-container');
+    if (obsModal && panel) {
+        if (!obsModal.isConnected) return true;
+        if ((panel.compareDocumentPosition(obsModal) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0) {
+            return true;
+        }
+    }
+    const zenithDialog = target?.closest?.(
+        '.zenith-dialog:not(.zenith-dialog--inline)'
+    ) as HTMLElement | null;
+    if (!zenithDialog || !panel || zenithDialog.contains(panel)) return false;
+    if (!zenithDialog.isConnected) return true;
+    const otherDepth = Number(zenithDialog.dataset.modalDepth ?? 0);
+    if (otherDepth !== depth) return otherDepth > depth;
+    return (panel.compareDocumentPosition(zenithDialog) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
+/** Whether another modal or higher-depth Zenith dialog is currently stacked over `panel`. */
+function hasModalAbove(panel: HTMLElement | null, host: Document, depth: number): boolean {
+    if (!panel) return false;
+    const obsModals = host.querySelectorAll('.modal-container');
+    for (const layer of obsModals) {
+        if (layer.contains(panel)) continue;
+        if ((panel.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0) {
+            return true;
+        }
+    }
+    const dialogs = host.querySelectorAll<HTMLElement>(
+        '.zenith-dialog:not(.zenith-dialog--inline)'
+    );
+    for (const dialog of dialogs) {
+        if (dialog.contains(panel)) continue;
+        const otherDepth = Number(dialog.dataset.modalDepth ?? 0);
+        if (otherDepth > depth) return true;
+        if (
+            otherDepth === depth &&
+            (panel.compareDocumentPosition(dialog) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        ) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /**
@@ -80,6 +111,7 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
     const panelRef = useRef<HTMLDivElement>(null);
     const inline = useContext(DialogInlineContext);
+    const depth = useContext(ModalDepthContext);
     // Not `useApp()`: the shell is also drawn where there is no app to ask —
     // a test, a specimen — and has nothing to tell Obsidian there.
     const keymap = useContext(AppContext)?.app.keymap;
@@ -99,9 +131,20 @@ export const Modal: React.FC<ModalProps> = ({
     useEffect(() => {
         if (inline) return;
         const win = host.defaultView ?? window;
+        const prevFocus =
+            host.activeElement instanceof HTMLElement && host.activeElement !== host.body
+                ? host.activeElement
+                : null;
+
         const onKey = (e: KeyboardEvent) => {
-            if (fromModalAbove(e, panelRef.current)) return;
+            if (
+                fromModalAbove(e, panelRef.current, depth) ||
+                hasModalAbove(panelRef.current, host, depth)
+            ) {
+                return;
+            }
             if (e.key === 'Escape') {
+                e.stopPropagation();
                 onCloseRef.current();
                 return;
             }
@@ -156,53 +199,67 @@ export const Modal: React.FC<ModalProps> = ({
             if (scope) keymap?.popScope(scope);
             host.body.setCssStyles({ overflow: prevOverflow });
             win.clearTimeout(timer);
+            if (prevFocus?.isConnected) {
+                prevFocus.focus({ preventScroll: true });
+            }
         };
-    }, [inline, host, keymap]);
+    }, [inline, host, keymap, depth]);
 
     const dialog = (
-        <div
-            className={`zenith-root zenith-dialog${inline ? ' zenith-dialog--inline' : ''}`}
-            role="presentation"
-            onMouseDown={inline ? undefined : onClose}
-        >
+        <ModalDepthContext.Provider value={inline ? depth : depth + 1}>
             <div
-                ref={panelRef}
-                className={`zenith-dialog__panel zenith-dialog__panel--${size} ${className}`}
-                role="dialog"
-                aria-modal={!inline}
-                aria-label={title}
-                onMouseDown={(e) => e.stopPropagation()}
+                className={`zenith-root zenith-dialog${inline ? ' zenith-dialog--inline' : ''}`}
+                data-modal-depth={inline ? undefined : depth}
+                style={!inline && depth > 0 ? { zIndex: 100 + depth * 10 } : undefined}
+                role="presentation"
+                onMouseDown={inline ? undefined : onClose}
+                onKeyDown={inline ? undefined : (e) => e.stopPropagation()}
             >
-                {header === null ? (
-                    <button
-                        type="button"
-                        className="zenith-dialog__close zenith-dialog__close--floating"
-                        onClick={onClose}
-                        aria-label={translateNow('a11y.close')}
-                    >
-                        <X size={18} />
-                    </button>
-                ) : (
-                    <div className="zenith-dialog__header">
-                        {header ?? <h2 className="zenith-dialog__title">{title}</h2>}
+                <div
+                    ref={panelRef}
+                    className={`zenith-dialog__panel zenith-dialog__panel--${size} ${className}`}
+                    role="dialog"
+                    aria-modal={!inline}
+                    aria-label={title}
+                    onMouseDown={(e) => e.stopPropagation()}
+                >
+                    {header === null ? (
                         <button
                             type="button"
-                            className="zenith-dialog__close"
+                            className="zenith-dialog__close zenith-dialog__close--floating"
                             onClick={onClose}
                             aria-label={translateNow('a11y.close')}
                         >
                             <X size={18} />
                         </button>
+                    ) : (
+                        <div className="zenith-dialog__header">
+                            {header ?? <h2 className="zenith-dialog__title">{title}</h2>}
+                            <button
+                                type="button"
+                                className="zenith-dialog__close"
+                                onClick={onClose}
+                                aria-label={translateNow('a11y.close')}
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+                    )}
+
+                    <div
+                        className={
+                            bare
+                                ? 'zenith-dialog__body zenith-dialog__body--bare'
+                                : 'zenith-dialog__body'
+                        }
+                    >
+                        {children}
                     </div>
-                )}
 
-                <div className={bare ? 'zenith-dialog__body zenith-dialog__body--bare' : 'zenith-dialog__body'}>
-                    {children}
+                    {footer && <div className="zenith-dialog__footer">{footer}</div>}
                 </div>
-
-                {footer && <div className="zenith-dialog__footer">{footer}</div>}
             </div>
-        </div>
+        </ModalDepthContext.Provider>
     );
 
     return inline ? dialog : createPortal(dialog, host.body);

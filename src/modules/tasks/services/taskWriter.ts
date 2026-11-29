@@ -19,6 +19,7 @@ import {
     detailRange,
     parseDetails,
     writeDetails,
+    type TaskAttachment,
     type TaskDetails,
 } from './taskDetails';
 import { charFromStatus, type TaskStatus } from '../../../core/constants';
@@ -434,6 +435,90 @@ export class TaskWriter {
         details?: TaskDetails
     ): Promise<boolean> {
         return this.patchLine(filePath, lineNumber, patch, null, details);
+    }
+
+    /**
+     * Ensure a task or subtask line carries an Obsidian `^block-id` at the end
+     * of its line, returning the id on the line (keeping an existing one when
+     * already present) or `null` when the target line could not be found.
+     *
+     * Appending a block id changes only that single line in place — line
+     * numbers elsewhere in the note never move.
+     */
+    async ensureBlockIdInFile(
+        filePath: string,
+        lineNumber: number,
+        expectedTitle: string,
+        candidateId: string
+    ): Promise<string | null> {
+        const file = this.app.vault.getAbstractFileByPath(filePath);
+        if (!(file instanceof TFile)) return null;
+
+        let resolved: string | null = null;
+        await this.process(file, (data) => {
+            const lines = data.split('\n');
+            let idx = lineNumber - 1;
+            let m = lines[idx]?.match(CHECKBOX_PARTS_RE) ?? null;
+            if (!m || !titlesMatch(m[3], expectedTitle)) {
+                idx = lines.findIndex((l) => {
+                    const hit = l.match(CHECKBOX_PARTS_RE);
+                    return !!hit && titlesMatch(hit[3], expectedTitle);
+                });
+                if (idx < 0) return data;
+                m = lines[idx].match(CHECKBOX_PARTS_RE);
+                if (!m) return data;
+            }
+
+            const [, prefix, char, body] = m;
+            const parsed = parseTaskText(body, { priority: 'none', tags: [] });
+            if (parsed.blockId) {
+                resolved = parsed.blockId;
+                return data;
+            }
+
+            const clean = candidateId.trim().replace(/^\^/, '');
+            if (!clean) return data;
+            lines[idx] = `${prefix}[${char}] ${applyTaskPatch(body, { blockLink: clean })}`;
+            resolved = clean;
+            return lines.join('\n');
+        });
+        return resolved;
+    }
+
+    /**
+     * Append a single attachment to a task or subtask's detail block in one
+     * atomic write, leaving its existing description, attachments and weekly
+     * logs untouched.
+     */
+    async appendAttachmentInFile(
+        filePath: string,
+        lineNumber: number,
+        expectedTitle: string,
+        attachment: TaskAttachment
+    ): Promise<boolean> {
+        const file = this.app.vault.getAbstractFileByPath(filePath);
+        if (!(file instanceof TFile)) return false;
+
+        let ok = false;
+        await this.process(file, (data) => {
+            const lines = data.split('\n');
+            const idx = lineNumber - 1;
+            if (idx < 0 || idx >= lines.length) return data;
+            const m = lines[idx].match(CHECKBOX_PARTS_RE);
+            if (!m || !titlesMatch(m[3], expectedTitle)) return data;
+
+            const current = parseDetails(detailLines(lines, idx));
+            const duplicate = current.attachments.some(
+                (a) => a.kind === attachment.kind && a.target === attachment.target
+            );
+            ok = true;
+            if (duplicate) return data;
+            return writeDetails(lines, idx, {
+                ...current,
+                attachments: [...current.attachments, attachment],
+            }).join('\n');
+        });
+        return ok;
     }
 
     private async patchLine(

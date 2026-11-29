@@ -855,14 +855,41 @@ button.zenith-add-row {
 .zenith-attach__icon.is-task { color: var(--zenith-success, #3fb950); }
 .zenith-attach__icon.is-link { color: var(--zenith-accent); }
 
-.zenith-attach__target {
+.zenith-root button.zenith-attach__target {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
     flex: 1 1 auto;
     min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.85rem;
     color: var(--text-normal);
+    cursor: pointer;
+}
+.zenith-root button.zenith-attach__target:hover {
+    color: var(--interactive-accent);
+}
+.zenith-root button.zenith-attach__target.is-closed {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+.zenith-attach__where {
+    flex: 0 0 auto;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--text-faint);
 }
 
 /* Four buttons, one per kind — the kind is chosen before the target because it
@@ -880,6 +907,189 @@ button.zenith-add-row {
 .zenith-attach__btn:disabled {
     opacity: 0.5;
     cursor: default;
+}
+
+/* ── Task & subtask link picker (TaskLinkPickerModal) ── */
+.zenith-taskpick__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.zenith-taskpick__search {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+.zenith-taskpick__filters {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--zenith-border);
+    border-radius: var(--zenith-radius-sm);
+    background: var(--zenith-bg-secondary);
+}
+.zenith-dialog button.zenith-taskpick__filter {
+    height: auto;
+    min-height: 26px;
+    padding: 3px 10px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--zenith-text-muted);
+    cursor: pointer;
+    transition: background var(--zenith-transition-fast), color var(--zenith-transition-fast);
+}
+.zenith-dialog button.zenith-taskpick__filter:hover {
+    color: var(--zenith-text-normal);
+}
+.zenith-dialog button.zenith-taskpick__filter.is-on {
+    background: var(--zenith-bg-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    color: var(--zenith-text-normal);
+}
+
+.zenith-taskpick__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 12px -6px 0;
+    padding: 0;
+    list-style: none;
+    max-height: min(52vh, 380px);
+    overflow-y: auto;
+}
+.zenith-dialog button.zenith-taskpick__item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    min-height: 36px;
+    padding: 7px 10px;
+    border: none;
+    border-radius: var(--zenith-radius-sm);
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+    transition: background var(--zenith-transition-fast);
+}
+.zenith-dialog button.zenith-taskpick__item:hover,
+.zenith-dialog button.zenith-taskpick__item.is-active {
+    background: var(--zenith-bg-hover);
+}
+.zenith-taskpick__elbow {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-top: 3px;
+    color: var(--zenith-text-faint);
+}
+.zenith-taskpick__status {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    color: var(--zenith-text-muted);
+}
+.zenith-taskpick__main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.zenith-taskpick__title {
+    color: var(--zenith-text-normal);
+    font-size: 0.9rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+.zenith-taskpick__item.is-closed .zenith-taskpick__title {
+    text-decoration: line-through;
+    color: var(--zenith-text-muted);
+}
+.zenith-taskpick__item.is-manual .zenith-taskpick__title {
+    color: var(--zenith-accent);
+}
+.zenith-taskpick__crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    font-size: 0.76rem;
+    line-height: 1.3;
+    color: var(--zenith-text-muted);
+    overflow-wrap: anywhere;
+}
+.zenith-taskpick__mark {
+    padding: 0 1px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--zenith-accent) 24%, transparent);
+    color: inherit;
+}
+.zenith-taskpick__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    margin-top: 2px;
+    font-size: 0.76rem;
+}
+.zenith-taskpick__due {
+    color: var(--zenith-text-muted);
+}
+.zenith-taskpick__where {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--zenith-text-faint);
+}
+.zenith-taskpick__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 4px 6px;
+}
+.zenith-taskpick__none {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    color: var(--zenith-text-faint);
+}
+.zenith-dialog button.zenith-taskpick__reveal {
+    height: auto;
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid var(--zenith-border);
+    border-radius: var(--zenith-radius-sm);
+    background: var(--zenith-bg-secondary);
+    box-shadow: none;
+    font-size: 0.8rem;
+    color: var(--zenith-text-normal);
+    cursor: pointer;
+}
+.zenith-dialog button.zenith-taskpick__reveal:hover {
+    background: var(--zenith-bg-hover);
+}
+.zenith-taskpick__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
+.zenith-taskpick__keys {
+    font-size: 0.76rem;
+    color: var(--zenith-text-faint);
 }
 
 

@@ -240,9 +240,14 @@ function readLine(body: string): Line {
     return { items, end: pending, blockLink: link ? link[0] : '' };
 }
 
-function writeLine(line: Line, keepBlockLink: boolean): string {
+function writeLine(line: Line, blockLink?: string | null): string {
     const head = line.items.map((item) => item.lead + item.raw).join('') + line.end;
-    return keepBlockLink ? head + line.blockLink : head;
+    if (blockLink === null) return head;
+    if (typeof blockLink === 'string') {
+        const clean = blockLink.trim().replace(/^\^/, '');
+        return clean ? `${head.replace(/\s+$/, '')} ^${clean}` : head;
+    }
+    return head + line.blockLink;
 }
 
 function titleOf(items: Item[]): string {
@@ -500,8 +505,8 @@ export interface TaskPatch {
     id?: string | null;
     /** `⛔` — the ids of the tasks this one waits on. An empty list removes it. */
     dependsOn?: string[] | null;
-    /** Removing is all a patch can do to this one: Zenith never makes it. */
-    blockLink?: null;
+    /** Obsidian's trailing `^block-id`: set when a task link points at this line; `null` removes it. */
+    blockLink?: string | null;
 }
 
 export interface TaskDefaults {
@@ -538,6 +543,8 @@ export interface ParsedTaskText {
     onCompletion?: string;
     /** `🆔` — what other tasks call this one by. */
     ref?: string;
+    /** `^block-id` at the end of the line (without the `^`). */
+    blockId?: string;
     /** `⛔` — the ids of the tasks this one waits on, in the order written. */
     needs?: string[];
 }
@@ -556,11 +563,12 @@ export function parseInlineTags(text: string): string[] {
  * layering the file-level defaults underneath any inline markers.
  */
 export function parseTaskText(text: string, defaults: TaskDefaults): ParsedTaskText {
-    const { items } = readLine(text);
+    const { items, blockLink } = readLine(text);
     const value = (kind: FieldKind) => items.find((item) => item.kind === kind)?.value;
     const glyph = value('priority');
     const hours = readHours(value('time'));
     const inlineTags = items.filter((item) => item.kind === 'tag').map((item) => item.value);
+    const blockId = blockLink.trim().replace(/^\^/, '') || undefined;
 
     return {
         title: titleOf(items) || text.trim(),
@@ -581,6 +589,7 @@ export function parseTaskText(text: string, defaults: TaskDefaults): ParsedTaskT
         recurrence: value('recurrence')?.trim(),
         onCompletion: value('onCompletion')?.toLowerCase(),
         ref: value('id')?.trim(),
+        blockId,
         needs: splitIds(value('dependsOn')),
     };
 }
@@ -731,7 +740,7 @@ export function applyTaskPatch(body: string, patch: TaskPatch): string {
         }
     }
 
-    return writeLine(line, patch.blockLink !== null);
+    return writeLine(line, patch.blockLink);
 }
 
 /** The fields a form holds as text, compared trimmed so `''` means empty. */

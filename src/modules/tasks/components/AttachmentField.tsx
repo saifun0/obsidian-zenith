@@ -1,22 +1,30 @@
-import React, { useState, type FC } from 'react';
+import React, { useMemo, useState, type FC } from 'react';
 import { TFile } from 'obsidian';
 import { CheckSquare, FileText, Image, Link2, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
+import { openFileAtLine } from '../../../core/openInVault';
 import { PromptModal } from '../../../core/PromptModal';
+import { useZenithStore } from '../../../store';
 import type { AttachmentKind, TaskAttachment } from '../services/taskDetails';
+import {
+    collectLinkableItems,
+    createTaskLinkAttachment,
+    formatLinkLabel,
+    isClosedItem,
+    resolveFromItems,
+    type LinkableItem,
+} from '../services/taskLink';
+import { TaskLinkPickerModal } from './TaskLinkPickerModal';
+import { StatusBox } from './taskStatusUi';
 
 /**
- * The attachment list in the task editor.
+ * The attachment list in the task and subtask editors.
  *
  * Four kinds, because they are four different intentions: a picture to look at,
- * a note to read, another task to get to, and a link off into the web. They all
- * end up as one line each under the task, so what is really being chosen here is
- * how that line gets written — an embed, a wikilink, an arrow, or a bare URL.
- *
- * Vault targets are typed rather than picked from a tree: Obsidian's own file
- * suggester isn't available to a plugin's React tree, and a text field that
- * accepts a path both exists already and can be pasted into.
+ * a note to read, another task (or subtask) to get to, and a link off into the
+ * web. Tasks and subtasks are chosen from a searchable picker (`TaskLinkPickerModal`);
+ * the other kinds accept a vault path or URL.
  */
 
 const KIND_ICON: Record<AttachmentKind, React.ReactNode> = {
@@ -29,15 +37,45 @@ const KIND_ICON: Record<AttachmentKind, React.ReactNode> = {
 interface AttachmentFieldProps {
     value: TaskAttachment[];
     onChange: (next: TaskAttachment[]) => void;
+    /** Line key (`filePath:lineNumber`) of the task/subtask being edited, to omit self. */
+    excludeKey?: string;
 }
 
-export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange }) => {
-    const t = useTranslation();
-    const { app } = useApp();
-    const [adding, setAdding] = useState(false);
+/** Resolve the note portion of a `path#fragment` target without losing `#fragment`. */
+function resolveVaultTarget(app: ReturnType<typeof useApp>['app'], rawTarget: string): string {
+    const hashIdx = rawTarget.indexOf('#');
+    const pathPart = hashIdx >= 0 ? rawTarget.slice(0, hashIdx) : rawTarget;
+    const fragment = hashIdx >= 0 ? rawTarget.slice(hashIdx) : '';
+    if (!pathPart) return rawTarget;
 
-    /** Ask for a path or URL, then work out what kind of thing it is. */
+    const file = app.vault.getAbstractFileByPath(pathPart);
+    if (file instanceof TFile) {
+        const base = fragment ? file.path.replace(/\.md$/i, '') : file.path;
+        return `${base}${fragment}`;
+    }
+    const hit = app.metadataCache.getFirstLinkpathDest(pathPart, '');
+    if (hit) {
+        const base = fragment ? hit.path.replace(/\.md$/i, '') : hit.path;
+        return `${base}${fragment}`;
+    }
+    return rawTarget;
+}
+
+export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, excludeKey }) => {
+    const t = useTranslation();
+    const { app, plugin } = useApp();
+    const tasks = useZenithStore((s) => s.tasks);
+    const [adding, setAdding] = useState(false);
+    const [pickingTask, setPickingTask] = useState(false);
+
+    const linkableItems = useMemo(() => collectLinkableItems(tasks), [tasks]);
+
+    /** Ask for a path or URL, or open the task/subtask picker for `task`. */
     const add = async (kind: AttachmentKind) => {
+        if (kind === 'task') {
+            setPickingTask(true);
+            return;
+        }
         setAdding(true);
         try {
             const raw = await new PromptModal(app, {
@@ -51,29 +89,57 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange }) =
             const target = raw.trim().replace(/^!?\[\[|\]\]$/g, '');
             if (!target) return;
 
-            // A vault path is checked so a typo is caught here rather than
-            // rendering as a broken embed later; a URL is taken as given.
             const isUrl = /^https?:\/\//i.test(target);
             if (!isUrl && kind !== 'link') {
-                const file = app.vault.getAbstractFileByPath(target);
-                if (!(file instanceof TFile)) {
-                    const hit = app.metadataCache.getFirstLinkpathDest(target, '');
-                    if (!hit) {
-                        // Kept anyway: a link to a note you are about to write is
-                        // a perfectly ordinary thing to want in Obsidian.
-                        onChange([...value, { kind, target }]);
-                        return;
-                    }
-                    onChange([...value, { kind, target: hit.path }]);
-                    return;
-                }
-                onChange([...value, { kind, target: file.path }]);
+                onChange([...value, { kind, target: resolveVaultTarget(app, target) }]);
                 return;
             }
             onChange([...value, { kind, target }]);
         } finally {
             setAdding(false);
         }
+    };
+
+    const handlePickTask = async (item: LinkableItem) => {
+        setPickingTask(false);
+        setAdding(true);
+        try {
+            const hadBlockId = !!item.blockId;
+            const attachment = await createTaskLinkAttachment(app, tasks, item);
+            if (!hadBlockId && attachment.target.includes('#^')) {
+                void plugin?.dataService?.reloadTasks?.();
+            }
+            const duplicate = value.some(
+                (a) => a.kind === 'task' && a.target === attachment.target
+            );
+            if (!duplicate) {
+                onChange([...value, attachment]);
+            }
+        } finally {
+            setAdding(false);
+        }
+    };
+
+    const handleManualTask = (rawTarget: string) => {
+        setPickingTask(false);
+        const resolved = resolveVaultTarget(app, rawTarget);
+        if (!resolved) return;
+        const duplicate = value.some((a) => a.kind === 'task' && a.target === resolved);
+        if (!duplicate) {
+            onChange([...value, { kind: 'task', target: resolved }]);
+        }
+    };
+
+    const openAttachment = (attachment: TaskAttachment, linked?: LinkableItem) => {
+        if (/^https?:\/\//i.test(attachment.target)) {
+            window.open(attachment.target, '_blank');
+            return;
+        }
+        if (linked) {
+            void openFileAtLine(app, linked.filePath, linked.lineNumber - 1);
+            return;
+        }
+        void app.workspace.openLinkText(attachment.target, '', false);
     };
 
     const remove = (index: number) => onChange(value.filter((_, i) => i !== index));
@@ -84,24 +150,48 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange }) =
 
             {value.length > 0 && (
                 <div className="zenith-attach__list">
-                    {value.map((attachment, i) => (
-                        <div key={`${attachment.target}:${i}`} className="zenith-attach__row">
-                            <span className={`zenith-attach__icon is-${attachment.kind}`}>
-                                {KIND_ICON[attachment.kind]}
-                            </span>
-                            <span className="zenith-attach__target" title={attachment.target}>
-                                {attachment.label || attachment.target}
-                            </span>
-                            <button
-                                type="button"
-                                className="zenith-icon-ghost"
-                                onClick={() => remove(i)}
-                                aria-label={t('common.remove')}
-                            >
-                                <Trash2 size={13} />
-                            </button>
-                        </div>
-                    ))}
+                    {value.map((attachment, i) => {
+                        const linked =
+                            attachment.kind === 'task'
+                                ? resolveFromItems(linkableItems, attachment)
+                                : undefined;
+                        const displayLabel = linked
+                            ? formatLinkLabel(linked)
+                            : attachment.label || attachment.target;
+                        return (
+                            <div key={`${attachment.target}:${i}`} className="zenith-attach__row">
+                                <span className={`zenith-attach__icon is-${attachment.kind}`}>
+                                    {linked ? (
+                                        <StatusBox status={linked.status} size={13} />
+                                    ) : (
+                                        KIND_ICON[attachment.kind]
+                                    )}
+                                </span>
+                                <button
+                                    type="button"
+                                    className={`zenith-attach__target ${
+                                        linked && isClosedItem(linked) ? 'is-closed'
+                                            : ''
+                                    }`}
+                                    title={attachment.target}
+                                    onClick={() => openAttachment(attachment, linked)}
+                                >
+                                    {displayLabel}
+                                </button>
+                                {linked && (
+                                    <span className="zenith-attach__where">{linked.noteName}</span>
+                                )}
+                                <button
+                                    type="button"
+                                    className="zenith-icon-ghost"
+                                    onClick={() => remove(i)}
+                                    aria-label={t('common.remove')}
+                                >
+                                    <Trash2 size={13} />
+                                </button>
+                            </div>
+                        );
+                    })}
                 </div>
             )}
 
@@ -120,6 +210,16 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange }) =
                     </button>
                 ))}
             </div>
+
+            {pickingTask && (
+                <TaskLinkPickerModal
+                    excludeKey={excludeKey}
+                    existingAttachments={value}
+                    onClose={() => setPickingTask(false)}
+                    onPick={(item) => void handlePickTask(item)}
+                    onPickManual={handleManualTask}
+                />
+            )}
         </div>
     );
 };

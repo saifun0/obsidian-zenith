@@ -444,6 +444,8 @@ const EN: Dict = {
         'Captures a task from the command palette without opening the tasks view.',
     'debug.modals.desc.taskEditor': 'The full task editor, as the tasks view opens it for a new task.',
     'debug.modals.desc.subtaskEditor': 'Time, timer, notes and attachments of one subtask.',
+    'debug.modals.desc.taskLinkPicker':
+        'Pick a task or subtask to link to, searched across titles, parent steps, tags and notes.',
     'debug.modals.desc.lightbox': 'An attached picture at full size — here, the newest one in the vault.',
     'debug.modals.desc.contentDetail':
         'One library item: poster, metadata, rating, status and progress.',
@@ -1045,6 +1047,15 @@ const EN: Dict = {
     'tasks.attach.placeholder.note': 'Note name or path',
     'tasks.attach.placeholder.task': 'Note#Task heading',
     'tasks.attach.placeholder.link': 'https://…',
+    'tasks.linkPicker.search': 'Search tasks, subtasks, #tag or note…',
+    'tasks.linkPicker.titleFor': 'Link a task to “{name}”',
+    'tasks.linkPicker.filterLabel': 'Task filter',
+    'tasks.linkPicker.active': 'Active',
+    'tasks.linkPicker.all': 'All',
+    'tasks.linkPicker.none': 'No matching tasks or subtasks.',
+    'tasks.linkPicker.showClosed': 'Show completed ({count})',
+    'tasks.linkPicker.manual': 'Link “{target}” as written',
+    'tasks.linkPicker.keys': '↑↓ navigate · Enter link · Esc close',
     'tasks.spent': 'spent {time}',
     'tasks.timer.start': 'Start the timer',
     'tasks.timer.stop': 'Stop the timer',
@@ -2316,6 +2327,8 @@ const RU: Dict = {
     'debug.modals.desc.taskEditor':
         'Полный редактор задачи — таким его открывает вид задач для новой задачи.',
     'debug.modals.desc.subtaskEditor': 'Время, таймер, заметки и вложения одной подзадачи.',
+    'debug.modals.desc.taskLinkPicker':
+        'Выбор задачи или подзадачи для связи — поиск по названиям, родительским шагам, тегам и заметкам.',
     'debug.modals.desc.lightbox':
         'Прикреплённая картинка в полный размер — здесь самая свежая из хранилища.',
     'debug.modals.desc.contentDetail':
@@ -2921,6 +2934,15 @@ const RU: Dict = {
     'tasks.attach.placeholder.note': 'Название или путь заметки',
     'tasks.attach.placeholder.task': 'Заметка#Заголовок задачи',
     'tasks.attach.placeholder.link': 'https://…',
+    'tasks.linkPicker.search': 'Найти задачу, подзадачу, #тег или заметку…',
+    'tasks.linkPicker.titleFor': 'Связать «{name}» с задачей',
+    'tasks.linkPicker.filterLabel': 'Фильтр задач',
+    'tasks.linkPicker.active': 'Активные',
+    'tasks.linkPicker.all': 'Все',
+    'tasks.linkPicker.none': 'Подходящих задач и подзадач нет.',
+    'tasks.linkPicker.showClosed': 'Показать завершённые ({count})',
+    'tasks.linkPicker.manual': 'Связать «{target}» как написано',
+    'tasks.linkPicker.keys': '↑↓ выбор · Enter связать · Esc закрыть',
     'tasks.spent': 'потрачено {time}',
     'tasks.timer.start': 'Запустить таймер',
     'tasks.timer.stop': 'Остановить таймер',

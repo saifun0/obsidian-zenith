@@ -17,9 +17,14 @@ import { getTodayString } from '../../../core/dateUtils';
 import { TaskStatusControl } from './taskStatusUi';
 import { TaskTimerButton } from './TaskTimerButton';
 import { SubtaskEditorModal } from './SubtaskEditorModal';
+import { TaskAttachments } from './TaskAttachments';
+import { TaskLinkPickerModal } from './TaskLinkPickerModal';
 import { showLineMenu } from './taskMenu';
 import type { SortableApi, SortableRow } from './useSortableRows';
 import { TaskTitle } from './TaskTitle';
+import { useZenithStore } from '../../../store';
+import { linkTaskToLine } from '../services/taskLink';
+import { plainTitle } from '../services/titleLinks';
 
 interface SubtaskTreeProps {
     filePath: string;
@@ -85,12 +90,15 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
 }) => {
     const { app, plugin } = useApp();
     const t = useTranslation();
+    const attachmentsOn = useFeature('tasks.attachments');
     // The parent line we're currently adding a child under (a subtask's line, or
     // `parentLine` for the root add row). null = not adding.
     const [addUnder, setAddUnder] = useState<number | null>(null);
     const [addText, setAddText] = useState('');
     // The subtask whose editor is open.
     const [detailing, setDetailing] = useState<SubTask | null>(null);
+    // The subtask currently picking another task to link to.
+    const [linking, setLinking] = useState<SubTask | null>(null);
     /* The row under the pointer, by its line. The stylesheet lights the elbow
        of the group whose own row is pointed at — not a nested one — and used to
        find that group with `:has(> .zenith-subtask:hover)`; the list tells it
@@ -199,9 +207,24 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
                             setAddUnder(sub.lineNumber);
                             setAddText('');
                         }}
+                        onLinkTask={
+                            attachmentsOn && sub.status !== 'done' && sub.status !== 'cancelled'
+                                ? () => setLinking(sub)
+                                : undefined
+                        }
                         onOpen={() => void openFileAtLine(app, filePath, sub.lineNumber - 1)}
                         onDelete={() => void remove(sub)}
                     />
+
+                    {attachmentsOn &&
+                        sub.status !== 'done' &&
+                        sub.status !== 'cancelled' &&
+                        sub.attachments &&
+                        sub.attachments.length > 0 && (
+                            <div className="zenith-subtask__attachments">
+                                <TaskAttachments attachments={sub.attachments} />
+                            </div>
+                        )}
 
                     {addUnder === sub.lineNumber && (
                         <div
@@ -238,6 +261,26 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
                     onSaved={reload}
                 />
             )}
+            {linking && (
+                <TaskLinkPickerModal
+                    title={t('tasks.linkPicker.titleFor', { name: plainTitle(linking.title) })}
+                    excludeKey={`${filePath}:${linking.lineNumber}`}
+                    existingAttachments={linking.attachments}
+                    onClose={() => setLinking(null)}
+                    onPick={(picked) => {
+                        const owner = linking;
+                        setLinking(null);
+                        void linkTaskToLine(
+                            app,
+                            useZenithStore.getState().tasks,
+                            { filePath, lineNumber: owner.lineNumber, title: owner.title },
+                            picked
+                        ).then((ok) => {
+                            if (ok) void reload();
+                        });
+                    }}
+                />
+            )}
         </ul>
     );
 };
@@ -250,6 +293,7 @@ interface SubtaskRowProps {
     onStatus: (status: TaskStatus) => void;
     onEdit: () => void;
     onAddChild: () => void;
+    onLinkTask?: () => void;
     onOpen: () => void;
     onDelete: () => void;
     /** Tells the list the pointer is over this row, or has left it. */
@@ -265,6 +309,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
     onStatus,
     onEdit,
     onAddChild,
+    onLinkTask,
     onOpen,
     onDelete,
     hover,
@@ -288,6 +333,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
             { ...sub, filePath },
             {
                 onAddSubtask: onAddChild,
+                onLinkTask,
                 timer: timerOn && !dim,
                 onEdit,
                 onOpen,

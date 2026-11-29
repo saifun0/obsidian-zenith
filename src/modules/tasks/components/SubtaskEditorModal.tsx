@@ -142,7 +142,13 @@ export const SubtaskEditorModal: FC<SubtaskEditorModalProps> = ({
                     />
                 </div>
 
-                {attachmentsOn && <AttachmentField value={attachments} onChange={setAttachments} />}
+                {attachmentsOn && (
+                    <AttachmentField
+                        value={attachments}
+                        onChange={setAttachments}
+                        excludeKey={`${filePath}:${subtask.lineNumber}`}
+                    />
+                )}
 
                 <div className="zenith-form__grid">
                     <div className="zenith-field">
