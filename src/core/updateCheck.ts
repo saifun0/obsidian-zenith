@@ -1,5 +1,6 @@
 import { apiVersion, Notice, requestUrl } from 'obsidian';
 import { translateNow } from './i18n';
+import { GITHUB_REPO } from './links';
 import { isFeatureOn } from './useFeature';
 
 /**
@@ -17,8 +18,7 @@ import { isFeatureOn } from './useFeature';
  * one small request per start, and it stops the moment you have updated.
  */
 
-const REPOSITORY = 'saifun0/obsidian-zenith';
-const MANIFEST_URL = `https://raw.githubusercontent.com/${REPOSITORY}/HEAD/manifest.json`;
+const MANIFEST_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/HEAD/manifest.json`;
 
 /** Long enough for Obsidian to open its notes before a notice arrives over them. */
 const DELAY_MS = 5000;
@@ -28,26 +28,43 @@ export interface LatestRelease {
     minAppVersion: string;
 }
 
+export type ManualUpdateStatus =
+    | { kind: 'up-to-date' }
+    | { kind: 'available'; version: string }
+    | { kind: 'needs-newer-app'; version: string; minAppVersion: string }
+    | { kind: 'unreachable' };
+
 /** Start the check once the workspace is ready. Returns what cancels it. */
 export function scheduleUpdateCheck(pluginId: string, current: string): () => void {
     const timer = window.setTimeout(() => void checkForUpdate(pluginId, current), DELAY_MS);
     return () => window.clearTimeout(timer);
 }
 
-async function checkForUpdate(pluginId: string, current: string): Promise<void> {
-    if (!isFeatureOn('core.updateCheck')) return;
-    // Offline, or GitHub not answering: there is nothing to say, and saying
-    // that the check failed would be a notice about nothing.
+/** Read the published manifest on demand — for the button on the About page. */
+export async function checkUpdateStatus(current: string): Promise<ManualUpdateStatus> {
     let latest: LatestRelease | null = null;
     try {
         const res = await requestUrl({ url: MANIFEST_URL, throw: false });
         if (res.status === 200) latest = parseLatest(res.json);
     } catch {
-        return;
+        return { kind: 'unreachable' };
     }
-    if (!latest || !isNewer(latest.version, current)) return;
-    if (isNewer(latest.minAppVersion, apiVersion)) return;
-    showNotice(pluginId, latest.version);
+    if (!latest) return { kind: 'unreachable' };
+    if (!isNewer(latest.version, current)) return { kind: 'up-to-date' };
+    if (isNewer(latest.minAppVersion, apiVersion)) {
+        return {
+            kind: 'needs-newer-app',
+            version: latest.version,
+            minAppVersion: latest.minAppVersion,
+        };
+    }
+    return { kind: 'available', version: latest.version };
+}
+
+async function checkForUpdate(pluginId: string, current: string): Promise<void> {
+    if (!isFeatureOn('core.updateCheck')) return;
+    const status = await checkUpdateStatus(current);
+    if (status.kind === 'available') showNotice(pluginId, status.version);
 }
 
 /** The two fields read from the published manifest; anything else is no answer. */

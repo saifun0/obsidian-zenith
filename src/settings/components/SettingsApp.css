@@ -945,12 +945,29 @@ button.zenith-settings__icon-btn {
 }
 
 /* ── About section ── */
+.zenith-about {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.zenith-about__hero-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--zs-radius-card);
+    background: var(--background-primary);
+}
+
 .zenith-about__hero {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 14px;
 }
+
 .zenith-about__logo {
     display: inline-flex;
     align-items: center;
@@ -958,63 +975,369 @@ button.zenith-settings__icon-btn {
     width: 56px;
     height: 56px;
     border-radius: 14px;
-    background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
-    color: var(--interactive-accent);
+    overflow: hidden;
     flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 }
+
+.zenith-about__logo svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.zenith-about__heading {
+    flex: 1;
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.zenith-about__title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .zenith-about__name {
     font-size: 1.35rem;
-    font-weight: 600;
+    font-weight: 700;
     color: var(--text-normal);
     line-height: 1.1;
+    letter-spacing: -0.01em;
 }
-.zenith-about__version {
-    font-size: 0.85rem;
+
+.zenith-about__version-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
+    color: var(--interactive-accent);
+}
+
+.zenith-about__byline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.84rem;
     color: var(--text-muted);
-    margin-top: 2px;
 }
+
+.zenith-about__dot {
+    color: var(--text-faint);
+}
+
+.zenith-about__author-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--interactive-accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.zenith-about__author-link:hover {
+    text-decoration: underline;
+}
+
+.zenith-about__hero-action {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+}
+
+.zenith-about__status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: var(--background-secondary);
+    color: var(--text-muted);
+}
+
+.zenith-about__status-pill.is-ok {
+    background: color-mix(in srgb, var(--color-green, #22c55e) 14%, transparent);
+    color: var(--color-green, #22c55e);
+}
+
+.zenith-about__spin {
+    animation: zenithAboutSpin 0.9s linear infinite;
+}
+
+@keyframes zenithAboutSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .zenith-about__desc {
-    font-size: 0.92rem;
-    line-height: 1.5;
+    font-size: 0.9rem;
+    line-height: 1.55;
     color: var(--text-normal);
-    margin: 0 0 18px;
+    margin: 0;
 }
+
+.zenith-about__trust {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--zs-radius-control);
+    background: var(--background-secondary);
+    font-size: 0.81rem;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+
+.zenith-about__trust-icon {
+    flex-shrink: 0;
+    color: var(--interactive-accent);
+}
+
+/* ── Action & link cards ── */
+.zenith-about__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+@media (max-width: 560px) {
+    .zenith-about__links {
+        grid-template-columns: 1fr;
+    }
+}
+
+.zenith-about__link-card:not(#_) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    height: auto;
+    padding: 13px 14px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--zs-radius-card);
+    background: var(--background-primary);
+    box-shadow: none;
+    text-align: left;
+    text-decoration: none;
+    color: var(--text-normal);
+    cursor: pointer;
+    transition:
+        background 0.16s ease,
+        border-color 0.16s ease,
+        transform 0.16s ease;
+}
+
+.zenith-about__link-card:hover:not(#_) {
+    background: var(--background-modifier-hover);
+    border-color: color-mix(in srgb, var(--interactive-accent) 42%, var(--background-modifier-border));
+}
+
+.zenith-about__link-card.is-accent:not(#_) {
+    border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--background-modifier-border));
+    background: color-mix(in srgb, var(--interactive-accent) 6%, var(--background-primary));
+}
+
+.zenith-about__link-card.is-accent:hover:not(#_) {
+    background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary));
+    border-color: var(--interactive-accent);
+}
+
+.zenith-about__link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+    color: var(--interactive-accent);
+}
+
+.zenith-about__link-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.zenith-about__link-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-normal);
+    line-height: 1.25;
+}
+
+.zenith-about__link-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.zenith-about__link-trail {
+    flex-shrink: 0;
+    color: var(--text-faint);
+    transition:
+        transform 0.16s ease,
+        color 0.16s ease;
+}
+
+.zenith-about__link-card:hover .zenith-about__link-trail {
+    color: var(--text-normal);
+    transform: translateX(2px);
+}
+
+/* ── Modules overview card ── */
+.zenith-about__section-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--zs-radius-card);
+    background: var(--background-primary);
+}
+
+.zenith-about__section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.zenith-about__section-title {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-normal);
+}
+
+.zenith-about__section-link:not(#_) {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.zenith-about__section-link:hover:not(#_) {
+    color: var(--interactive-accent);
+    background: transparent;
+}
+
+.zenith-about__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.zenith-about__chip:not(#_) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: auto;
+    padding: 4px 10px;
+    border: 1px solid var(--background-modifier-border);
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-faint);
+    cursor: pointer;
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.zenith-about__chip.is-active:not(#_) {
+    border-color: color-mix(in srgb, var(--interactive-accent) 32%, var(--background-modifier-border));
+    background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+    color: var(--text-normal);
+}
+
+.zenith-about__chip:hover:not(#_) {
+    background: var(--background-modifier-hover);
+    color: var(--text-normal);
+}
+
+/* ── Facts & bottom bar ── */
 .zenith-about__facts {
     display: flex;
     flex-direction: column;
     border: 1px solid var(--background-modifier-border);
-    border-radius: 10px;
+    border-radius: var(--zs-radius-card);
+    background: var(--background-primary);
     overflow: hidden;
-    margin-bottom: 16px;
 }
+
 .zenith-about__fact {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
-    padding: 11px 14px;
+    padding: 10px 14px;
     border-bottom: 1px solid color-mix(in srgb, var(--background-modifier-border) 50%, transparent);
 }
+
 .zenith-about__fact:last-child {
     border-bottom: none;
 }
+
 .zenith-about__fact-key {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--text-muted);
     flex-shrink: 0;
 }
+
 .zenith-about__fact-val {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--text-normal);
     text-align: right;
+    font-variant-numeric: tabular-nums;
 }
-.zenith-about__note {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    line-height: 1.5;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--background-secondary);
+
+.zenith-about__fact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--interactive-accent);
+    text-decoration: none;
+}
+
+.zenith-about__fact-link:hover {
+    text-decoration: underline;
+}
+
+.zenith-about__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 /* ━━━ Schema form controls ━━━

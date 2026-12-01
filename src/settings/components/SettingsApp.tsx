@@ -9,10 +9,9 @@ import {
     Pencil,
     X,
     Info,
-    Brain,
-    Bug,
     Bell,
     Layers,
+    MessageSquarePlus,
 } from 'lucide-react';
 import { useZenithStore } from '../../store';
 import { useApp } from '../../context/AppContext';
@@ -26,7 +25,9 @@ import { pickIcon } from '../../core/pickIcon';
 import { JournalSettings } from './JournalSettings';
 import { ProfilesSettings } from './ProfilesSettings';
 import { IconPacksSettings } from './IconPacksSettings';
+import { AboutPanel, ZenithMark } from './AboutPanel';
 import { DebugPanel } from './debug/DebugPanel';
+import { openFeedbackModal } from '../../core/feedback/FeedbackModal';
 import { configurableModules } from '../moduleMenu';
 import { CoreSettingsForm } from '../schema/CoreSettingsForm';
 import { appearanceSchema, generalSchema, notificationsSchema } from '../schema/coreSchemas';
@@ -138,6 +139,13 @@ export const SettingsApp: React.FC = () => {
                         menuRow(m.id, m.icon, t(m.titleKey), t(m.descKey), () =>
                             setActiveCategory(m.id)
                         )
+                    )}
+                    {menuRow(
+                        'feedback',
+                        <MessageSquarePlus size={18} />,
+                        t('settings.about.feedback'),
+                        t('settings.about.feedback.desc'),
+                        () => openFeedbackModal(plugin)
                     )}
                 </div>
 
@@ -317,60 +325,17 @@ export const SettingsApp: React.FC = () => {
 
     // ── About ───────────────────────────────────────────────────────────────
 
-    const renderAbout = () => {
-        const m = plugin.manifest;
-        const names = availableModules.map((mod) => mod.name);
-        return (
-            <div className="zenith-settings__content zenith-about">
-                <div className="zenith-about__hero">
-                    <div className="zenith-about__logo">
-                        <Brain size={30} />
-                    </div>
-                    <div className="zenith-about__heading">
-                        <div className="zenith-about__name">{m.name}</div>
-                        <div className="zenith-about__version">v{m.version}</div>
-                    </div>
-                </div>
-
-                {m.description && <p className="zenith-about__desc">{m.description}</p>}
-
-                <div className="zenith-about__facts">
-                    <div className="zenith-about__fact">
-                        <span className="zenith-about__fact-key">{t('settings.about.author')}</span>
-                        <span className="zenith-about__fact-val">{m.author || '—'}</span>
-                    </div>
-                    <div className="zenith-about__fact">
-                        <span className="zenith-about__fact-key">{t('settings.about.version')}</span>
-                        <span className="zenith-about__fact-val">{m.version}</span>
-                    </div>
-                    <div className="zenith-about__fact">
-                        <span className="zenith-about__fact-key">{t('settings.about.minApp')}</span>
-                        <span className="zenith-about__fact-val">{m.minAppVersion}</span>
-                    </div>
-                    <div className="zenith-about__fact">
-                        <span className="zenith-about__fact-key">{t('settings.about.modules')}</span>
-                        <span className="zenith-about__fact-val">
-                            {names.length ? names.join(', ') : '—'}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="zenith-about__note">{t('settings.about.note')}</div>
-
-                {/* Debug tools hang off About rather than the front door: every
-                    page behind this button answers a question you only have
-                    while something is broken. */}
-                <div className="zenith-about__debug">
-                    <button
-                        className="zenith-settings__inline-btn"
-                        onClick={() => setActiveCategory('debug')}
-                    >
-                        <Bug size={13} /> {t('settings.about.debug')}
-                    </button>
-                </div>
-            </div>
-        );
-    };
+    const renderAbout = () => (
+        <AboutPanel
+            availableModules={availableModules}
+            activeModuleIds={settings.activeModuleIds}
+            onOpenModules={() => setActiveCategory('modules')}
+            onOpenModuleSettings={(id) =>
+                hasSettings(id) ? setActiveModuleId(id) : setActiveCategory('modules')
+            }
+            onOpenDebug={() => setActiveCategory('debug')}
+        />
+    );
 
     // ── Shell ───────────────────────────────────────────────────────────────
 
@@ -415,7 +380,7 @@ export const SettingsApp: React.FC = () => {
                     </button>
                 ) : (
                     <h2 className="zenith-settings__title">
-                        <Brain size={20} className="zenith-settings__title-icon" />
+                        <ZenithMark size={20} className="zenith-settings__title-icon" />
                         {t('settings.title')}
                     </h2>
                 )}

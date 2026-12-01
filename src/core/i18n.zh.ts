@@ -1462,6 +1462,8 @@ export const ZH: Record<string, string> = {
     'feature.core.vaultScaffold.desc': '一个按钮，一次性创建 Zenith 的文件夹。',
     'feature.core.updateCheck': '检查更新',
     'feature.core.updateCheck.desc': 'Obsidian 启动时向 GitHub 查询 Zenith 的最新版本，有更新时提示。',
+    'feature.core.feedbackPrompt': '反馈邀请',
+    'feature.core.feedbackPrompt.desc': '使用几天后温和询问一次你对 Zenith 的看法。',
     'feature.notify.center': '通知中心',
     'feature.notify.center.desc': '把提醒——看过的和错过的——保留在仪表盘的铃铛后面。',
     'feature.dashboard.date': '今天的日期',

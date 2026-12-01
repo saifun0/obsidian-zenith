@@ -164,6 +164,7 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     profiles: 'no',
     profileUndo: 'no',
     profilesOnboarded: 'no',
+    feedbackPrompt: 'no',
     settingsVersion: 'no',
     searchRecents: 'no',
     editorCodeFold: 'yes',

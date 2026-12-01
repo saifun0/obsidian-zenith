@@ -84,6 +84,8 @@ and only while the feature is on:
 - **Updates** — when Obsidian starts, Zenith's `manifest.json` is read from
   `raw.githubusercontent.com` to see whether a newer version is out. Nothing is sent but the
   request itself; *Check for updates* in settings switches it off.
+- **Feedback** — only when you explicitly submit the *Share feedback* form, your message (and, if
+  left ticked, non-personal version/module info) is posted to `saifun.space/api/feedback`.
 
 More in [Privacy](docs/en/privacy.md).
 

@@ -5,6 +5,7 @@ import type { ZenithLanguage } from '../store/settingsSlice';
 import { FEATURE_STRINGS } from './featureStrings';
 import { NOTIFY_STRINGS } from './notifications/strings';
 import { PROFILE_STRINGS } from './profiles/strings';
+import { FEEDBACK_STRINGS } from './feedback/strings';
 import { PRAYER_STRINGS } from '../modules/prayer/strings';
 import { TASK_STRINGS } from '../modules/tasks/strings';
 import { JOURNAL_STRINGS } from '../modules/journal/strings';
@@ -3824,6 +3825,7 @@ export const DICTS: Record<Locale, Dict> = {
         ...FEATURE_STRINGS.en,
         ...NOTIFY_STRINGS.en,
         ...PROFILE_STRINGS.en,
+        ...FEEDBACK_STRINGS.en,
         ...PRAYER_STRINGS.en,
         ...TASK_STRINGS.en,
         ...JOURNAL_STRINGS.en,
@@ -3839,6 +3841,7 @@ export const DICTS: Record<Locale, Dict> = {
         ...FEATURE_STRINGS.ru,
         ...NOTIFY_STRINGS.ru,
         ...PROFILE_STRINGS.ru,
+        ...FEEDBACK_STRINGS.ru,
         ...PRAYER_STRINGS.ru,
         ...TASK_STRINGS.ru,
         ...JOURNAL_STRINGS.ru,
@@ -3849,7 +3852,10 @@ export const DICTS: Record<Locale, Dict> = {
         ...EDITOR_STRINGS.ru,
         ...UTILITIES_STRINGS.ru,
     },
-    zh: ZH,
+    zh: {
+        ...ZH,
+        ...FEEDBACK_STRINGS.zh,
+    },
 };
 
 // ── Contributed dictionaries ────────────────────────────────────────────────

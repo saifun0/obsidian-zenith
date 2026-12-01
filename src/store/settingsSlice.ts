@@ -48,6 +48,11 @@ import {
     normalizeStoredProfiles,
     type StoredProfile,
 } from '../core/profiles/profiles';
+import {
+    DEFAULT_FEEDBACK_PROMPT,
+    normalizeFeedbackPrompt,
+    type FeedbackPromptState,
+} from '../core/feedback/feedbackState';
 import { getTodayString } from '../core/dateUtils';
 import type { ZenithSliceCreator } from './types';
 
@@ -380,6 +385,11 @@ export interface ZenithSettings {
      * needed it. A fresh install is the only config that starts false.
      */
     profilesOnboarded: boolean;
+    /**
+     * Timing and dismissal state for the gentle five-day feedback prompt.
+     * Device-scoped so a prompt snoozed on desktop stays clean and independent.
+     */
+    feedbackPrompt: FeedbackPromptState;
     /** Custom accent color (CSS color value); empty = use Obsidian's accent */
     accentColor: string;
     /** The module to open when clicking the ribbon icon */
@@ -872,6 +882,7 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     profiles: [],
     profileUndo: null,
     profilesOnboarded: false,
+    feedbackPrompt: { ...DEFAULT_FEEDBACK_PROMPT },
     accentColor: '',
     defaultModuleId: 'dashboard',
     language: 'auto',
@@ -1001,6 +1012,7 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
     merged.dashboardPresets = normalizePresets(saved.dashboardPresets);
     merged.activeTimer = normalizeSession(saved.activeTimer);
     merged.profiles = normalizeStoredProfiles(saved.profiles);
+    merged.feedbackPrompt = normalizeFeedbackPrompt(saved.feedbackPrompt);
     merged.navigatorPanelButtons = normalizePanelButtons(saved.navigatorPanelButtons);
     merged.navigatorOrder = Array.isArray(saved.navigatorOrder)
         ? saved.navigatorOrder.filter((id): id is string => typeof id === 'string')

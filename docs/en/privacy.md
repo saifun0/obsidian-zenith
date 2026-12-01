@@ -24,3 +24,10 @@ existing vault sync (or Zenith's file sync) carries them.
 When Obsidian starts, Zenith reads its own `manifest.json` from `raw.githubusercontent.com`,
 the file Obsidian's plugin directory reads, to see whether a newer version is out. The request
 carries nothing about you or your vault. *Check for updates* switches it off.
+
+If you open **Share feedback** and press **Send feedback**, Zenith sends what you wrote to
+`saifun.space/api/feedback`. Nothing is ever sent in the background. When *Include version &
+active modules* is left ticked, only Zenith's version, Obsidian's version, platform
+(`desktop` / `mobile`), interface language and active module IDs are attached — never vault
+names, folder paths or note contents. The one-time five-day invitation makes no network
+requests and can be switched off under *Settings → Vault → Feedback invitation*.

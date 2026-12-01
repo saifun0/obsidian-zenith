@@ -12,6 +12,7 @@ import { preferredPlace } from '../../../services/geocode';
 import { IconPicker } from '../../../components/shared/IconPicker';
 import { PromptModal } from '../../../core/PromptModal';
 import { VaultScaffoldModal } from '../../../core/VaultScaffoldModal';
+import { FeedbackModal } from '../../../core/feedback/FeedbackModal';
 import { ImagePickerModal } from '../../../components/shared/ImagePickerModal';
 import { VaultFilePickerModal } from '../../../components/shared/VaultFilePickerModal';
 import { QuickAddTaskModal } from '../../../modules/tasks/QuickAddTaskModal';
@@ -516,5 +517,12 @@ export const MODAL_CATALOG: readonly ModalEntry[] = [
         kind: 'react',
         sample: () => cachedWeather() === null,
         render: (_ctx, onClose) => <WeatherSpecimen onClose={onClose} />,
+    },
+    {
+        id: 'feedback',
+        name: 'FeedbackModal',
+        owner: 'core',
+        kind: 'react',
+        render: (_ctx, onClose) => <FeedbackModal onClose={onClose} />,
     },
 ];

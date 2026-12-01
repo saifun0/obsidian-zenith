@@ -20,6 +20,9 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.core.updateCheck': 'Check for updates',
         'feature.core.updateCheck.desc':
             'When Obsidian starts, ask GitHub for Zenith’s latest version, and offer it when it is newer.',
+        'feature.core.feedbackPrompt': 'Feedback invitation',
+        'feature.core.feedbackPrompt.desc':
+            'Ask once, after a few days of use, what you think of Zenith.',
 
         'feature.notify.center': 'Notification center',
         'feature.notify.center.desc':
@@ -137,6 +140,9 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.core.updateCheck': 'Проверять обновления',
         'feature.core.updateCheck.desc':
             'При запуске Obsidian узнавать на GitHub последнюю версию Zenith и предлагать её, если она новее.',
+        'feature.core.feedbackPrompt': 'Приглашение оставить отзыв',
+        'feature.core.feedbackPrompt.desc':
+            'Один раз спустя несколько дней использования спросить ваше мнение о Zenith.',
 
         'feature.notify.center': 'Центр уведомлений',
         'feature.notify.center.desc':

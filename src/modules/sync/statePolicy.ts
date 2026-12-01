@@ -204,6 +204,7 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     profiles: { scope: 'shared', merge: 'byId' },
     profileUndo: { scope: 'device' },
     profilesOnboarded: { scope: 'device' },
+    feedbackPrompt: { scope: 'device' },
 
     // ── Identity and chrome that is not layout ──
     // The accent is a personal choice, not a per-screen accommodation, so

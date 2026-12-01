@@ -31,6 +31,8 @@ import { PendingAuthStore } from './modules/sync/services/remotes/oauthPending';
 import { ZenithSettingTab } from './settings/ZenithSettingTab';
 import { registerUriCapture } from './core/uri/uriCapture';
 import { scheduleUpdateCheck } from './core/updateCheck';
+import { scheduleFeedbackPrompt } from './core/feedback/feedbackPrompt';
+import { openFeedbackModal } from './core/feedback/FeedbackModal';
 import { closeOpenDialogs } from './core/openDialog';
 import { ZENITH_ICON, registerZenithIcon } from './core/brandIcon';
 import { registerQuickAddTaskCommand } from './modules/tasks/commands';
@@ -243,6 +245,8 @@ export default class ZenithPlugin extends Plugin {
             }
             // A newer Zenith, when there is one — see `core/updateCheck.ts`.
             this.disposers.push(scheduleUpdateCheck(this.manifest.id, this.manifest.version));
+            // Five days in, ask once how Zenith is working out — see `core/feedback`.
+            this.disposers.push(scheduleFeedbackPrompt(this));
         });
 
         // ── Settings Tab ─────────────────────────────
@@ -257,6 +261,11 @@ export default class ZenithPlugin extends Plugin {
             id: 'open-notifications',
             name: translateNow('command.open-notifications'),
             callback: () => new NotificationCenterModal(this).open(),
+        });
+        this.addCommand({
+            id: 'send-feedback',
+            name: translateNow('command.send-feedback'),
+            callback: () => openFeedbackModal(this),
         });
 
         // ── Reactive vault ↔ store sync ──────────────

@@ -444,3 +444,198 @@
     opacity: 0.5;
     cursor: default;
 }
+
+/* ── Feedback dialog ────────────────────────────── */
+.zenith-dialog .zenith-feedback__lead {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--zenith-text-muted);
+}
+
+.zenith-dialog .zenith-feedback__stars {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.zenith-dialog button.zenith-feedback__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--zenith-radius-sm);
+    background: transparent;
+    box-shadow: none;
+    color: var(--zenith-text-faint);
+    cursor: pointer;
+    transition: transform var(--zenith-transition-fast), color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast);
+}
+
+.zenith-dialog button.zenith-feedback__star:hover {
+    transform: scale(1.1);
+    background: var(--zenith-bg-hover);
+}
+
+.zenith-dialog button.zenith-feedback__star.is-filled {
+    color: #f59e0b;
+}
+
+.zenith-dialog button.zenith-feedback__star.is-filled svg {
+    fill: #f59e0b;
+}
+
+.zenith-dialog .zenith-feedback__rating-caption {
+    margin-left: 8px;
+    font-size: 0.82rem;
+    color: var(--zenith-text-muted);
+}
+
+.zenith-dialog .zenith-feedback__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.zenith-dialog button.zenith-feedback__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--zenith-border);
+    border-radius: 999px;
+    background: var(--zenith-bg-secondary);
+    box-shadow: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--zenith-text-muted);
+    cursor: pointer;
+    transition: background var(--zenith-transition-fast), border-color var(--zenith-transition-fast),
+        color var(--zenith-transition-fast);
+}
+
+.zenith-dialog button.zenith-feedback__cat:hover {
+    background: var(--zenith-bg-hover);
+    color: var(--zenith-text-normal);
+}
+
+.zenith-dialog button.zenith-feedback__cat.is-active {
+    border-color: var(--zenith-accent);
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+    color: var(--zenith-text-normal);
+}
+
+.zenith-dialog .zenith-feedback__textarea {
+    min-height: 104px;
+}
+
+.zenith-dialog .zenith-feedback__diag {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--zenith-border);
+    border-radius: var(--zenith-radius-sm);
+    background: var(--zenith-bg-secondary);
+    cursor: pointer;
+}
+
+.zenith-dialog .zenith-feedback__diag input[type='checkbox'] {
+    margin: 2px 0 0;
+    flex-shrink: 0;
+}
+
+.zenith-dialog .zenith-feedback__diag-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.zenith-dialog .zenith-feedback__diag-title {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--zenith-text-normal);
+}
+
+.zenith-dialog .zenith-feedback__diag-code {
+    font-size: 0.74rem;
+    color: var(--zenith-text-faint);
+    word-break: break-word;
+}
+
+.zenith-dialog .zenith-feedback__fallback {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--zenith-warning, #f59e0b) 45%, var(--zenith-border));
+    border-radius: var(--zenith-radius-sm);
+    background: color-mix(in srgb, var(--zenith-warning, #f59e0b) 10%, transparent);
+}
+
+.zenith-dialog .zenith-feedback__fallback-text {
+    font-size: 0.83rem;
+    line-height: 1.45;
+    color: var(--zenith-text-normal);
+}
+
+.zenith-dialog .zenith-feedback__fallback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.zenith-dialog .zenith-feedback__github-hint {
+    font-size: 0.78rem;
+    color: var(--zenith-text-faint);
+}
+
+.zenith-dialog .zenith-feedback__github-link {
+    color: var(--zenith-accent);
+    text-decoration: none;
+}
+
+.zenith-dialog .zenith-feedback__github-link:hover {
+    text-decoration: underline;
+}
+
+.zenith-dialog .zenith-feedback__thanks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 12px 6px;
+}
+
+.zenith-dialog .zenith-feedback__thanks-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+    color: var(--zenith-accent);
+    margin-bottom: 4px;
+}
+
+.zenith-dialog .zenith-feedback__thanks-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--zenith-text-normal);
+}
+
+.zenith-dialog .zenith-feedback__thanks-body {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--zenith-text-muted);
+}
