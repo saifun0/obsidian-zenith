@@ -20,32 +20,73 @@ import {
 
 const PROMPT_DELAY_MS = 8500;
 
-export function scheduleFeedbackPrompt(plugin: ZenithPlugin): () => void {
-    const timer = window.setTimeout(() => runFeedbackPromptCheck(plugin), PROMPT_DELAY_MS);
-    return () => window.clearTimeout(timer);
+export function scheduleFeedbackPrompt(
+    plugin: ZenithPlugin,
+    delayMs = PROMPT_DELAY_MS
+): () => void {
+    let disposed = false;
+    let activeNotice: Notice | null = null;
+    let unsubscribeOnboarding: (() => void) | null = null;
+
+    const runCheck = () => {
+        if (disposed || activeNotice) return;
+        const { settings, updateSettings } = useZenithStore.getState();
+        const now = Date.now();
+        const featureOn = featureEnabled(settings, 'core.feedbackPrompt');
+        const decision = evaluateFeedbackPrompt(
+            settings.feedbackPrompt,
+            now,
+            featureOn,
+            settings.profilesOnboarded
+        );
+
+        if (decision.kind === 'seed') {
+            updateSettings({ feedbackPrompt: decision.next });
+            return;
+        }
+        if (decision.kind === 'ask') {
+            activeNotice = showFeedbackNotice(
+                plugin,
+                () => disposed,
+                () => {
+                    activeNotice = null;
+                }
+            );
+        }
+    };
+
+    const timer = window.setTimeout(() => {
+        runCheck();
+        // If first-run onboarding was still open at startup, seed `firstSeenAt`
+        // as soon as it finishes instead of waiting until the next launch.
+        if (!disposed && !useZenithStore.getState().settings.profilesOnboarded) {
+            unsubscribeOnboarding = useZenithStore.subscribe(
+                (state) => state.settings.profilesOnboarded,
+                (onboarded) => {
+                    if (!onboarded || disposed) return;
+                    unsubscribeOnboarding?.();
+                    unsubscribeOnboarding = null;
+                    runCheck();
+                }
+            );
+        }
+    }, delayMs);
+
+    return () => {
+        disposed = true;
+        window.clearTimeout(timer);
+        unsubscribeOnboarding?.();
+        unsubscribeOnboarding = null;
+        activeNotice?.hide();
+        activeNotice = null;
+    };
 }
 
-function runFeedbackPromptCheck(plugin: ZenithPlugin): void {
-    const { settings, updateSettings } = useZenithStore.getState();
-    const now = Date.now();
-    const featureOn = featureEnabled(settings, 'core.feedbackPrompt');
-    const decision = evaluateFeedbackPrompt(
-        settings.feedbackPrompt,
-        now,
-        featureOn,
-        settings.profilesOnboarded
-    );
-
-    if (decision.kind === 'seed') {
-        updateSettings({ feedbackPrompt: decision.next });
-        return;
-    }
-    if (decision.kind === 'ask') {
-        showFeedbackNotice(plugin);
-    }
-}
-
-function showFeedbackNotice(plugin: ZenithPlugin): void {
+function showFeedbackNotice(
+    plugin: ZenithPlugin,
+    isDisposed: () => boolean,
+    onClosed: () => void
+): Notice {
     const fragment = createFragment();
     const root = fragment.createDiv({ cls: 'zenith-feedback-notice' });
     root.createDiv({
@@ -77,33 +118,43 @@ function showFeedbackNotice(plugin: ZenithPlugin): void {
     const notice = new Notice(fragment, 0);
     notice.containerEl.addClass('zenith-notice');
 
+    const closeNotice = () => {
+        onClosed();
+        notice.hide();
+    };
+
     openBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (isDisposed()) return;
         const current = useZenithStore.getState().settings.feedbackPrompt;
         // Snooze immediately so closing the dialog without sending does not
         // bring the notice straight back on the next start; sending marks done.
         useZenithStore.getState().updateSettings({
             feedbackPrompt: snoozeFeedbackPrompt(current, Date.now()),
         });
-        notice.hide();
+        closeNotice();
         openFeedbackModal(plugin);
     });
 
     laterBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (isDisposed()) return;
         const current = useZenithStore.getState().settings.feedbackPrompt;
         useZenithStore.getState().updateSettings({
             feedbackPrompt: snoozeFeedbackPrompt(current, Date.now()),
         });
-        notice.hide();
+        closeNotice();
     });
 
     dismissBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (isDisposed()) return;
         const current = useZenithStore.getState().settings.feedbackPrompt;
         useZenithStore.getState().updateSettings({
             feedbackPrompt: completeFeedbackPrompt(current),
         });
-        notice.hide();
+        closeNotice();
     });
+
+    return notice;
 }

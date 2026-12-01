@@ -66,7 +66,11 @@ export const FEEDBACK_STRINGS: {
         'feedback.diagnostics.label': 'Include version & active modules (no vault data)',
         'feedback.fallback.body':
             'Couldn’t reach saifun.space right now. Your text is safe — you can send it via GitHub Issues or copy it below.',
+        'feedback.fallback.rateLimited':
+            'Too many submissions in a row. Please wait a minute, or send via GitHub Issues / copy below.',
         'feedback.fallback.github': 'Open pre-filled GitHub Issue',
+        'feedback.fallback.githubCopied':
+            'Message was too long for a link — full text copied to clipboard so you can paste it into the issue.',
         'feedback.fallback.copy': 'Copy text',
         'feedback.fallback.copied': 'Feedback copied to clipboard',
         'feedback.fallback.copyFailed': 'Could not copy to clipboard',
@@ -143,7 +147,11 @@ export const FEEDBACK_STRINGS: {
         'feedback.diagnostics.label': 'Приложить версию и список активных модулей (без личных данных)',
         'feedback.fallback.body':
             'Сейчас не удалось достучаться до saifun.space. Ваш текст сохранён — можно отправить его через GitHub Issues или скопировать.',
+        'feedback.fallback.rateLimited':
+            'Слишком много отправок подряд. Подождите минуту или отправьте через GitHub Issues / копирование ниже.',
         'feedback.fallback.github': 'Открыть готовый GitHub Issue',
+        'feedback.fallback.githubCopied':
+            'Сообщение слишком длинное для ссылки — полный текст скопирован в буфер, можно сразу вставить в Issue.',
         'feedback.fallback.copy': 'Скопировать текст',
         'feedback.fallback.copied': 'Текст отзыва скопирован',
         'feedback.fallback.copyFailed': 'Не удалось скопировать в буфер обмена',
@@ -215,7 +223,11 @@ export const FEEDBACK_STRINGS: {
         'feedback.diagnostics.label': '附带版本号与已启用模块列表（不含任何仓库数据）',
         'feedback.fallback.body':
             '暂时无法连接 saifun.space。你填写的内容已保留——可以通过 GitHub Issues 提交或复制文本。',
+        'feedback.fallback.rateLimited':
+            '当前提交过于频繁，请稍后再试，或通过下方 GitHub Issues / 复制文本发送。',
         'feedback.fallback.github': '打开预填的 GitHub Issue',
+        'feedback.fallback.githubCopied':
+            '内容过长无法全部放入链接——完整文本已复制到剪贴板，可直接粘贴到 Issue 中。',
         'feedback.fallback.copy': '复制文本',
         'feedback.fallback.copied': '反馈内容已复制到剪贴板',
         'feedback.fallback.copyFailed': '无法复制到剪贴板',
