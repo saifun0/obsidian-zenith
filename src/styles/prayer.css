@@ -609,11 +609,13 @@
     margin-left: 0;
 }
 
+/* Under the line, not at the foot of the card: pushed down, the five rows of a
+   tall card on a phone sat a hand's width under the line that names them. */
 .zenith-prayer__rows {
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-2);
-    margin-top: auto;
+    margin-top: var(--zenith-space-8);
 }
 
 /* ── Week strip (lg) ─────────────────────────────── */

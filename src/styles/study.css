@@ -625,7 +625,7 @@
 .zenith-study-view {
     container: zenith-study / inline-size;
     gap: var(--zenith-space-16);
-    max-width: 1200px;
+    max-width: var(--zenith-page-width);
     margin: 0 auto;
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
         calc(var(--zenith-space-24) + var(--zenith-inset-bottom, 0px));

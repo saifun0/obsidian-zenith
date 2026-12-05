@@ -14,8 +14,8 @@
     /* Whitespace keeps the page's parts apart; nothing on it is in a box. */
     gap: var(--zenith-space-32);
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
-        calc(var(--zenith-space-32) + var(--zenith-inset-bottom, 0px));
-    max-width: 1100px;
+        calc(var(--zenith-space-24) + var(--zenith-inset-bottom, 0px));
+    max-width: var(--zenith-page-width);
     margin: 0 auto;
 }
 

@@ -31,7 +31,6 @@
 
     position: relative;
     padding: var(--zenith-dash-pad-top) var(--zenith-dash-gutter) var(--zenith-dash-pad-bottom);
-    animation: zenith-fade-in var(--zenith-transition-slow);
 }
 
 /* ── Bleed ─────────────────────────────────────────

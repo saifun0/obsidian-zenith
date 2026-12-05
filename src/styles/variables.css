@@ -405,6 +405,15 @@ body {
     --zenith-disabled: 0.5;
 }
 
+/* ── Page ───────────────────────────────────────
+   How wide a page's text may run before the margins take the rest. The
+   library and the timetable were 1200, projects 1280, the journal 1100: the
+   same title stood in a different place on each. The task list keeps its own
+   narrower column, the page of a diary, and says so in tasks.css. */
+body {
+    --zenith-page-width: 1200px;
+}
+
 /* ── Lines ──────────────────────────────────────
    Two, and each says what it is doing. There were the theme's border at full
    strength, at 70%, 55%, 50%, 40% and 28%, chosen rule by rule — so a list in

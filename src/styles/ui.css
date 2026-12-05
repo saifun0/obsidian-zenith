@@ -791,6 +791,19 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     white-space: nowrap;
 }
 
+/* A page arrives one way, whichever it is: it fades in. Four of the seven
+   did, the journal, the study timetable and the task calendar appeared at
+   once — so the same tab press felt different by where it led. */
+.zenith-dashboard,
+.zenith-tasks,
+.zenith-tcal,
+.zenith-journal,
+.zenith-content,
+.zenith-projects,
+.zenith-study-view {
+    animation: zenith-fade-in var(--zenith-transition-slow);
+}
+
 /* A page with nothing on it says so the way the Tasks page does: one line in
    the planner's hand, and under it what to do about it. Not a pictogram in
    the middle of the pane. */

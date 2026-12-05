@@ -46,7 +46,6 @@
        in a narrow sidebar on a desktop as on a phone. */
     container-type: inline-size;
     container-name: zenith-tasks;
-    animation: zenith-fade-in var(--zenith-transition-slow);
 }
 
 /* On a phone the margin column is the left edge's whitespace already. */

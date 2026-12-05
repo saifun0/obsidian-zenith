@@ -7,9 +7,8 @@
 .zenith-content {
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
         calc(var(--zenith-space-24) + var(--zenith-inset-bottom, 0px));
-    max-width: 1200px;
+    max-width: var(--zenith-page-width);
     margin: 0 auto;
-    animation: zenith-fade-in var(--zenith-transition-slow);
 }
 
 /* The head is `.zenith-phead` in ui.css, shared with every other view. What is
