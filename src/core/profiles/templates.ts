@@ -128,7 +128,6 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
             ...BASICS,
             'dashboard.openOnStartup',
             'dashboard.date',
-            'dashboard.presets',
             'dashboard.periodProgress',
             'dashboard.countdowns',
             'tasks.captureDaily',

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Menu } from 'obsidian';
-import { LayoutGrid, Check, LayoutTemplate, Bell, Plus } from 'lucide-react';
+import { LayoutGrid, Check, Bell, Plus } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
@@ -8,22 +7,11 @@ import { useFeature } from '../../../core/useFeature';
 import { NotificationCenterModal } from '../../../core/notifications/NotificationCenterModal';
 import { unreadCount } from '../../../core/notifications/notificationState';
 import { normalizeGridConfig } from '../grid/gridTypes';
-import { PromptModal } from '../../../core/PromptModal';
-import {
-    MAX_PRESETS,
-    MAX_PRESET_NAME,
-    addPreset,
-    applyPreset,
-    matchesLayout,
-    updatePreset,
-    type LayoutSnapshot,
-} from '../dashboardPresets';
 import { DashboardGrid } from './DashboardGrid';
 import type { ArrangeTab } from './ArrangePanel';
 import { panelFitsBeside } from '../grid/panelRoom';
 import { backgroundClasses, backgroundStyle } from '../dashboardBackground';
 import { pixelGradientImage, type PixelTheme } from '../pixelGradient';
-import { showMenuAt } from '../../../core/menuAt';
 
 import { ICON } from '../../../components/shared/iconSize';
 // ── Helpers ──────────────────────────────────────────
@@ -78,19 +66,10 @@ export const DashboardApp: React.FC = () => {
     const heading = useZenithStore((s) => s.settings.dashboardHeading);
     const headingText = useZenithStore((s) => s.settings.dashboardHeadingText);
     const showDate = useFeature('dashboard.date');
-    const presetsOn = useFeature('dashboard.presets');
     const centerOn = useFeature('notify.center');
     const notifications = useZenithStore((s) => s.notifications);
     const bell = centerOn && notifications.records.length > 0;
     const unread = unreadCount(notifications, Date.now());
-
-    const presets = useZenithStore((s) => s.settings.dashboardPresets);
-    const activePresetId = useZenithStore((s) => s.settings.dashboardPresetId);
-    const updateSettings = useZenithStore((s) => s.updateSettings);
-    const dashboardLayout = useZenithStore((s) => s.settings.dashboardLayout);
-    const dashboardBundles = useZenithStore((s) => s.settings.dashboardBundles);
-    const dashboardStackOrder = useZenithStore((s) => s.settings.dashboardStackOrder);
-    const hiddenWidgetIds = useZenithStore((s) => s.settings.hiddenWidgetIds);
 
     const t = useTranslation();
     const { weekday, dayMonth } = useMemo(
@@ -150,99 +129,6 @@ export const DashboardApp: React.FC = () => {
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [editing, setEditing]);
-
-    /**
-     * The saved-desks menu.
-     *
-     * Switching arrangements is an everyday action, so it doesn't ask you to
-     * enter edit mode first — the menu applies one in a click. Creating and
-     * deleting them stays in edit mode, where the rest of the arranging lives.
-     */
-    const openPresets = useCallback(
-        (e: React.MouseEvent) => {
-            const current: LayoutSnapshot = {
-                dashboardLayout,
-                dashboardBundles,
-                dashboardStackOrder,
-                hiddenWidgetIds,
-                dashboardGrid: savedGrid,
-            };
-            const active = presets.find((p) => p.id === activePresetId);
-            const menu = new Menu();
-
-            for (const preset of presets) {
-                menu.addItem((item) =>
-                    item
-                        .setTitle(preset.name)
-                        .setChecked(preset.id === activePresetId)
-                        .onClick(() =>
-                            updateSettings({ ...applyPreset(preset), dashboardPresetId: preset.id })
-                        )
-                );
-            }
-            if (presets.length > 0) menu.addSeparator();
-
-            if (active && !matchesLayout(active, current)) {
-                menu.addItem((item) =>
-                    item
-                        .setTitle(t('dashboard.presets.updateNamed', { name: active.name }))
-                        .setIcon('save')
-                        .onClick(() =>
-                            updateSettings({
-                                dashboardPresets: updatePreset(
-                                    presets,
-                                    active.id,
-                                    current,
-                                    new Date().toISOString()
-                                ),
-                            })
-                        )
-                );
-            }
-
-            menu.addItem((item) =>
-                item
-                    .setTitle(t('dashboard.presets.saveAs'))
-                    .setIcon('plus')
-                    .setDisabled(presets.length >= MAX_PRESETS)
-                    .onClick(() => {
-                        void new PromptModal(app, {
-                            title: t('dashboard.presets.saveAs'),
-                            initial: t('dashboard.presets.defaultName'),
-                            placeholder: t('dashboard.presets.namePlaceholder'),
-                            confirmText: t('common.save'),
-                            cancelText: t('common.cancel'),
-                            maxLength: MAX_PRESET_NAME,
-                        })
-                            .ask()
-                            .then((name) => {
-                                if (name === null) return;
-                                const { presets: next, id } = addPreset(
-                                    presets,
-                                    name,
-                                    current,
-                                    new Date().toISOString()
-                                );
-                                updateSettings({ dashboardPresets: next, dashboardPresetId: id });
-                            });
-                    })
-            );
-
-            showMenuAt(menu, e);
-        },
-        [
-            app,
-            presets,
-            activePresetId,
-            updateSettings,
-            dashboardLayout,
-            dashboardBundles,
-            dashboardStackOrder,
-            hiddenWidgetIds,
-            savedGrid,
-            t,
-        ]
-    );
 
     /**
      * The wallpaper.
@@ -362,16 +248,6 @@ export const DashboardApp: React.FC = () => {
                         itself current, so it is a command now (`refresh-data`)
                         rather than a quarter of the rail. */}
                         <div className="zenith-dashboard__group">
-                            {presetsOn && (
-                                <button
-                                    className="zenith-dashboard__action"
-                                    onClick={openPresets}
-                                    aria-label={t('dashboard.presets')}
-                                    title={t('dashboard.presets')}
-                                >
-                                    <LayoutTemplate size={ICON.md} />
-                                </button>
-                            )}
                             <button
                                 className={`zenith-dashboard__action ${editing ? 'is-active' : ''}`}
                                 onClick={() => setEditing((v) => !v)}

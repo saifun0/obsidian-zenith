@@ -788,109 +788,6 @@
     width: 100%;
 }
 
-/* ── Saved layouts (.zenith-presets) ─────────────────
-   Sits under the grid controls while arranging, in the same quiet card so the
-   two read as one row of tools rather than two competing panels. */
-.zenith-presets {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-8) var(--zenith-space-16);
-    /* One gap between the panels; the grid bar above carries the larger break
-       from the dashboard itself, so the three read as one block. */
-    margin-top: var(--zenith-space-8);
-    padding: var(--zenith-space-8) var(--zenith-space-16);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-lg);
-    background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
-    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
-}
-
-.zenith-presets__title {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-wide);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-presets__list {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-8);
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.zenith-presets__hint {
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-faint);
-}
-
-/* One chip is a group of controls, not a button: applying, renaming and
-   deleting are three different intentions and each gets its own hit area. */
-.zenith-presets__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-2);
-    padding: var(--zenith-space-2) var(--zenith-space-4) var(--zenith-space-2) var(--zenith-space-2);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-bg-primary);
-    transition: border-color var(--zenith-transition-fast);
-}
-@media (hover: hover) {
-    .zenith-presets__chip:hover {
-        border-color: var(--zenith-accent);
-    }
-}
-.zenith-presets__chip.is-active {
-    border-color: var(--zenith-accent);
-    background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
-}
-
-.zenith-root button.zenith-presets__apply {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    max-width: 220px;
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    border: none;
-    border-radius: var(--zenith-radius-pill);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
-}
-.zenith-presets__name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* The arrangement on screen has drifted from what was saved under this name. */
-.zenith-presets__dot {
-    width: 6px;
-    height: 6px;
-    flex: 0 0 auto;
-    border-radius: 50%;
-    background: var(--zenith-warning);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-presets__save:hover:not(:disabled) {
-        color: var(--zenith-accent);
-        border-color: var(--zenith-accent);
-    }
-}
-.zenith-root button.zenith-presets__save:disabled {
-    opacity: var(--zenith-disabled);
-}
-
 /* ── The arranging panel (.zenith-arrange) ───────────
    The gallery, the grid's geometry and the saved arrangements, in one panel
    beside the board. They were three bars under it, which is the one place a
@@ -1045,8 +942,7 @@
 /* The three sections were cards of their own, each with a frame and a title.
    Inside the panel the panel is the frame and the tab is the title. */
 .zenith-arrange .zenith-add-sheet,
-.zenith-arrange .zenith-gridbar,
-.zenith-arrange .zenith-presets {
+.zenith-arrange .zenith-gridbar {
     margin: 0;
     padding: 0;
     border: none;
@@ -1055,8 +951,7 @@
     animation: none;
 }
 
-.zenith-arrange .zenith-gridbar__title,
-.zenith-arrange .zenith-presets__title {
+.zenith-arrange .zenith-gridbar__title {
     display: none;
 }
 
@@ -1096,32 +991,6 @@
     justify-content: space-between;
 }
 .zenith-arrange .zenith-gridbar button.zenith-gridbar__reset {
-    align-self: flex-start;
-}
-
-/* The arrangements: a row each. */
-.zenith-arrange .zenith-presets {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--zenith-space-8);
-}
-.zenith-arrange .zenith-presets__list {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--zenith-space-4);
-}
-.zenith-arrange .zenith-presets__chip {
-    border-radius: var(--zenith-radius-md);
-}
-.zenith-arrange .zenith-root button.zenith-presets__apply,
-.zenith-arrange button.zenith-presets__apply {
-    flex: 1;
-    justify-content: flex-start;
-    max-width: none;
-    min-width: 0;
-}
-.zenith-arrange button.zenith-presets__save {
     align-self: flex-start;
 }
 

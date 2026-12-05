@@ -17,7 +17,6 @@ import {
     LEGACY_CANVAS_WIDTH,
 } from '../modules/dashboard/grid/gridTypes';
 import type { WidgetBundle } from '../modules/dashboard/grid/bundleTypes';
-import { normalizePresets, type DashboardPreset } from '../modules/dashboard/dashboardPresets';
 import { normalizeSession, type TimerSession } from '../modules/tasks/services/taskTimer';
 import { DEFAULT_CONTENT_TYPES, type ContentTypeConfig } from '../core/contentTypes';
 import type { WeatherPlace } from '../modules/weather/weatherTypes';
@@ -493,18 +492,18 @@ export interface ZenithSettings {
      */
     dashboardStackOrder: string[];
     /**
-     * Saved arrangements of the whole dashboard — placement, bundles, stack
-     * order, hidden widgets and grid geometry together. Managed from the
-     * dashboard itself, so it has no field in the settings schema.
+     * Saved arrangements of the whole dashboard, from before stage 11 took
+     * them out. Not read: kept as the file had it, so going back to 0.7.0
+     * finds them where they were. See also `dashboardPresetId`.
      */
-    dashboardPresets: DashboardPreset[];
+    dashboardPresets: unknown[];
     /**
      * The task timer currently running, if any — one at a time, by design.
      * Persisted so it survives closing the tab or restarting Obsidian, which is
      * the whole point of a timer you start and walk away from.
      */
     activeTimer: TimerSession | null;
-    /** The saved arrangement currently on screen, if any. */
+    /** The saved arrangement that was on screen. Not read; see `dashboardPresets`. */
     dashboardPresetId: string;
     /** Custom icons for file-explorer paths: vault path → Obsidian/lucide icon id. */
     folderIcons: Record<string, string>;
@@ -1005,10 +1004,9 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
     // partial object, leaving that field undefined. Driven by a list so
     // a future object-valued setting is covered by construction.
     merged.dashboardGrid = normalizeGridConfig(saved.dashboardGrid);
-    // Saved arrangements come back from a file the user can edit, so
-    // they are re-checked rather than trusted; a preset the check
-    // discards also loses its claim to being the active one.
-    merged.dashboardPresets = normalizePresets(saved.dashboardPresets);
+    // Saved arrangements are no longer read, only kept for a downgrade:
+    // whatever the file had goes back into it as it was.
+    merged.dashboardPresets = Array.isArray(saved.dashboardPresets) ? saved.dashboardPresets : [];
     merged.activeTimer = normalizeSession(saved.activeTimer);
     merged.profiles = normalizeStoredProfiles(saved.profiles);
     merged.feedbackPrompt = normalizeFeedbackPrompt(saved.feedbackPrompt);
@@ -1016,9 +1014,6 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
     merged.navigatorOrder = Array.isArray(saved.navigatorOrder)
         ? saved.navigatorOrder.filter((id): id is string => typeof id === 'string')
         : [];
-    if (!merged.dashboardPresets.some((p) => p.id === merged.dashboardPresetId)) {
-        merged.dashboardPresetId = '';
-    }
     for (const key of NESTED_KEYS) {
         Object.assign(merged, {
             [key]: { ...DEFAULT_SETTINGS[key], ...(saved[key] ?? {}) },
@@ -1179,17 +1174,11 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
     // The board got wider by default: 920px left half of a desktop pane
     // empty either side of it. A board still on the old default is
     // widened with it — nobody chose that number, it was only what a
-    // board started at — and so is every saved arrangement, or going
-    // back to one would narrow the board again. A width that was picked
-    // stays as picked.
+    // board started at. A width that was picked stays as picked.
     if (from < 16 && Object.keys(saved).length > 0) {
         const widen = <T extends { maxWidth: number }>(grid: T): T =>
             grid.maxWidth === LEGACY_CANVAS_WIDTH ? { ...grid, maxWidth: CANVAS_WIDTH } : grid;
         merged.dashboardGrid = widen(merged.dashboardGrid);
-        merged.dashboardPresets = merged.dashboardPresets.map((preset) => ({
-            ...preset,
-            dashboardGrid: widen(preset.dashboardGrid),
-        }));
     }
     return merged;
 }

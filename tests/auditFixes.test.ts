@@ -40,19 +40,7 @@ describe('icon SVG sanitizer (CRIT-1, CORE-1)', () => {
     });
 });
 
-import { uniquePresetName } from '../src/modules/dashboard/dashboardPresets';
 import { formatHours, quotaInputText, readQuotaInput } from '../src/modules/tasks/services/taskHours';
-
-describe('dashboard presets (CRIT-3)', () => {
-    it('finds a free name for a duplicate at the length limit', () => {
-        const name = 'A'.repeat(60);
-        const preset = { id: '1', name } as never;
-        const next = uniquePresetName(name, [preset]);
-        expect(next).not.toBe(name);
-        expect(next.length).toBeLessThanOrEqual(60);
-        expect(next.endsWith(' 2')).toBe(true);
-    });
-});
 
 describe('hours targets (CRIT-4)', () => {
     const roundTrip = (minutes: number, locale: string) =>

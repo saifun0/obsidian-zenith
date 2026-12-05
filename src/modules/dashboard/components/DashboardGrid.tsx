@@ -72,9 +72,7 @@ import { isCopyId, newCopyId, widgetIdOf } from '../grid/widgetInstances';
 import { cardNameOf, withoutWidgetConfig } from '../widgetConfig';
 import { MemberSettings } from './MemberSettings';
 import { GridSettingsBar } from './GridSettingsBar';
-import { LayoutPresetsBar } from './LayoutPresetsBar';
 import { featureEnabled } from '../../../core/features';
-import { useFeature } from '../../../core/useFeature';
 
 import { ICON } from '../../../components/shared/iconSize';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
@@ -200,7 +198,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         const off = new Set(switchedOff.split('\n'));
         return allRegistered.filter((def) => !off.has(def.id));
     }, [allRegistered, switchedOff]);
-    const presetsOn = useFeature('dashboard.presets');
     const savedLayout = useZenithStore((s) => s.settings.dashboardLayout);
     const savedBundles = useZenithStore((s) => s.settings.dashboardBundles);
     const savedStackOrder = useZenithStore((s) => s.settings.dashboardStackOrder);
@@ -1075,9 +1072,9 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                     })}
             </div>
 
-            {/* The gallery, the grid and the saved arrangements, in the panel
-                beside the board. They were three bars under it — the one place
-                a board being arranged cannot be seen from. */}
+            {/* The gallery and the grid, in the panel beside the board. They
+                were bars under it — the one place a board being arranged cannot
+                be seen from. */}
             {editing &&
                 panel &&
                 createPortal(
@@ -1112,7 +1109,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                 }
                             />
                         }
-                        presets={presetsOn ? <LayoutPresetsBar /> : undefined}
                     />,
                     panel.host
                 )}

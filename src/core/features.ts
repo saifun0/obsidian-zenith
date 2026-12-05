@@ -115,7 +115,6 @@ export const FEATURES = [
     // ── Dashboard ──
     feature('dashboard.date', 'dashboard', { settingKey: 'dashboardShowDate', default: false }),
     feature('dashboard.background', 'dashboard'),
-    feature('dashboard.presets', 'dashboard'),
     feature('dashboard.openOnStartup', 'dashboard'),
     feature('dashboard.periodProgress', 'dashboard'),
     feature('dashboard.countdowns', 'dashboard'),

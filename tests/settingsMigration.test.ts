@@ -228,40 +228,19 @@ describe('loadSettings — retired keys', () => {
     });
 });
 
-describe('loadSettings — saved dashboard layouts', () => {
-    const preset = (id: string) => ({
-        id,
-        name: id,
-        dashboardLayout: [{ id: 'clock', x: 0, y: 0, size: 'sm' }],
-    });
-
-    it('reads saved layouts back, and defaults to none', () => {
+describe('loadSettings — saved dashboard layouts (no longer read)', () => {
+    it('keeps them as the file had them, so going back to 0.7.0 finds them', () => {
         expect(load({}).dashboardPresets).toEqual([]);
         expect(load({}).dashboardPresetId).toBe('');
 
-        const s = load({ dashboardPresets: [preset('layout-1')] } as never);
-        expect(s.dashboardPresets).toHaveLength(1);
-        expect(s.dashboardPresets[0].dashboardGrid.columns).toBeGreaterThan(0);
-    });
-
-    it('throws out a layout that data.json cannot back up', () => {
-        // Hand-edited or half-written: an entry with no arrangement is not one.
-        const s = load({ dashboardPresets: [{ id: 'a' }, 'nonsense', preset('layout-2')] } as never);
-        expect(s.dashboardPresets.map((p) => p.id)).toEqual(['layout-2']);
-    });
-
-    it('forgets an active layout that did not survive the read', () => {
-        const s = load({ dashboardPresets: [{ id: 'gone' }], dashboardPresetId: 'gone' } as never);
-        expect(s.dashboardPresets).toEqual([]);
-        expect(s.dashboardPresetId).toBe('');
-    });
-
-    it('keeps the active id when its layout is still there', () => {
-        const s = load({
-            dashboardPresets: [preset('layout-1')],
-            dashboardPresetId: 'layout-1',
-        } as never);
+        const desk = { id: 'layout-1', name: 'Work', dashboardLayout: [], odd: true };
+        const s = load({ dashboardPresets: [desk], dashboardPresetId: 'layout-1' } as never);
+        expect(s.dashboardPresets).toEqual([desk]);
         expect(s.dashboardPresetId).toBe('layout-1');
+    });
+
+    it('treats anything but a list as none', () => {
+        expect(load({ dashboardPresets: 'nonsense' } as never).dashboardPresets).toEqual([]);
     });
 });
 
@@ -360,17 +339,6 @@ describe('loadSettings — v11 → v12: the prayer method is asked, not assumed'
 
 describe('loadSettings — v15 → v16: the board is wider by default', () => {
     const grid = (maxWidth: number) => ({ columns: 4, rowHeight: 120, gap: 16, maxWidth });
-    const desk = (maxWidth: number) =>
-        ({
-            id: 'p1',
-            name: 'Work',
-            savedAt: '2026-10-01T00:00:00.000Z',
-            dashboardLayout: [],
-            dashboardBundles: [],
-            dashboardStackOrder: [],
-            hiddenWidgetIds: [],
-            dashboardGrid: grid(maxWidth),
-        }) as never;
 
     it('widens a board still on the old default', () => {
         // Nobody chose 920: it was only where a board started.
@@ -384,15 +352,6 @@ describe('loadSettings — v15 → v16: the board is wider by default', () => {
         );
         resetZenithStore();
         expect(load({ settingsVersion: 15, dashboardGrid: grid(0) }).dashboardGrid.maxWidth).toBe(0);
-    });
-
-    it('widens the saved arrangements with it, so going back to one does not narrow the board', () => {
-        const s = load({
-            settingsVersion: 15,
-            dashboardGrid: grid(920),
-            dashboardPresets: [desk(920)],
-        });
-        expect(s.dashboardPresets[0].dashboardGrid.maxWidth).toBe(1200);
     });
 
     it('does not widen a board narrowed after the change', () => {

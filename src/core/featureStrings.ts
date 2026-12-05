@@ -31,8 +31,6 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.dashboard.date': 'Today’s date',
         'feature.dashboard.background': 'Wallpaper',
         'feature.dashboard.background.desc': 'A picture behind the cards, with dimming and blur.',
-        'feature.dashboard.presets': 'Saved layouts',
-        'feature.dashboard.presets.desc': 'Keep several arrangements of the board and switch between them.',
 
         'feature.tasks.captureDaily': 'Capture into the daily note',
         'feature.tasks.captureDaily.desc':
@@ -151,8 +149,6 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.dashboard.date': 'Сегодняшняя дата',
         'feature.dashboard.background': 'Фон',
         'feature.dashboard.background.desc': 'Картинка под карточками, с затемнением и размытием.',
-        'feature.dashboard.presets': 'Сохранённые раскладки',
-        'feature.dashboard.presets.desc': 'Несколько расстановок доски и переключение между ними.',
 
         'feature.tasks.captureDaily': 'Писать в ежедневную заметку',
         'feature.tasks.captureDaily.desc':

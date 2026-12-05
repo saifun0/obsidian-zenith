@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from '../../../core/i18n';
 
 import { ICON } from '../../../components/shared/iconSize';
-export type ArrangeTab = 'widgets' | 'grid' | 'presets';
+export type ArrangeTab = 'widgets' | 'grid';
 
 interface ArrangePanelProps {
     tab: ArrangeTab;
@@ -13,8 +13,6 @@ interface ArrangePanelProps {
     widgets: React.ReactNode;
     /** The grid's own geometry. */
     grid: React.ReactNode;
-    /** Saved arrangements; absent while that feature is off. */
-    presets?: React.ReactNode;
 }
 
 /**
@@ -30,21 +28,11 @@ interface ArrangePanelProps {
  * three errands is ever under way, and a board with three panels open has no
  * room left to be a board.
  */
-export const ArrangePanel: FC<ArrangePanelProps> = ({
-    tab,
-    onTab,
-    onClose,
-    widgets,
-    grid,
-    presets,
-}) => {
+export const ArrangePanel: FC<ArrangePanelProps> = ({ tab, onTab, onClose, widgets, grid }) => {
     const t = useTranslation();
     const tabs: Array<{ id: ArrangeTab; label: string; body: React.ReactNode }> = [
         { id: 'widgets', label: t('dashboard.widgets'), body: widgets },
         { id: 'grid', label: t('dashboard.grid'), body: grid },
-        ...(presets
-            ? [{ id: 'presets' as const, label: t('dashboard.presets'), body: presets }]
-            : []),
     ];
     // A section that has gone — the feature switched off mid-session — falls
     // back to the first rather than to an empty panel.
