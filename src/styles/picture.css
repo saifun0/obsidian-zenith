@@ -34,7 +34,7 @@
     opacity: 0;
     transform: scale(1.015);
     transition:
-        opacity 420ms cubic-bezier(0.2, 0, 0, 1),
+        opacity var(--zenith-dur-draw) var(--zenith-ease-standard),
         transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .zenith-picture__img.is-loaded {

@@ -44,7 +44,7 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -58,7 +58,7 @@
     flex: 0 0 auto;
     padding: 1px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     color: var(--zenith-accent);
     background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
@@ -80,7 +80,7 @@
     background: var(--zenith-warning-bg);
     box-shadow: none;
     color: var(--zenith-warning);
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -214,7 +214,7 @@
 }
 
 .zenith-study-now__sub {
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -223,7 +223,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 10px;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -237,13 +237,13 @@
 }
 
 .zenith-study-now__left b {
-    font-size: 14px;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
 }
 
 .zenith-study-now__left span,
 .zenith-study-now__countdown span {
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -264,7 +264,7 @@
     gap: 6px;
     min-width: 0;
     margin-top: 2px;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -289,7 +289,7 @@
     min-width: 0;
     max-width: 14ch;
     overflow: hidden;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     color: var(--zenith-text-normal);
     white-space: nowrap;
@@ -317,7 +317,7 @@
 .zenith-study-room.is-strong {
     padding: 2px 9px 2px 7px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     background: color-mix(in srgb, var(--study-kind) 16%, transparent);
 }
 
@@ -434,7 +434,7 @@
 .zenith-study-band__ends {
     display: flex;
     justify-content: space-between;
-    font-size: 10.5px;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-faint);
 }
@@ -467,8 +467,10 @@
     cursor: pointer;
 }
 
-.zenith-study button.zenith-study-row:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-study button.zenith-study-row:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-study .zenith-study-row.is-now {
@@ -487,12 +489,12 @@
 }
 
 .zenith-study-row__time b {
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
 }
 
 .zenith-study-row__time span {
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
 }
 
@@ -520,12 +522,12 @@
 }
 
 .zenith-study-row__subject {
-    font-size: 13.5px;
+    font-size: var(--zenith-fs-lg);
     font-weight: 500;
 }
 
 .zenith-study-row__meta {
-    font-size: 11.5px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -552,7 +554,7 @@
 }
 
 .zenith-study-week__name {
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-muted);
 }
 
@@ -576,7 +578,7 @@
 }
 
 .zenith-study-week__count {
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -603,12 +605,12 @@
 }
 
 .zenith-study-setup b {
-    font-size: 15px;
+    font-size: var(--zenith-fs-xl);
 }
 
 .zenith-study-setup p {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -695,7 +697,7 @@
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-faint);
     cursor: pointer;
     /* The underline is there, a pixel thick, and unseen until this is the week
@@ -706,9 +708,11 @@
     transition: color var(--zenith-transition-fast);
 }
 
-.zenith-study .zenith-study-view__week:hover {
-    color: var(--zenith-text-muted);
-    background: none;
+@media (hover: hover) {
+    .zenith-study .zenith-study-view__week:hover {
+        color: var(--zenith-text-muted);
+        background: none;
+    }
 }
 
 .zenith-study .zenith-study-view__week.is-on {
@@ -728,7 +732,7 @@
     border: none;
     background: none;
     box-shadow: none;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
     --zenith-underline: underline dotted;
     text-decoration: var(--zenith-underline);
@@ -746,7 +750,7 @@
     flex-direction: column;
     align-items: center;
     padding-bottom: 4px;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -764,14 +768,14 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     line-height: 1.3;
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
 
 .zenith-study-grid__slot b {
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
 }
 
@@ -832,8 +836,10 @@
     box-shadow: none;
 }
 
-.zenith-study .zenith-study-cell:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-study .zenith-study-cell:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 /* The one that is on: a wash of the accent behind it, not a frame around it. */
@@ -854,7 +860,7 @@
     -webkit-line-clamp: 2;
     max-width: 100%;
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     line-height: 1.25;
     overflow-wrap: break-word;
@@ -864,7 +870,7 @@
 .zenith-study-cell__meta {
     max-width: 100%;
     overflow: hidden;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -900,14 +906,14 @@
 
 .zenith-study-view__day h3 span {
     font-style: italic;
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-faint);
     font-variant-numeric: oldstyle-nums;
 }
 
 .zenith-study-view__day h3 em {
     font-family: var(--font-interface, inherit);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-style: normal;
     letter-spacing: 0;
     color: var(--zenith-accent);
@@ -929,7 +935,7 @@
 .zenith-study-view__none {
     margin: 0;
     padding-left: 8px;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 
@@ -947,7 +953,7 @@
     grid-template-rows: repeat(var(--zenith-bells-rows, 1), auto);
     gap: 0 24px;
     list-style: none;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -983,7 +989,7 @@
     border-radius: 0;
     background: none;
     box-shadow: none;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
     cursor: pointer;
 }
@@ -1039,7 +1045,7 @@
 /* ── Paste box ───────────────────────────────────── */
 .zenith-study-import__help {
     margin: 0 0 12px;
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -1071,7 +1077,7 @@
     min-height: 140px;
     resize: vertical;
     font-family: var(--zenith-font-mono);
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     line-height: 1.5;
 }
 
@@ -1080,7 +1086,7 @@
     flex-direction: column;
     gap: 6px;
     margin-top: 10px;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-study-import__summary {
@@ -1128,7 +1134,7 @@
 }
 
 .zenith-study-editor__weeks-label span {
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -1138,7 +1144,7 @@
     align-items: center;
     gap: 8px;
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-study-editor__lessons,
@@ -1167,13 +1173,13 @@
     border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     cursor: pointer;
 }
 
 .zenith-study-editor__days button b {
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
 }
 
@@ -1189,7 +1195,7 @@
 
 .zenith-study-editor__empty {
     margin: 4px 0;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 
@@ -1224,7 +1230,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-muted);
 }
@@ -1235,7 +1241,7 @@
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-normal);
     background: var(--zenith-bg-secondary);
 }
@@ -1254,19 +1260,19 @@
 }
 
 .zenith-study-editor__subject {
-    font-size: 13.5px;
+    font-size: var(--zenith-fs-lg);
     font-weight: 500;
 }
 
 .zenith-study-editor__meta {
-    font-size: 11.5px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
 .zenith-study-editor__week {
     padding: 1px 7px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-accent);
     background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
     white-space: nowrap;
@@ -1321,7 +1327,7 @@
     flex-wrap: wrap;
     gap: 4px 12px;
     margin-right: auto;
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-warning);
 }
 
@@ -1346,7 +1352,7 @@
 }
 
 .zenith-study-form__field > span {
-    font-size: 11.5px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -1367,7 +1373,7 @@
 }
 
 .zenith-study-bells__n {
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -1400,7 +1406,7 @@
     align-items: center;
     gap: 6px;
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
 }
 
@@ -1408,7 +1414,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 11.5px;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -1436,7 +1442,7 @@
     align-self: flex-start;
     padding: 1px 9px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     color: var(--study-kind);
     background: color-mix(in srgb, var(--study-kind) 15%, transparent);
@@ -1447,7 +1453,7 @@
     align-items: center;
     gap: 10px;
     padding: 6px 0;
-    font-size: 13.5px;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-study-lesson__row svg {
@@ -1465,7 +1471,7 @@
 
 .zenith-study-lesson__next {
     margin: 10px 0 0;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 

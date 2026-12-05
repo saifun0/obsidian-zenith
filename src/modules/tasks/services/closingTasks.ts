@@ -33,8 +33,8 @@ export interface Closing {
 
 /** How long a closed task waits where it was, in ms. */
 export const HOLD_MS = 2200;
-/** How long it takes to fold away. Matches tasks.css. */
-export const LEAVE_MS = 260;
+/** How long it takes to fold away: `--zenith-dur-slow`, which `zenith-row-leave` runs for in tasks.css. */
+export const LEAVE_MS = 280;
 
 interface ClosingState {
     items: Record<string, Closing>;

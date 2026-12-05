@@ -124,15 +124,17 @@ body.is-phone .zenith-journal {
     justify-content: center;
 }
 .zenith-root button.zenith-jcal__month {
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
     font-weight: 600;
     color: var(--zenith-text-normal);
 }
-.zenith-root button.zenith-jcal__nav:hover,
-.zenith-root button.zenith-jcal__month:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-accent);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-jcal__nav:hover,
+    .zenith-root button.zenith-jcal__month:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-accent);
+        box-shadow: none;
+    }
 }
 
 .zenith-jcal__weekdays,
@@ -143,7 +145,7 @@ body.is-phone .zenith-journal {
 }
 .zenith-jcal__weekday {
     text-align: center;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--zenith-text-faint);
@@ -176,12 +178,14 @@ body.is-phone .zenith-journal {
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
-.zenith-root button.zenith-jcal__day:hover {
-    background: transparent;
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-jcal__day:hover {
+        background: transparent;
+        box-shadow: none;
+    }
 }
 
 /* Hover and selection mark the day, not the column: a highlight the width of
@@ -200,8 +204,10 @@ body.is-phone .zenith-journal {
         box-shadow var(--zenith-transition-fast);
     pointer-events: none;
 }
-.zenith-jcal__day:hover::before {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-jcal__day:hover::before {
+        background: var(--zenith-bg-hover);
+    }
 }
 .zenith-jcal__day.is-selected::before {
     background: color-mix(in srgb, var(--zenith-accent) 15%, transparent);
@@ -217,7 +223,7 @@ body.is-phone .zenith-journal {
     color: var(--zenith-text-faint);
 }
 .zenith-jcal__day.is-today .zenith-jcal__num {
-    font-weight: 800;
+    font-weight: 700;
     color: var(--zenith-accent);
 }
 
@@ -286,7 +292,7 @@ body.is-phone .zenith-journal {
     padding-top: 10px;
     border-top: 1px solid var(--zenith-border);
     color: var(--zenith-text-faint);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
 }
 
 .zenith-jcal__legend {
@@ -341,7 +347,7 @@ body.is-phone .zenith-journal {
     align-items: center;
     gap: 8px;
     padding-left: 28px;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 /* "Today" as a word in the accent, not a pill around one. */
@@ -367,10 +373,12 @@ body.is-phone .zenith-journal {
     cursor: pointer;
     flex-shrink: 0;
 }
-.zenith-root button.zenith-jday__open:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-jday__open:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 .zenith-jday__title-row {
@@ -393,10 +401,12 @@ body.is-phone .zenith-journal {
     cursor: pointer;
     flex-shrink: 0;
 }
-.zenith-root button.zenith-jday__step:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-accent);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-jday__step:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-accent);
+        box-shadow: none;
+    }
 }
 
 .zenith-jday__section {
@@ -416,7 +426,7 @@ body.is-phone .zenith-journal {
 }
 .zenith-jday__count {
     font-style: italic;
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     font-variant-numeric: oldstyle-nums;
     color: var(--zenith-text-faint);
 }
@@ -424,7 +434,7 @@ body.is-phone .zenith-journal {
     margin: 0;
     font-family: var(--zenith-font-ink);
     font-style: italic;
-    font-size: 0.96rem;
+    font-size: var(--zenith-fs-xl);
     color: var(--zenith-text-faint);
 }
 
@@ -443,7 +453,7 @@ body.is-phone .zenith-journal {
     min-width: 0;
 }
 .zenith-jday__task-title {
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-normal);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -463,7 +473,7 @@ body.is-phone .zenith-journal {
     align-items: center;
     gap: 10px;
     color: var(--zenith-text-muted);
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
 }
 .zenith-jday__strip-figure {
     flex: none;
@@ -514,15 +524,17 @@ body.is-phone .zenith-journal {
     border-radius: var(--zenith-radius-sm);
     transition: background var(--zenith-transition-fast);
 }
-.zenith-jday__tracker:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-jday__tracker:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 .zenith-jday__tracker-name {
     display: flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
 }
 .zenith-jday__tracker-name svg {
     flex: none;
@@ -547,7 +559,7 @@ body.is-phone .zenith-journal {
     box-shadow: none;
     color: var(--zenith-text-muted);
     font-family: var(--zenith-font-ink);
-    font-size: 0.98rem;
+    font-size: var(--zenith-fs-2xl);
     line-height: 1.5;
     text-align: left;
     cursor: pointer;
@@ -557,8 +569,10 @@ body.is-phone .zenith-journal {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-.zenith-jday__note:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-jday__note:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 /* Nothing written yet: the invitation, said the way an empty page says it on
@@ -575,10 +589,12 @@ body.is-phone .zenith-journal {
     font-style: italic;
     color: var(--zenith-text-faint);
 }
-.zenith-root button.zenith-jday__note--empty:hover {
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
+@media (hover: hover) {
+    .zenith-root button.zenith-jday__note--empty:hover {
+        background: none;
+        box-shadow: none;
+        color: var(--zenith-text-muted);
+    }
 }
 
 /* ── Tracker rail ──────────────────────────────────────
@@ -613,7 +629,7 @@ body.is-phone .zenith-journal {
 }
 .zenith-trail__empty {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 
@@ -637,7 +653,7 @@ body.is-phone .zenith-journal {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 .zenith-tracker__label {
@@ -655,15 +671,17 @@ body.is-phone .zenith-journal {
     background: var(--zenith-bg-primary);
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
     transition:
         border-color var(--zenith-transition-fast),
         color var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-tracker__chip:hover {
-    border-color: var(--zenith-accent);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-tracker__chip:hover {
+        border-color: var(--zenith-accent);
+        box-shadow: none;
+    }
 }
 .zenith-tracker__chip.is-compact {
     padding: 5px 8px;
@@ -690,10 +708,12 @@ body.is-phone .zenith-journal {
         background var(--zenith-transition-fast),
         border-color var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-tracker__step:hover {
-    border-color: var(--zenith-accent);
-    box-shadow: none;
-    transform: scale(1.18);
+@media (hover: hover) {
+    .zenith-root button.zenith-tracker__step:hover {
+        border-color: var(--zenith-accent);
+        box-shadow: none;
+        transform: scale(1.18);
+    }
 }
 /* A filled step is the tracker's colour through and through, not a tinted box:
    `is-active` carries the scale colour inline, so the border has to follow it
@@ -741,10 +761,12 @@ body.is-phone .zenith-journal {
     color: var(--zenith-text-muted);
     cursor: pointer;
 }
-.zenith-root button.zenith-tracker__step-btn:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-accent);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-tracker__step-btn:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-accent);
+        box-shadow: none;
+    }
 }
 .zenith-tracker__amount {
     display: inline-flex;
@@ -752,7 +774,7 @@ body.is-phone .zenith-journal {
     justify-content: center;
     min-width: 34px;
     padding: 0 4px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-normal);
 }
@@ -782,9 +804,11 @@ body.is-phone .zenith-journal {
     cursor: text;
     transition: box-shadow var(--zenith-transition-fast);
 }
-.zenith-tracker__stepper input.zenith-tracker__amount-input:hover,
-.zenith-hpick__stepper input.zenith-hpick__amount-input:hover {
-    box-shadow: inset 0 -1px 0 var(--zenith-text-faint);
+@media (hover: hover) {
+    .zenith-tracker__stepper input.zenith-tracker__amount-input:hover,
+    .zenith-hpick__stepper input.zenith-hpick__amount-input:hover {
+        box-shadow: inset 0 -1px 0 var(--zenith-text-faint);
+    }
 }
 .zenith-tracker__stepper input.zenith-tracker__amount-input:focus,
 .zenith-hpick__stepper input.zenith-hpick__amount-input:focus {
@@ -799,7 +823,7 @@ body.is-phone .zenith-journal {
 }
 .zenith-tracker__unit {
     margin-left: 3px;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -857,7 +881,7 @@ body.is-phone .zenith-journal {
     min-width: 0;
 }
 .zenith-dblock__date {
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     color: var(--zenith-text-normal);
     text-transform: capitalize;
@@ -869,7 +893,7 @@ body.is-phone .zenith-journal {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 .zenith-dblock__badge {
@@ -903,10 +927,12 @@ body.is-phone .zenith-journal {
     color: var(--zenith-text-muted);
     cursor: pointer;
 }
-.zenith-root button.zenith-dblock__nav:hover:not(:disabled) {
-    border-color: var(--zenith-accent);
-    color: var(--zenith-accent);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-dblock__nav:hover:not(:disabled) {
+        border-color: var(--zenith-accent);
+        color: var(--zenith-accent);
+        box-shadow: none;
+    }
 }
 .zenith-root button.zenith-dblock__nav:disabled {
     opacity: 0.4;
@@ -933,7 +959,7 @@ body.is-phone .zenith-journal {
 
 .zenith-jstats__note {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -1012,14 +1038,14 @@ body.is-phone .zenith-journal {
     gap: 1px;
     padding-bottom: 7px;
     color: var(--zenith-text-faint);
-    font-size: 0.58rem;
+    font-size: var(--zenith-fs-2xs);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }
 
 .zenith-hmon__daynum {
     color: var(--zenith-text-muted);
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
 }
 .zenith-hmon__day.is-weekend .zenith-hmon__daynum {
@@ -1061,7 +1087,7 @@ body.is-phone .zenith-journal {
     min-width: 0;
     height: 26px;
     padding-right: 10px;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-hmon__label-icon {
@@ -1081,7 +1107,7 @@ body.is-phone .zenith-journal {
     flex: none;
     margin-left: auto;
     color: var(--zenith-text-faint);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1220,7 +1246,7 @@ body.is-phone .zenith-journal {
 .zenith-hmon__total {
     padding-top: 6px;
     color: var(--zenith-text-faint);
-    font-size: 0.6rem;
+    font-size: var(--zenith-fs-2xs);
     text-align: center;
     font-variant-numeric: tabular-nums;
 }
@@ -1266,7 +1292,7 @@ body.is-phone .zenith-journal {
 
 .zenith-hpick__label {
     color: var(--hmon-color);
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -1274,7 +1300,7 @@ body.is-phone .zenith-journal {
 .zenith-hpick__date {
     margin-left: auto;
     color: var(--zenith-text-faint);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1292,7 +1318,7 @@ body.is-phone .zenith-journal {
     background: var(--zenith-bg-secondary);
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:
@@ -1300,9 +1326,11 @@ body.is-phone .zenith-journal {
         background var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-hpick__step:hover {
-    box-shadow: none;
-    transform: translateY(-1px);
+@media (hover: hover) {
+    .zenith-root button.zenith-hpick__step:hover {
+        box-shadow: none;
+        transform: translateY(-1px);
+    }
 }
 
 /* The step where the day starts counting is marked, so "good enough" is
@@ -1338,10 +1366,12 @@ body.is-phone .zenith-journal {
     cursor: pointer;
 }
 
-.zenith-root button.zenith-hpick__round:hover {
-    border-color: var(--hmon-color);
-    color: var(--hmon-color);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-hpick__round:hover {
+        border-color: var(--hmon-color);
+        color: var(--hmon-color);
+        box-shadow: none;
+    }
 }
 
 .zenith-hpick__amount {
@@ -1351,14 +1381,14 @@ body.is-phone .zenith-journal {
     min-width: 3.6em;
     justify-content: center;
     color: var(--hmon-color);
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .zenith-hpick__unit {
     color: var(--zenith-text-faint);
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 400;
 }
 
@@ -1377,15 +1407,17 @@ body.is-phone .zenith-journal {
     background: var(--zenith-bg-secondary);
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     white-space: nowrap;
     cursor: pointer;
 }
 
-.zenith-root button.zenith-hpick__action:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-hpick__action:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 .zenith-root button.zenith-hpick__action:disabled {
@@ -1424,7 +1456,7 @@ body.is-phone .zenith-journal {
 
 .zenith-hcard__label {
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-hcard__figure {
@@ -1451,7 +1483,7 @@ body.is-phone .zenith-journal {
     gap: 5px;
     min-width: 0;
     color: var(--zenith-text-normal);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-hcard__who svg {
@@ -1468,7 +1500,7 @@ body.is-phone .zenith-journal {
 
 .zenith-hcard__foot {
     color: var(--zenith-text-faint);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
 }
 
 /* ── Entrance ───────────────────────────────────────
@@ -1507,7 +1539,7 @@ body:not(.zenith-no-motion) .zenith-hmon__cell.is-pulsing::after {
     inset: 0;
     border-radius: 50%;
     background: var(--hmon-color);
-    animation: zenith-hmon-ripple 520ms ease-out forwards;
+    animation: zenith-hmon-ripple var(--zenith-dur-draw) var(--zenith-ease-standard) forwards;
     pointer-events: none;
 }
 
@@ -1536,11 +1568,11 @@ body:not(.zenith-no-motion) .zenith-hmon__cell.is-pulsing::after {
 }
 
 body:not(.zenith-no-motion) .zenith-hpick {
-    animation: zenith-hpick-in 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    animation: zenith-hpick-in var(--zenith-dur-base) var(--zenith-ease-spring);
 }
 
 body:not(.zenith-no-motion) .zenith-hpick.is-below {
-    animation: zenith-hpick-in-below 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+    animation: zenith-hpick-in-below var(--zenith-dur-base) var(--zenith-ease-spring);
 }
 
 /* No `prefers-reduced-motion` block for the habit grid, deliberately: every
@@ -1673,7 +1705,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     gap: 2px 12px;
     flex: none;
     min-width: 0;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     line-height: 1.3;
     color: var(--zenith-text-faint);
 }
@@ -1715,10 +1747,12 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
         background var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-jw__open:hover {
-    color: var(--zenith-accent);
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-jw__open:hover {
+        color: var(--zenith-accent);
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 /* Three figures that earn their place on a tall card: how long the run is,
@@ -1745,7 +1779,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     font-variant-numeric: tabular-nums;
 }
 .zenith-jw__metric-label {
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     line-height: 1.3;
     color: var(--zenith-text-muted);
     overflow-wrap: break-word;
@@ -1801,9 +1835,9 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     margin: 0;
     padding: 0 6px;
     border-radius: var(--zenith-radius-sm);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.2;
-    animation: zenith-jhab-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: zenith-jhab-in var(--zenith-dur-slow) var(--zenith-ease-settle) backwards;
     animation-delay: calc(var(--jhab-at, 0) * 35ms);
     transition: background var(--zenith-transition-fast);
 }
@@ -1817,8 +1851,10 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 
 /* Not a control — the row does nothing when clicked. The tint is a reading
    aid: on a wide card the name and its figure are a long way apart. */
-.zenith-jhab__row:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-jhab__row:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-jhab__icon {
@@ -1889,7 +1925,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-weight: 650;
+    font-weight: 600;
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
@@ -1987,7 +2023,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 
 .zenith-jyear__month {
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     text-transform: uppercase;
 }
@@ -2047,7 +2083,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 
 .zenith-jyear__hint {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -2059,7 +2095,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     padding-top: var(--zenith-space-sm);
     border-top: 1px solid var(--zenith-border);
     color: var(--zenith-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     font-style: italic;
 }
 
@@ -2079,7 +2115,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 .zenith-ritual-modal .modal-title {
     padding-right: 28px;
-    font-family: "Zenith Spectral", "Georgia", "Times New Roman", serif;
+    font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: 1.5rem;
     font-weight: 400;
     line-height: 1.25;
@@ -2095,7 +2131,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-ritual__heading {
     margin: 0 0 4px;
     font-family: var(--zenith-font-ink);
-    font-size: 1.02rem;
+    font-size: var(--zenith-fs-2xl);
     font-weight: 400;
     color: var(--zenith-text-muted);
 }
@@ -2114,7 +2150,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     gap: 8px;
     min-height: 38px;
     border-bottom: 1px solid color-mix(in srgb, var(--zenith-border) 70%, transparent);
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 .zenith-ritual__task:last-child {
     border-bottom: none;
@@ -2141,7 +2177,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 /* The day's main task, said by its star and in the planner's hand. */
 .zenith-ritual__task.is-focus .zenith-ritual__title {
     font-family: var(--zenith-font-ink);
-    font-size: 1.02rem;
+    font-size: var(--zenith-fs-2xl);
     font-style: italic;
 }
 
@@ -2165,15 +2201,19 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     box-shadow: none;
     color: var(--zenith-text-faint);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
     transition: color var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-ritual__action:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-ritual__action:hover {
+        color: var(--zenith-text-normal);
+    }
 }
-.zenith-root button.zenith-ritual__action.is-cancel:hover {
-    color: var(--zenith-danger);
+@media (hover: hover) {
+    .zenith-root button.zenith-ritual__action.is-cancel:hover {
+        color: var(--zenith-danger);
+    }
 }
 /* A finger needs more than the word: the same words, with room around them. */
 @media (pointer: coarse) {
@@ -2199,8 +2239,10 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     cursor: pointer;
     transition: color var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-ritual__focus:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-ritual__focus:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 .zenith-root button.zenith-ritual__focus.is-on {
     color: var(--zenith-warning);
@@ -2211,7 +2253,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     font-family: var(--zenith-font-ink);
     font-style: italic;
     color: var(--zenith-text-faint);
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 /* A line for tomorrow, written on as the Tasks page's line is. */
@@ -2231,7 +2273,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 .zenith-root input.zenith-ritual__line:focus {
     border-bottom-color: var(--zenith-text-muted);
@@ -2253,7 +2295,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     box-shadow: none;
     color: var(--zenith-accent);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     cursor: pointer;
 }
 
@@ -2356,15 +2398,21 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     border: 1px solid color-mix(in srgb, var(--zenith-text-faint) 40%, transparent);
     background: transparent;
     /* Not ticked yet: its own colour, quietened, as the scales' and numbers' icons are. */
-    color: color-mix(in srgb, var(--zenith-tracker-color, var(--zenith-text-muted)) 70%, var(--zenith-text-muted));
+    color: color-mix(
+        in srgb,
+        var(--zenith-tracker-color, var(--zenith-text-muted)) 70%,
+        var(--zenith-text-muted)
+    );
 }
 .zenith-root .zenith-today button.zenith-tracker__chip.is-compact {
     justify-content: center;
     width: 30px;
     padding: 0;
 }
-.zenith-root .zenith-today button.zenith-tracker__chip:hover {
-    border-color: var(--zenith-text-muted);
+@media (hover: hover) {
+    .zenith-root .zenith-today button.zenith-tracker__chip:hover {
+        border-color: var(--zenith-text-muted);
+    }
 }
 .zenith-root .zenith-today button.zenith-tracker__step {
     width: 12px;
@@ -2454,8 +2502,10 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     text-decoration: var(--zenith-underline);
     text-underline-offset: 4px;
 }
-.zenith-root button.zenith-today__kind:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-today__kind:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 .zenith-root button.zenith-today__kind.is-on {
     color: var(--zenith-text-normal);
@@ -2481,7 +2531,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-normal);
 }
 
@@ -2497,7 +2547,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     height: auto;
     min-height: 0;
     padding: 2px 0;
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-faint);
     background: none;
@@ -2506,8 +2556,10 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     cursor: pointer;
 }
 
-.zenith-jcal .zenith-jcal__week:hover {
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-jcal .zenith-jcal__week:hover {
+        color: var(--zenith-accent);
+    }
 }
 
 /* ── zenith-summary: a period's numbers inside a note ── */
@@ -2539,7 +2591,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     gap: 4px;
     height: auto;
     padding: 3px 8px;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     background: none;
     box-shadow: none;
@@ -2561,7 +2613,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-summary__section p,
 .zenith-summary__empty {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-summary__empty,
@@ -2571,7 +2623,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 
 .zenith-summary__label,
 .zenith-yreview__label {
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--zenith-text-faint);
@@ -2582,7 +2634,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     grid-template-columns: minmax(6rem, 10rem) 1fr auto;
     align-items: center;
     gap: 8px;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-summary__habit-name {
@@ -2626,7 +2678,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 
 .zenith-yreview__year {
     font-size: 1.6rem;
-    font-weight: 800;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
 
@@ -2656,7 +2708,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-yreview__line,
 .zenith-yreview__empty {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-muted);
 }
 
@@ -2672,7 +2724,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     place-items: center;
     aspect-ratio: 1;
     border-radius: var(--zenith-radius-sm);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-muted);
     background: var(--zenith-bg-secondary);
 }
@@ -2695,7 +2747,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-yreview__picture > button {
@@ -2720,13 +2772,13 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 
 .zenith-review-settings__period {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-review-settings__path {
     grid-column: 2 / -1;
     font-family: var(--zenith-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 

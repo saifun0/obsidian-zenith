@@ -95,7 +95,7 @@
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    animation: zenith-fade-in var(--zenith-transition-slow) ease both;
+    animation: zenith-fade-in var(--zenith-dur-slow) var(--zenith-ease-settle) both;
 }
 
 .zenith-dashboard__bg::before,
@@ -404,7 +404,7 @@ body.is-phone .zenith-dashboard__bg::before {
     gap: 9px;
     min-width: 0;
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     transition: font-size var(--zenith-transition-fast);
     white-space: nowrap;
     overflow: hidden;
@@ -413,7 +413,7 @@ body.is-phone .zenith-dashboard__bg::before {
 
 /* Under a heading it is a caption, not the header's own line. */
 .zenith-dashboard__header.has-title .zenith-dashboard__date {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-dashboard__weekday {
@@ -496,7 +496,7 @@ body.is-phone .zenith-dashboard__bg::before {
     border-radius: 8px;
     background: var(--zenith-accent);
     color: var(--text-on-accent);
-    font-size: 10px;
+    font-size: var(--zenith-fs-2xs);
     font-weight: 600;
     line-height: 16px;
     text-align: center;
@@ -546,10 +546,12 @@ body.is-phone .zenith-dashboard__bg::before {
     }
 }
 
-.zenith-dashboard button.zenith-dashboard__action:hover:not(:disabled) {
-    color: var(--zenith-text-normal);
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-dashboard button.zenith-dashboard__action:hover:not(:disabled) {
+        color: var(--zenith-text-normal);
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-dashboard button.zenith-dashboard__action:disabled {
@@ -575,7 +577,7 @@ body.is-phone .zenith-dashboard__bg::before {
     padding: var(--zenith-space-2xl) var(--zenith-space-md);
     text-align: center;
     color: var(--zenith-text-muted);
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 /* ── Widget Card ─────────────────────────────────── */
@@ -587,7 +589,7 @@ body.is-phone .zenith-dashboard__bg::before {
     border-radius: var(--zenith-radius-lg);
     box-shadow: var(--zenith-shadow-xs);
     overflow: hidden;
-    animation: zenith-slide-up var(--zenith-transition-slow) ease both;
+    animation: zenith-slide-up var(--zenith-dur-slow) var(--zenith-ease-settle) both;
     min-width: 0;
 }
 
@@ -612,7 +614,7 @@ body.is-phone .zenith-dashboard__bg::before {
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     line-height: 1;
     text-transform: uppercase;
@@ -644,9 +646,11 @@ body.is-phone .zenith-dashboard__bg::before {
         background var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-widget-card__more:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-widget-card__more:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 @media (pointer: coarse) {
@@ -793,18 +797,20 @@ body.is-phone .zenith-dashboard__bg::before {
         background var(--zenith-w-quick) var(--zenith-ease-out),
         color var(--zenith-w-quick) var(--zenith-ease-out);
 }
-.zenith-root button.zenith-clock__wday:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-clock__wday:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 .zenith-clock__wname {
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     line-height: 1;
     text-transform: lowercase;
     color: var(--zenith-text-faint);
 }
 .zenith-clock__wnum {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.2;
 }
 .zenith-clock__week .zenith-cal__dots {
@@ -846,7 +852,7 @@ body.is-phone .zenith-dashboard__bg::before {
     gap: 7px;
     margin-top: 7px;
     max-width: 100%;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -902,14 +908,14 @@ body.is-phone .zenith-dashboard__bg::before {
     /* Rises in sequence on first paint — left to right, the way the day runs.
        16ms a step puts the whole sweep under half a second, which is a flourish
        rather than a wait. */
-    animation: zenith-tick-rise 420ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation: zenith-tick-rise var(--zenith-dur-draw) var(--zenith-ease-settle) both;
     animation-delay: calc(var(--i, 0) * 16ms);
     /* Slow on purpose: an hour turning over is not an event that needs to snap.
        At this length it is only ever noticed in the corner of the eye. */
     transition:
         background 700ms ease,
         opacity 700ms ease,
-        height 350ms ease;
+        height var(--zenith-dur-slow) var(--zenith-ease-standard);
 }
 
 /* Midnight, six, noon, six — landmarks, so a glance can place the needle
@@ -990,7 +996,7 @@ body.is-phone .zenith-dashboard__bg::before {
     justify-content: space-between;
     gap: var(--zenith-space-sm);
     margin-top: 7px;
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -1050,7 +1056,7 @@ body.is-phone .zenith-dashboard__bg::before {
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     text-transform: capitalize;
     text-align: left;
@@ -1077,11 +1083,13 @@ body.is-phone .zenith-dashboard__bg::before {
     border-radius: var(--zenith-radius-xs);
 }
 
-.zenith-cal button.zenith-cal__title:hover,
-.zenith-cal button.zenith-cal__nav:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-cal button.zenith-cal__title:hover,
+    .zenith-cal button.zenith-cal__nav:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 .zenith-cal button:focus,
@@ -1122,7 +1130,7 @@ body.is-phone .zenith-dashboard__bg::before {
 
 .zenith-cal__wd {
     text-align: center;
-    font-size: 0.58rem;
+    font-size: var(--zenith-fs-2xs);
     font-weight: 600;
     text-transform: uppercase;
     color: var(--zenith-text-faint);
@@ -1150,7 +1158,7 @@ body.is-phone .zenith-dashboard__bg::before {
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1;
     cursor: pointer;
     border-radius: var(--zenith-radius-sm);
@@ -1190,10 +1198,12 @@ body.is-phone .zenith-dashboard__bg::before {
     background: var(--text-on-accent, #fff);
 }
 
-.zenith-cal button.zenith-cal__day:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-cal button.zenith-cal__day:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 .zenith-cal__day.is-out {
@@ -1212,9 +1222,11 @@ body.is-phone .zenith-dashboard__bg::before {
     font-weight: 700;
 }
 
-.zenith-cal button.zenith-cal__day.is-today:hover {
-    background: var(--zenith-accent-hover);
-    color: var(--text-on-accent, #fff);
+@media (hover: hover) {
+    .zenith-cal button.zenith-cal__day.is-today:hover {
+        background: var(--zenith-accent-hover);
+        color: var(--text-on-accent, #fff);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1251,7 +1263,7 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-weather__msg {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 button.zenith-weather__retry {
@@ -1261,7 +1273,7 @@ button.zenith-weather__retry {
     border: 1px solid var(--zenith-border);
     background: transparent;
     color: var(--zenith-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
     box-shadow: none;
 }
@@ -1303,7 +1315,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__condition {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-muted);
 }
 
@@ -1311,7 +1323,7 @@ button.zenith-weather__retry {
     display: flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
     min-width: 0;
 }
@@ -1338,10 +1350,12 @@ button.zenith-weather__retry {
     border-radius: var(--zenith-radius-xs);
 }
 
-.zenith-weather__location button.zenith-weather__refresh:hover {
-    color: var(--zenith-text-normal);
-    background: transparent;
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-weather__location button.zenith-weather__refresh:hover {
+        color: var(--zenith-text-normal);
+        background: transparent;
+        box-shadow: none;
+    }
 }
 
 .zenith-weather__location button.zenith-weather__refresh:focus,
@@ -1365,7 +1379,7 @@ button.zenith-weather__retry {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -1491,7 +1505,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather--sm .zenith-weather__condition {
-    font-size: 0.92rem;
+    font-size: var(--zenith-fs-xl);
 }
 
 .zenith-weather--sm .zenith-weather__main {
@@ -1511,7 +1525,7 @@ button.zenith-weather__retry {
     }
 
     .zenith-weather--sm .zenith-weather__condition {
-        font-size: 0.82rem;
+        font-size: var(--zenith-fs-md);
     }
 
     .zenith-weather--sm .zenith-weather__main {
@@ -1580,7 +1594,7 @@ button.zenith-weather__retry {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -1869,12 +1883,12 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__main {
-    animation: zenith-weather-in 460ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation: zenith-weather-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
 }
 
 .zenith-weather__sm-stats > *,
 .zenith-weather__details > * {
-    animation: zenith-weather-in 400ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation: zenith-weather-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
 }
 
 .zenith-weather__sm-stats > :nth-child(1),
@@ -2035,7 +2049,7 @@ button.zenith-weather__retry {
     align-items: center;
     gap: var(--zenith-space-md);
     margin-top: 2px;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -2131,7 +2145,7 @@ button.zenith-weather__retry {
 .zenith-weather__spark-tag {
     position: absolute;
     padding: 0 2px;
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     line-height: 1.1;
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
@@ -2146,7 +2160,7 @@ button.zenith-weather__retry {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    font-size: 0.6rem;
+    font-size: var(--zenith-fs-2xs);
     line-height: 1;
     color: var(--zenith-info);
     font-variant-numeric: tabular-nums;
@@ -2162,7 +2176,7 @@ button.zenith-weather__retry {
     position: relative;
     height: 0.85rem;
     margin-top: 2px;
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -2242,7 +2256,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__hour-label {
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -2252,7 +2266,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__hour-pop {
-    font-size: 0.65rem;
+    font-size: var(--zenith-fs-2xs);
     line-height: 1;
     min-height: 0.7rem;
     color: var(--zenith-info);
@@ -2260,7 +2274,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__hour-temp {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
@@ -2281,7 +2295,7 @@ button.zenith-weather__retry {
     padding: 3px 6px;
     margin: 0 -6px;
     border-radius: var(--zenith-radius-sm);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1;
     font-variant-numeric: tabular-nums;
     transition: background var(--zenith-transition-fast);
@@ -2305,7 +2319,7 @@ button.zenith-weather__retry {
     align-items: center;
     justify-content: flex-end;
     gap: 2px;
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-info);
 }
 
@@ -2405,7 +2419,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather-modal .zenith-weather__condition {
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
 }
 
 /* The hourly strip and day rows bleed to the grid cell's edges via negative
@@ -2418,7 +2432,7 @@ button.zenith-weather__retry {
 .zenith-weather-modal .zenith-weather__day {
     margin-left: 0;
     margin-right: 0;
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     padding: 5px 8px;
 }
 
@@ -2455,7 +2469,7 @@ button.zenith-weather__retry {
 
 .zenith-weather__metric-label {
     grid-area: label;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -2471,7 +2485,7 @@ button.zenith-weather__retry {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
 }
 
@@ -2538,7 +2552,7 @@ button.zenith-weather__retry {
     transition:
         --sky-top 1.4s ease,
         --sky-bot 1.4s ease;
-    animation: zenith-sky-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation: zenith-sky-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
 }
 
 @keyframes zenith-sky-in {
@@ -2810,13 +2824,13 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__sky-end b {
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
     font-weight: 600;
     color: var(--zenith-text-normal);
 }
 
 .zenith-weather__sky-end small {
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
 }
 
@@ -2829,7 +2843,7 @@ button.zenith-weather__retry {
     border-radius: 999px;
     border: 1px solid var(--zenith-border);
     background: color-mix(in srgb, var(--zenith-bg-primary) 55%, transparent);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     color: var(--zenith-text-normal);
     white-space: nowrap;
@@ -2846,7 +2860,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__sunfacts > * {
-    animation: zenith-fact-in 440ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+    animation: zenith-fact-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
 }
 
 .zenith-weather__sunfacts > :nth-child(1) {
@@ -2956,7 +2970,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__moon-name {
-    font-size: 1.02rem;
+    font-size: var(--zenith-fs-2xl);
     color: var(--zenith-text-normal);
 }
 
@@ -2964,7 +2978,7 @@ button.zenith-weather__retry {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.79rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -3034,7 +3048,7 @@ button.zenith-weather__retry {
     display: inline-flex;
     gap: 5px;
     white-space: nowrap;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -3127,7 +3141,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__aqi-label {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -3139,7 +3153,7 @@ button.zenith-weather__retry {
 
 .zenith-weather__aqi-band {
     margin-left: auto;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-aqi);
 }
 
@@ -3170,19 +3184,19 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__pollutant-label {
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
 }
 
 .zenith-weather__pollutant-value {
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
 
 .zenith-weather__pollutant-value em {
     margin-left: 3px;
-    font-size: 0.65rem;
+    font-size: var(--zenith-fs-2xs);
     font-style: normal;
     color: var(--zenith-text-faint);
 }
@@ -3202,7 +3216,7 @@ button.zenith-weather__retry {
     padding: 6px 9px;
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
@@ -3227,7 +3241,7 @@ button.zenith-weather__retry {
     align-items: flex-start;
     gap: 5px;
     margin: 0;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.45;
     color: var(--zenith-text-faint);
 }
@@ -3235,7 +3249,7 @@ button.zenith-weather__retry {
 /* ── Detailed series rows (expanded panel only) ──── */
 .zenith-weather__hour-mm,
 .zenith-weather__hour-wind {
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
     min-height: 0.7rem;
@@ -3264,7 +3278,7 @@ button.zenith-weather__retry {
     flex-wrap: wrap;
     gap: var(--zenith-space-md);
     padding: 0 8px 4px;
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -3311,7 +3325,7 @@ button.zenith-cw__cta {
     border: none;
     background: var(--zenith-accent);
     color: var(--text-on-accent, #fff);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     cursor: pointer;
     box-shadow: none;
@@ -3414,7 +3428,7 @@ button.zenith-cw__cta {
 
 .zenith-cw__status,
 .zenith-cw__stat {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 /* Pushed to the end of the line, and quiet: it is the denominator to the four
@@ -3425,7 +3439,7 @@ button.zenith-cw__cta {
     gap: 4px;
     margin-left: auto;
     color: var(--zenith-text-faint);
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-cw__total-value {
@@ -3471,7 +3485,7 @@ button.zenith-cw__cta {
        reads as a measurement being taken rather than as a rule ruled across
        the card. `backwards` holds each segment at zero through its own delay —
        without it they all stand full width until their turn comes. */
-    animation: zenith-cw-grow 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: zenith-cw-grow var(--zenith-dur-draw) var(--zenith-ease-settle) backwards;
     animation-delay: calc(var(--cw-at, 0) * 70ms);
 }
 
@@ -3489,7 +3503,7 @@ button.zenith-cw__cta {
     align-items: baseline;
     gap: 5px;
     min-width: 0;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     white-space: nowrap;
 }
@@ -3565,7 +3579,7 @@ button.zenith-cw__cta {
     /* One after another, from the top. The delay is a number on the element
        rather than an `nth-child` chain: how many rows there are is the card's
        business, and a selector per position has to be written out per count. */
-    animation: zenith-cw-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: zenith-cw-rise var(--zenith-dur-slow) var(--zenith-ease-settle) backwards;
     animation-delay: calc(var(--cw-at, 0) * 45ms);
 }
 
@@ -3580,9 +3594,14 @@ button.zenith-cw__cta {
     }
 }
 
-.zenith-cw__item:hover,
 .zenith-cw__item:focus-visible {
     background: var(--zenith-bg-hover);
+}
+
+@media (hover: hover) {
+    .zenith-cw__item:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-cw__item:active {
@@ -3611,7 +3630,7 @@ button.zenith-cw__cta {
 .zenith-cw__item-sub {
     flex: none;
     max-width: 44%;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3620,7 +3639,7 @@ button.zenith-cw__cta {
 
 .zenith-cw__item-value {
     flex-shrink: 0;
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -3706,11 +3725,18 @@ button.zenith-cw__cta {
     opacity: 1;
 }
 
-.zenith-cw .zenith-cw__bump:hover,
 .zenith-cw .zenith-cw__bump.is-open {
     color: var(--zenith-accent);
     border-color: var(--zenith-accent);
     background: var(--zenith-bg-hover);
+}
+
+@media (hover: hover) {
+    .zenith-cw .zenith-cw__bump:hover {
+        color: var(--zenith-accent);
+        border-color: var(--zenith-accent);
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-cw__item-icon {
@@ -3738,7 +3764,7 @@ button.zenith-cw__cta {
 
 .zenith-cw__item-title {
     flex: 1;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -3751,7 +3777,7 @@ button.zenith-cw__cta {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -3767,7 +3793,7 @@ button.zenith-cw__cta {
     gap: var(--zenith-space-sm);
     padding: 0 var(--zenith-space-sm) 6px;
     min-width: 0;
-    animation: zenith-cw-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: zenith-cw-rise var(--zenith-dur-slow) var(--zenith-ease-settle) backwards;
 }
 
 /* No border and no fill, deliberately. It had both, and a bordered panel inside
@@ -3797,8 +3823,10 @@ button.zenith-cw__cta {
     transition: transform var(--zenith-transition);
 }
 
-.zenith-cw button.zenith-cw__spot-art:hover {
-    transform: scale(1.04);
+@media (hover: hover) {
+    .zenith-cw button.zenith-cw__spot-art:hover {
+        transform: scale(1.04);
+    }
 }
 
 /* One left edge for the title, the count and the meter. They are three
@@ -3833,7 +3861,7 @@ button.zenith-cw__cta {
     background: none;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     text-align: left;
     overflow: hidden;
@@ -3842,8 +3870,10 @@ button.zenith-cw__cta {
     cursor: pointer;
 }
 
-.zenith-cw button.zenith-cw__spot-title:hover {
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-cw button.zenith-cw__spot-title:hover {
+        color: var(--zenith-accent);
+    }
 }
 
 .zenith-cw__spot-meta {
@@ -3852,7 +3882,7 @@ button.zenith-cw__cta {
     justify-content: space-between;
     gap: var(--zenith-space-sm);
     color: var(--zenith-text-muted);
-    font-size: 0.71rem;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
 }
 
@@ -3883,7 +3913,7 @@ button.zenith-cw__cta {
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 260ms ease;
+    transition: opacity var(--zenith-dur-slow) var(--zenith-ease-standard);
 }
 
 .zenith-cw__img.is-loaded {
@@ -3942,7 +3972,7 @@ button.zenith-cw__cta {
     }
 
     .zenith-cw__stat {
-        font-size: 0.72rem;
+        font-size: var(--zenith-fs-sm);
     }
 
     /* Wrapped, the total is no longer at the end of a line — it is the end of
@@ -3993,7 +4023,7 @@ button.zenith-cw__cta {
 }
 
 .zenith-cw.is-short button.zenith-cw__spot-title {
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 /* ── A finger ────────────────────────────────────────
@@ -4061,7 +4091,7 @@ button.zenith-cw__cta {
     text-overflow: ellipsis;
     white-space: nowrap;
     padding: 0;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -4090,9 +4120,11 @@ button.zenith-cw__cta {
     cursor: pointer;
 }
 
-.zenith-cwp button.zenith-cwp__step:hover:not(:disabled) {
-    color: var(--text-normal, #dcddde);
-    background: var(--background-modifier-hover, #2f2f2f);
+@media (hover: hover) {
+    .zenith-cwp button.zenith-cwp__step:hover:not(:disabled) {
+        color: var(--text-normal, #dcddde);
+        background: var(--background-modifier-hover, #2f2f2f);
+    }
 }
 
 .zenith-cwp button.zenith-cwp__step:disabled {
@@ -4137,7 +4169,7 @@ button.zenith-cw__cta {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 11px;
+    font-size: var(--zenith-fs-xs);
     color: var(--text-muted, #9a9a9a);
     font-variant-numeric: tabular-nums;
 }
@@ -4159,15 +4191,17 @@ button.zenith-cw__cta {
     background: transparent;
     box-shadow: none;
     color: var(--text-muted, #9a9a9a);
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
 }
 
-.zenith-cwp button.zenith-cwp__jump:hover {
-    color: var(--cwp-color, var(--interactive-accent, #8b5cf6));
-    border-color: var(--cwp-color, var(--interactive-accent, #8b5cf6));
+@media (hover: hover) {
+    .zenith-cwp button.zenith-cwp__jump:hover {
+        color: var(--cwp-color, var(--interactive-accent, #8b5cf6));
+        border-color: var(--cwp-color, var(--interactive-accent, #8b5cf6));
+    }
 }
 
 .zenith-cwp button.zenith-cwp__finish {
@@ -4182,13 +4216,15 @@ button.zenith-cw__cta {
     background: var(--background-modifier-hover, #2f2f2f);
     box-shadow: none;
     color: var(--text-normal, #dcddde);
-    font-size: 12px;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-cwp button.zenith-cwp__finish:hover {
-    background: var(--interactive-accent, #8b5cf6);
-    color: var(--text-on-accent, #fff);
+@media (hover: hover) {
+    .zenith-cwp button.zenith-cwp__finish:hover {
+        background: var(--interactive-accent, #8b5cf6);
+        color: var(--text-on-accent, #fff);
+    }
 }
 
 /* A finger, in the menu as well as on the card. Nothing here is a hover-only
@@ -4209,7 +4245,7 @@ button.zenith-cw__cta {
     .zenith-cwp button.zenith-cwp__jump,
     .zenith-cwp button.zenith-cwp__finish {
         height: 40px;
-        font-size: 13px;
+        font-size: var(--zenith-fs-md);
     }
 }
 
@@ -4226,7 +4262,7 @@ button.zenith-cw__cta {
 }
 
 .zenith-cw__hint {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
     font-style: italic;
 }
@@ -4239,7 +4275,7 @@ button.zenith-cw__cta {
     padding: var(--zenith-space-lg) 0;
     color: var(--zenith-text-muted);
     text-align: center;
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 /* ── Period progress ─────────────────────────────── */

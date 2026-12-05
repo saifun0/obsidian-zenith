@@ -14,7 +14,9 @@
     top: 0;
     left: 0;
     min-width: 0;
-    transition: transform var(--zenith-transition), width var(--zenith-transition),
+    transition:
+        transform var(--zenith-transition),
+        width var(--zenith-transition),
         height var(--zenith-transition);
 }
 
@@ -62,8 +64,13 @@
 /* The wiggle lives on the card, not the item: the item's `transform` is already
    used for placement and the two would overwrite each other. */
 @keyframes zenith-widget-wiggle {
-    0%, 100% { transform: rotate(-0.45deg); }
-    50% { transform: rotate(0.45deg); }
+    0%,
+    100% {
+        transform: rotate(-0.45deg);
+    }
+    50% {
+        transform: rotate(0.45deg);
+    }
 }
 
 .zenith-grid.is-editing .zenith-widget-flip__front > .zenith-widget-card {
@@ -80,10 +87,16 @@
 }
 
 /* Stagger so the cards don't wobble in lockstep. */
-.zenith-grid.is-editing .zenith-grid__item:nth-child(2n) .zenith-widget-flip__front > .zenith-widget-card {
+.zenith-grid.is-editing
+    .zenith-grid__item:nth-child(2n)
+    .zenith-widget-flip__front
+    > .zenith-widget-card {
     animation-delay: -0.09s;
 }
-.zenith-grid.is-editing .zenith-grid__item:nth-child(3n) .zenith-widget-flip__front > .zenith-widget-card {
+.zenith-grid.is-editing
+    .zenith-grid__item:nth-child(3n)
+    .zenith-widget-flip__front
+    > .zenith-widget-card {
     animation-delay: -0.17s;
 }
 
@@ -100,7 +113,10 @@
 }
 
 /* Keyboard focus while arranging — arrow keys move the focused widget. */
-.zenith-grid.is-editing .zenith-grid__item:focus-visible .zenith-widget-flip__front > .zenith-widget-card {
+.zenith-grid.is-editing
+    .zenith-grid__item:focus-visible
+    .zenith-widget-flip__front
+    > .zenith-widget-card {
     border-color: var(--zenith-accent);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--zenith-accent) 45%, transparent);
 }
@@ -114,7 +130,10 @@
 
 /* Scoped through `.is-editing` so it out-specifies the wiggle rule above —
    otherwise the animation keeps running and overwrites the lift transform. */
-.zenith-grid.is-editing .zenith-grid__item.is-dragging .zenith-widget-flip__front > .zenith-widget-card,
+.zenith-grid.is-editing
+    .zenith-grid__item.is-dragging
+    .zenith-widget-flip__front
+    > .zenith-widget-card,
 .zenith-grid__item.is-dragging .zenith-widget-flip__front > .zenith-widget-card {
     animation: none;
     transform: scale(1.02);
@@ -141,15 +160,19 @@
     box-shadow: var(--zenith-shadow-sm);
     color: var(--zenith-text-muted);
     cursor: pointer;
-    transition: color var(--zenith-transition-fast), background var(--zenith-transition-fast),
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast),
         border-color var(--zenith-transition-fast);
 }
 
-.zenith-grid__item button.zenith-grid__remove:hover {
-    background: var(--zenith-danger, #ef4444);
-    border-color: var(--zenith-danger, #ef4444);
-    color: #fff;
-    box-shadow: var(--zenith-shadow-sm);
+@media (hover: hover) {
+    .zenith-grid__item button.zenith-grid__remove:hover {
+        background: var(--zenith-danger, #ef4444);
+        border-color: var(--zenith-danger, #ef4444);
+        color: #fff;
+        box-shadow: var(--zenith-shadow-sm);
+    }
 }
 
 .zenith-grid__item button.zenith-grid__remove:focus,
@@ -191,7 +214,7 @@
 .zenith-widget-settings {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    transition: transform 460ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform var(--zenith-dur-draw) var(--zenith-ease-standard);
 }
 
 /* `.has-back` is a card with its back mounted: every card while arranging,
@@ -249,7 +272,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     line-height: 1;
     text-transform: uppercase;
@@ -272,10 +295,12 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-widget-settings__done:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-widget-settings__done:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 /* A long member list scrolls rather than outgrowing the cell — the back is
@@ -301,7 +326,7 @@
 }
 
 .zenith-widget-settings__label {
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     white-space: nowrap;
 }
@@ -330,17 +355,21 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
-    transition: color var(--zenith-transition-fast), background var(--zenith-transition-fast);
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast);
 }
 
-.zenith-widget-settings button:hover:not(:disabled) {
-    color: var(--zenith-text-normal);
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-widget-settings button:hover:not(:disabled) {
+        color: var(--zenith-text-normal);
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-widget-settings button:disabled {
@@ -363,7 +392,7 @@
 .zenith-widget-settings__value {
     min-width: 34px;
     text-align: center;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-normal);
@@ -393,7 +422,7 @@
     }
     .zenith-widget-settings .zenith-input::placeholder,
     .zenith-widget-settings .zenith-input input::placeholder {
-        font-size: 13px;
+        font-size: var(--zenith-fs-md);
     }
 }
 
@@ -426,9 +455,11 @@
     margin-right: -8px;
 }
 
-.zenith-widget-settings button.zenith-widget-settings__remove:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--zenith-danger, #e5534b) 14%, transparent);
-    color: var(--zenith-danger, #e5534b);
+@media (hover: hover) {
+    .zenith-widget-settings button.zenith-widget-settings__remove:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--zenith-danger, #e5534b) 14%, transparent);
+        color: var(--zenith-danger, #e5534b);
+    }
 }
 
 /* ── Configure badge (edit mode) ─────────────────── */
@@ -451,15 +482,19 @@
     box-shadow: var(--zenith-shadow-sm);
     color: var(--zenith-text-muted);
     cursor: pointer;
-    transition: color var(--zenith-transition-fast), background var(--zenith-transition-fast),
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast),
         border-color var(--zenith-transition-fast);
 }
 
-.zenith-grid__item button.zenith-grid__configure:hover {
-    background: var(--zenith-accent);
-    border-color: var(--zenith-accent);
-    color: #fff;
-    box-shadow: var(--zenith-shadow-sm);
+@media (hover: hover) {
+    .zenith-grid__item button.zenith-grid__configure:hover {
+        background: var(--zenith-accent);
+        border-color: var(--zenith-accent);
+        color: #fff;
+        box-shadow: var(--zenith-shadow-sm);
+    }
 }
 
 .zenith-grid__item button.zenith-grid__configure:focus,
@@ -477,7 +512,9 @@
     border: 2px dashed color-mix(in srgb, var(--zenith-accent) 55%, transparent);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-accent) 8%, transparent);
-    transition: transform var(--zenith-transition), width var(--zenith-transition),
+    transition:
+        transform var(--zenith-transition),
+        width var(--zenith-transition),
         height var(--zenith-transition);
     pointer-events: none;
 }
@@ -509,11 +546,11 @@
     border: 1px solid var(--zenith-border);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
-    animation: zenith-fade-in var(--zenith-transition) ease both;
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
 }
 
 .zenith-gridbar__title {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -542,7 +579,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     white-space: nowrap;
 }
@@ -567,14 +604,16 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
     line-height: 1;
     cursor: pointer;
 }
 
-.zenith-gridbar__stepper button:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-gridbar__stepper button:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-gridbar__stepper button:disabled {
@@ -586,7 +625,7 @@
     min-width: 3.4em;
     padding: 0 2px;
     text-align: center;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
@@ -602,13 +641,15 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-gridbar button.zenith-gridbar__reset:hover:not(:disabled) {
-    color: var(--zenith-text-normal);
-    border-color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-gridbar button.zenith-gridbar__reset:hover:not(:disabled) {
+        color: var(--zenith-text-normal);
+        border-color: var(--zenith-accent);
+    }
 }
 
 .zenith-gridbar button.zenith-gridbar__reset:disabled {
@@ -628,7 +669,7 @@
     border: 1px dashed var(--zenith-border);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 50%, transparent);
-    animation: zenith-fade-in var(--zenith-transition) ease both;
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
 }
 
 .zenith-add-sheet__head {
@@ -644,7 +685,7 @@
     display: inline-flex;
     align-items: baseline;
     gap: var(--zenith-space-sm);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -669,7 +710,7 @@
 
 .zenith-add-sheet__group-label {
     margin-bottom: 3px;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -683,13 +724,13 @@
     gap: 6px;
     padding: var(--zenith-space-lg) 0;
     color: var(--zenith-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     text-align: center;
 }
 
 .zenith-add-sheet__empty-hint {
     color: var(--zenith-text-faint);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 /* Cards wrap to fill the row. A stretched grid track left a big gap between a
@@ -723,14 +764,18 @@
     color: var(--zenith-text-normal);
     text-align: left;
     cursor: pointer;
-    transition: border-color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast), opacity var(--zenith-transition-fast);
+    transition:
+        border-color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast),
+        opacity var(--zenith-transition-fast);
 }
 
-.zenith-add-sheet__list button.zenith-add-sheet__item:hover {
-    border-color: var(--zenith-accent);
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-add-sheet__list button.zenith-add-sheet__item:hover {
+        border-color: var(--zenith-accent);
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-add-sheet__list button.zenith-add-sheet__item:focus,
@@ -774,7 +819,7 @@
 }
 
 .zenith-add-sheet__name {
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 500;
     line-height: 1.3;
     overflow: hidden;
@@ -783,7 +828,7 @@
 }
 
 .zenith-add-sheet__meta {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.25;
     color: var(--zenith-text-faint);
     overflow: hidden;
@@ -829,14 +874,14 @@
     border: 1px solid var(--zenith-border);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
-    animation: zenith-fade-in var(--zenith-transition) ease both;
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
 }
 
 .zenith-presets__title {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -853,7 +898,7 @@
 }
 
 .zenith-presets__hint {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 
@@ -869,7 +914,11 @@
     background: var(--zenith-bg-primary);
     transition: border-color var(--zenith-transition-fast);
 }
-.zenith-presets__chip:hover { border-color: var(--zenith-accent); }
+@media (hover: hover) {
+    .zenith-presets__chip:hover {
+        border-color: var(--zenith-accent);
+    }
+}
 .zenith-presets__chip.is-active {
     border-color: var(--zenith-accent);
     background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
@@ -886,7 +935,7 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 .zenith-presets__name {
@@ -917,15 +966,21 @@
     box-shadow: none;
     color: var(--zenith-text-faint);
     cursor: pointer;
-    transition: color var(--zenith-transition-fast), background var(--zenith-transition-fast);
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-presets__action:hover {
-    color: var(--zenith-text-normal);
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-root button.zenith-presets__action:hover {
+        color: var(--zenith-text-normal);
+        background: var(--zenith-bg-hover);
+    }
 }
-.zenith-root button.zenith-presets__action--danger:hover {
-    color: var(--zenith-danger, #e5534b);
-    background: color-mix(in srgb, var(--zenith-danger, #e5534b) 14%, transparent);
+@media (hover: hover) {
+    .zenith-root button.zenith-presets__action--danger:hover {
+        color: var(--zenith-danger, #e5534b);
+        background: color-mix(in srgb, var(--zenith-danger, #e5534b) 14%, transparent);
+    }
 }
 
 .zenith-root button.zenith-presets__save {
@@ -938,13 +993,15 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
     transition: all var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-presets__save:hover:not(:disabled) {
-    color: var(--zenith-accent);
-    border-color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-presets__save:hover:not(:disabled) {
+        color: var(--zenith-accent);
+        border-color: var(--zenith-accent);
+    }
 }
 .zenith-root button.zenith-presets__save:disabled {
     opacity: 0.5;
@@ -982,7 +1039,10 @@
 
 .zenith-dashboard.has-panel {
     /* The board as it stands: its canvas, or the pane less its gutters. */
-    --zenith-ap-board: min(var(--zenith-dash-canvas, 1200px), 100cqi - 2 * var(--zenith-dash-gutter));
+    --zenith-ap-board: min(
+        var(--zenith-dash-canvas, 1200px),
+        100cqi - 2 * var(--zenith-dash-gutter)
+    );
     /* Board, panel and rail with a gap between each. */
     --zenith-ap-line: calc(
         var(--zenith-ap-board) + var(--zenith-arrange-w) + var(--zenith-dash-rail-w) + 2 *
@@ -1039,7 +1099,7 @@
     box-shadow: var(--zenith-shadow-md);
     overflow: hidden;
     pointer-events: auto;
-    animation: zenith-fade-in var(--zenith-transition) ease both;
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
 }
 
 /* The same band a card wears, so the panel reads as one of the board's own. */
@@ -1070,7 +1130,7 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -1078,9 +1138,11 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-arrange__tab:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-arrange__tab:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-root button.zenith-arrange__tab.is-active {
@@ -1104,9 +1166,11 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-arrange__close:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-arrange__close:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-arrange__body {
@@ -1144,7 +1208,7 @@
     align-items: stretch;
 }
 .zenith-arrange .zenith-add-sheet__title {
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     text-transform: none;
     letter-spacing: 0;
 }
@@ -1207,9 +1271,15 @@
     animation: zenith-card-arrive 1.4s ease-out both;
 }
 @keyframes zenith-card-arrive {
-    0% { box-shadow: 0 0 0 2px var(--zenith-accent); }
-    60% { box-shadow: 0 0 0 2px var(--zenith-accent); }
-    100% { box-shadow: 0 0 0 2px transparent; }
+    0% {
+        box-shadow: 0 0 0 2px var(--zenith-accent);
+    }
+    60% {
+        box-shadow: 0 0 0 2px var(--zenith-accent);
+    }
+    100% {
+        box-shadow: 0 0 0 2px transparent;
+    }
 }
 
 /* ── On a narrow pane: a sheet from the bottom ───────

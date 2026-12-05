@@ -94,8 +94,10 @@
     color: var(--text-faint);
 }
 
-.zenith-code__copy.clickable-icon:hover {
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-code__copy.clickable-icon:hover {
+        color: var(--text-normal);
+    }
 }
 
 .zenith-code__copy.clickable-icon.is-copied {
@@ -107,12 +109,14 @@
     color: var(--text-faint);
 }
 
-.zenith-code__fold.clickable-icon:hover {
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-code__fold.clickable-icon:hover {
+        color: var(--text-normal);
+    }
 }
 
 .zenith-code__fold svg {
-    transition: transform 120ms ease;
+    transition: transform var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-code__head.is-folded .zenith-code__fold svg {

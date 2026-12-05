@@ -80,8 +80,10 @@ body.is-hidden-nav .view-content.zenith-root {
     border-radius: 3px;
 }
 
-.zenith-root::-webkit-scrollbar-thumb:hover {
-    background: var(--zenith-text-faint);
+@media (hover: hover) {
+    .zenith-root::-webkit-scrollbar-thumb:hover {
+        background: var(--zenith-text-faint);
+    }
 }
 
 /* ── Typography ─────────────────────────────────── */
@@ -99,18 +101,18 @@ body.is-hidden-nav .view-content.zenith-root {
 }
 
 .zenith-text {
-    font-size: 0.875rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-normal);
     line-height: 1.5;
 }
 
 .zenith-text--muted {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
 .zenith-text--faint {
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -122,7 +124,7 @@ body.is-hidden-nav .view-content.zenith-root {
     justify-content: center;
     padding: var(--zenith-space-2xl) var(--zenith-space-lg);
     text-align: center;
-    animation: zenith-fade-in var(--zenith-transition-slow) ease;
+    animation: zenith-fade-in var(--zenith-dur-slow) var(--zenith-ease-settle);
 }
 
 .zenith-empty-state__icon {
@@ -132,7 +134,7 @@ body.is-hidden-nav .view-content.zenith-root {
 }
 
 .zenith-empty-state__text {
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     font-weight: 500;
     color: var(--zenith-text-muted);
     margin: 0 0 var(--zenith-space-xs);
@@ -147,7 +149,7 @@ body.is-hidden-nav .view-content.zenith-root {
     gap: var(--zenith-space-md);
     padding: var(--zenith-space-2xl);
     color: var(--zenith-text-muted);
-    font-size: 0.875rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-loading__spinner {
@@ -166,37 +168,72 @@ body.is-hidden-nav .view-content.zenith-root {
 
 /* ── Keyframe Animations ────────────────────────── */
 @keyframes zenith-fade-in {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 @keyframes zenith-slide-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes zenith-slide-down {
-    from { opacity: 0; transform: translateY(-8px); max-height: 0; }
-    to { opacity: 1; transform: translateY(0); max-height: 500px; }
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+        max-height: 0;
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        max-height: 500px;
+    }
 }
 
 @keyframes zenith-spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes zenith-shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
+    0% {
+        background-position: -200% 0;
+    }
+    100% {
+        background-position: 200% 0;
+    }
 }
 
 @keyframes zenith-scale-in {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 @keyframes zenith-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.6;
+    }
 }
 
 /* ── File-explorer folder/file icons ────────────────── */
@@ -250,8 +287,8 @@ body.is-hidden-nav .view-content.zenith-root {
     align-items: baseline;
     gap: 10px;
     margin: 0 0 8px;
-    font-size: 0.66rem;
-    font-weight: 650;
+    font-size: var(--zenith-fs-xs);
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--zenith-text-faint);
@@ -288,11 +325,18 @@ button.zenith-icons__item {
         color var(--zenith-transition-fast);
 }
 
-button.zenith-icons__item:hover,
 button.zenith-icons__item:focus-visible {
     background: color-mix(in srgb, var(--zenith-text-normal) 8%, transparent);
     box-shadow: none;
     color: var(--zenith-text-normal);
+}
+
+@media (hover: hover) {
+    button.zenith-icons__item:hover {
+        background: color-mix(in srgb, var(--zenith-text-normal) 8%, transparent);
+        box-shadow: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
 button.zenith-icons__item.is-current {
@@ -303,7 +347,7 @@ button.zenith-icons__item.is-current {
 
 .zenith-icons__note {
     margin: 10px 0 0;
-    font-size: 12.5px;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 
@@ -334,7 +378,7 @@ button.zenith-icons__item.is-current {
     border-radius: 6px;
     background: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
 }
 /* The chips preview the icon each folder will get, so the button's promise is
    visible before it is taken. */
@@ -354,12 +398,12 @@ button.zenith-icons__item.is-current {
     margin-bottom: 16px;
 }
 .zenith-scaffold__warn-desc {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
     margin-top: 6px;
 }
 .zenith-scaffold__preview {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-faint);
     margin-top: 8px;
     word-break: break-word;
@@ -388,7 +432,7 @@ button.zenith-icons__item.is-current {
 }
 .zenith-ask .modal-title {
     padding-right: 28px;
-    font-family: "Zenith Spectral", "Georgia", "Times New Roman", serif;
+    font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: 1.35rem;
     font-weight: 400;
     line-height: 1.3;
@@ -398,7 +442,7 @@ button.zenith-icons__item.is-current {
 .zenith-ask .zenith-prompt p {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.92rem;
+    font-size: var(--zenith-fs-xl);
     line-height: 1.5;
 }
 .zenith-prompt__input {
@@ -416,9 +460,11 @@ button.zenith-icons__item.is-current {
     box-shadow: none;
     color: var(--text-muted);
 }
-.zenith-ask .zenith-prompt__actions button:not(.mod-cta):not(.mod-warning):hover {
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-ask .zenith-prompt__actions button:not(.mod-cta):not(.mod-warning):hover {
+        background: var(--background-modifier-hover);
+        color: var(--text-normal);
+    }
 }
 
 /* ── While a drag is in progress ─────────────────────

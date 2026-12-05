@@ -28,8 +28,8 @@
     --zenith-w-fig-lg: 3.5rem;
 
     /* A row's text, what stands beside it, and the row's own height. */
-    --zenith-w-text: 0.84rem;
-    --zenith-w-meta: 0.74rem;
+    --zenith-w-text: var(--zenith-fs-md);
+    --zenith-w-meta: var(--zenith-fs-sm);
     --zenith-w-row: 30px;
 
     /* A plate under the one current thing. */
@@ -37,12 +37,13 @@
     /* The track a hairline bar runs in. */
     --zenith-w-track: color-mix(in srgb, var(--zenith-text-normal) 9%, transparent);
 
-    /* How things move: out quickly, and settling rather than stopping. */
-    --zenith-ease-out: cubic-bezier(0.2, 0, 0, 1);
-    --zenith-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
-    --zenith-w-quick: 150ms;
-    --zenith-w-move: 260ms;
-    --zenith-w-draw: 520ms;
+    /* How things move: out quickly, and settling rather than stopping. The
+       widgets' own names for the motion scale in variables.css, which grew
+       out of these. */
+    --zenith-ease-out: var(--zenith-ease-standard);
+    --zenith-w-quick: var(--zenith-dur-fast);
+    --zenith-w-move: var(--zenith-dur-slow);
+    --zenith-w-draw: var(--zenith-dur-draw);
 }
 
 /* The card's body is the container every widget's layout answers to. The
@@ -302,9 +303,11 @@
         color var(--zenith-w-quick) var(--zenith-ease-out),
         background var(--zenith-w-quick) var(--zenith-ease-out);
 }
-.zenith-root button.zenith-wpick__item:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-wpick__item:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 .zenith-root button.zenith-wpick__item.is-active {
     background: var(--zenith-w-plate);
@@ -332,8 +335,10 @@
         background var(--zenith-w-quick) var(--zenith-ease-out),
         color var(--zenith-w-quick) var(--zenith-ease-out);
 }
-.zenith-root button.zenith-wact:hover {
-    background: var(--zenith-accent-hover);
+@media (hover: hover) {
+    .zenith-root button.zenith-wact:hover {
+        background: var(--zenith-accent-hover);
+    }
 }
 .zenith-root button.zenith-wact:active {
     transform: scale(0.94);
@@ -342,8 +347,10 @@
     background: var(--zenith-w-plate);
     color: var(--zenith-text-normal);
 }
-.zenith-root button.zenith-wact--quiet:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-root button.zenith-wact--quiet:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 .zenith-root button.zenith-wact:disabled {
     opacity: 0.4;
@@ -408,9 +415,13 @@
     cursor: pointer;
     transition: color var(--zenith-w-quick) var(--zenith-ease-out);
 }
-.zenith-root button.zenith-wempty:hover,
 .zenith-root button.zenith-wempty:focus-visible {
     color: var(--zenith-text-muted);
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-wempty:hover {
+        color: var(--zenith-text-muted);
+    }
 }
 .zenith-wempty__go {
     flex: none;

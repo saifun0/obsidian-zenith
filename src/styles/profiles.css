@@ -77,8 +77,10 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-first-run__card:hover {
-    border-color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-first-run__card:hover {
+        border-color: var(--zenith-accent);
+    }
 }
 
 .zenith-first-run__name {

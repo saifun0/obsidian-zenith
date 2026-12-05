@@ -9,21 +9,34 @@
     border: 1px solid var(--zenith-border);
     border-radius: var(--zenith-radius-lg);
     box-shadow: none; /* We remove default shadow for cleaner look, hover adds it */
-    transition: box-shadow var(--zenith-transition-slow), transform var(--zenith-transition-slow), background var(--zenith-transition-slow);
+    transition:
+        box-shadow var(--zenith-transition-slow),
+        transform var(--zenith-transition-slow),
+        background var(--zenith-transition-slow);
 }
 
-.zenith-card--pad-none { padding: 0; }
-.zenith-card--pad-sm   { padding: var(--zenith-space-sm); }
-.zenith-card--pad-md   { padding: var(--zenith-space-md); }
-.zenith-card--pad-lg   { padding: var(--zenith-space-lg); }
+.zenith-card--pad-none {
+    padding: 0;
+}
+.zenith-card--pad-sm {
+    padding: var(--zenith-space-sm);
+}
+.zenith-card--pad-md {
+    padding: var(--zenith-space-md);
+}
+.zenith-card--pad-lg {
+    padding: var(--zenith-space-lg);
+}
 
 .zenith-card--hoverable {
     cursor: pointer;
 }
 
-.zenith-card--hoverable:hover {
-    box-shadow: var(--zenith-shadow-md);
-    transform: translateY(-2px);
+@media (hover: hover) {
+    .zenith-card--hoverable:hover {
+        box-shadow: var(--zenith-shadow-md);
+        transform: translateY(-2px);
+    }
 }
 
 /* ── Badge ──────────────────────────────────────── */
@@ -39,12 +52,12 @@
 
 .zenith-badge--md {
     padding: 4px 10px;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-badge--sm {
     padding: 2px 8px;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
 }
 
 .zenith-badge--default {
@@ -107,26 +120,27 @@
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
-    transition: color var(--zenith-transition-fast), background var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast), transform var(--zenith-transition-fast);
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast),
+        transform var(--zenith-transition-fast);
 }
 
-.zenith-tabs button.zenith-tabs__tab:hover {
-    color: var(--zenith-text-normal);
-    background: var(--zenith-bg-hover);
-    border-color: color-mix(in srgb, var(--tab) 40%, var(--zenith-border));
-    /* Obsidian gives every hovered button a deeper shadow; this one has none
+@media (hover: hover) {
+    .zenith-tabs button.zenith-tabs__tab:hover {
+        color: var(--zenith-text-normal);
+        background: var(--zenith-bg-hover);
+        border-color: color-mix(in srgb, var(--tab) 40%, var(--zenith-border));
+        /* Obsidian gives every hovered button a deeper shadow; this one has none
        to deepen. */
-    box-shadow: none;
-}
-
-.zenith-tabs button.zenith-tabs__tab:active {
-    transform: scale(0.97);
+        box-shadow: none;
+    }
 }
 
 .zenith-tabs button.zenith-tabs__tab:focus-visible {
@@ -164,7 +178,7 @@
 }
 
 .zenith-tabs__tab-count {
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 700;
     padding: 1px 6px;
     border-radius: var(--zenith-radius-xl);
@@ -173,7 +187,9 @@
     min-width: 18px;
     text-align: center;
     font-variant-numeric: tabular-nums;
-    transition: background var(--zenith-transition-fast), color var(--zenith-transition-fast);
+    transition:
+        background var(--zenith-transition-fast),
+        color var(--zenith-transition-fast);
 }
 
 .zenith-tabs button.zenith-tabs__tab--active .zenith-tabs__tab-count {
@@ -240,21 +256,27 @@
     color: var(--zenith-text-normal);
 }
 
-.zenith-root button.zenith-icon-btn--default:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-icon-btn--default:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
-.zenith-root button.zenith-icon-btn--ghost:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-icon-btn--ghost:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
-.zenith-root button.zenith-icon-btn--danger:hover:not(:disabled) {
-    background: var(--zenith-danger-bg);
-    box-shadow: none;
-    color: var(--zenith-danger);
+@media (hover: hover) {
+    .zenith-root button.zenith-icon-btn--danger:hover:not(:disabled) {
+        background: var(--zenith-danger-bg);
+        box-shadow: none;
+        color: var(--zenith-danger);
+    }
 }
 
 /* ── Progress Bar ───────────────────────────────── */
@@ -272,12 +294,12 @@
 }
 
 .zenith-progress-bar__label {
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
 
 .zenith-progress-bar__value {
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-weight: 500;
 }
@@ -289,9 +311,15 @@
     overflow: hidden;
 }
 
-.zenith-progress-bar__track--sm { height: 4px; }
-.zenith-progress-bar__track--md { height: 6px; }
-.zenith-progress-bar__track--lg { height: 10px; }
+.zenith-progress-bar__track--sm {
+    height: 4px;
+}
+.zenith-progress-bar__track--md {
+    height: 6px;
+}
+.zenith-progress-bar__track--lg {
+    height: 10px;
+}
 
 .zenith-progress-bar__fill {
     height: 100%;
@@ -352,7 +380,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-pie-chart__legend-dot {
@@ -369,7 +397,7 @@
 
 .zenith-pie-chart__legend-value {
     color: var(--zenith-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 500;
 }
 
@@ -378,6 +406,6 @@
 }
 
 .zenith-pie-chart__empty-text {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }

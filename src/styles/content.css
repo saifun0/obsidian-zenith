@@ -38,7 +38,7 @@
 }
 .zenith-content-section__count {
     font-style: italic;
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-faint);
     font-variant-numeric: oldstyle-nums;
 }
@@ -73,7 +73,7 @@
     cursor: pointer;
     border-radius: var(--zenith-radius-md);
     outline: none;
-    animation: zenith-scale-in var(--zenith-transition-slow) ease both;
+    animation: zenith-scale-in var(--zenith-dur-slow) var(--zenith-ease-settle) both;
 }
 
 .zenith-poster__art {
@@ -89,7 +89,9 @@
     border: 1px solid var(--zenith-border);
     box-shadow: var(--zenith-shadow-sm);
     overflow: hidden;
-    transition: transform var(--zenith-transition), box-shadow var(--zenith-transition);
+    transition:
+        transform var(--zenith-transition),
+        box-shadow var(--zenith-transition);
 }
 
 /* A lift, without the scale it used to carry: at a 136px column a 2% grow eats
@@ -118,7 +120,7 @@
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     color: #fff;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
@@ -140,7 +142,9 @@
 .zenith-poster__line-fill {
     height: 100%;
     background: var(--zenith-text-faint);
-    transition: width var(--zenith-transition), background var(--zenith-transition);
+    transition:
+        width var(--zenith-transition),
+        background var(--zenith-transition);
 }
 .zenith-poster__line.is-running .zenith-poster__line-fill {
     background: var(--zenith-info);
@@ -154,7 +158,7 @@
     min-width: 0;
 }
 .zenith-poster__title {
-    font-size: 0.79rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     line-height: 1.3;
     color: var(--zenith-text-normal);
@@ -168,7 +172,7 @@
     align-items: center;
     gap: var(--zenith-space-sm);
     min-width: 0;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
 }
 .zenith-poster__sub {
@@ -213,13 +217,22 @@
     pointer-events: none;
 }
 .zenith-poster.is-skeleton .zenith-poster__art {
-    background: linear-gradient(100deg, var(--zenith-bg-tertiary) 30%, var(--zenith-bg-hover) 50%, var(--zenith-bg-tertiary) 70%);
+    background: linear-gradient(
+        100deg,
+        var(--zenith-bg-tertiary) 30%,
+        var(--zenith-bg-hover) 50%,
+        var(--zenith-bg-tertiary) 70%
+    );
     background-size: 200% 100%;
     animation: zenith-shimmer 1.3s infinite linear;
 }
 @keyframes zenith-shimmer {
-    from { background-position: 200% 0; }
-    to { background-position: -200% 0; }
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
 }
 
 /* ── Continue shelf ───────────────────────────────
@@ -256,12 +269,16 @@
     border-radius: var(--zenith-radius-md);
     cursor: pointer;
     outline: none;
-    animation: zenith-scale-in var(--zenith-transition-slow) ease both;
+    animation: zenith-scale-in var(--zenith-dur-slow) var(--zenith-ease-settle) both;
     transition: background var(--zenith-transition);
 }
-.zenith-resume:hover,
 .zenith-resume:focus-visible {
     background: var(--zenith-bg-hover);
+}
+@media (hover: hover) {
+    .zenith-resume:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 .zenith-resume.is-selected {
     outline: 2px solid var(--zenith-accent);
@@ -311,7 +328,7 @@
 .zenith-resume__title {
     flex: 1;
     min-width: 0;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     color: var(--zenith-text-normal);
     overflow: hidden;
@@ -320,7 +337,7 @@
 }
 .zenith-resume__count {
     flex-shrink: 0;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -346,7 +363,7 @@
     flex-shrink: 0;
     min-width: 3ch;
     text-align: right;
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -367,16 +384,20 @@
     color: var(--zenith-text-muted);
     cursor: pointer;
     opacity: 0;
-    transition: opacity var(--zenith-transition-fast), background var(--zenith-transition-fast),
+    transition:
+        opacity var(--zenith-transition-fast),
+        background var(--zenith-transition-fast),
         color var(--zenith-transition-fast);
 }
 .zenith-resume:hover button.zenith-resume__bump,
 .zenith-resume button.zenith-resume__bump:focus-visible {
     opacity: 1;
 }
-.zenith-resume button.zenith-resume__bump:hover {
-    background: var(--zenith-accent);
-    color: #fff;
+@media (hover: hover) {
+    .zenith-resume button.zenith-resume__bump:hover {
+        background: var(--zenith-accent);
+        color: #fff;
+    }
 }
 /* Coarse pointers have no hover — keep the action reachable. */
 @media (pointer: coarse) {
@@ -391,7 +412,7 @@
     padding: var(--zenith-space-md) 0;
     font-family: var(--zenith-font-ink);
     font-style: italic;
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     color: var(--zenith-text-faint);
 }
 
@@ -407,19 +428,24 @@
     align-items: center;
     gap: 5px;
     padding: 6px 12px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     border-radius: 999px;
     border: 1px solid var(--zenith-border);
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
     color: var(--zenith-text-muted);
     cursor: pointer;
-    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    transition:
+        color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        background var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
-.zenith-dialog button.zenith-type-pill:hover,
-.zenith-root button.zenith-type-pill:hover {
-    color: var(--zenith-text-normal);
-    border-color: var(--zenith-text-faint);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-type-pill:hover,
+    .zenith-root button.zenith-type-pill:hover {
+        color: var(--zenith-text-normal);
+        border-color: var(--zenith-text-faint);
+    }
 }
 .zenith-dialog button.zenith-type-pill.is-active,
 .zenith-root button.zenith-type-pill.is-active {
@@ -432,7 +458,7 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     color: var(--zenith-text-faint);
 }
 /* Load probe — present in the DOM only to report onError/onLoad. */
@@ -472,7 +498,7 @@
     color: var(--zenith-text-faint);
 }
 .zenith-progress-control__unit {
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     padding-left: 2px;
 }
@@ -492,10 +518,12 @@
     color: var(--zenith-text-normal);
     cursor: pointer;
 }
-.zenith-dialog button.zenith-progress-control__step:hover:not(:disabled),
-.zenith-root button.zenith-progress-control__step:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
-    border-color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-progress-control__step:hover:not(:disabled),
+    .zenith-root button.zenith-progress-control__step:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        border-color: var(--zenith-accent);
+    }
 }
 .zenith-dialog button.zenith-progress-control__step:disabled,
 .zenith-root button.zenith-progress-control__step:disabled {
@@ -513,13 +541,15 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
-.zenith-dialog button.zenith-progress-control__finish:hover,
-.zenith-root button.zenith-progress-control__finish:hover {
-    color: var(--zenith-success);
-    border-color: var(--zenith-success);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-progress-control__finish:hover,
+    .zenith-root button.zenith-progress-control__finish:hover {
+        color: var(--zenith-success);
+        border-color: var(--zenith-success);
+    }
 }
 .zenith-progress-control__meter {
     display: flex;
@@ -540,7 +570,7 @@
     transition: width var(--zenith-transition);
 }
 .zenith-progress-control__pct {
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
     min-width: 2.6em;
@@ -588,14 +618,16 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 400;
     white-space: nowrap;
     cursor: pointer;
     transition: color var(--zenith-transition-fast);
 }
-.zenith-content-gallery__types button.zenith-content-gallery__type:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-content-gallery__types button.zenith-content-gallery__type:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 .zenith-content-gallery__types button.zenith-content-gallery__type.is-active {
     color: var(--zenith-text-normal);
@@ -627,7 +659,7 @@
     display: inline-flex;
 }
 .zenith-content-gallery__type-count {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -667,12 +699,16 @@
     box-shadow: none;
     color: var(--text-faint);
     cursor: pointer;
-    transition: color 0.15s ease, background 0.15s ease;
+    transition:
+        color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        background var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
-.zenith-content-gallery__controls button.zenith-content-gallery__sortdir:hover {
-    color: var(--text-normal);
-    background: var(--background-modifier-hover);
+@media (hover: hover) {
+    .zenith-content-gallery__controls button.zenith-content-gallery__sortdir:hover {
+        color: var(--text-normal);
+        background: var(--background-modifier-hover);
+    }
 }
 
 /* Filter feedback: how much of the library you're actually looking at. */
@@ -681,7 +717,7 @@
     align-items: center;
     gap: 12px;
     margin: -4px 0 12px;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -698,16 +734,18 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 
-.zenith-content-gallery button.zenith-content-gallery__clear:hover,
-.zenith-pempty button.zenith-content-gallery__clear:hover {
-    color: var(--zenith-text-normal);
-    background: transparent;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+@media (hover: hover) {
+    .zenith-content-gallery button.zenith-content-gallery__clear:hover,
+    .zenith-pempty button.zenith-content-gallery__clear:hover {
+        color: var(--zenith-text-normal);
+        background: transparent;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
 }
 
 @media (max-width: 600px) {
@@ -756,7 +794,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -773,7 +811,7 @@
 }
 .zenith-content-modal__sub {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-muted);
 }
 .zenith-content-modal__genres {
@@ -782,7 +820,7 @@
     gap: 6px;
 }
 button.zenith-content-modal__chip {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     padding: 3px 9px;
     border-radius: 999px;
     background: var(--zenith-bg-tertiary);
@@ -816,7 +854,7 @@ button.zenith-content-modal__chip {
     grid-column: 1 / -1;
 }
 .zenith-content-modal__control-label {
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--zenith-text-faint);
@@ -826,12 +864,18 @@ button.zenith-content-modal__chip {
 .zenith-content-modal__status {
     font-weight: 600;
 }
-.zenith-content-modal__status.is-in-progress { color: var(--zenith-info, #3b82f6); }
-.zenith-content-modal__status.is-completed { color: var(--zenith-success, #10b981); }
-.zenith-content-modal__status.is-dropped { color: var(--zenith-danger, #ef4444); }
+.zenith-content-modal__status.is-in-progress {
+    color: var(--zenith-info, #3b82f6);
+}
+.zenith-content-modal__status.is-completed {
+    color: var(--zenith-success, #10b981);
+}
+.zenith-content-modal__status.is-dropped {
+    color: var(--zenith-danger, #ef4444);
+}
 .zenith-content-modal__desc {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     line-height: 1.55;
     color: var(--zenith-text-muted);
 }
@@ -841,7 +885,7 @@ button.zenith-content-modal__chip {
     gap: 5px;
 }
 .zenith-content-modal__tag {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-accent);
 }
 .zenith-content-modal__actions {
@@ -867,10 +911,12 @@ button.zenith-content-modal__chip {
     box-shadow: none;
     color: var(--zenith-text-faint);
 }
-.zenith-dialog button.zenith-content-modal__delete:hover:not(:disabled) {
-    color: var(--zenith-danger);
-    border-color: color-mix(in srgb, var(--zenith-danger) 45%, transparent);
-    background: var(--zenith-danger-bg);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-content-modal__delete:hover:not(:disabled) {
+        color: var(--zenith-danger);
+        border-color: color-mix(in srgb, var(--zenith-danger) 45%, transparent);
+        background: var(--zenith-danger-bg);
+    }
 }
 .zenith-dialog button.zenith-content-modal__delete:disabled {
     opacity: 0.4;
@@ -890,7 +936,9 @@ button.zenith-content-modal__chip {
     }
     .zenith-content-modal__body {
         padding: var(--zenith-space-lg) var(--zenith-space-md)
-            calc(var(--zenith-space-lg) + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
+            calc(
+                var(--zenith-space-lg) + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px))
+            );
         overflow: visible;
     }
 }
@@ -967,9 +1015,11 @@ button.zenith-ctype__remove {
     cursor: pointer;
     box-shadow: none;
 }
-.zenith-ctype__remove:hover {
-    background: var(--background-modifier-hover);
-    color: var(--color-red, #e5534b);
+@media (hover: hover) {
+    .zenith-ctype__remove:hover {
+        background: var(--background-modifier-hover);
+        color: var(--color-red, #e5534b);
+    }
 }
 .zenith-ctype__row {
     display: flex;
@@ -982,7 +1032,7 @@ button.zenith-ctype__remove {
     gap: 4px;
     flex: 1;
     min-width: 150px;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
 }
 .zenith-ctype__field .zenith-input {
@@ -994,7 +1044,7 @@ button.zenith-ctype__remove {
     gap: 6px;
 }
 .zenith-ctype__fields-label {
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
 }
 .zenith-ctype__chips {
@@ -1004,7 +1054,7 @@ button.zenith-ctype__remove {
 }
 button.zenith-ctype__chip {
     padding: 4px 10px;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     border-radius: 999px;
     cursor: pointer;
     border: 1px solid var(--background-modifier-border);
@@ -1028,12 +1078,14 @@ button.zenith-ctype__add {
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     box-shadow: none;
 }
-.zenith-ctype__add:hover {
-    color: var(--text-normal);
-    border-color: var(--text-faint);
+@media (hover: hover) {
+    .zenith-ctype__add:hover {
+        color: var(--text-normal);
+        border-color: var(--text-faint);
+    }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1062,7 +1114,9 @@ button.zenith-ctype__add {
     cursor: pointer;
     opacity: 0;
     transform: scale(0.85);
-    transition: opacity var(--zenith-transition-fast), transform var(--zenith-transition-fast);
+    transition:
+        opacity var(--zenith-transition-fast),
+        transform var(--zenith-transition-fast);
 }
 .zenith-poster:hover .zenith-poster__bump,
 .zenith-poster:focus-within .zenith-poster__bump {
@@ -1115,11 +1169,13 @@ button.zenith-ctype__add {
     background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
-.zenith-content-gallery button.zenith-content-gallery__genre-chip:hover {
-    background: color-mix(in srgb, var(--zenith-accent) 24%, transparent);
+@media (hover: hover) {
+    .zenith-content-gallery button.zenith-content-gallery__genre-chip:hover {
+        background: color-mix(in srgb, var(--zenith-accent) 24%, transparent);
+    }
 }
 
 .zenith-content-gallery__controls button.zenith-content-gallery__sortdir.is-active {
@@ -1139,7 +1195,7 @@ button.zenith-ctype__add {
     background: var(--zenith-bg-secondary);
 }
 .zenith-content-gallery__bulkcount {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     color: var(--zenith-text-normal);
     margin-right: auto;
@@ -1154,11 +1210,13 @@ button.zenith-ctype__add {
     background: transparent;
     box-shadow: none;
     color: var(--zenith-danger);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
-.zenith-content-gallery button.zenith-content-gallery__bulkdelete:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--zenith-danger) 14%, transparent);
+@media (hover: hover) {
+    .zenith-content-gallery button.zenith-content-gallery__bulkdelete:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--zenith-danger) 14%, transparent);
+    }
 }
 .zenith-content-gallery button.zenith-content-gallery__bulkdelete:disabled {
     opacity: 0.45;
@@ -1178,12 +1236,14 @@ button.zenith-ctype__add {
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
-.zenith-root button.zenith-content-modal__chip:hover {
-    border-color: var(--zenith-accent);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-content-modal__chip:hover {
+        border-color: var(--zenith-accent);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-content-modal__rating,
@@ -1204,7 +1264,7 @@ button.zenith-ctype__add {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -1216,11 +1276,13 @@ button.zenith-ctype__add {
     background: none;
     box-shadow: none;
     color: var(--zenith-accent);
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
-.zenith-root button.zenith-content-modal__desc-toggle:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-root button.zenith-content-modal__desc-toggle:hover {
+        text-decoration: underline;
+    }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1241,7 +1303,7 @@ button.zenith-ctype__add {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     color: var(--zenith-warning, #f59e0b);
 }
@@ -1249,7 +1311,7 @@ button.zenith-ctype__add {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-normal);
 }
 
@@ -1264,7 +1326,7 @@ button.zenith-ctype__add {
 }
 .zenith-import__intro {
     margin: 0;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.5;
     color: var(--zenith-text-muted);
 }
@@ -1282,7 +1344,7 @@ button.zenith-ctype__add {
     align-items: center;
     gap: 6px;
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-danger);
 }
 .zenith-import__summary {
@@ -1290,7 +1352,7 @@ button.zenith-ctype__add {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--zenith-space-sm);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
 }
 .zenith-import__badge {
@@ -1298,14 +1360,14 @@ button.zenith-ctype__add {
     border-radius: 999px;
     background: color-mix(in srgb, var(--zenith-accent) 18%, transparent);
     color: var(--zenith-accent);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 700;
 }
 .zenith-import__option {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
     cursor: pointer;
 }
@@ -1321,7 +1383,7 @@ button.zenith-ctype__add {
     padding: 3px 9px;
     border: 1px solid currentColor;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
 }
 .zenith-import__type-count {
@@ -1343,7 +1405,7 @@ button.zenith-ctype__add {
     align-items: baseline;
     justify-content: space-between;
     gap: var(--zenith-space-sm);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 .zenith-import__preview-title {
     overflow: hidden;
@@ -1352,7 +1414,7 @@ button.zenith-ctype__add {
 }
 .zenith-import__note {
     margin: 0;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.45;
     color: var(--zenith-text-faint);
 }
@@ -1361,7 +1423,7 @@ button.zenith-ctype__add {
 .zenith-content-modal__readings {
     margin: 0;
     padding-left: 1.4em;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
@@ -1429,7 +1491,7 @@ button.zenith-ctype__add {
     flex: 1;
     min-width: 0;
     color: var(--zenith-text-normal);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-challenge__count {
@@ -1468,7 +1530,7 @@ button.zenith-ctype__add {
 }
 
 .zenith-challenge__status {
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -1512,15 +1574,17 @@ button.zenith-ctype__add {
     cursor: pointer;
 }
 
-.zenith-root button.zenith-csection__head:hover {
-    background: none;
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-csection__head:hover {
+        background: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-csection__chevron {
     flex: none;
     color: var(--zenith-text-faint);
-    transition: transform 120ms ease;
+    transition: transform var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-csection__head.is-open .zenith-csection__chevron {
@@ -1536,7 +1600,7 @@ button.zenith-ctype__add {
 
 .zenith-csection__count {
     font-style: italic;
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-faint);
     font-variant-numeric: oldstyle-nums;
 }
@@ -1559,9 +1623,14 @@ button.zenith-ctype__add {
     transition: background var(--zenith-transition);
 }
 
-.zenith-crow:hover,
 .zenith-crow:focus-visible {
     background: var(--zenith-bg-hover);
+}
+
+@media (hover: hover) {
+    .zenith-crow:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-crow.is-selected {
@@ -1596,7 +1665,7 @@ button.zenith-ctype__add {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--zenith-text-normal);
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-crow__sub {
@@ -1604,7 +1673,7 @@ button.zenith-ctype__add {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--zenith-text-faint);
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-crow__meter {
@@ -1631,7 +1700,7 @@ button.zenith-ctype__add {
     flex: none;
     min-width: 3.5rem;
     color: var(--zenith-text-muted);
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
@@ -1648,7 +1717,7 @@ button.zenith-ctype__add {
     gap: 3px;
     flex: none;
     color: var(--zenith-text-muted);
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -1675,9 +1744,11 @@ button.zenith-ctype__add {
     width: 26px;
 }
 
-.zenith-root button.zenith-crow__bump:hover {
-    border-color: var(--zenith-accent);
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-crow__bump:hover {
+        border-color: var(--zenith-accent);
+        color: var(--zenith-accent);
+    }
 }
 
 /* On a phone the row keeps what it is and where it stands; the meter goes. */
@@ -1711,10 +1782,12 @@ button.zenith-ctype__add {
     cursor: pointer;
 }
 
-.zenith-root button.zenith-heart:hover,
-.zenith-dialog button.zenith-heart:hover {
-    background: none;
-    color: #ec4899;
+@media (hover: hover) {
+    .zenith-root button.zenith-heart:hover,
+    .zenith-dialog button.zenith-heart:hover {
+        background: none;
+        color: #ec4899;
+    }
 }
 
 .zenith-root button.zenith-heart.is-on,
@@ -1788,14 +1861,14 @@ button.zenith-ctype__add {
 .zenith-cstats__aside {
     color: var(--zenith-text-faint);
     font-family: var(--font-interface, inherit);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     letter-spacing: 0;
 }
 
 .zenith-cstats__hint {
     margin: -4px 0 0;
     color: var(--zenith-text-faint);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 /* Statuses: one bar, as on the dashboard card. */
@@ -1822,7 +1895,7 @@ button.zenith-ctype__add {
     align-items: center;
     gap: 6px;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-cstats__legend-item b {
@@ -1847,7 +1920,7 @@ button.zenith-ctype__add {
     grid-template-columns: minmax(70px, 9rem) 1fr 2.5rem;
     align-items: center;
     gap: 10px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-cstats__type-label {
@@ -1895,7 +1968,7 @@ button.zenith-ctype__add {
 .zenith-cstats__month-count {
     min-height: 1em;
     color: var(--zenith-text-muted);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1918,7 +1991,7 @@ button.zenith-ctype__add {
     overflow: hidden;
     max-width: 100%;
     color: var(--zenith-text-faint);
-    font-size: 0.64rem;
+    font-size: var(--zenith-fs-2xs);
     white-space: nowrap;
 }
 
@@ -1936,7 +2009,7 @@ button.zenith-ctype__add {
     align-items: baseline;
     justify-content: space-between;
     gap: var(--zenith-space-md);
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-cstats__stalled-title {
@@ -1948,7 +2021,7 @@ button.zenith-ctype__add {
 .zenith-cstats__stalled-days {
     flex-shrink: 0;
     color: var(--zenith-warning);
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1969,13 +2042,15 @@ button.zenith-ctype__add {
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-root button.zenith-cstats__genre:hover {
-    border-color: var(--zenith-accent);
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-root button.zenith-cstats__genre:hover {
+        border-color: var(--zenith-accent);
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-cstats__genre-count {
@@ -1992,7 +2067,7 @@ button.zenith-ctype__add {
 .zenith-content-form-modal .zenith-field__label {
     text-transform: none;
     letter-spacing: normal;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-cform__title-row {
@@ -2007,7 +2082,7 @@ button.zenith-ctype__add {
     gap: 4px;
     width: fit-content;
     color: var(--zenith-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -2017,12 +2092,14 @@ button.zenith-ctype__add {
     display: none;
 }
 
-.zenith-cform__more > summary:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-cform__more > summary:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-cform__more > summary svg {
-    transition: transform 120ms ease;
+    transition: transform var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-cform__more[open] > summary svg {
@@ -2072,7 +2149,7 @@ button.zenith-ctype__add {
 .zenith-content-modal__aliases {
     margin: 2px 0 0;
     color: var(--zenith-text-faint);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     overflow-wrap: anywhere;
 }
 
@@ -2092,7 +2169,7 @@ button.zenith-ctype__add {
     gap: 8px;
     margin: 0;
     color: var(--zenith-text-normal);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
 }
 
@@ -2118,7 +2195,7 @@ button.zenith-ctype__add {
     align-items: center;
     gap: 8px;
     padding: 3px 0;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 
@@ -2136,7 +2213,7 @@ button.zenith-ctype__add {
     gap: 4px;
     flex: none;
     color: var(--zenith-text-muted);
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-import__updates li.is-backward .zenith-import__change {
@@ -2181,9 +2258,11 @@ button.zenith-ctype__add {
     color: var(--text-muted);
 }
 
-.zenith-settings button.zenith-ctype__show:hover {
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-settings button.zenith-ctype__show:hover {
+        background: var(--background-modifier-hover);
+        color: var(--text-normal);
+    }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -2197,7 +2276,8 @@ button.zenith-ctype__add {
     --zenith-stack-step: 3px;
     /* In the type's colour (the art's own `color`), fainter the further back —
        a plain surface colour vanished into the list around it. */
-    --zenith-stack-shadow: var(--zenith-stack-step) calc(var(--zenith-stack-step) * -1) 0 -1px
+    --zenith-stack-shadow:
+        var(--zenith-stack-step) calc(var(--zenith-stack-step) * -1) 0 -1px
             color-mix(in srgb, currentColor 30%, var(--zenith-bg-primary)),
         calc(var(--zenith-stack-step) * 2) calc(var(--zenith-stack-step) * -2) 0 -2px
             color-mix(in srgb, currentColor 16%, var(--zenith-bg-primary));
@@ -2225,7 +2305,7 @@ button.zenith-ctype__add {
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.6);
     color: #fff;
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -2270,8 +2350,10 @@ button.zenith-ctype__add {
     cursor: pointer;
 }
 
-.zenith-root button.zenith-cseries__toggle:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-cseries__toggle:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-cseries__toggle svg {
@@ -2302,12 +2384,14 @@ button.zenith-ctype__add {
     background: none;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 
-.zenith-root button.zenith-content-modal__series:hover {
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-content-modal__series:hover {
+        color: var(--zenith-accent);
+    }
 }
 
 .zenith-content-modal__series-name {
@@ -2359,7 +2443,7 @@ button.zenith-ctype__add {
 
 .zenith-series__sub {
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-series__summary {
@@ -2371,7 +2455,7 @@ button.zenith-ctype__add {
 
 .zenith-series__done {
     flex: none;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     white-space: nowrap;
 }
@@ -2424,9 +2508,14 @@ button.zenith-ctype__add {
     touch-action: none;
 }
 
-.zenith-series__grip:hover,
 .zenith-series__grip:focus-visible {
     color: var(--zenith-text-normal);
+}
+
+@media (hover: hover) {
+    .zenith-series__grip:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-root button.zenith-series__remove {
@@ -2444,8 +2533,10 @@ button.zenith-ctype__add {
     cursor: pointer;
 }
 
-.zenith-root button.zenith-series__remove:hover {
-    color: #ef4444;
+@media (hover: hover) {
+    .zenith-root button.zenith-series__remove:hover {
+        color: #ef4444;
+    }
 }
 
 .zenith-series__tools {
@@ -2473,7 +2564,7 @@ button.zenith-ctype__add {
     margin: 6px 0 0;
     padding: 0;
     list-style: none;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-root .zenith-series__found button {
@@ -2493,8 +2584,10 @@ button.zenith-ctype__add {
     cursor: pointer;
 }
 
-.zenith-root .zenith-series__found button:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-root .zenith-series__found button:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-series__found-title {
@@ -2528,7 +2621,7 @@ button.zenith-ctype__add {
 .zenith-seriesfind__intro {
     margin: 0 0 12px;
     color: var(--zenith-text-muted);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-seriesfind__list {
@@ -2569,7 +2662,7 @@ button.zenith-ctype__add {
     background: none;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     white-space: nowrap;
     cursor: pointer;
 }
@@ -2587,7 +2680,7 @@ button.zenith-ctype__add {
     padding: 0;
     list-style: none;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.6;
 }
 
@@ -2597,6 +2690,6 @@ button.zenith-ctype__add {
     align-items: center;
     gap: 8px;
     margin: 12px 0 4px;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     cursor: pointer;
 }

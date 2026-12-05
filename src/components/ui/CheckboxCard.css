@@ -27,12 +27,14 @@
     cursor: pointer;
     user-select: none;
     transition:
-        background 0.2s ease,
-        border-color 0.2s ease;
+        background var(--zenith-dur-base) var(--zenith-ease-standard),
+        border-color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
-.zenith-checkbox-card:hover {
-    background: color-mix(in srgb, var(--background-modifier-hover) 50%, transparent);
+@media (hover: hover) {
+    .zenith-checkbox-card:hover {
+        background: color-mix(in srgb, var(--background-modifier-hover) 50%, transparent);
+    }
 }
 
 .zenith-checkbox-card.is-checked {
@@ -65,8 +67,8 @@
     background: var(--background-secondary);
     color: var(--text-muted);
     transition:
-        background 0.2s ease,
-        color 0.2s ease;
+        background var(--zenith-dur-base) var(--zenith-ease-standard),
+        color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-checkbox-card.is-checked .zenith-checkbox-card__icon {
@@ -85,8 +87,8 @@
     border: 1px solid var(--text-muted);
     color: transparent;
     transition:
-        background 0.2s ease,
-        border-color 0.2s ease;
+        background var(--zenith-dur-base) var(--zenith-ease-standard),
+        border-color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-checkbox-card.is-checked .zenith-checkbox-card__indicator {
@@ -110,9 +112,9 @@
     height: 28px;
     cursor: pointer;
     transition:
-        opacity 0.15s ease,
-        background 0.15s ease,
-        color 0.15s ease;
+        opacity var(--zenith-dur-fast) var(--zenith-ease-standard),
+        background var(--zenith-dur-fast) var(--zenith-ease-standard),
+        color var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 .zenith-checkbox-card__settings:not(#_) {
     padding: 0;
@@ -123,10 +125,12 @@
     color: var(--text-muted);
 }
 
-.zenith-checkbox-card__settings:hover:not(#_) {
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
-    border-color: var(--interactive-accent);
+@media (hover: hover) {
+    .zenith-checkbox-card__settings:hover:not(#_) {
+        background: var(--background-modifier-hover);
+        color: var(--text-normal);
+        border-color: var(--interactive-accent);
+    }
 }
 
 /* Hidden until the tile is hovered — but ONLY where hovering exists. On a
@@ -145,11 +149,11 @@
 }
 
 .zenith-checkbox-card__title {
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
     font-weight: 500;
     line-height: 1.25;
     color: var(--text-normal);
-    transition: color 0.2s ease;
+    transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-checkbox-card.is-checked .zenith-checkbox-card__title {
@@ -157,7 +161,7 @@
 }
 
 .zenith-checkbox-card__desc {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.4;
     color: var(--text-muted);
 }

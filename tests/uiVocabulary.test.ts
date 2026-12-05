@@ -92,7 +92,9 @@ describe('one popover, not seven', () => {
         const ui = read(join(SRC, 'styles', 'ui.css'));
         const block = ui.slice(ui.indexOf('.zenith-pop {'), ui.indexOf('.zenith-pop__title'));
         expect(block).toContain('var(--background-secondary, #');
-        expect(block).not.toMatch(/var\(--zenith-/);
+        // The motion and type scales are the exception: declared on <body>
+        // (variables.css), which the portal does sit inside.
+        expect(block).not.toMatch(/var\(--zenith-(?!dur-|ease-|fs-)/);
     });
 });
 

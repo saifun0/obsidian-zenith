@@ -52,7 +52,7 @@
 
 /* A measured value in a settings row: read, not edited. */
 .zenith-settings__readout {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -124,16 +124,18 @@
     padding: 4px 8px 4px 0;
     margin: 0;
     color: var(--text-muted);
-    transition: color 0.2s ease;
+    transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
-.zenith-settings__back-btn:hover:not(#_) {
-    color: var(--text-normal);
-    background: transparent; /* Ensure no background on hover */
+@media (hover: hover) {
+    .zenith-settings__back-btn:hover:not(#_) {
+        color: var(--text-normal);
+        background: transparent; /* Ensure no background on hover */
+    }
 }
 
 .zenith-settings__back-text:not(#_) {
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 500;
     line-height: 1;
 }
@@ -156,7 +158,7 @@
     align-items: center;
     gap: 12px;
     margin: 24px 4px 10px;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -184,15 +186,17 @@
     background: transparent;
     border-bottom: 1px solid var(--background-modifier-border);
     cursor: pointer;
-    transition: background 0.2s ease;
+    transition: background var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-settings__menu-item:last-child {
     border-bottom: none;
 }
 
-.zenith-settings__menu-item:hover {
-    background: var(--background-modifier-hover);
+@media (hover: hover) {
+    .zenith-settings__menu-item:hover {
+        background: var(--background-modifier-hover);
+    }
 }
 
 .zenith-settings__menu-icon {
@@ -215,21 +219,21 @@
 }
 
 .zenith-settings__menu-title {
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     font-weight: 500;
     color: var(--text-normal);
 }
 
 .zenith-settings__menu-desc {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
 }
 
 .zenith-settings__menu-chevron {
     color: var(--text-faint);
     transition:
-        transform 0.2s ease,
-        color 0.2s ease;
+        transform var(--zenith-dur-base) var(--zenith-ease-standard),
+        color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-settings__menu-item:hover .zenith-settings__menu-chevron {
@@ -239,7 +243,7 @@
 
 /* ── Content (Drill-down views) ── */
 .zenith-settings__content {
-    animation: zenithFadeIn 0.2s ease;
+    animation: zenithFadeIn var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 @keyframes zenithFadeIn {
@@ -360,13 +364,13 @@ label.zenith-settings__item-name {
 }
 
 .zenith-settings__item-name {
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     font-weight: 500;
     color: var(--text-normal);
 }
 
 .zenith-settings__item-desc {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
     line-height: 1.4;
 }
@@ -408,13 +412,15 @@ label.zenith-settings__item-name {
     line-height: normal;
     box-sizing: border-box;
     transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        box-shadow var(--zenith-dur-fast) var(--zenith-ease-standard);
     box-shadow: none;
 }
 
-.zenith-settings__input:hover:not(:disabled):not(:focus):not(#_) {
-    border-color: var(--zenith-field-border-hover);
+@media (hover: hover) {
+    .zenith-settings__input:hover:not(:disabled):not(:focus):not(#_) {
+        border-color: var(--zenith-field-border-hover);
+    }
 }
 
 /* One ring, everywhere something takes focus: the same one fields.css draws. */
@@ -472,7 +478,7 @@ label.zenith-settings__item-name {
     box-sizing: border-box;
     flex: none;
     cursor: pointer;
-    transition: background 0.18s ease;
+    transition: background var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 .zenith-settings__toggle-label input[type='checkbox']:not(#_) {
     appearance: none;
@@ -497,7 +503,7 @@ label.zenith-settings__item-name {
     border-radius: 50%;
     background: var(--background-primary);
     box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
-    transition: transform 0.18s ease;
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-settings__toggle-label input[type='checkbox']:checked:not(#_) {
@@ -514,12 +520,16 @@ label.zenith-settings__item-name {
     display: none;
 }
 
-.zenith-settings__toggle-label input[type='checkbox']:hover:not(:disabled):not(#_) {
-    background: var(--background-modifier-border-hover, var(--text-faint));
+@media (hover: hover) {
+    .zenith-settings__toggle-label input[type='checkbox']:hover:not(:disabled):not(#_) {
+        background: var(--background-modifier-border-hover, var(--text-faint));
+    }
 }
 
-.zenith-settings__toggle-label input[type='checkbox']:checked:hover:not(:disabled):not(#_) {
-    background: var(--interactive-accent-hover, var(--interactive-accent));
+@media (hover: hover) {
+    .zenith-settings__toggle-label input[type='checkbox']:checked:hover:not(:disabled):not(#_) {
+        background: var(--interactive-accent-hover, var(--interactive-accent));
+    }
 }
 
 .zenith-settings__toggle-label input[type='checkbox']:focus-visible {
@@ -596,9 +606,11 @@ button.zenith-settings__reveal:not(#_) {
     padding: 0;
 }
 
-.zenith-settings__reveal:hover:not(:disabled) {
-    color: var(--text-normal);
-    background: var(--background-modifier-hover);
+@media (hover: hover) {
+    .zenith-settings__reveal:hover:not(:disabled) {
+        color: var(--text-normal);
+        background: var(--background-modifier-hover);
+    }
 }
 
 .zenith-settings__reveal:disabled {
@@ -632,11 +644,17 @@ button.zenith-settings__noteMark:not(#_) {
     padding: 0;
 }
 
-.zenith-settings__noteMark:hover,
 .zenith-settings__noteMark:focus-visible,
 .zenith-settings__noteMark.is-open {
     color: var(--text-accent);
     background: transparent;
+}
+
+@media (hover: hover) {
+    .zenith-settings__noteMark:hover {
+        color: var(--text-accent);
+        background: transparent;
+    }
 }
 
 .zenith-settings__noteBubble {
@@ -650,7 +668,7 @@ button.zenith-settings__noteMark:not(#_) {
     /* The bubble sits inside the label, which is larger and heavier. Both are
        reset rather than inherited, or the note reads as a second title. */
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 400;
     line-height: 1.45;
     box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
@@ -674,7 +692,7 @@ button.zenith-settings__noteMark:not(#_) {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-muted);
     padding: 10px 12px;
     border-radius: var(--zs-radius-control);
@@ -708,7 +726,7 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__inline-btn:not(#_) {
     display: inline-flex;
     padding: 4px 10px;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     border-radius: var(--zs-radius-control);
     border: 1px solid var(--background-modifier-border);
     background: var(--background-primary);
@@ -723,8 +741,10 @@ button.zenith-settings__noteMark:not(#_) {
     min-height: 32px;
 }
 
-.zenith-settings__inline-btn:hover:not(#_) {
-    background: var(--background-modifier-hover);
+@media (hover: hover) {
+    .zenith-settings__inline-btn:hover:not(#_) {
+        background: var(--background-modifier-hover);
+    }
 }
 
 /* Several of these disable themselves while they work — locating, reloading,
@@ -734,8 +754,10 @@ button.zenith-settings__noteMark:not(#_) {
     cursor: default;
 }
 
-.zenith-settings__inline-btn:disabled:hover:not(#_) {
-    background: var(--background-primary);
+@media (hover: hover) {
+    .zenith-settings__inline-btn:disabled:hover:not(#_) {
+        background: var(--background-primary);
+    }
 }
 
 /* ── Color control ── */
@@ -772,7 +794,7 @@ button.zenith-settings__noteMark:not(#_) {
        pair on the page stood 24px apart. */
 }
 .zenith-settings__section-label:not(#_) {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
     margin: var(--zs-gap-section) 0 var(--zs-gap-label);
 }
@@ -805,7 +827,7 @@ button.zenith-settings__noteMark:not(#_) {
 /* Where a paragraph is worth keeping but not worth showing every time. Reads
    as a quiet link until opened, so it costs the row one short line. */
 .zenith-settings__disclosure {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-muted);
     line-height: 1.45;
 }
@@ -831,7 +853,7 @@ button.zenith-settings__noteMark:not(#_) {
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: rotate(-45deg) translate(-1px, 1px);
-    transition: transform 0.15s ease;
+    transition: transform var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-settings__disclosure[open] > summary::after {
@@ -874,7 +896,7 @@ button.zenith-settings__noteMark:not(#_) {
 }
 
 .zenith-settings__widget-name {
-    font-size: 0.92rem;
+    font-size: var(--zenith-fs-xl);
     color: var(--text-normal);
 }
 
@@ -899,13 +921,15 @@ button.zenith-settings__icon-btn {
     background: var(--background-primary);
     color: var(--text-muted);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all var(--zenith-dur-fast) var(--zenith-ease-standard);
     box-shadow: none;
 }
 
-.zenith-settings__icon-btn:hover:not(:disabled) {
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-settings__icon-btn:hover:not(:disabled) {
+        background: var(--background-modifier-hover);
+        color: var(--text-normal);
+    }
 }
 
 .zenith-settings__icon-btn:disabled {
@@ -918,7 +942,7 @@ button.zenith-settings__icon-btn {
     border-radius: 8px;
     border: 1px dashed var(--background-modifier-border);
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     text-align: center;
 }
 
@@ -931,8 +955,10 @@ button.zenith-settings__icon-btn {
     color: var(--text-on-accent, #fff);
     border-color: transparent;
 }
-.zenith-settings__inline-btn--cta:hover:not(#_) {
-    background: var(--interactive-accent-hover);
+@media (hover: hover) {
+    .zenith-settings__inline-btn--cta:hover:not(#_) {
+        background: var(--interactive-accent-hover);
+    }
 }
 
 .zenith-settings__icon-row-left {
@@ -946,7 +972,7 @@ button.zenith-settings__icon-btn {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-normal);
 }
 
@@ -1019,7 +1045,7 @@ button.zenith-settings__icon-btn {
     align-items: center;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
@@ -1031,7 +1057,7 @@ button.zenith-settings__icon-btn {
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
-    font-size: 0.84rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-muted);
 }
 
@@ -1048,8 +1074,10 @@ button.zenith-settings__icon-btn {
     font-weight: 500;
 }
 
-.zenith-about__author-link:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-about__author-link:hover {
+        text-decoration: underline;
+    }
 }
 
 .zenith-about__hero-action {
@@ -1064,7 +1092,7 @@ button.zenith-settings__icon-btn {
     gap: 5px;
     padding: 5px 10px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 500;
     background: var(--background-secondary);
     color: var(--text-muted);
@@ -1089,7 +1117,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-about__desc {
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     line-height: 1.55;
     color: var(--text-normal);
     margin: 0;
@@ -1102,7 +1130,7 @@ button.zenith-settings__icon-btn {
     padding: 10px 12px;
     border-radius: var(--zs-radius-control);
     background: var(--background-secondary);
-    font-size: 0.81rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.45;
     color: var(--text-muted);
 }
@@ -1148,24 +1176,36 @@ button.zenith-settings__icon-btn {
     color: var(--text-normal);
     cursor: pointer;
     transition:
-        background 0.16s ease,
-        border-color 0.16s ease,
-        transform 0.16s ease;
+        background var(--zenith-dur-fast) var(--zenith-ease-standard),
+        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        transform var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
-.zenith-about__link-card:hover:not(#_) {
-    background: var(--background-modifier-hover);
-    border-color: color-mix(in srgb, var(--interactive-accent) 42%, var(--background-modifier-border));
+@media (hover: hover) {
+    .zenith-about__link-card:hover:not(#_) {
+        background: var(--background-modifier-hover);
+        border-color: color-mix(
+            in srgb,
+            var(--interactive-accent) 42%,
+            var(--background-modifier-border)
+        );
+    }
 }
 
 .zenith-about__link-card.is-accent:not(#_) {
-    border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--background-modifier-border));
+    border-color: color-mix(
+        in srgb,
+        var(--interactive-accent) 35%,
+        var(--background-modifier-border)
+    );
     background: color-mix(in srgb, var(--interactive-accent) 6%, var(--background-primary));
 }
 
-.zenith-about__link-card.is-accent:hover:not(#_) {
-    background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary));
-    border-color: var(--interactive-accent);
+@media (hover: hover) {
+    .zenith-about__link-card.is-accent:hover:not(#_) {
+        background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary));
+        border-color: var(--interactive-accent);
+    }
 }
 
 .zenith-about__link-icon {
@@ -1189,14 +1229,14 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-about__link-title {
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     color: var(--text-normal);
     line-height: 1.25;
 }
 
 .zenith-about__link-desc {
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
     line-height: 1.35;
     /* Wrapped, not cut: in Russian three of the four lines ended in "…". */
@@ -1207,8 +1247,8 @@ button.zenith-settings__icon-btn {
     flex-shrink: 0;
     color: var(--text-faint);
     transition:
-        transform 0.16s ease,
-        color 0.16s ease;
+        transform var(--zenith-dur-fast) var(--zenith-ease-standard),
+        color var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-about__link-card:hover .zenith-about__link-trail {
@@ -1235,7 +1275,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-about__section-title {
-    font-size: 0.84rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     color: var(--text-normal);
 }
@@ -1248,15 +1288,17 @@ button.zenith-settings__icon-btn {
     border: none;
     background: transparent;
     box-shadow: none;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     color: var(--text-muted);
     cursor: pointer;
 }
 
-.zenith-about__section-link:hover:not(#_) {
-    color: var(--interactive-accent);
-    background: transparent;
+@media (hover: hover) {
+    .zenith-about__section-link:hover:not(#_) {
+        color: var(--interactive-accent);
+        background: transparent;
+    }
 }
 
 .zenith-about__chips {
@@ -1275,25 +1317,31 @@ button.zenith-settings__icon-btn {
     border-radius: 999px;
     background: transparent;
     box-shadow: none;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 500;
     color: var(--text-faint);
     cursor: pointer;
     transition:
-        background 0.15s ease,
-        border-color 0.15s ease,
-        color 0.15s ease;
+        background var(--zenith-dur-fast) var(--zenith-ease-standard),
+        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        color var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-about__chip.is-active:not(#_) {
-    border-color: color-mix(in srgb, var(--interactive-accent) 32%, var(--background-modifier-border));
+    border-color: color-mix(
+        in srgb,
+        var(--interactive-accent) 32%,
+        var(--background-modifier-border)
+    );
     background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
     color: var(--text-normal);
 }
 
-.zenith-about__chip:hover:not(#_) {
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-about__chip:hover:not(#_) {
+        background: var(--background-modifier-hover);
+        color: var(--text-normal);
+    }
 }
 
 /* ── Facts & bottom bar ── */
@@ -1320,13 +1368,13 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-about__fact-key {
-    font-size: 0.84rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-muted);
     flex-shrink: 0;
 }
 
 .zenith-about__fact-val {
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-normal);
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -1340,8 +1388,10 @@ button.zenith-settings__icon-btn {
     text-decoration: none;
 }
 
-.zenith-about__fact-link:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-about__fact-link:hover {
+        text-decoration: underline;
+    }
 }
 
 .zenith-about__actions {
@@ -1392,7 +1442,7 @@ button.zenith-settings__icon-btn {
        whatever the order of the stylesheets — and a 30px strip beside a 32px
        input is the kind of two-pixel mismatch that reads as broken without
        anyone being able to name it. */
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     cursor: pointer;
     white-space: nowrap;
 }
@@ -1441,8 +1491,8 @@ button.zenith-settings__icon-btn {
     background: var(--zenith-field-bg);
     overflow: hidden;
     transition:
-        border-color 0.15s ease,
-        box-shadow 0.15s ease;
+        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
+        box-shadow var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-settings__num:focus-within {
@@ -1468,7 +1518,7 @@ button.zenith-settings__icon-btn {
     border-left: 1px solid var(--background-modifier-border);
     background: var(--background-secondary);
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     white-space: nowrap;
 }
 
@@ -1494,7 +1544,7 @@ button.zenith-settings__icon-btn {
     flex: none;
     min-width: 3.5em;
     text-align: right;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-normal);
     font-variant-numeric: tabular-nums;
 }
@@ -1522,7 +1572,7 @@ button.zenith-settings__icon-btn {
 .zenith-settings__input.is-mono,
 .zenith-settings__textarea.is-mono {
     font-family: var(--font-monospace);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-settings__chips {
@@ -1539,7 +1589,7 @@ button.zenith-settings__icon-btn {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 .zenith-settings__chip:not(#_) {
@@ -1563,9 +1613,11 @@ button.zenith-settings__icon-btn {
     color: var(--text-muted);
 }
 
-.zenith-settings__inline-btn--danger:hover:not(#_) {
-    border-color: var(--text-error, #e05252);
-    color: var(--text-error, #e05252);
+@media (hover: hover) {
+    .zenith-settings__inline-btn--danger:hover:not(#_) {
+        border-color: var(--text-error, #e05252);
+        color: var(--text-error, #e05252);
+    }
 }
 
 .zenith-settings__media-preview {
@@ -1596,7 +1648,7 @@ button.zenith-settings__icon-btn {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-normal);
 }
 
@@ -1652,7 +1704,7 @@ button.zenith-settings__icon-btn {
    where that came from — otherwise the row reads as a choice made here. */
 .zenith-wplace__from {
     flex: none;
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
     white-space: nowrap;
 }
@@ -1688,14 +1740,18 @@ button.zenith-settings__icon-btn {
 /* One highlighted row, whether the mouse or the arrow keys put it there — the
    pointer sets the same index the keys move, so the two never disagree about
    which row Enter would take. */
-.zenith-wplace__hit.is-active:not(#_),
-.zenith-wplace__hit:hover:not(#_) {
+.zenith-wplace__hit.is-active:not(#_) {
     background: var(--background-modifier-hover);
+}
+@media (hover: hover) {
+    .zenith-wplace__hit:hover:not(#_) {
+        background: var(--background-modifier-hover);
+    }
 }
 
 .zenith-wplace__hit-name {
     flex: none;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 400;
     color: var(--text-normal);
 }
@@ -1712,7 +1768,7 @@ button.zenith-settings__icon-btn {
 .zenith-wplace__hit-pop {
     flex: none;
     margin-left: auto;
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -1726,7 +1782,7 @@ button.zenith-settings__icon-btn {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
 }
 
@@ -1754,19 +1810,19 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-iconpack__name {
-    font-size: 0.92rem;
+    font-size: var(--zenith-fs-xl);
     font-weight: 600;
     color: var(--text-normal);
 }
 
 .zenith-iconpack__meta {
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
 }
 
 .zenith-iconpack__count {
     margin-left: auto;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -1791,7 +1847,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-iconpack__more {
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -1811,7 +1867,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: baseline;
     gap: 6px;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
 }
 
@@ -1823,7 +1879,7 @@ button.zenith-settings__icon-btn {
 
 .zenith-iconpack__skipped code {
     flex-shrink: 0;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-normal);
 }
 

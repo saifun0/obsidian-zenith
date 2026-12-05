@@ -101,9 +101,11 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-notify__action:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-notify__action:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-notify__empty {
@@ -163,8 +165,10 @@
     cursor: pointer;
 }
 
-.zenith-update-notice__link:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-update-notice__link:hover {
+        text-decoration: underline;
+    }
 }
 
 /* ── Five-day feedback invitation ─────────────────── */
@@ -206,8 +210,10 @@
     cursor: pointer;
 }
 
-.notice button.zenith-feedback-notice__btn:hover {
-    background: var(--background-modifier-hover);
+@media (hover: hover) {
+    .notice button.zenith-feedback-notice__btn:hover {
+        background: var(--background-modifier-hover);
+    }
 }
 
 .notice button.zenith-feedback-notice__btn--primary {
@@ -216,8 +222,10 @@
     color: var(--text-on-accent, #fff);
 }
 
-.notice button.zenith-feedback-notice__btn--primary:hover {
-    background: var(--interactive-accent-hover, var(--interactive-accent));
+@media (hover: hover) {
+    .notice button.zenith-feedback-notice__btn--primary:hover {
+        background: var(--interactive-accent-hover, var(--interactive-accent));
+    }
 }
 
 .notice button.zenith-feedback-notice__btn--muted {
@@ -226,7 +234,9 @@
     color: var(--text-faint);
 }
 
-.notice button.zenith-feedback-notice__btn--muted:hover {
-    color: var(--text-muted);
-    background: transparent;
+@media (hover: hover) {
+    .notice button.zenith-feedback-notice__btn--muted:hover {
+        color: var(--text-muted);
+        background: transparent;
+    }
 }

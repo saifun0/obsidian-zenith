@@ -101,7 +101,7 @@
     align-items: center;
     gap: 4px;
     color: var(--zenith-text-faint);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-sync__quiet svg {
@@ -116,7 +116,7 @@
 }
 
 .zenith-sync__label {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-muted);
 }
 
@@ -128,7 +128,7 @@
 .zenith-sync__meta {
     margin: var(--zenith-space-sm) 0 0;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 /* ── Lists ───────────────────────────────────────── */
@@ -149,7 +149,7 @@
     gap: var(--zenith-space-sm);
     flex-wrap: wrap;
     padding: var(--zenith-space-xs) 0;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     min-width: 0;
 }
 
@@ -159,7 +159,7 @@
 
 .zenith-sync__peerMeta {
     color: var(--zenith-text-faint);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-sync__key {
@@ -167,7 +167,7 @@
     border-radius: var(--zenith-radius-xs);
     background: var(--zenith-bg-tertiary);
     font-family: var(--zenith-font-mono);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-sync__eventKind {
@@ -186,7 +186,7 @@
     border-radius: var(--zenith-radius-xs);
     background: var(--zenith-bg-tertiary);
     color: var(--zenith-text-muted);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     font-variant-numeric: tabular-nums;
 }
 
@@ -209,12 +209,14 @@
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--zenith-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-sync button.zenith-sync__more:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__more:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-sync__more svg {
@@ -237,7 +239,7 @@
     border-radius: 999px;
     background: var(--zenith-bg-tertiary);
     color: var(--zenith-text-muted);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
 }
 
 /* ── The run, while it runs ──────────────────────────
@@ -256,7 +258,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: var(--zenith-space-sm);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-variant-numeric: tabular-nums;
 }
 
@@ -273,7 +275,7 @@
     background: var(--zenith-accent);
     /* Eased, because the engine settles files in bursts: a bar that jumps four
        percent at a time reads as stalling between jumps. */
-    transition: width 240ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 /* The file being moved. One line, ellipsised from the left — the end of a path
@@ -292,7 +294,7 @@
     text-align: left;
     color: var(--zenith-text-faint);
     font-family: var(--zenith-font-mono);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 /* The key list is the least important part of a history row, so it is the part
@@ -305,7 +307,7 @@
     white-space: nowrap;
     color: var(--zenith-text-faint);
     font-family: var(--zenith-font-mono);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 /* ── Notes ───────────────────────────────────────── */
@@ -315,7 +317,7 @@
     gap: var(--zenith-space-xs);
     margin: 0;
     color: var(--zenith-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-sync__error {
@@ -327,7 +329,7 @@
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-danger-bg);
     color: var(--zenith-danger);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 /* ── File engine: actions ────────────────────────── */
@@ -346,12 +348,14 @@
     border: 1px solid var(--zenith-border);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-primary);
-    font-size: 0.83rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 
-.zenith-sync button.zenith-sync__btn:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__btn:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-sync button.zenith-sync__btn:disabled {
@@ -365,8 +369,10 @@
     color: #fff;
 }
 
-.zenith-sync button.zenith-sync__btn.is-primary:hover:not(:disabled) {
-    background: var(--zenith-accent-hover);
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__btn.is-primary:hover:not(:disabled) {
+        background: var(--zenith-accent-hover);
+    }
 }
 
 /* ── The two that are not steps ───────────────────
@@ -397,14 +403,16 @@
     background: none;
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-sync button.zenith-sync__quietBtn:hover:not(:disabled) {
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__quietBtn:hover:not(:disabled) {
+        background: none;
+        box-shadow: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-sync button.zenith-sync__quietBtn:disabled {
@@ -423,10 +431,12 @@
     color: var(--zenith-danger);
 }
 
-.zenith-sync button.zenith-sync__btn.is-dangerGhost:hover:not(:disabled) {
-    border-color: var(--zenith-danger);
-    background: var(--zenith-danger-bg);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__btn.is-dangerGhost:hover:not(:disabled) {
+        border-color: var(--zenith-danger);
+        background: var(--zenith-danger-bg);
+        box-shadow: none;
+    }
 }
 
 /* Overriding a blocked plan gets the danger treatment: the button is the last
@@ -449,13 +459,15 @@
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-sync button.zenith-sync__undo:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__undo:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 /* ── Conflict inbox ──────────────────────────────── */
@@ -512,15 +524,17 @@
     overflow-wrap: anywhere;
     text-align: left;
     font-family: var(--zenith-font-mono);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
     color: var(--zenith-accent);
 }
 
-.zenith-sync button.zenith-sync__inboxPath:hover {
-    background: none;
-    box-shadow: none;
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-sync button.zenith-sync__inboxPath:hover {
+        background: none;
+        box-shadow: none;
+        text-decoration: underline;
+    }
 }
 
 .zenith-sync__inboxActions {
@@ -557,13 +571,15 @@
     align-items: center;
     gap: var(--zenith-space-xs);
     overflow-wrap: anywhere;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-accent);
     text-decoration: none;
 }
 
-.zenith-sync__authLink:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-sync__authLink:hover {
+        text-decoration: underline;
+    }
 }
 
 /* The code is read off one screen and typed into another, so it is set large,
@@ -642,7 +658,7 @@
     height: 100%;
     border-radius: inherit;
     background: var(--interactive-accent);
-    transition: width 240ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-syncnotice__foot {
@@ -699,8 +715,10 @@
     cursor: pointer;
 }
 
-.zenith-syncnotice__link:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-syncnotice__link:hover {
+        text-decoration: underline;
+    }
 }
 
 /* The file in flight. Ellipsised from the left, because the end of a path is
@@ -825,13 +843,13 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 
 .zenith-syncq__heroTitle {
     color: var(--zenith-text-normal);
-    font-size: 1rem;
+    font-size: var(--zenith-fs-2xl);
     font-weight: 600;
 }
 
 .zenith-syncq__heroSub {
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     overflow-wrap: anywhere;
 }
 
@@ -854,7 +872,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     border-radius: 999px;
     background: var(--zenith-bg-secondary);
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -889,14 +907,16 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     background: var(--zenith-accent);
     box-shadow: none;
     color: var(--text-on-accent, #fff);
-    font-size: 0.9rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     cursor: pointer;
 }
 
-.zenith-syncq button.zenith-syncq__go:hover:not(:disabled) {
-    background: var(--zenith-accent-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-syncq button.zenith-syncq__go:hover:not(:disabled) {
+        background: var(--zenith-accent-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-syncq button.zenith-syncq__go:disabled {
@@ -922,7 +942,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     height: 100%;
     border-radius: inherit;
     background: var(--zenith-accent);
-    transition: width 240ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 .zenith-syncq__meta {
@@ -930,7 +950,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     justify-content: space-between;
     gap: var(--zenith-space-md);
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -952,7 +972,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     border-radius: 999px;
     background: var(--zenith-bg-secondary);
     color: var(--zenith-text-normal);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -965,7 +985,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     gap: 4px;
     width: fit-content;
     color: var(--zenith-text-muted);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -975,12 +995,14 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     display: none;
 }
 
-.zenith-syncq__more > summary:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-syncq__more > summary:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-syncq__more > summary svg {
-    transition: transform 120ms ease;
+    transition: transform var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 .zenith-syncq__more[open] > summary svg {
@@ -1012,9 +1034,11 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     cursor: pointer;
 }
 
-.zenith-syncq button.zenith-syncq__item:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-syncq button.zenith-syncq__item:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-syncq button.zenith-syncq__item:disabled {
@@ -1036,13 +1060,13 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 }
 
 .zenith-syncq__item b {
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 500;
 }
 
 .zenith-syncq__item small {
     color: var(--zenith-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 /* The two overwrites: red in their words, not in a plate — they are two items
@@ -1070,23 +1094,25 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     background: none;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
     font-weight: 600;
     text-align: left;
     white-space: normal;
     cursor: pointer;
 }
 
-.zenith-syncq button.zenith-syncq__back:hover {
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-syncq button.zenith-syncq__back:hover {
+        background: none;
+        box-shadow: none;
+        color: var(--zenith-accent);
+    }
 }
 
 .zenith-syncq__hint {
     margin: 0;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 /* Every deletion by name. This list is the reason the screen exists, so it is
@@ -1108,7 +1134,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     gap: var(--zenith-space-xs);
     min-width: 0;
     padding: 2px 0;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-syncq__deletions li svg {
@@ -1130,7 +1156,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 }
 
 .zenith-syncq__all {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-syncq__all > summary {
@@ -1144,8 +1170,10 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     display: none;
 }
 
-.zenith-syncq__all > summary:hover {
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-syncq__all > summary:hover {
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-syncq__list {
@@ -1161,7 +1189,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     gap: var(--zenith-space-sm);
     min-width: 0;
     padding: 2px 0;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-syncq__rowAct {
@@ -1195,13 +1223,15 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-primary);
     box-shadow: none;
-    font-size: 0.83rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 
-.zenith-syncq button.zenith-syncq__cancel:hover {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-syncq button.zenith-syncq__cancel:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-syncq button.zenith-syncq__confirm {
@@ -1215,14 +1245,16 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     background: var(--zenith-accent);
     box-shadow: none;
     color: var(--text-on-accent, #fff);
-    font-size: 0.83rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     cursor: pointer;
 }
 
-.zenith-syncq button.zenith-syncq__confirm:hover {
-    background: var(--zenith-accent-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-syncq button.zenith-syncq__confirm:hover {
+        background: var(--zenith-accent-hover);
+        box-shadow: none;
+    }
 }
 
 .zenith-syncq button.zenith-syncq__confirm.is-danger {
@@ -1230,8 +1262,10 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     color: #fff;
 }
 
-.zenith-syncq button.zenith-syncq__confirm.is-danger:hover {
-    background: color-mix(in srgb, var(--zenith-danger) 85%, #000);
+@media (hover: hover) {
+    .zenith-syncq button.zenith-syncq__confirm.is-danger:hover {
+        background: color-mix(in srgb, var(--zenith-danger) 85%, #000);
+    }
 }
 
 /* ── Focus ──

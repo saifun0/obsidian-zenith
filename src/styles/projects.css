@@ -66,7 +66,7 @@
     box-shadow: none;
     color: var(--zenith-text-faint);
     font-family: inherit;
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     white-space: nowrap;
     cursor: pointer;
     /* The underline is there, a pixel thick, and unseen until this is the one
@@ -77,10 +77,12 @@
     transition: color var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-projects__tab:hover {
-    color: var(--zenith-text-muted);
-    background: transparent;
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-projects__tab:hover {
+        color: var(--zenith-text-muted);
+        background: transparent;
+        box-shadow: none;
+    }
 }
 
 .zenith-root button.zenith-projects__tab.is-active {
@@ -155,10 +157,12 @@
     cursor: pointer;
 }
 
-.zenith-project-card__title:hover {
-    color: var(--zenith-text-normal);
-    text-decoration: underline;
-    text-underline-offset: 4px;
+@media (hover: hover) {
+    .zenith-project-card__title:hover {
+        color: var(--zenith-text-normal);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
 }
 
 /* When it is due, as a date stands in the margin of the Tasks page. */
@@ -166,7 +170,7 @@
     flex: none;
     font-family: var(--zenith-font-ink);
     font-style: italic;
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-faint);
     font-variant-numeric: oldstyle-nums;
     white-space: nowrap;
@@ -188,7 +192,7 @@
     flex-wrap: wrap;
     gap: 3px 10px;
     min-width: 0;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -248,11 +252,13 @@
     cursor: pointer;
 }
 
-.zenith-project-card button.zenith-project-card__stuff:hover {
-    background: none;
-    color: var(--zenith-text-normal);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+@media (hover: hover) {
+    .zenith-project-card button.zenith-project-card__stuff:hover {
+        background: none;
+        color: var(--zenith-text-normal);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
 }
 
 /* ── How far along ───────────────────────────────
@@ -271,7 +277,7 @@
 
 .zenith-project-card__count {
     flex: none;
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
 }
@@ -299,14 +305,16 @@
     background: none;
     box-shadow: none;
     color: var(--zenith-text-faint);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     cursor: pointer;
 }
 
-.zenith-root button.zenith-project-card__toggle:hover {
-    color: var(--zenith-text-normal);
-    background: none;
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-project-card__toggle:hover {
+        color: var(--zenith-text-normal);
+        background: none;
+        box-shadow: none;
+    }
 }
 
 .zenith-project-card__toggle svg {
@@ -348,7 +356,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -434,13 +442,13 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-normal);
 }
 
 .zenith-pw__due {
     flex: none;
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -466,7 +474,7 @@
 
 .zenith-pw__count {
     flex: none;
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -586,7 +594,7 @@
 .zenith-project-card__desc {
     margin: 0;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.4;
     display: -webkit-box;
     -webkit-line-clamp: 1;
@@ -597,7 +605,7 @@
 /* Only ever drawn while the project has not started — see `startLabel`. */
 .zenith-project-card__starts {
     color: var(--zenith-text-faint);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     white-space: nowrap;
 }
 
@@ -622,10 +630,12 @@
     align-self: center;
 }
 
-.zenith-project-card button.zenith-project-card__menu:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-project-card button.zenith-project-card__menu:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 /* A heading inside the menu, above the five statuses. Not a menu item: it is
@@ -633,7 +643,7 @@
 .zenith-pop__label {
     padding: 6px 10px 2px;
     color: var(--zenith-text-faint, var(--text-faint, #7a7a7a));
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -657,7 +667,7 @@
 .zenith-project-card__noTasks {
     flex: 1;
     color: var(--zenith-text-faint);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-project-card button.zenith-project-card__add {
@@ -676,10 +686,12 @@
     cursor: pointer;
 }
 
-.zenith-project-card button.zenith-project-card__add:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-project-card button.zenith-project-card__add:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+        box-shadow: none;
+    }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -709,7 +721,7 @@
 /* Named rather than `--zenith-font-ink`: the title is the modal's own, outside
    the content where Zenith's tokens are declared. */
 .zenith-project-modal .modal-title {
-    font-family: "Zenith Spectral", "Georgia", "Times New Roman", serif;
+    font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: 1.45rem;
     font-weight: 400;
     line-height: 1.25;
@@ -731,9 +743,13 @@
     box-shadow: none;
     color: var(--text-muted);
 }
-.zenith-project-modal .zenith-project-form__actions button.zenith-btn:not(.zenith-btn--cta):hover {
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
+@media (hover: hover) {
+    .zenith-project-modal
+        .zenith-project-form__actions
+        button.zenith-btn:not(.zenith-btn--cta):hover {
+        background: var(--background-modifier-hover);
+        color: var(--text-normal);
+    }
 }
 
 /* The card, as an example of itself. It sits above the fields rather than
@@ -752,7 +768,7 @@
 .zenith-project-modal .zenith-project-form__preview .zenith-settings__section-label:not(#_) {
     border: none;
     box-shadow: none;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -764,8 +780,10 @@
     cursor: default;
 }
 
-.zenith-project-card.is-preview .zenith-project-card__title:hover {
-    text-decoration: none;
+@media (hover: hover) {
+    .zenith-project-card.is-preview .zenith-project-card__title:hover {
+        text-decoration: none;
+    }
 }
 
 .zenith-project-form__icon {

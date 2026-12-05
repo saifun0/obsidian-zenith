@@ -37,7 +37,7 @@
     background: rgba(0, 0, 0, 0.55);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
-    animation: zenith-fade-in 0.15s ease;
+    animation: zenith-fade-in var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 
 /* Dynamic viewport height where it exists. On iOS `100vh` is the height with
@@ -78,12 +78,21 @@
     border-radius: var(--zenith-radius-lg);
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
     overflow: hidden;
-    animation: zenith-scale-in var(--zenith-transition-slow);
+    /* Settles rather than stops: most of the way in the first third, the
+       rest spent arriving. Rising a few pixels as it comes, as a sheet of
+       paper put down on a desk would. */
+    animation: zenith-dialog-in var(--zenith-dur-slow) var(--zenith-ease-settle);
 }
 
-.zenith-dialog__panel--sm { max-width: 420px; }
-.zenith-dialog__panel--md { max-width: 560px; }
-.zenith-dialog__panel--lg { max-width: 760px; }
+.zenith-dialog__panel--sm {
+    max-width: 420px;
+}
+.zenith-dialog__panel--md {
+    max-width: 560px;
+}
+.zenith-dialog__panel--lg {
+    max-width: 760px;
+}
 
 .zenith-dialog__header {
     display: flex;
@@ -117,12 +126,16 @@
     box-shadow: none;
     color: var(--zenith-text-muted);
     cursor: pointer;
-    transition: background var(--zenith-transition-fast), color var(--zenith-transition-fast);
+    transition:
+        background var(--zenith-transition-fast),
+        color var(--zenith-transition-fast);
 }
 
-.zenith-dialog button.zenith-dialog__close:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-dialog__close:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-dialog button.zenith-dialog__close--floating {
@@ -134,9 +147,11 @@
     color: #fff;
 }
 
-.zenith-dialog button.zenith-dialog__close--floating:hover {
-    background: rgba(0, 0, 0, 0.75);
-    color: #fff;
+@media (hover: hover) {
+    .zenith-dialog button.zenith-dialog__close--floating:hover {
+        background: rgba(0, 0, 0, 0.75);
+        color: #fff;
+    }
 }
 
 .zenith-dialog__body {
@@ -175,25 +190,30 @@
     border: 1px solid transparent;
     border-radius: var(--zenith-radius-sm);
     box-shadow: none;
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
     text-decoration: none;
-    transition: background var(--zenith-transition-fast), color var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast), opacity var(--zenith-transition-fast);
+    transition:
+        background var(--zenith-transition-fast),
+        color var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast),
+        opacity var(--zenith-transition-fast);
 }
 
-.zenith-dialog button.zenith-btn--primary{
+.zenith-dialog button.zenith-btn--primary {
     background: var(--zenith-accent);
     color: var(--text-on-accent, #fff);
 }
 
-.zenith-dialog button.zenith-btn--primary:hover:not(:disabled){
-    background: var(--zenith-accent-hover);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-btn--primary:hover:not(:disabled) {
+        background: var(--zenith-accent-hover);
+    }
 }
 
-.zenith-dialog button.zenith-btn--primary:disabled{
+.zenith-dialog button.zenith-btn--primary:disabled {
     opacity: 0.5;
     cursor: default;
 }
@@ -205,9 +225,11 @@
     color: var(--zenith-text-normal);
 }
 
-.zenith-dialog button.zenith-btn--ghost:hover,
-.zenith-dialog a.zenith-btn--ghost:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-btn--ghost:hover,
+    .zenith-dialog a.zenith-btn--ghost:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 /* ── Form primitives ──────────────────────────────
@@ -232,7 +254,7 @@
 }
 
 .zenith-dialog .zenith-field__label {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -242,7 +264,7 @@
 /* A line under a field about what was typed into it — a warning, not an error:
    the value is still saved. */
 .zenith-dialog .zenith-field__hint {
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.4;
     color: var(--zenith-warning, #f59e0b);
 }
@@ -310,8 +332,12 @@
     width: 50%;
     cursor: pointer;
 }
-.zenith-stars__hit--left { left: 0; }
-.zenith-stars__hit--right { right: 0; }
+.zenith-stars__hit--left {
+    left: 0;
+}
+.zenith-stars__hit--right {
+    right: 0;
+}
 
 .zenith-stars.is-interactive .zenith-stars__star:hover {
     transform: scale(1.12);
@@ -319,7 +345,7 @@
 }
 
 .zenith-stars__value {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
@@ -340,7 +366,9 @@
     color: var(--zenith-text-faint);
     cursor: pointer;
     opacity: 0;
-    transition: opacity var(--zenith-transition-fast), color var(--zenith-transition-fast);
+    transition:
+        opacity var(--zenith-transition-fast),
+        color var(--zenith-transition-fast);
 }
 
 .zenith-stars:hover button.zenith-stars__clear,
@@ -348,8 +376,10 @@
     opacity: 1;
 }
 
-.zenith-stars button.zenith-stars__clear:hover {
-    color: var(--zenith-danger);
+@media (hover: hover) {
+    .zenith-stars button.zenith-stars__clear:hover {
+        color: var(--zenith-danger);
+    }
 }
 
 /* ── Mobile: the panel becomes a bottom sheet ───── */
@@ -365,7 +395,7 @@
         height: auto;
         border-radius: var(--zenith-radius-lg) var(--zenith-radius-lg) 0 0;
         border-bottom: none;
-        animation: zenith-sheet-up var(--zenith-transition-slow);
+        animation: zenith-sheet-up var(--zenith-dur-slow) var(--zenith-ease-settle);
     }
 
     /* Tall as the screen allows, short of the camera's band. */
@@ -388,9 +418,22 @@
     }
 }
 
+@keyframes zenith-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
 @keyframes zenith-sheet-up {
-    from { transform: translateY(14px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
+    from {
+        transform: translateY(14px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -434,10 +477,12 @@
     color: var(--zenith-text-muted);
 }
 
-.zenith-dialog button.zenith-btn--danger:hover:not(:disabled) {
-    background: var(--zenith-danger-bg);
-    border-color: var(--zenith-danger);
-    color: var(--zenith-danger);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-btn--danger:hover:not(:disabled) {
+        background: var(--zenith-danger-bg);
+        border-color: var(--zenith-danger);
+        color: var(--zenith-danger);
+    }
 }
 
 .zenith-dialog button.zenith-btn:disabled {
@@ -448,7 +493,7 @@
 /* ── Feedback dialog ────────────────────────────── */
 .zenith-dialog .zenith-feedback__lead {
     margin: 0;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     line-height: 1.5;
     color: var(--zenith-text-muted);
 }
@@ -473,13 +518,17 @@
     box-shadow: none;
     color: var(--zenith-text-faint);
     cursor: pointer;
-    transition: transform var(--zenith-transition-fast), color var(--zenith-transition-fast),
+    transition:
+        transform var(--zenith-transition-fast),
+        color var(--zenith-transition-fast),
         background var(--zenith-transition-fast);
 }
 
-.zenith-dialog button.zenith-feedback__star:hover {
-    transform: scale(1.1);
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-feedback__star:hover {
+        transform: scale(1.1);
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-dialog button.zenith-feedback__star:focus-visible,
@@ -498,7 +547,7 @@
 
 .zenith-dialog .zenith-feedback__rating-caption {
     margin-left: 8px;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 
@@ -517,17 +566,21 @@
     border-radius: 999px;
     background: var(--zenith-bg-secondary);
     box-shadow: none;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     color: var(--zenith-text-muted);
     cursor: pointer;
-    transition: background var(--zenith-transition-fast), border-color var(--zenith-transition-fast),
+    transition:
+        background var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast),
         color var(--zenith-transition-fast);
 }
 
-.zenith-dialog button.zenith-feedback__cat:hover {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-dialog button.zenith-feedback__cat:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-dialog button.zenith-feedback__cat.is-active {
@@ -544,7 +597,7 @@
 }
 
 .zenith-dialog .zenith-feedback__counter {
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-faint);
 }
@@ -581,13 +634,13 @@
 }
 
 .zenith-dialog .zenith-feedback__diag-title {
-    font-size: 0.83rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 500;
     color: var(--zenith-text-normal);
 }
 
 .zenith-dialog .zenith-feedback__diag-code {
-    font-size: 0.74rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
     word-break: break-word;
 }
@@ -603,7 +656,7 @@
 }
 
 .zenith-dialog .zenith-feedback__fallback-text {
-    font-size: 0.83rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.45;
     color: var(--zenith-text-normal);
 }
@@ -615,7 +668,7 @@
 }
 
 .zenith-dialog .zenith-feedback__github-hint {
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
 }
 
@@ -624,8 +677,10 @@
     text-decoration: none;
 }
 
-.zenith-dialog .zenith-feedback__github-link:hover {
-    text-decoration: underline;
+@media (hover: hover) {
+    .zenith-dialog .zenith-feedback__github-link:hover {
+        text-decoration: underline;
+    }
 }
 
 .zenith-dialog .zenith-feedback__thanks {
@@ -658,7 +713,7 @@
 
 .zenith-dialog .zenith-feedback__thanks-body {
     margin: 0;
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     line-height: 1.5;
     color: var(--zenith-text-muted);
 }

@@ -138,9 +138,7 @@
     min-height: 38px;
     padding: 0;
 }
-.zenith-widget-card__body
-    .zenith-launcher--grid.is-icons-only
-    button.zenith-launcher__btn::before {
+.zenith-widget-card__body .zenith-launcher--grid.is-icons-only button.zenith-launcher__btn::before {
     inset: 0;
 }
 .zenith-widget-card__body .zenith-launcher--grid.is-icons-only .zenith-launcher__dot {
@@ -187,12 +185,14 @@
     background: var(--zenith-bg-tertiary);
     color: var(--zenith-text-normal);
     font-family: var(--zenith-font);
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     text-align: left;
     cursor: pointer;
     box-shadow: none;
-    transition: background var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast), transform var(--zenith-transition-fast);
+    transition:
+        background var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast),
+        transform var(--zenith-transition-fast);
 }
 
 .zenith-launcher--grid button.zenith-launcher__btn {
@@ -210,14 +210,15 @@
     min-height: 46px;
 }
 
-.zenith-launcher button.zenith-launcher__btn:hover {
-    background: var(--zenith-bg-hover);
-    border-color: color-mix(in srgb, var(--zenith-accent) 45%, transparent);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-launcher button.zenith-launcher__btn:hover {
+        background: var(--zenith-bg-hover);
+        border-color: color-mix(in srgb, var(--zenith-accent) 45%, transparent);
+        box-shadow: none;
+    }
 }
 
 .zenith-launcher button.zenith-launcher__btn:active {
-    transform: scale(0.97);
     box-shadow: none;
 }
 
@@ -284,7 +285,7 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     overflow-wrap: anywhere;
 }
 
@@ -295,7 +296,7 @@
 }
 
 .zenith-launcher__desc {
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -370,8 +371,10 @@
     transition: background var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-panel__tile:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-root button.zenith-panel__tile:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-panel__tile .zenith-obsidian-icon {
@@ -423,9 +426,11 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-panel__row:hover {
-    background: var(--nav-item-background-hover, var(--zenith-bg-hover));
-    color: var(--nav-item-color-hover, var(--zenith-text-normal));
+@media (hover: hover) {
+    .zenith-root button.zenith-panel__row:hover {
+        background: var(--nav-item-background-hover, var(--zenith-bg-hover));
+        color: var(--nav-item-color-hover, var(--zenith-text-normal));
+    }
 }
 
 .zenith-root button.zenith-panel__row.is-current {
@@ -462,9 +467,14 @@
     border-radius: var(--radius-s, 4px);
 }
 
-.zenith-panel__edit-row:hover,
 .zenith-panel__edit-row.is-dragging {
     background: var(--zenith-bg-hover);
+}
+
+@media (hover: hover) {
+    .zenith-panel__edit-row:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-panel__edit-row.is-dragging {
@@ -528,8 +538,10 @@
     box-shadow: none;
 }
 
-.zenith-root input.zenith-panel__label-input:hover {
-    border-color: var(--zenith-border);
+@media (hover: hover) {
+    .zenith-root input.zenith-panel__label-input:hover {
+        border-color: var(--zenith-border);
+    }
 }
 
 .zenith-root input.zenith-panel__label-input:focus {
@@ -560,9 +572,11 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-panel__add:hover {
-    color: var(--zenith-text-normal);
-    border-color: var(--zenith-text-faint);
+@media (hover: hover) {
+    .zenith-root button.zenith-panel__add:hover {
+        color: var(--zenith-text-normal);
+        border-color: var(--zenith-text-faint);
+    }
 }
 
 .zenith-panel__hint,

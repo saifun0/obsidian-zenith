@@ -44,7 +44,7 @@
        The one serif. There was a second token beside it, naming a face that
        is not in the bundle — so the prayer times were set in whatever serif
        the system had, next to dates set in this one. */
-    --zenith-font-ink: "Zenith Spectral", "Georgia", "Times New Roman", serif;
+    --zenith-font-ink: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
 
     /* ── Shadows ────────────────────────────────── */
     --zenith-shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.03);
@@ -75,9 +75,11 @@
     --zenith-widget-head-h: calc(14px + var(--zenith-space-sm) * 1.5);
 
     /* ── Transitions ────────────────────────────── */
-    --zenith-transition-fast: 150ms ease;
-    --zenith-transition: 200ms ease;
-    --zenith-transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* The pairs every rule used to write by hand, now spelt from the motion
+       scale on <body> (below). Kept, because two hundred rules say them. */
+    --zenith-transition-fast: var(--zenith-dur-fast) var(--zenith-ease-standard);
+    --zenith-transition: var(--zenith-dur-base) var(--zenith-ease-standard);
+    --zenith-transition-slow: var(--zenith-dur-slow) var(--zenith-ease-standard);
 
     /* ── Status Colors ──────────────────────────── */
     --zenith-success: #10b981;
@@ -130,12 +132,91 @@
     --zenith-space-2xl: 48px;
 }
 
+/* ── Motion ─────────────────────────────────────
+   One scale for how long things take and one set of curves for how they get
+   there. There were forty-odd durations and sixteen curves in the stylesheets,
+   most of them a few milliseconds or a few hundredths apart: 0.12s, 0.15s,
+   0.16s, 0.18s and 150ms for the same hover, five different "ease-out"s for
+   the same arrival. Nobody can see the difference between two of them; what
+   everybody sees is that the program does not move as one thing.
+
+   On <body>, not `.zenith-root`: popovers and dialogs are portalled onto the
+   body, outside every root, and they are exactly the surfaces whose motion
+   is felt most.
+
+     press   a control giving under the finger
+     fast    hover, colour, a state flipping
+     base    something small appearing — a menu, a hint, a row
+     slow    something large arriving — a dialog, a sheet, a panel
+     draw    data being drawn — a bar filling, a line, a ring
+
+   Curves:
+     standard  for anything that changes in place
+     settle    for an arrival: fast out of the gate, slow to stop
+     exit      for a departure: gathers speed and is gone
+     spring    a small overshoot, for a tick being made — and nowhere else
+
+   Anything longer than `draw` is ambient — a breathing dot, the sun crossing
+   the sky — and keeps its own timing: it is not a response to anything. */
+body {
+    --zenith-dur-press: 90ms;
+    --zenith-dur-fast: 140ms;
+    --zenith-dur-base: 200ms;
+    --zenith-dur-slow: 280ms;
+    --zenith-dur-draw: 520ms;
+
+    --zenith-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --zenith-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+    --zenith-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+    --zenith-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* ── Type ───────────────────────────────────────
+   Seven sizes for the interface, a pixel apart, and nothing between them.
+   There were a hundred and four: 0.72, 0.74, 0.75, 0.76rem and 12px are all
+   twelve pixels give or take a quarter, and set side by side they are not
+   five sizes but one size that cannot make up its mind — which is the look
+   of a program nobody designed. Every one of them now sits on its nearest
+   step.
+
+     2xs  10px   a mark's label: a weekday letter, a pip's count
+     xs   11px   a card's header capitals, a caption under a figure
+     sm   12px   what stands beside a row: a date, a tag, a count
+     md   13px   a control, a row in a dense list, a menu item
+     lg   14px   a row's own text, a setting's name
+     xl   15px   text to be read: a note's preview, a dialog's body
+     2xl  16px   the largest interface text; and an input on a phone, where
+                 anything smaller makes iOS zoom the page
+
+   Above these are the figures and titles in the planner's serif, which are
+   sized to their card and are not interface text (widget-kit.css, ui.css).
+
+   rem, so they follow the root size. On <body>, for the same reason as the
+   motion scale: menus and dialogs are portalled outside every root. */
+body {
+    --zenith-fs-2xs: 0.625rem;
+    --zenith-fs-xs: 0.6875rem;
+    --zenith-fs-sm: 0.75rem;
+    --zenith-fs-md: 0.8125rem;
+    --zenith-fs-lg: 0.875rem;
+    --zenith-fs-xl: 0.9375rem;
+    --zenith-fs-2xl: 1rem;
+}
+
+body.zenith-no-motion {
+    --zenith-dur-press: 0s;
+    --zenith-dur-fast: 0s;
+    --zenith-dur-base: 0s;
+    --zenith-dur-slow: 0s;
+    --zenith-dur-draw: 0s;
+}
+
 /* On a light card the same trick inverts: daylight is already the paper, so the
    readable signal is a cool tint over the night hours instead. */
 .theme-light .zenith-root,
 .theme-light .zenith-settings-wrapper {
-    --zenith-sky-day: rgba(255, 186, 60, 0.10);
-    --zenith-sky-night: rgba(40, 60, 120, 0.10);
+    --zenith-sky-day: rgba(255, 186, 60, 0.1);
+    --zenith-sky-night: rgba(40, 60, 120, 0.1);
     --zenith-star: #7385b5;
     --zenith-cloud: rgba(100, 116, 139, 0.2);
     --zenith-moon-shadow: #b7bcc7;
@@ -199,7 +280,9 @@ body.zenith-no-motion .zenith-settings-wrapper {
 body.zenith-no-motion .zenith-root *:not(#_),
 body.zenith-no-motion .zenith-settings-wrapper *:not(#_),
 body.zenith-no-motion .zenith-dialog:not(#_),
-body.zenith-no-motion .zenith-dialog *:not(#_) {
+body.zenith-no-motion .zenith-dialog *:not(#_),
+body.zenith-no-motion .zenith-pop:not(#_),
+body.zenith-no-motion .zenith-pop *:not(#_) {
     animation: none;
     transition: none;
 }

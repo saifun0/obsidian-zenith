@@ -1,4 +1,12 @@
-import React, { useContext, useEffect, useLayoutEffect, useRef, useState, type FC, type ReactNode } from 'react';
+import React, {
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    type FC,
+    type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Scope } from 'obsidian';
 import { AppContext } from '../../context/AppContext';
@@ -81,7 +89,15 @@ export const Popover: FC<PopoverProps> = ({
         left: number;
         width: number;
         maxHeight?: number;
-    }>({ top: 0, left: 0, width });
+        /** Which side of the anchor it opened on: where it grows from. */
+        side: 'top' | 'bottom';
+    }>({ top: 0, left: 0, width, side: 'bottom' });
+    // Still on screen for the moment it takes to go: `open` turning false
+    // starts the exit, and the menu leaves the document when it has finished.
+    // Without this a menu was there one frame and gone the next, which is the
+    // single most "unfinished" thing a menu can do.
+    const [leaving, setLeaving] = useState(false);
+    const [present, setPresent] = useState(open);
     // Bumped when the page scrolls or the window resizes, to re-place the menu.
     const [moved, setMoved] = useState(0);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -153,6 +169,7 @@ export const Popover: FC<PopoverProps> = ({
             left: Math.max(EDGE, Math.min(wanted, win.innerWidth - w - EDGE)),
             width: w,
             maxHeight: fits ? undefined : room,
+            side: openUp ? 'top' : 'bottom',
         });
     }, [open, anchor, width, height, align, matchWidth, moved]);
 
@@ -247,7 +264,36 @@ export const Popover: FC<PopoverProps> = ({
         };
     }, [open, anchor]);
 
-    if (!open || !anchor) return null;
+    useLayoutEffect(() => {
+        if (open) {
+            setPresent(true);
+            setLeaving(false);
+            return;
+        }
+        if (!present) return;
+        const node = menuRef.current;
+        // As long as the stylesheet says the exit takes: nothing at all with
+        // motion off, where the rule that would run it is `animation: none`.
+        const win = node?.ownerDocument.defaultView ?? window;
+        const secs = node ? parseFloat(win.getComputedStyle(node).animationDuration) || 0 : 0;
+        if (!node || secs === 0) {
+            setPresent(false);
+            return;
+        }
+        setLeaving(true);
+        // What is read here is the entrance's length, the exit not having
+        // started yet; the exit is the shorter of the two (ui.css), so waiting
+        // that long covers it. A timer rather than `animationend`, which never
+        // fires on a node that has been hidden, and then the menu never goes.
+        const timer = win.setTimeout(() => {
+            setPresent(false);
+            setLeaving(false);
+        }, secs * 1000);
+        return () => win.clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- `present` is read only at the moment `open` changes; re-running on it would restart the exit.
+    }, [open]);
+
+    if (!(open || present) || !anchor) return null;
 
     // Into the anchor's document. `document.body` is always the main window's,
     // so a menu opened from the settings window used to appear in the window
@@ -255,7 +301,9 @@ export const Popover: FC<PopoverProps> = ({
     return createPortal(
         <div
             ref={menuRef}
-            className={`zenith-pop ${className}`}
+            className={`zenith-pop ${className}${leaving ? ' is-leaving' : ''}`}
+            data-side={box.side}
+            data-align={align}
             role={role}
             aria-label={label}
             style={{

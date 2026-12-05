@@ -28,9 +28,9 @@
 
     /* One scale for text on controls, so "more" is the same size wherever it
        is written. */
-    --zenith-ctl-font-sm: 0.72rem;
-    --zenith-ctl-font-md: 0.8rem;
-    --zenith-ctl-font-lg: 0.88rem;
+    --zenith-ctl-font-sm: var(--zenith-fs-sm);
+    --zenith-ctl-font-md: var(--zenith-fs-md);
+    --zenith-ctl-font-lg: var(--zenith-fs-lg);
 }
 
 @media (pointer: coarse) {
@@ -83,11 +83,41 @@
         color var(--zenith-transition-fast),
         background var(--zenith-transition-fast),
         border-color var(--zenith-transition-fast),
-        transform 100ms ease;
+        transform var(--zenith-dur-press) var(--zenith-ease-standard);
 }
 
-.zenith-root button.zenith-btn:active:not(:disabled) {
-    transform: scale(0.97);
+/* ── The press ────────────────────────────────────
+   A control gives a little under the finger, the same little everywhere.
+   There were five ways of doing it — scale(0.9), 0.94, 0.97, 0.985, 0.995 —
+   on seventeen controls out of four hundred; the rest did nothing, and on a
+   phone, where there is no hover, nothing is what a tap looked like.
+
+   `scale`, the property, not `transform`: a good many controls already use
+   `transform` to sit where they sit, and a press that replaced it would make
+   them jump. The two compose.
+
+   Compact controls give; a row does not shrink — a list whose lines shrink
+   under the finger looks like it is falling apart. Rows that are buttons dim
+   instead, and only under a finger: a mouse has hover to say the same thing.
+   A control that wants more or less sets `--zenith-press` (1 for none). */
+:is(.zenith-root, .zenith-settings-wrapper, .zenith-dialog, .zenith-pop)
+    :is(
+        button.zenith-btn,
+        button[class*='btn'],
+        button[class*='icon'],
+        button[class*='chip'],
+        button[class*='pill'],
+        button[class*='pip'],
+        button[class*='tab']
+    ):not(:disabled):active {
+    scale: var(--zenith-press, 0.96);
+}
+
+@media (hover: none) {
+    :is(.zenith-root, .zenith-settings-wrapper, .zenith-dialog, .zenith-pop)
+        button:not(:disabled):active {
+        filter: opacity(0.62);
+    }
 }
 
 .zenith-root button.zenith-btn:disabled {
@@ -109,9 +139,11 @@
     font-weight: 600;
 }
 
-.zenith-root button.zenith-btn--cta:hover:not(:disabled) {
-    background: var(--zenith-accent-hover);
-    color: var(--text-on-accent, #fff);
+@media (hover: hover) {
+    .zenith-root button.zenith-btn--cta:hover:not(:disabled) {
+        background: var(--zenith-accent-hover);
+        color: var(--text-on-accent, #fff);
+    }
 }
 
 .zenith-root button.zenith-btn--outline {
@@ -119,10 +151,12 @@
     color: var(--zenith-text-muted);
 }
 
-.zenith-root button.zenith-btn--outline:hover:not(:disabled) {
-    border-color: color-mix(in srgb, var(--zenith-accent) 50%, var(--zenith-border));
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-btn--outline:hover:not(:disabled) {
+        border-color: color-mix(in srgb, var(--zenith-accent) 50%, var(--zenith-border));
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-root button.zenith-btn--ghost {
@@ -130,9 +164,11 @@
     color: var(--zenith-text-muted);
 }
 
-.zenith-root button.zenith-btn--ghost:hover:not(:disabled) {
-    background: var(--zenith-bg-hover);
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-btn--ghost:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-root button.zenith-btn--danger {
@@ -140,9 +176,11 @@
     color: var(--zenith-text-muted);
 }
 
-.zenith-root button.zenith-btn--danger:hover:not(:disabled) {
-    background: var(--zenith-danger-bg);
-    color: var(--zenith-danger);
+@media (hover: hover) {
+    .zenith-root button.zenith-btn--danger:hover:not(:disabled) {
+        background: var(--zenith-danger-bg);
+        color: var(--zenith-danger);
+    }
 }
 
 /* A glyph on its own: square, and sized by the target scale rather than by
@@ -188,9 +226,11 @@
     padding-right: 0;
 }
 
-.zenith-root button.zenith-btn--flush:hover:not(:disabled) {
-    background: transparent;
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-btn--flush:hover:not(:disabled) {
+        background: transparent;
+        color: var(--zenith-accent);
+    }
 }
 
 .zenith-root button.zenith-btn--active {
@@ -274,16 +314,54 @@
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     color: var(--text-normal, #dcddde);
     font-family: var(--font-text);
-    animation: zenith-fade-in 0.12s ease;
+    /* Grows out of the edge it hangs from, the way a menu does on every
+       system that has thought about it, and leaves faster than it came: an
+       arrival is something to see, a departure is only out of the way. */
+    transform-origin: top left;
+    animation: zenith-pop-in var(--zenith-dur-base) var(--zenith-ease-settle);
 }
 
 .zenith-pop__title {
     padding: 6px 8px 4px;
     color: var(--text-faint, #7a7a7a);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+}
+
+.zenith-pop[data-align='end'] {
+    transform-origin: top right;
+}
+
+.zenith-pop[data-side='top'] {
+    --zenith-pop-from: 4px;
+    transform-origin: bottom left;
+}
+
+.zenith-pop[data-side='top'][data-align='end'] {
+    transform-origin: bottom right;
+}
+
+/* Going: no longer a target — a second click on a menu fading out would land
+   on whatever it was hiding, which is what the click was meant for. */
+.zenith-pop.is-leaving {
+    pointer-events: none;
+    animation: zenith-pop-out var(--zenith-dur-fast) var(--zenith-ease-exit) forwards;
+}
+
+@keyframes zenith-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--zenith-pop-from, -4px)) scale(0.97);
+    }
+}
+
+@keyframes zenith-pop-out {
+    to {
+        opacity: 0;
+        transform: scale(0.98);
+    }
 }
 
 .zenith-pop button.zenith-pop__item {
@@ -309,7 +387,7 @@
     box-shadow: none;
     color: var(--text-normal, #dcddde);
     font-family: inherit;
-    font-size: 0.88rem;
+    font-size: var(--zenith-fs-lg);
     font-weight: 400;
     /* Not 1: a label long enough to wrap has to have somewhere to wrap to, and
        a menu of options is exactly where the long ones live. */
@@ -436,12 +514,19 @@ body.is-mobile .zenith-phead__actions {
     box-shadow: none;
     color: var(--text-faint);
     cursor: pointer;
-    transition: color var(--zenith-transition-fast), background var(--zenith-transition-fast);
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast);
 }
-.zenith-root button.zenith-phead__btn:hover,
 .zenith-root button.zenith-phead__btn.is-on {
     color: var(--text-normal);
     background: var(--background-modifier-hover);
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-phead__btn:hover {
+        color: var(--text-normal);
+        background: var(--background-modifier-hover);
+    }
 }
 .zenith-root button.zenith-phead__btn:disabled {
     opacity: 0.45;
@@ -461,7 +546,7 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     gap: 2px 8px;
     margin: 6px 0 0;
     color: var(--text-faint);
-    font-size: 0.86rem;
+    font-size: var(--zenith-fs-lg);
     font-variant-numeric: tabular-nums;
 }
 /* A figure is one fact and does not break across two lines. */
@@ -484,7 +569,7 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
 }
 .zenith-pempty__hint {
     margin: 0;
-    font-size: 0.84rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-faint);
 }
 

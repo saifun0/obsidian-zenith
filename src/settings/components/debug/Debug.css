@@ -10,7 +10,7 @@
 
 /* The five facts a bug report always wants, on one line. */
 .zenith-debug__env {
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     font-family: var(--font-monospace, monospace);
     color: var(--text-faint);
 }
@@ -57,7 +57,7 @@
    specimen, not a heading. */
 .zenith-debug__demo-label {
     font-family: var(--font-monospace, monospace);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     letter-spacing: 0.02em;
     color: var(--text-faint);
 }
@@ -183,13 +183,13 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
     cursor: pointer;
 }
 
 .zenith-debug__note {
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
     line-height: 1.4;
 }
@@ -223,7 +223,7 @@
     background: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     font-family: var(--font-monospace, monospace);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.5;
     white-space: pre;
     color: var(--text-normal);
@@ -253,7 +253,7 @@
 }
 
 .zenith-debug__row-title {
-    font-size: 0.92rem;
+    font-size: var(--zenith-fs-xl);
     color: var(--text-normal);
 }
 
@@ -261,14 +261,14 @@
 .zenith-debug__row-alt {
     margin-left: 6px;
     font-style: normal;
-    font-size: 0.76rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
 }
 
 .zenith-debug__row-id,
 .zenith-debug__row-key {
     font-family: var(--font-monospace, monospace);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
     word-break: break-all;
 }
@@ -278,7 +278,7 @@
 }
 
 .zenith-debug__row-problem {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     line-height: 1.4;
     color: var(--text-normal);
 }
@@ -309,8 +309,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 9px 12px;
-    border-bottom: 1px solid
-        color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
 }
 
 .zenith-debug__fact:last-child {
@@ -322,14 +321,14 @@
     align-items: center;
     gap: 6px;
     flex-shrink: 0;
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-muted);
 }
 
 /* Ids and comma-joined lists live here, so it wraps rather than pushing the
    key off the row. */
 .zenith-debug__fact-val {
-    font-size: 0.82rem;
+    font-size: var(--zenith-fs-md);
     color: var(--text-normal);
     text-align: right;
     word-break: break-word;
@@ -379,7 +378,7 @@
 
 .zenith-debug__stage-error {
     font-family: var(--font-monospace, monospace);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.4;
     white-space: pre-wrap;
     color: var(--text-error);

@@ -49,7 +49,7 @@
     padding: calc(var(--zenith-space-md) + var(--zenith-inset-top, 0px)) var(--zenith-space-md)
         max(0px, calc(var(--zenith-space-md) - var(--zenith-inset-bottom, 0px) * 100));
     box-sizing: border-box;
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-tcal__run,
@@ -65,7 +65,7 @@
 /* The width itself, as the label. Tabular figures so 3 and 7 are the same
    width and the toolbar does not shift when it is pressed. */
 .zenith-root button.zenith-tcal__cols {
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -141,12 +141,14 @@
         color var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-tcal__tool:hover,
-.zenith-root button.zenith-tcal__mode:hover,
-.zenith-root button.zenith-tcal__stat:hover {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__tool:hover,
+    .zenith-root button.zenith-tcal__mode:hover,
+    .zenith-root button.zenith-tcal__stat:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
 .zenith-root button.zenith-tcal__tool.is-active,
@@ -184,16 +186,18 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.95rem;
+    font-size: var(--zenith-fs-xl);
     font-weight: 600;
     text-align: center;
     text-transform: capitalize;
     cursor: pointer;
 }
 
-.zenith-root button.zenith-tcal__title:hover {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__title:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
 }
 
 /* A dot when the title is naming the day, week or month we are living in.
@@ -251,7 +255,7 @@
 }
 
 .zenith-tcal__stat-count {
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -326,7 +330,7 @@
 .zenith-pop button.zenith-pop__item.zenith-tcal__pop-clear {
     justify-content: center;
     color: var(--text-muted, #a5a5a5);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
 }
 
 /* ── The months, as one scroll ────────────────────
@@ -442,7 +446,7 @@
 .zenith-tcal__weekday {
     padding: 0 4px;
     color: var(--zenith-text-faint);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -474,7 +478,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--zenith-text-faint);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -508,7 +512,7 @@
     white-space: nowrap;
     width: 100%;
     color: var(--zenith-text-muted);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: 0.01em;
@@ -553,7 +557,7 @@
     padding: 0;
     border-radius: 999px;
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -566,10 +570,12 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-tcal__daynum:hover {
-    background: var(--zenith-bg-hover);
-    box-shadow: none;
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__daynum:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
 /* The 1st, a shade stronger than the days after it.
@@ -614,7 +620,7 @@
     background: color-mix(in srgb, var(--tcal-kind, var(--zenith-text-muted)) 11%, transparent);
     box-shadow: none;
     color: var(--zenith-text-muted);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.35;
     text-align: left;
     cursor: pointer;
@@ -624,10 +630,12 @@
         color var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-tcal__chip:hover {
-    background: color-mix(in srgb, var(--tcal-kind, var(--zenith-text-muted)) 22%, transparent);
-    box-shadow: none;
-    color: var(--zenith-text-normal);
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__chip:hover {
+        background: color-mix(in srgb, var(--tcal-kind, var(--zenith-text-muted)) 22%, transparent);
+        box-shadow: none;
+        color: var(--zenith-text-normal);
+    }
 }
 
 /* Priority is the one thing that gets a hard edge, and only when it is one of
@@ -665,7 +673,7 @@
     box-shadow: inset 0 0 0 1px
         color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 40%, transparent);
     color: var(--zenith-text-normal);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     line-height: 1;
     text-align: left;
     cursor: pointer;
@@ -674,10 +682,12 @@
         background var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-tcal__ribbon:hover {
-    background: color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 34%, transparent);
-    box-shadow: inset 0 0 0 1px
-        color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 60%, transparent);
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__ribbon:hover {
+        background: color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 34%, transparent);
+        box-shadow: inset 0 0 0 1px
+            color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 60%, transparent);
+    }
 }
 
 /* A square end is the conventional "continues past here". */
@@ -744,7 +754,7 @@
     max-width: 40%;
     overflow: hidden;
     color: var(--zenith-text-faint);
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -755,7 +765,7 @@
 .zenith-tcal__chip-time {
     flex: 0 0 auto;
     color: var(--tcal-kind, var(--zenith-text-muted));
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
@@ -764,7 +774,7 @@
     flex: 0 0 auto;
     width: 3.2em;
     color: var(--zenith-text-muted);
-    font-size: 0.75rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -774,7 +784,7 @@
     border-radius: var(--zenith-radius-xs);
     background: var(--zenith-danger-bg);
     color: var(--zenith-danger);
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     font-variant-numeric: tabular-nums;
 }
 
@@ -784,7 +794,7 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-faint);
-    font-size: 0.66rem;
+    font-size: var(--zenith-fs-xs);
     text-align: left;
     cursor: pointer;
     /* Fades with the chips above it when another task is lit. */
@@ -793,10 +803,12 @@
         color var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-tcal__more:hover {
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__more:hover {
+        background: transparent;
+        box-shadow: none;
+        color: var(--zenith-accent);
+    }
 }
 
 /* ── Week & day views ────────────────────────────────
@@ -851,7 +863,7 @@
 
 .zenith-tcal__col-weekday {
     color: var(--zenith-text-faint);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -878,7 +890,7 @@
     align-self: start;
     padding: 2px 6px 0 0;
     color: var(--zenith-text-faint);
-    font-size: 0.6rem;
+    font-size: var(--zenith-fs-2xs);
     line-height: 1.2;
     text-align: right;
     text-transform: uppercase;
@@ -927,7 +939,7 @@
     right: 6px;
     transform: translateY(-50%);
     color: var(--zenith-text-faint);
-    font-size: 0.65rem;
+    font-size: var(--zenith-fs-2xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -967,7 +979,7 @@
     );
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.25;
     text-align: left;
     cursor: pointer;
@@ -1028,7 +1040,7 @@
     border-radius: var(--zenith-radius-xs);
     background: color-mix(in srgb, var(--zenith-text-normal) 4%, transparent);
     color: var(--zenith-text-faint);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     line-height: 1.25;
     pointer-events: none;
 }
@@ -1101,7 +1113,7 @@
     flex: 1;
     min-width: 0;
     color: var(--tcal-kind, var(--zenith-accent));
-    font-size: 0.63rem;
+    font-size: var(--zenith-fs-2xs);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     overflow: hidden;
@@ -1123,7 +1135,7 @@
 
 .zenith-tcal__event-note {
     color: var(--zenith-text-faint);
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1200,7 +1212,7 @@
     border-radius: var(--zenith-radius-xs);
     background: var(--zenith-danger);
     color: var(--text-on-accent, #fff);
-    font-size: 0.6rem;
+    font-size: var(--zenith-fs-2xs);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     z-index: 3;
@@ -1230,7 +1242,7 @@
 .zenith-tcal__day-label {
     flex: 1;
     color: var(--zenith-text-muted);
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: capitalize;
 }
@@ -1241,7 +1253,7 @@
 
 .zenith-tcal__day-count {
     color: var(--zenith-text-faint);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1263,8 +1275,10 @@
     transition: background var(--zenith-transition-fast);
 }
 
-.zenith-tcal__row-item:hover {
-    background: var(--zenith-bg-hover);
+@media (hover: hover) {
+    .zenith-tcal__row-item:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 
 .zenith-tcal__row-kind {
@@ -1280,7 +1294,7 @@
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
-    font-size: 0.85rem;
+    font-size: var(--zenith-fs-lg);
     text-align: left;
     overflow: hidden;
     white-space: nowrap;
@@ -1288,10 +1302,12 @@
     cursor: pointer;
 }
 
-.zenith-root button.zenith-tcal__row-title:hover {
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-accent);
+@media (hover: hover) {
+    .zenith-root button.zenith-tcal__row-title:hover {
+        background: transparent;
+        box-shadow: none;
+        color: var(--zenith-accent);
+    }
 }
 
 .zenith-tcal__row-note {
@@ -1299,7 +1315,7 @@
     max-width: 30%;
     overflow: hidden;
     color: var(--zenith-text-faint);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     white-space: nowrap;
     text-overflow: ellipsis;
 }
@@ -1339,7 +1355,7 @@
        lanes where the card follows its content. */
     min-height: 100%;
     overflow: hidden;
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 
@@ -1366,7 +1382,7 @@
 }
 
 .zenith-tcalw__day-name {
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -1378,7 +1394,7 @@
 }
 
 .zenith-tcalw__day-num {
-    font-size: 0.62rem;
+    font-size: var(--zenith-fs-2xs);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -1406,7 +1422,7 @@
 .zenith-tcalw__overdue-count {
     flex: none;
     color: var(--zenith-danger);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     font-weight: 600;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -1415,7 +1431,7 @@
 .zenith-tcalw__overdue-names {
     min-width: 0;
     color: var(--zenith-text-muted);
-    font-size: 0.7rem;
+    font-size: var(--zenith-fs-xs);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1495,7 +1511,7 @@
 
 .zenith-tcalw__title {
     min-width: 0;
-    font-size: 0.78rem;
+    font-size: var(--zenith-fs-sm);
     line-height: 1.25;
     overflow: hidden;
     white-space: nowrap;
@@ -1504,7 +1520,7 @@
 
 .zenith-tcalw__kind {
     flex: none;
-    font-size: 0.6rem;
+    font-size: var(--zenith-fs-2xs);
     letter-spacing: 0.05em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -1517,7 +1533,7 @@
 .zenith-tcalw__due {
     flex: none;
     color: var(--zenith-text-faint);
-    font-size: 0.6rem;
+    font-size: var(--zenith-fs-2xs);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -1562,7 +1578,7 @@
     justify-content: center;
     gap: 8px;
     color: var(--zenith-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--zenith-fs-md);
 }
 
 .zenith-tcalw__empty svg {
@@ -1577,7 +1593,7 @@
     flex: none;
     padding-left: 6px;
     color: var(--zenith-text-faint);
-    font-size: 0.68rem;
+    font-size: var(--zenith-fs-xs);
     transition: color var(--zenith-transition-fast);
 }
 
@@ -1592,7 +1608,7 @@
     padding-top: 5px;
     border-top: 1px solid var(--zenith-border);
     color: var(--zenith-text-faint);
-    font-size: 0.65rem;
+    font-size: var(--zenith-fs-2xs);
 }
 
 .zenith-tcalw__foot-stats {
@@ -1641,7 +1657,7 @@
     border-radius: var(--zenith-radius-xs);
     background: color-mix(in srgb, var(--zenith-accent) 18%, transparent);
     color: var(--zenith-text-normal);
-    font-size: 0.72rem;
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     pointer-events: none;
 }
