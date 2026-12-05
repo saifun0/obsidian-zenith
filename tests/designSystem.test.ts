@@ -196,6 +196,18 @@ describe('one motion scale', () => {
         expect(rogue).toEqual([]);
     });
 
+    /**
+     * The motion switch in Settings is the only one (variables.css, "Motion
+     * off"). A rule or a hook that also asks the system brings back a program
+     * that half-moves on a machine with its animations off.
+     */
+    it('asks only its own switch whether to move', () => {
+        const rogue = [...sheets, ...scripts()]
+            .filter(({ text }) => /prefers-reduced-motion/.test(text))
+            .map(({ file }) => `${file}  → body.zenith-no-motion`);
+        expect(rogue).toEqual([]);
+    });
+
     it('names what it transitions', () => {
         const rogue = motionItems()
             .filter(({ where, item }) => where.endsWith('transition') && /^all\b/.test(item))

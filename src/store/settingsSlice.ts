@@ -355,7 +355,7 @@ export interface ZenithSettings {
     mobileInsets: 'auto' | 'manual';
     mobileInsetTop: number;
     mobileInsetBottom: number;
-    /** Motion. Forced off anyway when the OS asks for reduced motion. */
+    /** Motion. The only switch for it: the system's reduce-motion setting is not asked. */
     uiAnimations: boolean;
 
     /** IDs of currently active modules */
@@ -998,8 +998,7 @@ export const createSettingsSlice: ZenithSliceCreator<SettingsSlice> = (set) => (
 export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSettings {
     const saved = stripUndefined(rawSaved);
     const merged: ZenithSettings = { ...DEFAULT_SETTINGS, ...saved };
-    for (const key of RETIRED_KEYS)
-        delete (merged as unknown as Record<string, unknown>)[key];
+    for (const key of RETIRED_KEYS) delete (merged as unknown as Record<string, unknown>)[key];
 
     // Nested objects need their own merge: a config written before a
     // field existed would otherwise replace the whole default with a

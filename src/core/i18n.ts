@@ -136,7 +136,7 @@ const EN: Dict = {
     'settings.density.spacious': 'Spacious',
     'settings.animations': 'Animations',
     'settings.animations.desc':
-        'Turn off to remove transitions and dialog motion. Already off when your system asks for reduced motion.',
+        'Turn off to remove transitions and dialog motion. Only this switch decides, whatever the system motion setting says.',
 
     // Dashboard
     'settings.dashBgGroup': 'Background',
@@ -2015,7 +2015,7 @@ const RU: Dict = {
     'settings.density.spacious': 'Просторно',
     'settings.animations': 'Анимации',
     'settings.animations.desc':
-        'Выключите, чтобы убрать переходы и движение диалогов. И так выключены, если система просит уменьшить движение.',
+        'Выключите, чтобы убрать переходы и движение диалогов. Решает только этот переключатель, а не системная настройка движения.',
 
     // Дашборд
     'settings.dashBgGroup': 'Фон',

@@ -424,13 +424,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-study-band__now {
-        animation: none;
-        transition: none;
-    }
-}
-
 .zenith-study-band__ends {
     display: flex;
     justify-content: space-between;

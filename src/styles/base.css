@@ -239,12 +239,6 @@ body.is-hidden-nav .view-content.zenith-root {
     animation: zenith-shimmer 1.6s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-skeleton {
-        animation: none;
-    }
-}
-
 @keyframes zenith-scale-in {
     from {
         opacity: 0;

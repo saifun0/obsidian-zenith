@@ -357,9 +357,20 @@ body.zenith-density-spacious .zenith-settings-wrapper {
 }
 
 /* ── Motion off ──
-   Zeroes the transition tokens and kills animation outright. `!important` and
-   the wildcard are deliberate: this has to beat every rule that sets its own
-   animation, and a half-honoured motion setting is worse than none. */
+   Zeroes the transition tokens and kills animation outright. The wildcard is
+   deliberate: this has to beat every rule that sets its own animation, and a
+   half-honoured motion setting is worse than none.
+
+   `zenith-no-motion` is set from Settings → Interface → Animations, and that
+   switch is the only one. The system's "reduce motion" (`prefers-reduced-
+   motion`) is not asked anywhere — the owner's decision. Honouring both meant
+   a machine with Windows animations switched off ignored the plugin's own
+   setting: the switch in the app said yes and nothing moved, which reads as a
+   broken feature rather than as a preference. Thirty rules in a dozen
+   stylesheets each honoured it for their own corner, which was the other
+   problem: the program half-moved. Anything with a resting state that only
+   its animation reaches (a tick drawn by a dash offset, a strike drawn
+   across) gives that state under `body.zenith-no-motion` beside its rule. */
 body.zenith-no-motion .zenith-root,
 body.zenith-no-motion .zenith-settings-wrapper {
     --zenith-transition-fast: 0s;

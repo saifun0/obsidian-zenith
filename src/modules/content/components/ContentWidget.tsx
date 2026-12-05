@@ -4,7 +4,6 @@ import { ArrowRight, Library, Moon, Star } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
-import { useReducedMotion } from '../../../components/shared/useCrossFade';
 import { useCountUp } from '../../../components/shared/useCountUp';
 import type { ContentItem } from '../../../store/contentSlice';
 import type { ContentTypeConfig } from '../../../core/contentTypes';
@@ -114,9 +113,7 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
     const { items, types } = useLibraryItems();
     const patchContentItem = useZenithStore((s) => s.patchContentItem);
     const setFocusContentId = useZenithStore((s) => s.setFocusContentId);
-    const animations = useZenithStore((s) => s.settings.uiAnimations);
-    const reduced = useReducedMotion();
-    const animate = animations && !reduced;
+    const animate = useZenithStore((s) => s.settings.uiAnimations);
     const card = useCardRoom();
 
     // `now` is read once per render rather than per item: a shelf where two

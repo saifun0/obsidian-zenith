@@ -480,15 +480,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-dialog,
-    .zenith-dialog__panel,
-    .zenith-dialog.is-leaving,
-    .zenith-dialog.is-leaving .zenith-dialog__panel {
-        animation: none;
-    }
-}
-
 /* ── In place (the debug page's modal catalogue) ─
    Drawn where it stands rather than over the app: no fixed scrim, no blur, no
    viewport height. Two classes, so it outranks the coarse-pointer and phone

@@ -374,17 +374,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-wbar__fill {
-        animation: none;
-        transition: none;
-    }
-    .zenith-root button.zenith-wact,
-    .zenith-root button.zenith-wline::before {
-        transition: none;
-    }
-}
-
 /* The figure's face alone, for a figure a widget sizes itself. */
 .zenith-wfig-face {
     font-family: var(--zenith-w-fig-font);

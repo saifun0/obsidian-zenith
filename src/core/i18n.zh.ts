@@ -86,7 +86,7 @@ export const ZH: Record<string, string> = {
     'settings.density.comfortable': '舒适',
     'settings.density.spacious': '宽松',
     'settings.animations': '动画',
-    'settings.animations.desc': '关闭后去掉过渡和对话框动效。系统要求减少动态效果时已自动关闭。',
+    'settings.animations.desc': '关闭后去掉过渡和对话框动效。只由此开关决定，不受系统“减少动态效果”设置影响。',
     'settings.dashBgGroup': '背景',
     'settings.dashBgGroup.desc': '仪表盘后面的图片。卡片在它上面依然清晰可读，调暗就是为此。',
     'settings.dashBgSource': '图片',

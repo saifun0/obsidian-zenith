@@ -1580,14 +1580,6 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
     animation: zenith-hpick-in-below var(--zenith-dur-base) var(--zenith-ease-spring);
 }
 
-/* No `prefers-reduced-motion` block for the habit grid, deliberately: every
-   rule above is already inside `body:not(.zenith-no-motion)`, the class Zenith
-   sets from Settings → Interface → Animations. Honouring the OS on top of that
-   meant a machine with Windows animations switched off ignored the plugin's
-   own setting — the switch in the app said yes and nothing moved, which reads
-   as a broken feature rather than as an accessibility preference. An explicit
-   in-app opt-in is the more specific answer, and it is the one that wins. */
-
 /* ── Narrow panes ─────────────────────────────────────
    Wider columns, not narrower: in a cramped pane the marks are touch targets,
    and they were being packed tighter exactly where fingers need more room. The
@@ -1999,12 +1991,6 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 /* Motion off means off — the user's own switch and the system's. */
 .zenith-jhab.is-still .zenith-jhab__row {
     animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-jhab__row {
-        animation: none;
-    }
 }
 
 /* ── Year in pixels ───────────────────────────────────
@@ -2515,14 +2501,6 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-root button.zenith-today__kind.is-on {
     color: var(--zenith-text-normal);
     --zenith-underline: underline 1px currentColor;
-}
-@media (prefers-reduced-motion: reduce) {
-    .zenith-today__go {
-        transition: none;
-    }
-    .zenith-today__day:hover .zenith-today__go {
-        transform: none;
-    }
 }
 
 .zenith-ritual-settings {

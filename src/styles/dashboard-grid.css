@@ -515,21 +515,6 @@
     pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-grid.is-editing .zenith-widget-flip__front > .zenith-widget-card {
-        animation: none;
-    }
-    /* The faces still swap; they just stop turning to do it. */
-    .zenith-widget-flip__front,
-    .zenith-widget-settings {
-        transition: none;
-    }
-    .zenith-grid__item,
-    .zenith-grid__placeholder {
-        transition: none;
-    }
-}
-
 /* ── Add-widget panel (edit mode) ────────────────── */
 /* ── Grid settings bar (edit mode) ───────────────── */
 .zenith-gridbar {
@@ -1326,13 +1311,5 @@
     }
     .zenith-root button.zenith-arrange__close {
         width: 34px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-arrange,
-    .zenith-grid__item.is-new .zenith-widget-card,
-    .zenith-grid__item.is-new .zenith-bundle__card {
-        animation: none;
     }
 }

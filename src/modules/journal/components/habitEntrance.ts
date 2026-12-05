@@ -136,13 +136,10 @@ function run(
  * nothing, and the grid is drawn in its finished state, which is correct.
  */
 export function playHabitEntrance(root: HTMLElement): Animation[] {
-    // No `prefers-reduced-motion` check here, deliberately. Zenith has its own
-    // switch for this — Settings → Interface → Animations — and a setting the
-    // user turned ON in the app is a more specific answer than the operating
-    // system's default. Asking both meant a machine with Windows animations
-    // off silently discarded the sequence no matter what the plugin said,
-    // which is indistinguishable from the feature being broken. The caller
-    // gates on the setting; that is the whole gate.
+    // No `prefers-reduced-motion` check here, as nowhere in Zenith: its own
+    // switch (Settings → Interface → Animations) is the only one — see
+    // "Motion off" in variables.css. The caller gates on the setting; that is
+    // the whole gate.
     const scheduled: Array<Animation | null> = [];
 
     // Every group is one flat query from the panel. Walking into each row and

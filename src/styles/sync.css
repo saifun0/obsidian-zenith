@@ -55,12 +55,6 @@
     animation: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-sync .is-spinning {
-        animation: none;
-    }
-}
-
 /* ── Sections ─────────────────────────────────────
    The heading of a sync section, which is a settings section label that also
    has to carry a tick or a control. Flex rather than a block, and the actions
@@ -742,13 +736,6 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     transition: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-syncnotice__fill,
-    .zenith-sync__barFill {
-        transition: none;
-    }
-}
-
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Zenith — Sync, the quick dialog
 
@@ -782,12 +769,6 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 
 .zenith-no-motion .zenith-syncq .is-spinning {
     animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-syncq .is-spinning {
-        animation: none;
-    }
 }
 
 /* ── The answer ─────────────────────────────────── */
@@ -1312,10 +1293,4 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 /* The motion switch reaches `.zenith-root` only; this is outside it. */
 body.zenith-no-motion .zenith-syncbar .is-spinning {
     animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-syncbar .is-spinning {
-        animation: none;
-    }
 }

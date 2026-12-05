@@ -155,16 +155,13 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
         stroke-dashoffset: 0;
     }
 }
-@media (prefers-reduced-motion: reduce) {
-    .zenith-status__box.is-inked .zenith-status__fill,
-    .zenith-status__box.is-inked .zenith-status__tick {
-        animation: none;
-        stroke-dashoffset: 0;
-    }
-    body:not(.zenith-no-motion) .zenith-status__orbit {
-        animation: none;
-    }
+/* Motion off: the tick is there, not drawn. The inked box draws its tick
+   with a dash offset that an animation runs to zero; with the animation
+   switched off the offset stayed, and a ticked box showed no tick. */
+body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
+    stroke-dashoffset: 0;
 }
+
 /* The menu itself is `.zenith-pop` in ui.css now — it was this block, and six
    more like it in five other stylesheets. */
 
@@ -1865,14 +1862,9 @@ button.zenith-add-row {
     color: var(--zenith-text-muted);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-tw__row.is-closing .zenith-tw__ink {
-        animation: none;
-        background-size: 100% 1px;
-    }
-    .zenith-tw__progress-ink {
-        transition: none;
-    }
+/* Motion off: the strike is there at once, not drawn across. */
+body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
+    background-size: 100% 1px;
 }
 
 /* On a card that follows its content the last line is moved down to the card's
@@ -2094,10 +2086,4 @@ button.zenith-add-row {
     font-style: italic;
     color: var(--zenith-text-faint);
     opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-subdlg__progress > span {
-        transition: none;
-    }
 }

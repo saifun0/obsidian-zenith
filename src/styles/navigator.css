@@ -148,12 +148,6 @@
     right: 5px;
     margin-top: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-    .zenith-widget-card__body .zenith-launcher button.zenith-launcher__btn::before,
-    .zenith-widget-card__body .zenith-launcher__icon {
-        transition: none;
-    }
-}
 
 .zenith-launcher--grid.is-icons-only {
     grid-template-columns: repeat(auto-fit, minmax(52px, 1fr));

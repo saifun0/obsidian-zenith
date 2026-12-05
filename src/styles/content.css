@@ -1452,11 +1452,6 @@ button.zenith-ctype__add {
 .zenith-challenge.is-compact .zenith-challenge__status {
     font-size: var(--zenith-w-meta);
 }
-@media (prefers-reduced-motion: reduce) {
-    .zenith-challenge.is-compact .zenith-challenge__bar > span {
-        animation: none;
-    }
-}
 
 .zenith-challenge__row {
     display: flex;

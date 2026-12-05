@@ -275,11 +275,6 @@
         font-size: 16px;
     }
 }
-@media (prefers-reduced-motion: reduce) {
-    .zenith-ucapture__last {
-        animation: none;
-    }
-}
 
 /* ── Timer ──────────────────────────────────────── */
 /* The number, what it counts in or towards, and the one thing to do next —
@@ -369,15 +364,6 @@
     }
     .zenith-utimer__mid {
         margin-left: 0;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-utimer.is-done .zenith-utimer__clock {
-        animation: none;
-    }
-    .zenith-utimer.is-running .zenith-utimer__bar .zenith-wbar__fill {
-        transition: none;
     }
 }
 

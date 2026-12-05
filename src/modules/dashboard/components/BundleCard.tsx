@@ -16,6 +16,7 @@ import type { DashboardWidgetDefinition } from '../widgets';
 import { CardRoomContext, useBodyBox, type CardRoom } from '../cardRoom';
 import { BUNDLE_MAX_PIPS, type WidgetBundle } from '../grid/bundleTypes';
 import { useCrossFade } from '../../../components/shared/useCrossFade';
+import { useZenithStore } from '../../../store';
 import { claimSwipes } from '../../../core/useSwipeActions';
 
 /**
@@ -138,7 +139,9 @@ const MemberView: FC<MemberViewProps> = ({
         [box.width, box.height, sized, follow, ceilingPx, chromePx]
     );
     const slackPx =
-        sized && contentPx > 0 && box.height > 0 ? Math.max(0, Math.floor(box.height - contentPx)) : 0;
+        sized && contentPx > 0 && box.height > 0
+            ? Math.max(0, Math.floor(box.height - contentPx))
+            : 0;
 
     return (
         <div className="zenith-widget-card zenith-bundle__member" ref={cardEl}>
@@ -287,10 +290,12 @@ export const BundleCard: FC<BundleCardProps> = ({
     const t = useTranslation();
     const members = bundle.members;
 
+    const animations = useZenithStore((s) => s.settings.uiAnimations);
     const { layers, targetId, layerRef, switchTo, step } = useCrossFade({
         items: members,
         activeId: bundle.activeId,
         onCommit: onSetActive,
+        still: !animations,
     });
 
     /* What each member has said it needs, and the bundle's own answer to the

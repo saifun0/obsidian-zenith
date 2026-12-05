@@ -980,16 +980,6 @@ body.is-phone .zenith-dashboard__bg::before {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-clock__tick {
-        animation: none;
-    }
-    .zenith-clock__needle {
-        animation: none;
-        transition: none;
-    }
-}
-
 .zenith-clock__meta {
     display: flex;
     justify-content: space-between;
@@ -1224,16 +1214,6 @@ body.is-phone .zenith-dashboard__bg::before {
     .zenith-cal button.zenith-cal__day.is-today:hover {
         background: var(--zenith-accent-hover);
         color: var(--text-on-accent, #fff);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-clock__colon {
-        animation: none;
-    }
-    .zenith-clock__tick,
-    .zenith-cal__day {
-        transition: none;
     }
 }
 
@@ -1844,24 +1824,6 @@ button.zenith-weather__retry {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-wglyph__cloud,
-    .zenith-wglyph__cloud-back,
-    .zenith-wglyph__rays,
-    .zenith-wglyph__glow,
-    .zenith-wglyph__stars circle,
-    .zenith-wglyph__drop,
-    .zenith-wglyph__flake,
-    .zenith-wglyph__fog line,
-    .zenith-wglyph__bolt {
-        animation: none;
-    }
-
-    .zenith-wglyph__bolt {
-        opacity: 1;
-    }
-}
-
 /* ── The card arriving ───────────────────────────────
    Short and staggered rather than one block fading in: the eye lands on the
    temperature first, which is what the card is for. It replays on a refresh,
@@ -1946,15 +1908,6 @@ button.zenith-weather__retry {
     width: 100%;
     height: 56px;
     border-radius: var(--zenith-radius-md);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-weather__main,
-    .zenith-weather__sm-stats > *,
-    .zenith-weather__details > *,
-    .zenith-weather__sunline {
-        animation: none;
-    }
 }
 
 /* Coming-hours temperature sparkline (sm card).
@@ -2169,18 +2122,6 @@ button.zenith-weather__retry {
 .zenith-weather__spark-peak,
 .zenith-weather__spark-axis span {
     animation: zenith-fade-in 520ms ease 880ms backwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-weather__spark-wipe,
-    .zenith-weather__spark-dot,
-    .zenith-weather__spark-ping,
-    .zenith-weather__spark-mark,
-    .zenith-weather__spark-tag,
-    .zenith-weather__spark-peak,
-    .zenith-weather__spark-axis span {
-        animation: none;
-    }
 }
 
 /* Hourly — horizontal scroll strip that bleeds to the card edges. No
@@ -3044,28 +2985,6 @@ button.zenith-weather__retry {
 
 .zenith-weather__moon-note:hover {
     opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .zenith-weather__sky,
-    .zenith-weather__sky-cloud,
-    .zenith-weather__sky-stars circle,
-    .zenith-weather__arc-done,
-    .zenith-weather__arc-drop,
-    .zenith-weather__sun,
-    .zenith-weather__sun-glow,
-    .zenith-weather__sun-rays,
-    .zenith-weather__sky-count,
-    .zenith-weather__sunfacts > *,
-    .zenith-weather__moon,
-    .zenith-weather__moon-halo,
-    .zenith-weather__lunation-now {
-        animation: none;
-    }
-
-    .zenith-weather__sun {
-        transition: none;
-    }
 }
 
 /* ── Air quality tab ─────────────────────────────── */
@@ -4225,15 +4144,6 @@ button.zenith-cw__cta {
 
 /* Motion off means off. The plugin-wide switch is handled by the wildcard in
    `variables.css`; this is the operating system's. */
-@media (prefers-reduced-motion: reduce) {
-    .zenith-cw__item,
-    .zenith-cw__spot,
-    .zenith-cw__bar-seg,
-    .zenith-cw__img {
-        animation: none;
-        transition: none;
-    }
-}
 
 .zenith-cw__hint {
     font-size: var(--zenith-fs-md);
@@ -4343,11 +4253,6 @@ button.zenith-cw__cta {
     .zenith-periods__bar {
         grid-area: bar;
         grid-column: auto;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .zenith-periods__value {
-        animation: none;
     }
 }
 
@@ -4538,12 +4443,6 @@ button.zenith-cw__cta {
 @keyframes zenith-life-now {
     50% {
         opacity: 0.35;
-    }
-}
-@media (prefers-reduced-motion: reduce) {
-    .zenith-life__wipe,
-    .zenith-life__now {
-        animation: none;
     }
 }
 

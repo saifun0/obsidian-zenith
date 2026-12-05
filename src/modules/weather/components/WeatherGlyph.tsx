@@ -14,8 +14,8 @@ import type { WeatherGlyphKind } from '../weatherService';
  * lucide icons: two dozen animated glyphs on one card would be a fairground,
  * and every one of them a compositor layer.
  *
- * Everything moves in CSS, so Zenith's animation switch and the system's
- * reduced-motion setting both turn it off without this file knowing.
+ * Everything moves in CSS, so Zenith's animation switch turns it off without
+ * this file knowing.
  */
 
 const VIEW = 48;
@@ -193,9 +193,7 @@ export const WeatherGlyph: React.FC<Props> = React.memo(
         const withMoon = kind === 'moon' || kind === 'cloud-moon';
         const clear = kind === 'sun' || kind === 'moon';
         // Behind a cloud the light source is smaller and sits up in the corner.
-        const face = clear
-            ? { cx: 24, cy: 24, r: 9.5 }
-            : { cx: 33.5, cy: 15.5, r: 6.5 };
+        const face = clear ? { cx: 24, cy: 24, r: 9.5 } : { cx: 33.5, cy: 15.5, r: 6.5 };
 
         return (
             <svg

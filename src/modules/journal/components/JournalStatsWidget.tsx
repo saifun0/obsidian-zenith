@@ -6,7 +6,6 @@ import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import { usableTrackers } from '../services/usableTrackers';
-import { useReducedMotion } from '../../../components/shared/useCrossFade';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { useCardRoom } from '../../dashboard/cardRoom';
 import { entriesByDate, journalStats } from '../services/journalStats';
@@ -50,7 +49,6 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
     const entries = useZenithStore((s) => s.journalEntries);
     const settings = useZenithStore((s) => s.settings);
     const animations = useZenithStore((s) => s.settings.uiAnimations);
-    const reduced = useReducedMotion();
     const trackers = useMemo(() => usableTrackers(settings), [settings]);
     const weekStart = settings.journalWeekStart;
 
@@ -115,7 +113,7 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
                     rows={rows}
                     stats={stats.trackers}
                     today={today}
-                    animate={animations && !reduced}
+                    animate={animations}
                 />
             )}
 

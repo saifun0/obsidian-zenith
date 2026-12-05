@@ -1031,19 +1031,9 @@ input.zenith-hours__input:focus {
     color: var(--text-normal);
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .zenith-trow.is-closing .zenith-trow__ink {
-        animation: none;
-        background-size: 100% 1px;
-    }
-    .zenith-trow.is-leaving {
-        animation-duration: 0.01s;
-    }
-    /* The buttons still have their place; things just take theirs at once. */
-    .zenith-trow__side:not(#_),
-    .zenith-trow__actions:not(#_) {
-        transition: none;
-    }
+/* Motion off: the strike is there at once, not drawn across. */
+body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
+    background-size: 100% 1px;
 }
 
 /* ── Attachments under a task ───────────────────── */

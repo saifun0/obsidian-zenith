@@ -30,25 +30,10 @@ const IN_DELAY = 60;
 const SHIFT_PX = 10;
 /** A resumed transition shorter than this doesn't read as motion at all. */
 const MIN_REMAINING_MS = 120;
-/** Reduced motion keeps a cross-fade, so the content visibly *changed*. */
+/** Motion off keeps a cross-fade, so the content visibly *changed*. */
 const REDUCED_MS = DUR.press;
 /** Grace before the outgoing widget unmounts, so its last frame isn't cut. */
 const UNMOUNT_DELAY_MS = 250;
-
-/** Whether the user asked for less motion. Live — the OS toggle takes effect. */
-export function useReducedMotion(): boolean {
-    const [reduced, setReduced] = useState(
-        () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-    );
-    useEffect(() => {
-        const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-        if (!mq) return;
-        const onChange = () => setReduced(mq.matches);
-        mq.addEventListener('change', onChange);
-        return () => mq.removeEventListener('change', onChange);
-    }, []);
-    return reduced;
-}
 
 interface Transition {
     from: string;
@@ -62,6 +47,13 @@ interface UseCrossFadeOptions {
     activeId: string;
     /** Called once the transition lands, to persist the new active member. */
     onCommit: (id: string) => void;
+    /**
+     * The user's motion switch is off (Settings → Interface → Animations).
+     * That switch is the only one: the system's "reduce motion" is not asked,
+     * so a machine with Windows animations off does not quietly overrule an
+     * app that was told to move.
+     */
+    still?: boolean;
 }
 
 export interface CrossFade {
@@ -84,9 +76,12 @@ export interface CrossFade {
     step: (delta: 1 | -1) => void;
 }
 
-export function useCrossFade({ items, activeId, onCommit }: UseCrossFadeOptions): CrossFade {
-    const reduced = useReducedMotion();
-
+export function useCrossFade({
+    items,
+    activeId,
+    onCommit,
+    still = false,
+}: UseCrossFadeOptions): CrossFade {
     const [transition, setTransition] = useState<Transition | null>(null);
     const transitionRef = useRef<Transition | null>(null);
     transitionRef.current = transition;
@@ -179,7 +174,7 @@ export function useCrossFade({ items, activeId, onCommit }: UseCrossFadeOptions)
             }, UNMOUNT_DELAY_MS);
         };
 
-        if (reduced) {
+        if (still) {
             // Not "no animation": a hard swap of a whole card leaves no clue
             // that anything changed. A short cross-fade is the smallest thing
             // that still says "this content was replaced".
@@ -221,7 +216,7 @@ export function useCrossFade({ items, activeId, onCommit }: UseCrossFadeOptions)
 
         if (enter) enter.finished.then(settle).catch(() => undefined);
         else settle();
-    }, [transition, reduced]);
+    }, [transition, still]);
 
     return {
         layers: transition ? [transition.from, transition.to] : [activeId],
