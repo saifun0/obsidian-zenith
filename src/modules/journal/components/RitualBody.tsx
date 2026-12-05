@@ -144,7 +144,7 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                     )}
                     <button
                         type="button"
-                        className={`zenith-ritual__action is-${action}`}
+                        className={`zenith-btn zenith-btn--link zenith-ritual__action is-${action}`}
                         onClick={() => void triage(task, action)}
                     >
                         {t(`ritual.${action}`)}
@@ -221,7 +221,10 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                                             <StatusBox status="done" size={ICON.md} />
                                         </span>
                                         <span className="zenith-ritual__title">
-                                            <TaskTitle title={task.title} sourcePath={task.filePath} />
+                                            <TaskTitle
+                                                title={task.title}
+                                                sourcePath={task.filePath}
+                                            />
                                         </span>
                                     </li>
                                 ))}
@@ -260,7 +263,7 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                             {tomorrow.trim() && (
                                 <button
                                     type="button"
-                                    className="zenith-ritual__save"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-ritual__save"
                                     onClick={() => void saveTomorrow()}
                                 >
                                     {t('ritual.tomorrow.save')}

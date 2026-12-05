@@ -174,7 +174,7 @@ export const LayoutPresetsBar: FC = () => {
 
             <button
                 type="button"
-                className="zenith-presets__save"
+                className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-presets__save"
                 onClick={() => void saveAs()}
                 disabled={presets.length >= MAX_PRESETS}
                 title={

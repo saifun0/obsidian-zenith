@@ -30,7 +30,10 @@ export const SeriesArt: React.FC<{
             style={
                 cover
                     ? { backgroundImage: cssUrl(cover) }
-                    : { background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)`, color: type.color }
+                    : {
+                          background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)`,
+                          color: type.color,
+                      }
             }
         >
             {!cover && <ObsidianIcon name={type.icon} size={iconSize} />}
@@ -40,10 +43,16 @@ export const SeriesArt: React.FC<{
 };
 
 /** "8 parts · Anime" — the type only when every part is of it. */
-export function useSeriesSub(parts: readonly ContentItem[], typeOf: (id: string) => ContentTypeConfig): string {
+export function useSeriesSub(
+    parts: readonly ContentItem[],
+    typeOf: (id: string) => ContentTypeConfig
+): string {
     const t = useTranslation();
     const types = new Set(parts.map((p) => p.type));
-    return [t.plural('content.series.parts', parts.length), types.size === 1 ? typeOf(parts[0].type).label : null]
+    return [
+        t.plural('content.series.parts', parts.length),
+        types.size === 1 ? typeOf(parts[0].type).label : null,
+    ]
         .filter(Boolean)
         .join(' · ');
 }
@@ -88,7 +97,9 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
 
     return (
         <div className={`zenith-cseries ${expanded ? 'is-open' : ''}`}>
-            <div className={`zenith-crow zenith-cseries__row ${selectionMode && all ? 'is-selected' : ''}`}>
+            <div
+                className={`zenith-crow zenith-cseries__row ${selectionMode && all ? 'is-selected' : ''}`}
+            >
                 <button
                     type="button"
                     className="zenith-cseries__open"
@@ -96,9 +107,17 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
                     aria-checked={selectionMode ? all : undefined}
                     onClick={selectionMode ? onPickAll : onOpen}
                 >
-                    <SeriesArt parts={parts} typeOf={typeOf} className="zenith-crow__art" iconSize={15}>
+                    <SeriesArt
+                        parts={parts}
+                        typeOf={typeOf}
+                        className="zenith-crow__art"
+                        iconSize={15}
+                    >
                         {selectionMode && (
-                            <span className={`zenith-poster__check ${all ? 'is-on' : ''}`} aria-hidden="true">
+                            <span
+                                className={`zenith-poster__check ${all ? 'is-on' : ''}`}
+                                aria-hidden="true"
+                            >
                                 {all && <Check size={ICON.xs} strokeWidth={3} />}
                             </span>
                         )}
@@ -110,7 +129,7 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
                 </button>
                 <button
                     type="button"
-                    className="zenith-cseries__toggle"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-cseries__toggle"
                     aria-expanded={expanded}
                     aria-label={t.plural('content.series.parts', parts.length)}
                     onClick={onToggle}

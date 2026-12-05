@@ -163,7 +163,7 @@ export const GoalTree: FC<{ tasks: Task[]; goalTag: string }> = ({ tasks, goalTa
                     <>
                         <button
                             type="button"
-                            className="zenith-goals__done"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-goals__done"
                             aria-expanded={showDone}
                             onClick={() => setShowDone((v) => !v)}
                         >
@@ -465,9 +465,14 @@ const NodeRow: FC<{
     const tieProject = async (project: Project) => {
         const name = project.filePath.replace(/\.md$/i, '').split('/').pop() ?? project.title;
         const link = name === project.title ? `[[${name}]]` : `[[${name}|${project.title}]]`;
-        const ok = await new TaskWriter(app).addSubtaskInFile(node.filePath, node.lineNumber, link, {
-            createdDate: getTodayString(),
-        });
+        const ok = await new TaskWriter(app).addSubtaskInFile(
+            node.filePath,
+            node.lineNumber,
+            link,
+            {
+                createdDate: getTodayString(),
+            }
+        );
         if (ok) await reload();
         else new Notice(t('tasks.error.update'));
     };
@@ -688,7 +693,7 @@ const NodeRow: FC<{
                 )}
                 <button
                     type="button"
-                    className="zenith-goal__act is-add"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-goal__act is-add"
                     aria-label={t('tasks.goals.addStep')}
                     title={t('tasks.goals.addStep')}
                     onClick={onAdd}
@@ -697,7 +702,7 @@ const NodeRow: FC<{
                 </button>
                 <button
                     type="button"
-                    className="zenith-goal__act"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-goal__act"
                     aria-label={t('tasks.goals.menu')}
                     title={t('tasks.goals.menu')}
                     onClick={(e) => menu(e.nativeEvent)}

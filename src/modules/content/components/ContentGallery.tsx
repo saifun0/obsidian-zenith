@@ -90,7 +90,12 @@ const SORT_DEFAULT_DESC: Record<SortKey, boolean> = {
  * above it as one scrolling line; the list has no shelf, because its first
  * section is the same items with the same "+1".
  */
-export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, loading, onCreateInSeries }) => {
+export const ContentGallery: React.FC<ContentGalleryProps> = ({
+    items,
+    types,
+    loading,
+    onCreateInSeries,
+}) => {
     const t = useTranslation();
     const { app } = useApp();
     const typeOf = types.typeOf;
@@ -119,13 +124,17 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
     const [activeType, setActiveType] = useState(saved.type || 'all');
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<ContentStatus | 'all'>(() =>
-        CONTENT_STATUSES.includes(saved.status as ContentStatus) ? (saved.status as ContentStatus) : 'all'
+        CONTENT_STATUSES.includes(saved.status as ContentStatus)
+            ? (saved.status as ContentStatus)
+            : 'all'
     );
     const [sort, setSort] = useState<SortKey>(() =>
         saved.sort in SORT_KEY ? (saved.sort as SortKey) : 'title'
     );
     const [desc, setDesc] = useState(!!saved.desc);
-    const [layout, setLayout] = useState<'list' | 'grid'>(saved.layout === 'grid' ? 'grid' : 'list');
+    const [layout, setLayout] = useState<'list' | 'grid'>(
+        saved.layout === 'grid' ? 'grid' : 'list'
+    );
     const [open, setOpen] = useState<string[]>(() =>
         Array.isArray(saved.open) ? saved.open : ['in-progress', 'on-hold']
     );
@@ -316,7 +325,9 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
         [filteredItems]
     );
     const toggleSection = (status: string) =>
-        setOpen((prev) => (prev.includes(status) ? prev.filter((s) => s !== status) : [...prev, status]));
+        setOpen((prev) =>
+            prev.includes(status) ? prev.filter((s) => s !== status) : [...prev, status]
+        );
     /** Statuses in words: the type's own verbs when one type is shown. */
     const labelOf = (status: ContentStatus) =>
         statusLabel(t, status, activeType === 'all' ? undefined : activeType);
@@ -343,7 +354,12 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
             }
             if (placed.has(key)) continue;
             placed.add(key);
-            out.push({ kind: 'series', key, name: allSeries.get(key)?.name ?? group.name, parts: group.items });
+            out.push({
+                kind: 'series',
+                key,
+                name: allSeries.get(key)?.name ?? group.name,
+                parts: group.items,
+            });
         }
         return out;
     };
@@ -361,7 +377,8 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
     // appeared twice on one screen.
     const shelfIds = useMemo(() => new Set(continueItems.map((i) => i.id)), [continueItems]);
     const gridItems = useMemo(
-        () => (shelfIds.size > 0 ? filteredItems.filter((i) => !shelfIds.has(i.id)) : filteredItems),
+        () =>
+            shelfIds.size > 0 ? filteredItems.filter((i) => !shelfIds.has(i.id)) : filteredItems,
         [filteredItems, shelfIds]
     );
 
@@ -439,7 +456,8 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
 
     const bulkDelete = async () => {
         if (bulkBusy || pickedItems.length === 0) return;
-        if (!(await confirmDelete(app, t.plural('content.bulk.deleteConfirm', pickedItems.length)))) return;
+        if (!(await confirmDelete(app, t.plural('content.bulk.deleteConfirm', pickedItems.length))))
+            return;
         setBulkBusy(true);
         try {
             const removed = await deleteItems(app, pickedItems);
@@ -508,7 +526,11 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
     return (
         <div className="zenith-content-gallery">
             <div className="zenith-content-gallery__controls">
-                <div className="zenith-content-gallery__types" role="group" aria-label={t('content.filterByType')}>
+                <div
+                    className="zenith-content-gallery__types"
+                    role="group"
+                    aria-label={t('content.filterByType')}
+                >
                     {typeFilters.map((f) => (
                         <button
                             key={f.id}
@@ -568,16 +590,20 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     />
                     <button
                         type="button"
-                        className="zenith-content-gallery__sortdir"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-content-gallery__sortdir"
                         aria-label={t(desc ? 'content.sortAscending' : 'content.sortDescending')}
                         title={t(desc ? 'content.sortAscending' : 'content.sortDescending')}
                         onClick={() => setDesc((d) => !d)}
                     >
-                        {desc ? <ArrowDownNarrowWide size={ICON.md} /> : <ArrowUpNarrowWide size={ICON.md} />}
+                        {desc ? (
+                            <ArrowDownNarrowWide size={ICON.md} />
+                        ) : (
+                            <ArrowUpNarrowWide size={ICON.md} />
+                        )}
                     </button>
                     <button
                         type="button"
-                        className={`zenith-content-gallery__sortdir ${favoritesOnly ? 'is-active is-heart' : ''}`}
+                        className={`zenith-btn zenith-btn--ghost zenith-btn--icon zenith-content-gallery__sortdir ${favoritesOnly ? 'is-active is-heart' : ''}`}
                         aria-pressed={favoritesOnly}
                         aria-label={t('content.favorite.filter')}
                         title={t('content.favorite.filter')}
@@ -587,17 +613,23 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     </button>
                     <button
                         type="button"
-                        className="zenith-content-gallery__sortdir"
-                        aria-label={t(layout === 'list' ? 'content.layout.grid' : 'content.layout.list')}
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-content-gallery__sortdir"
+                        aria-label={t(
+                            layout === 'list' ? 'content.layout.grid' : 'content.layout.list'
+                        )}
                         title={t(layout === 'list' ? 'content.layout.grid' : 'content.layout.list')}
                         onClick={() => setLayout((l) => (l === 'list' ? 'grid' : 'list'))}
                     >
-                        {layout === 'list' ? <LayoutGrid size={ICON.md} /> : <List size={ICON.md} />}
+                        {layout === 'list' ? (
+                            <LayoutGrid size={ICON.md} />
+                        ) : (
+                            <List size={ICON.md} />
+                        )}
                     </button>
                     {multiSelectOn && (
                         <button
                             type="button"
-                            className={`zenith-content-gallery__sortdir ${selectMode ? 'is-active' : ''}`}
+                            className={`zenith-btn zenith-btn--ghost zenith-btn--icon zenith-content-gallery__sortdir ${selectMode ? 'is-active' : ''}`}
                             aria-pressed={selectMode}
                             aria-label={t('content.bulk.select')}
                             title={t('content.bulk.select')}
@@ -624,7 +656,11 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                             <Tag size={ICON.xs} /> {genreFilter} <X size={ICON.xs} />
                         </button>
                     )}
-                    <button type="button" className="zenith-content-gallery__clear" onClick={clearFilters}>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-content-gallery__clear"
+                        onClick={clearFilters}
+                    >
                         <X size={ICON.xs} /> {t('common.clearFilters')}
                     </button>
                 </div>
@@ -637,7 +673,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     </span>
                     <button
                         type="button"
-                        className="zenith-content-gallery__clear"
+                        className="zenith-btn zenith-btn--link zenith-content-gallery__clear"
                         onClick={() =>
                             setPicked(
                                 picked.size === visible.length
@@ -646,7 +682,11 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                             )
                         }
                     >
-                        {t(picked.size === visible.length ? 'content.bulk.none' : 'content.bulk.all')}
+                        {t(
+                            picked.size === visible.length
+                                ? 'content.bulk.none'
+                                : 'content.bulk.all'
+                        )}
                     </button>
                     {/* An action, not a setting: it never holds a value, so the
                         placeholder is always what it says. */}
@@ -662,7 +702,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     {seriesOn && (
                         <button
                             type="button"
-                            className="zenith-content-gallery__clear"
+                            className="zenith-btn zenith-btn--link zenith-content-gallery__clear"
                             disabled={picked.size === 0 || bulkBusy}
                             onClick={() => void bulkSeries()}
                         >
@@ -671,7 +711,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     )}
                     <button
                         type="button"
-                        className="zenith-content-gallery__bulkdelete"
+                        className="zenith-btn zenith-btn--danger zenith-btn--md zenith-content-gallery__bulkdelete"
                         disabled={picked.size === 0 || bulkBusy}
                         onClick={() => void bulkDelete()}
                     >
@@ -684,7 +724,9 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                 <section className="zenith-content-shelf">
                     <h2 className="zenith-content-section">
                         {t('content.continue')}
-                        <span className="zenith-content-section__count">{continueItems.length}</span>
+                        <span className="zenith-content-section__count">
+                            {continueItems.length}
+                        </span>
                     </h2>
                     {/* Wide rows, not the grid's posters: a shelf item is something
                         you're partway through, and the useful surface for it is
@@ -711,7 +753,11 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                         {t(filtersActive ? 'content.noMatch' : 'content.empty')}
                     </p>
                     {filtersActive ? (
-                        <button type="button" className="zenith-content-gallery__clear" onClick={clearFilters}>
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--link zenith-content-gallery__clear"
+                            onClick={clearFilters}
+                        >
                             <X size={ICON.xs} /> {t('common.clearFilters')}
                         </button>
                     ) : (
@@ -733,15 +779,22 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                                     aria-expanded={isOpen}
                                     onClick={() => toggleSection(status)}
                                 >
-                                    <ChevronRight size={ICON.sm} className="zenith-csection__chevron" />
+                                    <ChevronRight
+                                        size={ICON.sm}
+                                        className="zenith-csection__chevron"
+                                    />
                                     <span
                                         className="zenith-csection__dot"
                                         style={{ background: STATUS_COLOR[status] }}
                                     />
-                                    <span className="zenith-csection__label">{labelOf(status)}</span>
+                                    <span className="zenith-csection__label">
+                                        {labelOf(status)}
+                                    </span>
                                     <span className="zenith-csection__count">{rows.length}</span>
                                 </button>
-                                {isOpen && <div className="zenith-crows">{lines(rows, status)}</div>}
+                                {isOpen && (
+                                    <div className="zenith-crows">{lines(rows, status)}</div>
+                                )}
                             </section>
                         );
                     })
@@ -755,7 +808,9 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     {continueItems.length > 0 && (
                         <h2 className="zenith-content-section">
                             {t('content.library')}
-                            <span className="zenith-content-section__count">{gridItems.length}</span>
+                            <span className="zenith-content-section__count">
+                                {gridItems.length}
+                            </span>
                         </h2>
                     )}
                     <div className="zenith-content-gallery__grid">

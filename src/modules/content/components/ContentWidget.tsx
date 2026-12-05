@@ -300,7 +300,7 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
             <div className="zenith-cw__empty">
                 <Library size={28} strokeWidth={1.5} />
                 <span>{t('content.widget.noContent')}</span>
-                <button className="zenith-cw__cta" onClick={openContent}>
+                <button className="zenith-btn zenith-btn--cta zenith-cw__cta" onClick={openContent}>
                     {t('content.widget.openLibrary')}
                 </button>
             </div>

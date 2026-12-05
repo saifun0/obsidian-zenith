@@ -228,7 +228,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
             {status.configured ? (
                 <button
                     type="button"
-                    className="zenith-syncq__go"
+                    className="zenith-btn zenith-btn--cta zenith-syncq__go"
                     onClick={() => void auto?.run(true)}
                     disabled={busy}
                 >
@@ -240,7 +240,11 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                           : t('sync.files.syncNow')}
                 </button>
             ) : (
-                <button type="button" className="zenith-syncq__go" onClick={openSettings}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--cta zenith-syncq__go"
+                    onClick={openSettings}
+                >
                     <Settings2 size={ICON.md} />
                     {t('sync.quick.setUp')}
                 </button>
@@ -529,12 +533,16 @@ const PlanConfirm: React.FC<{
             )}
 
             <div className="zenith-syncq__decide">
-                <button type="button" className="zenith-syncq__cancel" onClick={onBack}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--outline zenith-syncq__cancel"
+                    onClick={onBack}
+                >
                     {t('sync.files.discard')}
                 </button>
                 <button
                     type="button"
-                    className={`zenith-syncq__confirm${risky ? ' is-danger' : ''}`}
+                    className={`zenith-btn zenith-btn--cta zenith-syncq__confirm${risky ? ' is-danger' : ''}`}
                     onClick={() => void onConfirm()}
                 >
                     <Check size={ICON.sm} />

@@ -68,7 +68,9 @@ const BellsList: FC<{ bells: ReadonlyArray<{ n: number; start: string; end: stri
         const read = () => {
             const cs = getComputedStyle(el);
             const width =
-                el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+                el.clientWidth -
+                (parseFloat(cs.paddingLeft) || 0) -
+                (parseFloat(cs.paddingRight) || 0);
             const fit = Math.max(
                 1,
                 Math.floor((width + BELL_GAP_PX) / (BELL_COLUMN_PX + BELL_GAP_PX))
@@ -216,7 +218,7 @@ export const StudyApp: FC = () => {
                             </div>
                             <button
                                 type="button"
-                                className="zenith-study-view__swap"
+                                className="zenith-btn zenith-btn--link zenith-btn--inline zenith-study-view__swap"
                                 onClick={() =>
                                     updateSettings({
                                         studyWeekAnchor: anchorFor(today, current === 1 ? 2 : 1),

@@ -54,7 +54,11 @@ export const GoalsWidget: FC<DashboardWidgetProps> = ({ size = 'md' }) => {
                     <GoalLine key={goal.key} goal={goal} timerOn={timerOn} onOpen={open} />
                 ))}
             </ul>
-            <button type="button" className="zenith-gw__all zenith-wsink" onClick={open}>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--link zenith-gw__all zenith-wsink"
+                onClick={open}
+            >
                 {hidden > 0
                     ? t('tasks.widget.moreN', { count: hidden })
                     : `${t('tasks.goals.all')} →`}

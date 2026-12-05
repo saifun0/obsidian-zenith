@@ -171,8 +171,7 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, exc
                                 <button
                                     type="button"
                                     className={`zenith-attach__target ${
-                                        linked && isClosedItem(linked) ? 'is-closed'
-                                            : ''
+                                        linked && isClosedItem(linked) ? 'is-closed' : ''
                                     }`}
                                     title={attachment.target}
                                     onClick={() => openAttachment(attachment, linked)}
@@ -201,7 +200,7 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, exc
                     <button
                         key={kind}
                         type="button"
-                        className="zenith-add-row zenith-attach__btn"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-add-row zenith-attach__btn"
                         disabled={adding}
                         onClick={() => void add(kind)}
                     >

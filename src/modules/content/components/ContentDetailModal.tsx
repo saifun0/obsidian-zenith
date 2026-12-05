@@ -61,7 +61,12 @@ interface PendingValues {
  * edit visibly reset the modal. Progress writes are additionally debounced so
  * holding "+1" produces one file write, not ten.
  */
-export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, type, onClose, onOpenSeries }) => {
+export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({
+    item,
+    type,
+    onClose,
+    onOpenSeries,
+}) => {
     const { app } = useApp();
     const t = useTranslation();
     const genreFilterOn = useFeature('content.genreFilter');
@@ -249,7 +254,8 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
         if (busy) return;
         // The note goes to the vault's trash, so this is a reassurance rather
         // than a last warning.
-        if (!(await confirmDelete(app, t('content.detail.deleteConfirm', { title: item.title })))) return;
+        if (!(await confirmDelete(app, t('content.detail.deleteConfirm', { title: item.title }))))
+            return;
         setBusy(true);
         try {
             if (await writer.current.deleteItem(item.filePath)) onClose();
@@ -262,7 +268,10 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
         }
     };
 
-    const sub = [item.year, type.creatorLabel && item.creator ? `${type.creatorLabel}: ${item.creator}` : item.creator]
+    const sub = [
+        item.year,
+        type.creatorLabel && item.creator ? `${type.creatorLabel}: ${item.creator}` : item.creator,
+    ]
         .filter(Boolean)
         .join('  ·  ');
 
@@ -284,7 +293,9 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                 style={
                     coverUrl
                         ? { backgroundImage: cssUrl(coverUrl) }
-                        : { background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)` }
+                        : {
+                              background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)`,
+                          }
                 }
             >
                 {!coverUrl && (
@@ -317,7 +328,10 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                         <span className="zenith-content-modal__series-name">{item.series}</span>
                         {series.total > 1 && (
                             <span className="zenith-text--muted">
-                                {t('content.series.of', { index: series.index, total: series.total })}
+                                {t('content.series.of', {
+                                    index: series.index,
+                                    total: series.total,
+                                })}
                             </span>
                         )}
                     </button>
@@ -325,7 +339,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
 
                 {shows('genres') && item.genres && item.genres.length > 0 && (
                     <div className="zenith-content-modal__genres">
-                        {item.genres.map((g) => (
+                        {item.genres.map((g) =>
                             // A genre is the most natural way to ask "what else
                             // like this do I have"; clicking one filters the
                             // library rather than just sitting there as a label.
@@ -347,7 +361,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                                     {g}
                                 </span>
                             )
-                        ))}
+                        )}
                     </div>
                 )}
 
@@ -358,7 +372,9 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                 <div className="zenith-content-modal__panel">
                     {shows('rating') && (
                         <div className="zenith-content-modal__cell">
-                            <span className="zenith-content-modal__control-label">{t('content.form.rating')}</span>
+                            <span className="zenith-content-modal__control-label">
+                                {t('content.form.rating')}
+                            </span>
                             <div className="zenith-content-modal__rating">
                                 <StarRating
                                     value={rating}
@@ -370,7 +386,9 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                         </div>
                     )}
                     <div className="zenith-content-modal__cell">
-                        <span className="zenith-content-modal__control-label">{t('content.form.status')}</span>
+                        <span className="zenith-content-modal__control-label">
+                            {t('content.form.status')}
+                        </span>
                         <Dropdown
                             size="sm"
                             className={`zenith-content-modal__status is-${status}`}
@@ -385,8 +403,14 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                     </div>
                     {shows('progress') && (
                         <div className="zenith-content-modal__cell zenith-content-modal__cell--progress">
-                            <span className="zenith-content-modal__control-label">{t('content.form.progress')}</span>
-                            <ProgressControl value={progress} onChange={changeProgress} unit={unit} />
+                            <span className="zenith-content-modal__control-label">
+                                {t('content.form.progress')}
+                            </span>
+                            <ProgressControl
+                                value={progress}
+                                onChange={changeProgress}
+                                unit={unit}
+                            />
                         </div>
                     )}
                 </div>
@@ -416,7 +440,10 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                 {/* Every reading, once there is more than one: the history the
                     two dates above can only summarise. */}
                 {readings.length > 1 && (
-                    <ol className="zenith-content-modal__readings" aria-label={t('content.detail.readings')}>
+                    <ol
+                        className="zenith-content-modal__readings"
+                        aria-label={t('content.detail.readings')}
+                    >
                         {readings.map((r, i) => {
                             const days = daysBetween(r.start, r.end);
                             return (
@@ -444,11 +471,15 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                     // body can be pages. Folding the tail keeps the actions
                     // reachable without scrolling past someone's own essay.
                     <div className="zenith-content-modal__desc">
-                        <p>{descTruncated && !showFullDesc ? `${item.description.slice(0, DESC_CLAMP).trimEnd()}…` : item.description}</p>
+                        <p>
+                            {descTruncated && !showFullDesc
+                                ? `${item.description.slice(0, DESC_CLAMP).trimEnd()}…`
+                                : item.description}
+                        </p>
                         {descTruncated && (
                             <button
                                 type="button"
-                                className="zenith-content-modal__desc-toggle"
+                                className="zenith-btn zenith-btn--link zenith-content-modal__desc-toggle"
                                 onClick={() => setShowFullDesc((v) => !v)}
                             >
                                 {t(showFullDesc ? 'common.showLess' : 'common.showMore')}

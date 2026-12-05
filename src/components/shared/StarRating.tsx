@@ -87,7 +87,11 @@ export const StarRating: React.FC<StarRatingProps> = ({
                     // 0 = empty, 1 = half, 2 = full
                     const fill = Math.min(2, Math.max(0, shown - i * 2));
                     return (
-                        <span key={i} className="zenith-stars__star" style={{ width: size, height: size }}>
+                        <span
+                            key={i}
+                            className="zenith-stars__star"
+                            style={{ width: size, height: size }}
+                        >
                             <Star size={size} fill="none" stroke="var(--zenith-text-faint, #666)" />
                             {fill > 0 && (
                                 <span
@@ -132,15 +136,13 @@ export const StarRating: React.FC<StarRatingProps> = ({
             </div>
 
             {showValue && (
-                <span className="zenith-stars__value">
-                    {shown > 0 ? `${shown}/${MAX}` : '—'}
-                </span>
+                <span className="zenith-stars__value">{shown > 0 ? `${shown}/${MAX}` : '—'}</span>
             )}
 
             {interactive && value > 0 && (
                 <button
                     type="button"
-                    className="zenith-stars__clear"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-stars__clear"
                     aria-label={t('a11y.clearRating')}
                     title={t('a11y.clearRating')}
                     onClick={() => onChange?.(0)}

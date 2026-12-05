@@ -307,33 +307,12 @@
 }
 
 .zenith-stars button.zenith-stars__clear {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
     opacity: 0;
-    transition:
-        opacity var(--zenith-transition-fast),
-        color var(--zenith-transition-fast);
 }
 
 .zenith-stars:hover button.zenith-stars__clear,
 .zenith-stars button.zenith-stars__clear:focus-visible {
     opacity: 1;
-}
-
-@media (hover: hover) {
-    .zenith-stars button.zenith-stars__clear:hover {
-        color: var(--zenith-danger);
-    }
 }
 
 /* ── Mobile: the panel becomes a bottom sheet ───── */

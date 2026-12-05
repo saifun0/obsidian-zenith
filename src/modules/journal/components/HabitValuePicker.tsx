@@ -120,7 +120,9 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                                 className={`zenith-hpick__step ${on ? 'is-on' : ''} ${
                                     score >= goal ? 'is-goal' : ''
                                 }`}
-                                style={on ? { background: trackerColor(tracker, current) } : undefined}
+                                style={
+                                    on ? { background: trackerColor(tracker, current) } : undefined
+                                }
                                 aria-label={`${tracker.label}: ${score}`}
                                 aria-pressed={current === score}
                                 // Clicking the score you're already on clears it —
@@ -176,7 +178,7 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                 {goal > 0 && (
                     <button
                         type="button"
-                        className="zenith-hpick__action"
+                        className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-hpick__action"
                         onClick={() => onPick(goal, false)}
                     >
                         <Check size={ICON.xs} />
@@ -185,7 +187,7 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                 )}
                 <button
                     type="button"
-                    className="zenith-hpick__action"
+                    className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-hpick__action"
                     disabled={current === undefined}
                     onClick={() => onPick(null, false)}
                 >

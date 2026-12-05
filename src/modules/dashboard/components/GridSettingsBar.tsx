@@ -79,7 +79,8 @@ const Stepper: FC<StepperProps> = ({
  */
 export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onChange }) => {
     const t = useTranslation();
-    const set = (patch: Partial<GridConfig>) => onChange(normalizeGridConfig({ ...config, ...patch }));
+    const set = (patch: Partial<GridConfig>) =>
+        onChange(normalizeGridConfig({ ...config, ...patch }));
     const isDefault =
         config.columns === DEFAULT_GRID_CONFIG.columns &&
         config.rowHeight === DEFAULT_GRID_CONFIG.rowHeight &&
@@ -124,7 +125,9 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
                 <Stepper
                     icon={<Maximize2 size={ICON.sm} />}
                     label={t('dashboard.grid.canvas')}
-                    value={config.maxWidth === 0 ? t('dashboard.grid.full') : `${config.maxWidth}px`}
+                    value={
+                        config.maxWidth === 0 ? t('dashboard.grid.full') : `${config.maxWidth}px`
+                    }
                     limits={[0, CANVAS_WIDTHS.length - 1, 1]}
                     current={CANVAS_WIDTHS.indexOf(config.maxWidth)}
                     hint={t('dashboard.grid.canvasHint')}
@@ -141,7 +144,7 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
 
             <button
                 type="button"
-                className="zenith-gridbar__reset"
+                className="zenith-btn zenith-btn--outline zenith-btn--md zenith-gridbar__reset"
                 onClick={() => onChange({ ...DEFAULT_GRID_CONFIG })}
                 disabled={isDefault}
                 title={t('dashboard.grid.resetHint')}

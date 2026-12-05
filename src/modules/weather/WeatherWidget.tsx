@@ -247,7 +247,10 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
                     {failed ? t('weather.unavailable') : t('weather.loading')}
                 </span>
                 {failed && (
-                    <button className="zenith-weather__retry" onClick={() => void load(true)}>
+                    <button
+                        className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-weather__retry"
+                        onClick={() => void load(true)}
+                    >
                         {t('weather.retry')}
                     </button>
                 )}

@@ -203,28 +203,6 @@
    `button` and a bare class does not outrank it. */
 button.zenith-media__clear {
     flex: none;
-    height: auto;
-    padding: var(--zenith-space-4) var(--zenith-space-2);
-    border: none;
-    background: none;
-    box-shadow: none;
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-}
-
-button.zenith-media__clear:focus-visible {
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-danger);
-}
-
-@media (hover: hover) {
-    button.zenith-media__clear:hover {
-        background: none;
-        box-shadow: none;
-        color: var(--zenith-danger);
-    }
 }
 
 /* ── A picture, shown small ─────────────────────── */

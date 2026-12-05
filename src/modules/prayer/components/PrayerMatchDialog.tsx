@@ -262,7 +262,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                             {days.length > 1 && (
                                 <button
                                     type="button"
-                                    className="zenith-prayer-match__remove"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-prayer-match__remove"
                                     aria-label={t('prayer.match.removeDay')}
                                     title={t('prayer.match.removeDay')}
                                     onClick={() => edit(days.filter((d) => d.key !== day.key))}
@@ -293,7 +293,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                 {days.length < 3 && (
                     <button
                         type="button"
-                        className="zenith-prayer-match__add"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-prayer-match__add"
                         title={t('prayer.match.addDayHint')}
                         onClick={() =>
                             edit([

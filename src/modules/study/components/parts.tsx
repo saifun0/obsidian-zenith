@@ -118,7 +118,10 @@ export const DayBand: FC<{ lessons: readonly DayLesson[]; now: number | null }> 
                     // What has gone by of the stretch now is in. The rest need
                     // no fill: behind and ahead are each one colour.
                     const fill = part.state === 'now' && (
-                        <span className="zenith-study-band__fill" style={{ width: `${part.done}%` }} />
+                        <span
+                            className="zenith-study-band__fill"
+                            style={{ width: `${part.done}%` }}
+                        />
                     );
                     if (!part.lessons.length) {
                         return (
@@ -191,7 +194,7 @@ export const StudySetup: FC<{
                 </button>
                 <button
                     type="button"
-                    className="zenith-study-setup__prompt"
+                    className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-study-setup__prompt"
                     onClick={() => void copyPrompt(t)}
                 >
                     <Copy size={ICON.sm} />

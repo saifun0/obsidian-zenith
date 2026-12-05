@@ -135,7 +135,9 @@ export const CountdownWidget: FC<DashboardWidgetProps> = ({
             {leadDays > 1 ? (
                 <span className="zenith-wfig">
                     <span className="zenith-wfig__number">{leadDays}</span>
-                    <span className="zenith-wfig__unit">{t.plural('countdown.unit', leadDays)}</span>
+                    <span className="zenith-wfig__unit">
+                        {t.plural('countdown.unit', leadDays)}
+                    </span>
                 </span>
             ) : (
                 <span className="zenith-wfig is-word">{inDays(leadDays, t)}</span>
@@ -280,7 +282,7 @@ export const CountdownSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         </button>
                         <button
                             type="button"
-                            className="zenith-countdowns__remove"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-countdowns__remove"
                             aria-label={t('countdown.event.remove')}
                             title={t('countdown.event.remove')}
                             onClick={() =>
@@ -293,7 +295,7 @@ export const CountdownSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                 ))}
                 <button
                     type="button"
-                    className="zenith-countdowns__add"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-countdowns__add"
                     onClick={() =>
                         setConfig({
                             events: [

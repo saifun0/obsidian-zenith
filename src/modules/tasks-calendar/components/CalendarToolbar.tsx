@@ -132,7 +132,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
     return (
         <div className="zenith-tcal__bar">
             <button
-                className={`zenith-tcal__tool ${hideDone ? 'is-active' : ''}`}
+                className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool ${hideDone ? 'is-active' : ''}`}
                 onClick={() => onToggle('hideDone')}
                 title={t('calendar.option.hideDone')}
                 aria-pressed={hideDone}
@@ -149,7 +149,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                     {MODES.filter(({ id }) => modes.includes(id)).map(({ id, icon: Icon, key }) => (
                         <button
                             key={id}
-                            className={`zenith-tcal__mode ${mode === id ? 'is-active' : ''}`}
+                            className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__mode ${mode === id ? 'is-active' : ''}`}
                             onClick={() => onMode(id)}
                             title={t(key)}
                             aria-pressed={mode === id}
@@ -163,7 +163,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
             <div className="zenith-tcal__nav">
                 {paging && (
                     <button
-                        className="zenith-tcal__tool"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool"
                         onClick={() => onStep(-1)}
                         aria-label={t('calendar.prev')}
                     >
@@ -179,7 +179,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                 </button>
                 {paging && (
                     <button
-                        className="zenith-tcal__tool"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool"
                         onClick={() => onStep(1)}
                         aria-label={t('calendar.next')}
                     >
@@ -196,7 +196,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                     mode and not a width. Only the month grid has one. */}
                 {mode === 'month' && (
                     <button
-                        className="zenith-tcal__tool zenith-tcal__cols"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool zenith-tcal__cols"
                         onClick={onColumns}
                         title={t('calendar.columns')}
                         aria-label={t('calendar.columns')}
@@ -208,7 +208,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
 
                 <button
                     {...opts.anchorProps}
-                    className={`zenith-tcal__tool ${opts.open ? 'is-active' : ''}`}
+                    className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool ${opts.open ? 'is-active' : ''}`}
                     onClick={opts.toggle}
                     title={t('calendar.options')}
                 >
@@ -242,7 +242,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
 
                 <button
                     {...stats.anchorProps}
-                    className={`zenith-tcal__stat ${stats.open ? 'is-active' : ''}`}
+                    className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__stat ${stats.open ? 'is-active' : ''}`}
                     onClick={stats.toggle}
                     title={t('calendar.stats', { percent: counts.percentDone })}
                     style={{ ['--zenith-tcal-progress' as string]: `${counts.percentDone}%` }}

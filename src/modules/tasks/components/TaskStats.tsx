@@ -86,7 +86,7 @@ export const TaskStats: FC<TaskStatsProps> = ({ tasks }) => {
                         )}
                         <button
                             type="button"
-                            className={`zenith-trep__range-item ${range === r ? 'is-on' : ''}`}
+                            className={`zenith-btn zenith-btn--word zenith-trep__range-item ${range === r ? 'is-on' : ''}`}
                             aria-pressed={range === r}
                             onClick={() => setRange(r)}
                         >

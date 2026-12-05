@@ -72,7 +72,9 @@ export const DayPanel: FC<DayPanelProps> = ({
     // whole of it, as the word count reads it; the first few lines of either.
     const body = entry?.body ?? '';
     const section = notesSection(body);
-    const prose = (section ?? (/^#{1,6}\s/m.test(body) ? '' : body)).trim().slice(0, DAY_PREVIEW_CHARS);
+    const prose = (section ?? (/^#{1,6}\s/m.test(body) ? '' : body))
+        .trim()
+        .slice(0, DAY_PREVIEW_CHARS);
 
     const changeStatus = async (task: Task, status: TaskStatus) => {
         const previous = task.status;
@@ -134,7 +136,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                     wrap in a narrow pane, pushing the date onto three lines —
                     and "open the note" is what a note icon already says. */}
                 <button
-                    className="zenith-jday__open"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-jday__open"
                     onClick={entry ? onOpen : onCreate}
                     aria-label={entry ? t('journal.openNote') : t('journal.createNote')}
                     title={entry ? t('journal.openNote') : t('journal.createNote')}

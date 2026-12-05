@@ -108,12 +108,17 @@ export const TasksApp: FC = () => {
     const updateSettings = useZenithStore((s) => s.updateSettings);
 
     const [tab, setTab] = useState<Tab>(() =>
-        TASK_TABS.some((x) => x.id === saved.tab) || saved.tab === 'goals' ? (saved.tab as Tab) : 'all'
+        TASK_TABS.some((x) => x.id === saved.tab) || saved.tab === 'goals'
+            ? (saved.tab as Tab)
+            : 'all'
     );
     const goalsOn = useFeature('tasks.goals');
     const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
     const weekStart = useZenithStore((s) => s.settings.journalWeekStart);
-    const goalCount = useMemo(() => (goalsOn ? openGoals(tasks, goalTag) : 0), [goalsOn, tasks, goalTag]);
+    const goalCount = useMemo(
+        () => (goalsOn ? openGoals(tasks, goalTag) : 0),
+        [goalsOn, tasks, goalTag]
+    );
     // The goals live in their tree; the list, its count and its tags are of the
     // rest — and of the goals' steps that have a day.
     const listed = useMemo(
@@ -453,7 +458,7 @@ export const TasksApp: FC = () => {
                                 )}
                                 <button
                                     type="button"
-                                    className={`zenith-tasks-tally__item ${tab === item.id && !statsShown ? 'is-on' : ''}`}
+                                    className={`zenith-btn zenith-btn--word zenith-tasks-tally__item ${tab === item.id && !statsShown ? 'is-on' : ''}`}
                                     aria-pressed={tab === item.id}
                                     title={tab === item.id ? t('tasks.tally.all') : undefined}
                                     onClick={() => {
@@ -466,7 +471,10 @@ export const TasksApp: FC = () => {
                             </React.Fragment>
                         ))}
                         {tasksLoading && (
-                            <RotateCw size={ICON.xs} className="zenith-spin zenith-tasks-tally__busy" />
+                            <RotateCw
+                                size={ICON.xs}
+                                className="zenith-spin zenith-tasks-tally__busy"
+                            />
                         )}
                     </nav>
 
@@ -523,7 +531,7 @@ export const TasksApp: FC = () => {
                         {reorderMode && (
                             <button
                                 type="button"
-                                className="zenith-tasks-reorder"
+                                className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tasks-reorder"
                                 onClick={() => setReorderMode(false)}
                             >
                                 {t('tasks.view.reorderDone')}

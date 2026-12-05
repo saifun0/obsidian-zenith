@@ -95,7 +95,11 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                     </button>
                 )}
 
-                <button type="button" className="zenith-prayer__note-btn" onClick={onOpenNote}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-prayer__note-btn"
+                    onClick={onOpenNote}
+                >
                     <PenLine size={ICON.sm} />
                     <span>{isToday ? t('prayer.openNote') : t('prayer.openDayNote')}</span>
                 </button>
@@ -115,7 +119,11 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                             source.pending ? 'prayer.table.pendingHint' : 'prayer.api.fallback'
                         )}
                     >
-                        {source.pending ? <CloudDownload size={ICON.xs} /> : <CloudOff size={ICON.xs} />}
+                        {source.pending ? (
+                            <CloudDownload size={ICON.xs} />
+                        ) : (
+                            <CloudOff size={ICON.xs} />
+                        )}
                         {t(
                             source.origin === 'missing'
                                 ? source.pending

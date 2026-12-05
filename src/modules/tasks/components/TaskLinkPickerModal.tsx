@@ -113,7 +113,10 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
 
     const manualTarget = useMemo(() => {
         if (!onPickManual) return '';
-        const cleaned = query.trim().replace(/^!?\[\[|\]\]$/g, '').trim();
+        const cleaned = query
+            .trim()
+            .replace(/^!?\[\[|\]\]$/g, '')
+            .trim();
         if (!cleaned || cleaned.startsWith('#')) return '';
         // Offer manual link when nothing matched or when the user explicitly wrote `Note#...` / path.
         if (matches.length === 0 || cleaned.includes('#') || cleaned.includes('/')) {
@@ -135,9 +138,7 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
     }, [activeIndex, totalCount]);
 
     useEffect(() => {
-        const el = listRef.current?.querySelector<HTMLElement>(
-            `[data-pick-idx="${activeIndex}"]`
-        );
+        const el = listRef.current?.querySelector<HTMLElement>(`[data-pick-idx="${activeIndex}"]`);
         el?.scrollIntoView?.({ block: 'nearest' });
     }, [activeIndex]);
 
@@ -226,7 +227,7 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                     {hiddenClosedCount > 0 && (
                         <button
                             type="button"
-                            className="zenith-taskpick__reveal"
+                            className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-taskpick__reveal"
                             onClick={() => setIncludeClosed(true)}
                         >
                             {t('tasks.linkPicker.showClosed', { count: hiddenClosedCount })}
@@ -262,7 +263,9 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                         .join(' ')}
                                     style={
                                         indentDepth > 0
-                                            ? { paddingLeft: `${10 + Math.min(indentDepth, 4) * 18}px` }
+                                            ? {
+                                                  paddingLeft: `${10 + Math.min(indentDepth, 4) * 18}px`,
+                                              }
                                             : undefined
                                     }
                                     onMouseEnter={() => setActiveIndex(idx)}
@@ -282,7 +285,10 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                         </span>
                                         {showBreadcrumb && item.parents.length > 0 && (
                                             <span className="zenith-taskpick__crumb">
-                                                <CornerDownRight size={ICON.xs} aria-hidden="true" />
+                                                <CornerDownRight
+                                                    size={ICON.xs}
+                                                    aria-hidden="true"
+                                                />
                                                 <span>
                                                     {highlightWords(
                                                         item.parents.join(' › '),

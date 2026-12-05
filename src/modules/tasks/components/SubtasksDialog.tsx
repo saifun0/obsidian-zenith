@@ -178,7 +178,7 @@ export const SubtasksDialog: FC<SubtasksDialogProps> = ({ taskId, onClose }) => 
                                 )}
                                 <button
                                     type="button"
-                                    className="zenith-subdlg__edit"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-subdlg__edit"
                                     aria-label={t('tasks.subtasks.rename', { name: sub.title })}
                                     title={t('tasks.subtasks.rename', { name: sub.title })}
                                     onClick={() => retitle(sub.lineNumber, sub.title)}

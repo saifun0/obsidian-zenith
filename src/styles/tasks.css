@@ -116,33 +116,6 @@
 .zenith-tasks-tally__sep {
     color: var(--zenith-text-faint);
 }
-.zenith-root button.zenith-tasks-tally__item {
-    height: auto;
-    padding: 0;
-    border: none;
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    font: inherit;
-    cursor: pointer;
-    /* The underline is there, a pixel thick, and unseen until this is the one
-       chosen. One value, restated whole by the state that shows it. */
-    --zenith-underline: underline 1px transparent;
-    text-decoration: var(--zenith-underline);
-    text-underline-offset: 5px;
-    transition:
-        color var(--zenith-transition-fast),
-        text-decoration-color var(--zenith-transition-fast);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-tasks-tally__item:hover {
-        color: var(--text-muted);
-    }
-}
-.zenith-root button.zenith-tasks-tally__item.is-on {
-    color: var(--text-normal);
-    --zenith-underline: underline 1px currentColor;
-}
 .zenith-tasks-tally__busy {
     color: var(--zenith-text-faint);
     align-self: center;
@@ -183,19 +156,8 @@
 
 /* While the touch screen's handles are out: the way back, in plain words. */
 .zenith-root button.zenith-tasks-reorder {
-    display: block;
-    height: auto;
     margin: 0 0 var(--zenith-space-8);
     margin-inline-start: var(--zenith-tcolumn);
-    padding: 0;
-    border: none;
-    background: none;
-    box-shadow: none;
-    color: var(--text-normal);
-    font-size: var(--zenith-fs-md);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
 }
 
 .zenith-tasks-loading {
@@ -481,33 +443,7 @@
 
 /* "undo", where the date was, while the moment lasts. */
 .zenith-root button.zenith-trow__undo {
-    height: auto;
-    padding: 0;
-    border: none;
-    background: none;
-    box-shadow: none;
-    font: inherit;
-    color: var(--text-normal);
-    --zenith-underline: underline dotted;
-    text-decoration: var(--zenith-underline);
-    text-underline-offset: 3px;
-    cursor: pointer;
     animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard) both;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-trow__undo:hover {
-        --zenith-underline: underline;
-    }
-}
-
-/* An engine whose `text-decoration` takes a line and nothing more (WebKit,
-   until lately) throws the whole value above away. There the underline is the
-   plain one, where one is shown at all. */
-@supports not (text-decoration: underline dotted) {
-    .zenith-root button.zenith-tasks-tally__item.is-on,
-    .zenith-root button.zenith-trow__undo {
-        text-decoration: underline;
-    }
 }
 
 /* The first line of the task's note, in the planner's italic: a reminder of
@@ -768,26 +704,6 @@ input.zenith-hours__input:focus {
     min-width: 26px;
     height: 26px;
     padding: 0;
-}
-.zenith-root button.zenith-trow__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-trow__action:hover {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
 }
 
 /* What the task is made of, opened: under the title, the branch growing out
@@ -1566,9 +1482,6 @@ button.zenith-lightbox__btn {
         display: grid;
         grid-template-columns: 1fr 1fr;
     }
-    .zenith-attach__btn {
-        justify-content: center;
-    }
 }
 
 /* So narrow that a margin costs a title its words — a sidebar dragged thin:
@@ -1693,10 +1606,6 @@ button.zenith-lightbox__btn {
         -webkit-touch-callout: none;
         -webkit-user-select: none;
         user-select: none;
-    }
-    .zenith-root button.zenith-trow__action {
-        width: 34px;
-        height: 34px;
     }
 }
 
@@ -1888,34 +1797,12 @@ button.zenith-lightbox__btn {
 /* The plus and the menu: there when the row is pointed at. Without a pointer
    only a goal keeps its menu in sight; a step's is a long press away. */
 .zenith-root button.zenith-goal__act {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex: none;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
     opacity: 0;
-    transition:
-        opacity var(--zenith-dur-fast) var(--zenith-ease-standard),
-        background var(--zenith-dur-fast) var(--zenith-ease-standard),
-        color var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 .zenith-goal__row:hover button.zenith-goal__act,
 .zenith-root button.zenith-goal__act:focus-visible {
     opacity: 1;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-goal__act:hover {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
 }
 /* The timer: there with the plus and the menu, and for good while it runs. */
 .zenith-goal__timer {
@@ -1931,8 +1818,6 @@ button.zenith-lightbox__btn {
 }
 @media (pointer: coarse) {
     .zenith-root button.zenith-goal__act {
-        width: 32px;
-        height: 32px;
         opacity: 1;
     }
     .zenith-goal__timer:not(.is-running) {
@@ -1964,25 +1849,8 @@ button.zenith-lightbox__btn {
 
 /* The goals that are done: one line at the bottom, and under it, if asked. */
 .zenith-root button.zenith-goals__done {
-    display: block;
-    height: auto;
     margin: var(--zenith-space-32) 0 var(--zenith-space-12);
     margin-inline-start: -3px;
-    padding: var(--zenith-space-2) var(--zenith-space-4);
-    border: none;
-    border-radius: var(--zenith-radius-xs);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    font: inherit;
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-goals__done:hover {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
 }
 
 /* The line a step or a goal is written on. */
@@ -2143,20 +2011,6 @@ button.zenith-lightbox__btn {
 }
 .zenith-root button.zenith-gw__all {
     align-self: flex-start;
-    height: auto;
-    padding: 0;
-    border: none;
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    font: inherit;
-    font-size: var(--zenith-w-meta);
-    cursor: pointer;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-gw__all:hover {
-        color: var(--zenith-text-normal);
-    }
 }
 
 /* A link in a task's title — in a row of the list, the goals, a ritual or a

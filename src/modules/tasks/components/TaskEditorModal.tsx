@@ -437,7 +437,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
         <button
             key={key}
             type="button"
-            className={`zenith-tsheet__choice ${active ? 'is-on' : ''}`}
+            className={`zenith-btn zenith-btn--word zenith-tsheet__choice ${active ? 'is-on' : ''}`}
             aria-pressed={active}
             onClick={onPick}
         >
@@ -686,7 +686,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
             </span>
             <button
                 type="button"
-                className="zenith-tsheet__cancel"
+                className="zenith-btn zenith-btn--ghost zenith-tsheet__cancel"
                 onClick={() => void requestClose()}
             >
                 {t('common.cancel')}
@@ -868,7 +868,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                 />
                                 <button
                                     type="button"
-                                    className="zenith-tsheet__add"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tsheet__add"
                                     onClick={() => setAddSubSignal((n) => n + 1)}
                                 >
                                     <Plus size={ICON.sm} /> {t('tasks.subtask.add')}
@@ -898,7 +898,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                         />
                                         <button
                                             type="button"
-                                            className="zenith-tsheet__sub-remove"
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-tsheet__sub-remove"
                                             onClick={() =>
                                                 setSubtasks(subtasks.filter((_, j) => j !== i))
                                             }
@@ -910,7 +910,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                 ))}
                                 <button
                                     type="button"
-                                    className="zenith-tsheet__add"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tsheet__add"
                                     onClick={() => setSubtasks([...subtasks, ''])}
                                 >
                                     <Plus size={ICON.sm} /> {t('tasks.subtask.add')}

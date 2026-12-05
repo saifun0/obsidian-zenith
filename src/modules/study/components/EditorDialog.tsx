@@ -399,7 +399,7 @@ const BellsEditor: FC<{ bells: StudyBell[]; onChange: (bells: StudyBell[]) => vo
                     />
                     <button
                         type="button"
-                        className="zenith-study-bells__remove"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-study-bells__remove"
                         onClick={() => onChange(bells.filter((_, j) => j !== i))}
                         aria-label={t('study.deleteLesson')}
                         title={t('study.deleteLesson')}

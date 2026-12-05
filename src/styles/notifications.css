@@ -86,28 +86,6 @@
     flex-shrink: 0;
 }
 
-.zenith-root button.zenith-notify__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-notify__action:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
 .zenith-notify__empty {
     padding: var(--zenith-space-24) 0;
     text-align: center;

@@ -875,34 +875,17 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 
 /* ── The one button ─────────────────────────────── */
 .zenith-syncq button.zenith-syncq__go {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-8);
     width: 100%;
-    height: auto;
-    min-height: 40px;
-    padding: var(--zenith-space-8) var(--zenith-space-16);
-    border: none;
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-accent);
-    box-shadow: none;
-    color: var(--text-on-accent, #fff);
-    font-size: var(--zenith-fs-lg);
-    font-weight: 600;
-    cursor: pointer;
 }
 
 @media (hover: hover) {
     .zenith-syncq button.zenith-syncq__go:hover:not(:disabled) {
         background: var(--zenith-accent-hover);
-        box-shadow: none;
     }
 }
 
 .zenith-syncq button.zenith-syncq__go:disabled {
     opacity: 0.6;
-    cursor: default;
 }
 
 .zenith-syncq__progress {
@@ -1195,47 +1178,6 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     justify-content: flex-end;
     gap: var(--zenith-space-8);
     margin-top: var(--zenith-space-4);
-}
-
-.zenith-syncq button.zenith-syncq__cancel {
-    height: auto;
-    padding: var(--zenith-space-4) var(--zenith-space-16);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-bg-primary);
-    box-shadow: none;
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-syncq button.zenith-syncq__cancel:hover {
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
-}
-
-.zenith-syncq button.zenith-syncq__confirm {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    height: auto;
-    padding: var(--zenith-space-4) var(--zenith-space-16);
-    border: none;
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-accent);
-    box-shadow: none;
-    color: var(--text-on-accent, #fff);
-    font-size: var(--zenith-fs-md);
-    font-weight: 500;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-syncq button.zenith-syncq__confirm:hover {
-        background: var(--zenith-accent-hover);
-        box-shadow: none;
-    }
 }
 
 .zenith-syncq button.zenith-syncq__confirm.is-danger {

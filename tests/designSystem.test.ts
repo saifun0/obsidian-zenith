@@ -285,8 +285,8 @@ describe('one type scale', () => {
 /**
  * Seventeen line heights and nineteen letter-spacings, a twentieth apart.
  * `variables.css` names four line heights and three trackings; a value is
- * one of them, `0`, `normal`, or — a line height only — a box's own height
- * in px.
+ * one of them, `0`, `normal`, `inherit` (a word set in the sentence around
+ * it), or — a line height only — a box's own height in px.
  */
 describe('one rhythm', () => {
     const values = (prop: string) => {
@@ -298,7 +298,7 @@ describe('one rhythm', () => {
                 out.push(`${file}: ${m[1].trim()}`);
         return out;
     };
-    const stray = (entry: string) => !/: (var\(--[\w-]+\)|0|normal|\d+px)$/.test(entry);
+    const stray = (entry: string) => !/: (var\(--[\w-]+\)|0|normal|inherit|\d+px)$/.test(entry);
 
     it('finds them', () => {
         expect(values('line-height').length).toBeGreaterThan(100);
@@ -547,7 +547,7 @@ describe('four icon sizes', () => {
  * stylesheet; the count here may go down and never up.
  */
 describe('buttons from the vocabulary', () => {
-    const BESPOKE_BUDGET = 689;
+    const BESPOKE_BUDGET = 608;
 
     it('adds no button styled from scratch', () => {
         let count = 0;

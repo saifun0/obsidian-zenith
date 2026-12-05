@@ -222,7 +222,7 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                 {period === 'year' && yearOn && (
                     <button
                         type="button"
-                        className="zenith-summary__action"
+                        className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-summary__action"
                         onClick={() =>
                             new YearReviewModal(
                                 app,
@@ -238,7 +238,7 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                 {isReviewNote && file instanceof TFile && (
                     <button
                         type="button"
-                        className={`zenith-summary__action${reviewed ? ' is-done' : ''}`}
+                        className={`zenith-btn zenith-btn--outline zenith-btn--sm zenith-summary__action${reviewed ? ' is-done' : ''}`}
                         aria-pressed={reviewed}
                         onClick={() => {
                             setReviewedNow(!reviewed);
@@ -251,7 +251,7 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                 )}
                 <button
                     type="button"
-                    className="zenith-summary__action"
+                    className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-summary__action"
                     onClick={() => void freeze()}
                     disabled={frozen}
                     title={t('review.freeze.hint')}

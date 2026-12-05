@@ -57,7 +57,7 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
             <div className="zenith-progress-control__row">
                 <button
                     type="button"
-                    className="zenith-progress-control__step"
+                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md zenith-progress-control__step"
                     aria-label={t('content.progress.less', { unit })}
                     disabled={value.current <= 0}
                     onClick={() => setCurrent(value.current - 1)}
@@ -103,7 +103,7 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
 
                 <button
                     type="button"
-                    className="zenith-progress-control__step"
+                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md zenith-progress-control__step"
                     aria-label={t('content.progress.more', { unit })}
                     disabled={!!total && value.current >= total}
                     onClick={() => setCurrent(value.current + 1)}
@@ -114,7 +114,7 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
                 {!compact && !!total && value.current < total && (
                     <button
                         type="button"
-                        className="zenith-progress-control__finish"
+                        className="zenith-btn zenith-btn--outline zenith-btn--md zenith-progress-control__finish"
                         onClick={() => setCurrent(total)}
                     >
                         <Check size={ICON.sm} /> {t('content.progress.finished')}
@@ -125,7 +125,10 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
             {pct != null && (
                 <div className="zenith-progress-control__meter">
                     <div className="zenith-progress-control__track">
-                        <div className="zenith-progress-control__fill" style={{ width: `${pct}%` }} />
+                        <div
+                            className="zenith-progress-control__fill"
+                            style={{ width: `${pct}%` }}
+                        />
                     </div>
                     <span className="zenith-progress-control__pct">{Math.round(pct)}%</span>
                 </div>

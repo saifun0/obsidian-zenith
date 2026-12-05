@@ -7,14 +7,7 @@ import React, {
     type CSSProperties,
     type FC,
 } from 'react';
-import {
-    MoreHorizontal,
-    RotateCcw,
-    Settings2,
-    SlidersHorizontal,
-    Trash2,
-    X,
-} from 'lucide-react';
+import { MoreHorizontal, RotateCcw, Settings2, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { SIZE_LABEL, type WidgetSize } from '../grid/gridTypes';
 import { widgetLabel } from '../widgets';
@@ -498,7 +491,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                         <span className="zenith-widget-settings__title">{backTitle ?? title}</span>
                         {backHeader}
                         <button
-                            className="zenith-widget-settings__done"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-widget-settings__done"
                             onClick={() => onFlip?.(false)}
                             aria-label={t('dashboard.widget.settingsDone')}
                             title={t('dashboard.widget.settingsDone')}
@@ -535,9 +528,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                         <button
                                             key={s}
                                             className={
-                                                s === size && !customWidth
-                                                    ? 'is-active'
-                                                    : ''
+                                                s === size && !customWidth ? 'is-active' : ''
                                             }
                                             onClick={() => onResize(s)}
                                             aria-pressed={s === size && !customWidth}

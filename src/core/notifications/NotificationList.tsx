@@ -104,7 +104,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                 {record.open && (
                     <button
                         type="button"
-                        className="zenith-notify__action"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
                         aria-label={t('notify.open')}
                         title={t('notify.open')}
                         onClick={() => void center.open(record)}
@@ -115,7 +115,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                 {center.canComplete(record) && (
                     <button
                         type="button"
-                        className="zenith-notify__action"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
                         aria-label={t('notify.complete')}
                         title={t('notify.complete')}
                         onClick={() => void center.complete(record)}
@@ -125,7 +125,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                 )}
                 <button
                     type="button"
-                    className="zenith-notify__action"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
                     aria-label={t('notify.snooze')}
                     title={t('notify.snooze')}
                     onClick={(e) => snooze(record, e)}
@@ -134,7 +134,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                 </button>
                 <button
                     type="button"
-                    className="zenith-notify__action"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
                     aria-label={t('notify.dismiss')}
                     title={t('notify.dismiss')}
                     onClick={() => center.dismiss(record)}

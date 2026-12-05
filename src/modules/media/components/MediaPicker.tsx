@@ -63,7 +63,9 @@ const Tile: FC<{
     const t = useTranslation();
     const keep = saved ? t('media.picker.unsave') : t('media.picker.save');
     return (
-        <div className={`zenith-media-tile${selected ? ' is-selected' : ''}${saved ? ' is-saved' : ''}`}>
+        <div
+            className={`zenith-media-tile${selected ? ' is-selected' : ''}${saved ? ' is-saved' : ''}`}
+        >
             <button
                 type="button"
                 className="zenith-media-tile__pick"
@@ -87,7 +89,11 @@ const Tile: FC<{
                 aria-label={`${keep}: ${name}`}
                 aria-pressed={saved}
             >
-                <Bookmark size={ICON.sm} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                <Bookmark
+                    size={ICON.sm}
+                    fill={saved ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                />
             </button>
         </div>
     );
@@ -181,7 +187,7 @@ export const MediaPicker: FC<{ onClose: () => void }> = ({ onClose }) => {
                         </span>
                         <button
                             type="button"
-                            className="zenith-media__clear"
+                            className="zenith-btn zenith-btn--link zenith-media__clear"
                             onClick={() => updateSettings({ mediaSelected: '' })}
                         >
                             {t('media.picker.clear')}

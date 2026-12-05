@@ -66,7 +66,11 @@ export function flattenSubtasks(subtasks: SubTask[], filePath: string): Sortable
 }
 
 /** A note's first line — what a subtask's row can hold of it. */
-const firstLine = (text: string) => text.split('\n').find((l) => l.trim())?.trim() ?? '';
+const firstLine = (text: string) =>
+    text
+        .split('\n')
+        .find((l) => l.trim())
+        ?.trim() ?? '';
 
 /**
  * SubtaskTree — a task's subtasks, as thin lines hanging off its checkbox.
@@ -142,7 +146,8 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
             if (!(await confirmDelete(app, question))) return;
         }
         try {
-            if (await writer().deleteTaskInFile(filePath, sub.lineNumber, sub.title)) await reload();
+            if (await writer().deleteTaskInFile(filePath, sub.lineNumber, sub.title))
+                await reload();
         } catch (err) {
             console.error('Zenith: failed to delete subtask:', err);
             new Notice(t('tasks.error.delete'));
@@ -323,7 +328,8 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
 
     const dim = sub.status === 'done' || sub.status === 'cancelled';
     const key = `${filePath}:${sub.lineNumber}`;
-    const dropEdge = dropTarget?.kind === 'row' && dropTarget.key === key ? dropTarget.position : null;
+    const dropEdge =
+        dropTarget?.kind === 'row' && dropTarget.key === key ? dropTarget.position : null;
     const note = sub.description ? firstLine(sub.description) : '';
     const when = subtaskWhen(sub, getTodayString(), t);
 
@@ -392,7 +398,9 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
                 <span className={`zenith-subtask__time is-${when.tone}`}>{when.text}</span>
             )}
             {timerOn && sub.spentMinutes !== undefined && (
-                <span className="zenith-subtask__time is-spent">{formatDuration(sub.spentMinutes)}</span>
+                <span className="zenith-subtask__time is-spent">
+                    {formatDuration(sub.spentMinutes)}
+                </span>
             )}
             {sub.attachments && sub.attachments.length > 0 && (
                 <span className="zenith-subtask__time" title={t('tasks.editor.attachments')}>
@@ -412,7 +420,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
             {dragOn && reorderable && (
                 <button
                     type="button"
-                    className="zenith-subtask__action zenith-drag-handle"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-subtask__action zenith-drag-handle"
                     aria-label={t('tasks.reorder', { name: sub.title })}
                     title={t('tasks.reorderHint')}
                     {...handleProps(key)}

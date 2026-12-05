@@ -40,7 +40,7 @@ export const PrayerNoPlace: React.FC = () => {
             <p className="zenith-prayer__empty-hint">{t('prayer.noPlaceHint')}</p>
             <button
                 type="button"
-                className="zenith-prayer__cta"
+                className="zenith-btn zenith-btn--outline zenith-prayer__cta"
                 onClick={() => void detect()}
                 disabled={status === 'locating'}
             >

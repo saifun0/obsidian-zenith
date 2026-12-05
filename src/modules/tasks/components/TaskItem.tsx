@@ -252,23 +252,22 @@ export const TaskItem: FC<TaskItemProps> = ({
                 onStatus: (s) => void changeStatus(s),
                 onSchedule: dimmed ? undefined : (to) => void schedule(to),
                 onAddSubtask: subtasksOn && !dimmed ? addSubtask : undefined,
-                onLinkTask:
-                    attachmentsOn && !dimmed ? () => setLinkingTask(true) : undefined,
+                onLinkTask: attachmentsOn && !dimmed ? () => setLinkingTask(true) : undefined,
                 onGoal:
                     goalsOn && !task.goal
-                    ? {
-                          isGoal: isGoal(task, goalTag),
-                          toggle: () => {
-                              const on = !isGoal(task, goalTag);
-                              void setGoal(app, task, goalTag, on).then((ok) => {
-                                  if (!ok) return;
-                                  // It leaves the list for the goals' tree: say where it went.
-                                  if (on) new Notice(t('tasks.goals.moved'));
-                                  void reload();
-                              });
-                          },
-                      }
-                    : undefined,
+                        ? {
+                              isGoal: isGoal(task, goalTag),
+                              toggle: () => {
+                                  const on = !isGoal(task, goalTag);
+                                  void setGoal(app, task, goalTag, on).then((ok) => {
+                                      if (!ok) return;
+                                      // It leaves the list for the goals' tree: say where it went.
+                                      if (on) new Notice(t('tasks.goals.moved'));
+                                      void reload();
+                                  });
+                              },
+                          }
+                        : undefined,
                 timer: timerOn && !dimmed,
                 onEdit: () => setEditing(true),
                 onOpen: handleOpen,
@@ -354,7 +353,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                 closing.undo && (
                                     <button
                                         type="button"
-                                        className="zenith-trow__undo"
+                                        className="zenith-btn zenith-btn--link zenith-btn--inline zenith-trow__undo"
                                         onClick={undo}
                                         aria-label={t('tasks.undo.label', { name: task.title })}
                                     >
@@ -382,7 +381,9 @@ export const TaskItem: FC<TaskItemProps> = ({
 
                         <TaskStatusControl
                             status={task.status}
-                            ready={quotaShown(task.target, timerOn) && !dimmed && quotaReached(task)}
+                            ready={
+                                quotaShown(task.target, timerOn) && !dimmed && quotaReached(task)
+                            }
                             onChange={(status) => {
                                 if (!closing) void changeStatus(status);
                             }}
@@ -530,7 +531,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                     {active && (
                                         <button
                                             type="button"
-                                            className="zenith-trow__action zenith-trow__more"
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-trow__action zenith-trow__more"
                                             aria-label={t('tasks.menu.more')}
                                             title={t('tasks.menu.more')}
                                             onClick={(e) => menu(e.nativeEvent)}
@@ -541,7 +542,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                     {grip && (
                                         <button
                                             type="button"
-                                            className="zenith-trow__action zenith-drag-handle"
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-trow__action zenith-drag-handle"
                                             aria-label={t('tasks.reorder', { name: task.title })}
                                             title={t('tasks.reorderHint')}
                                             {...dragHandleProps}

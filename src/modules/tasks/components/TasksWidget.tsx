@@ -112,7 +112,7 @@ const WidgetRow: FC<RowProps> = ({
                       closing.undo && (
                           <button
                               type="button"
-                              className="zenith-tw__undo"
+                              className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tw__undo"
                               onClick={() =>
                                   void undoClosing(
                                       closing.key,
@@ -201,8 +201,7 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
     const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
     const weekStart = useZenithStore((s) => s.settings.journalWeekStart);
     const stored = useMemo(
-        () =>
-            goalsOn ? listedTasks(all, goalTag, { today: getTodayString(), weekStart }) : all,
+        () => (goalsOn ? listedTasks(all, goalTag, { today: getTodayString(), weekStart }) : all),
         [goalsOn, all, goalTag, weekStart]
     );
     const closings = useClosingTasks((s) => s.items);
@@ -343,7 +342,11 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
                     className="zenith-tw__row zenith-tw__row--more"
                     style={{ height: line.height }}
                 >
-                    <button type="button" className="zenith-tw__link" onClick={openTasks}>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-tw__link"
+                        onClick={openTasks}
+                    >
                         {t('tasks.widget.moreInList', { count: line.count })}
                     </button>
                 </div>
@@ -404,7 +407,11 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
                     ))}
                 </p>
                 {!showFoot && (
-                    <button type="button" className="zenith-tw__link" onClick={openTasks}>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-tw__link"
+                        onClick={openTasks}
+                    >
                         {t(size === 'sm' ? 'tasks.widget.allShort' : 'tasks.widget.allTasks')}
                     </button>
                 )}
@@ -435,7 +442,7 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
             {layout.hidden > 0 && (
                 <button
                     type="button"
-                    className="zenith-tw__link zenith-tw__more"
+                    className="zenith-btn zenith-btn--link zenith-tw__link zenith-tw__more"
                     onClick={openTasks}
                 >
                     {t('tasks.widget.moreN', { count: layout.hidden })}
@@ -473,7 +480,11 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
                                     : t.plural('tasks.widget.say.ahead', split.active.length)}
                             </span>
                         )}
-                        <button type="button" className="zenith-tw__link" onClick={openTasks}>
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--link zenith-tw__link"
+                            onClick={openTasks}
+                        >
                             {t('tasks.widget.allTasks')}
                         </button>
                     </div>

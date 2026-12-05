@@ -182,7 +182,7 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                         )}
                         <button
                             type="button"
-                            className="zenith-trow__action zenith-tquick__more"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-trow__action zenith-tquick__more"
                             aria-label={t('tasks.quick.more')}
                             title={t('tasks.quick.more')}
                             disabled={busy}

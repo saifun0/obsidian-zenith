@@ -278,27 +278,7 @@
 }
 
 .zenith-root button.zenith-widget-settings__done {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     flex: none;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-xs);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-widget-settings__done:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-        box-shadow: none;
-    }
 }
 
 /* A long member list scrolls rather than outgrowing the cell — the back is
@@ -612,20 +592,6 @@
     font-variant-numeric: tabular-nums;
 }
 
-.zenith-gridbar button.zenith-gridbar__reset {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-6) var(--zenith-space-8);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-    cursor: pointer;
-}
-
 @media (hover: hover) {
     .zenith-gridbar button.zenith-gridbar__reset:hover:not(:disabled) {
         color: var(--zenith-text-normal);
@@ -635,7 +601,6 @@
 
 .zenith-gridbar button.zenith-gridbar__reset:disabled {
     opacity: 0.4;
-    cursor: default;
 }
 
 /* ── Add-widget gallery (edit mode) ──────────────── */
@@ -932,23 +897,6 @@
     border-radius: 50%;
     background: var(--zenith-warning);
 }
-
-.zenith-root button.zenith-presets__save {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-6) var(--zenith-space-12);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast);
-}
 @media (hover: hover) {
     .zenith-root button.zenith-presets__save:hover:not(:disabled) {
         color: var(--zenith-accent);
@@ -957,7 +905,6 @@
 }
 .zenith-root button.zenith-presets__save:disabled {
     opacity: 0.5;
-    cursor: default;
 }
 
 /* ── The arranging panel (.zenith-arrange) ───────────

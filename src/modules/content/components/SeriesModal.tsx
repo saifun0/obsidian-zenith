@@ -113,7 +113,8 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
             .filter(
                 (i) =>
                     !(i.series && seriesKey(i.series) === key) &&
-                    (i.title.toLowerCase().includes(q) || i.aliases?.some((a) => a.toLowerCase().includes(q)))
+                    (i.title.toLowerCase().includes(q) ||
+                        i.aliases?.some((a) => a.toLowerCase().includes(q)))
             )
             .slice(0, ADD_LIMIT);
     }, [items, q, key]);
@@ -143,7 +144,12 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
 
     const header = (
         <div className="zenith-series__head">
-            <SeriesArt parts={parts} typeOf={types.typeOf} className="zenith-series__art" iconSize={26} />
+            <SeriesArt
+                parts={parts}
+                typeOf={types.typeOf}
+                className="zenith-series__art"
+                iconSize={26}
+            />
             <div className="zenith-series__heading">
                 {editing ? (
                     <input
@@ -233,7 +239,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                             {editing && (
                                 <button
                                     type="button"
-                                    className="zenith-series__remove"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-series__remove"
                                     aria-label={t('content.series.remove')}
                                     title={t('content.series.remove')}
                                     onClick={() => remove(part)}
@@ -263,14 +269,22 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                         {q && (
                             <ul className="zenith-series__found">
                                 {candidates.length === 0 ? (
-                                    <li className="zenith-text--muted">{t('content.series.addNone')}</li>
+                                    <li className="zenith-text--muted">
+                                        {t('content.series.addNone')}
+                                    </li>
                                 ) : (
                                     candidates.map((c) => (
                                         <li key={c.id}>
                                             <button type="button" onClick={() => add(c)}>
                                                 <Plus size={ICON.sm} />
-                                                <span className="zenith-series__found-title">{c.title}</span>
-                                                {c.series && <span className="zenith-text--muted">{c.series}</span>}
+                                                <span className="zenith-series__found-title">
+                                                    {c.title}
+                                                </span>
+                                                {c.series && (
+                                                    <span className="zenith-text--muted">
+                                                        {c.series}
+                                                    </span>
+                                                )}
                                             </button>
                                         </li>
                                     ))
