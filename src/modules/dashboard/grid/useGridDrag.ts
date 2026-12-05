@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { dropTargetCell, moveItem, reorderIds, stackDropIndex } from './gridEngine';
-import { dimsOf, type WidgetLayoutItem } from './gridTypes';
+import type { WidgetLayoutItem } from './gridTypes';
 
 /** How long to hold before the dashboard flips into edit mode. */
 const LONG_PRESS_MS = 550;
@@ -11,14 +11,6 @@ const LONG_PRESS_SLOP = 8;
 const EDGE_ZONE = 76;
 /** Peak auto-scroll speed, px per animation frame. */
 const EDGE_SPEED = 20;
-/**
- * How long a dragged card must rest over another before they'd merge.
- *
- * Without a dwell, bundles would form by accident every time a card was carried
- * across a neighbour on its way somewhere else — and merging is the one drag
- * outcome that isn't undone by dragging back.
- */
-const MERGE_DWELL_MS = 400;
 
 /**
  * Don't hijack presses that land on something the widget itself handles —
@@ -51,20 +43,18 @@ interface DragOptions {
     stackTops: number[];
     stackHeights: number[];
     colWidth: number;
-    /** Live grid geometry — the drag snaps against the user's configuration. */
+    /** The grid's geometry — the drag snaps against it. */
     cols: number;
     rowHeight: number;
     gap: number;
     editing: boolean;
     stacked: boolean;
     onCommitLayout: (layout: WidgetLayoutItem[]) => void;
+    /** A card moved in the one-column view: the cards in their new order. */
     onCommitStackOrder: (ids: string[]) => void;
     onLongPress: () => void;
-    /** The grid element, for mapping pointer position onto cells. */
+    /** The grid element. */
     containerRef: React.RefObject<HTMLElement>;
-    /** Whether dropping `sourceId` onto `targetId` would form a bundle. */
-    canMerge: (sourceId: string, targetId: string) => boolean;
-    onMerge: (sourceId: string, targetId: string) => void;
 }
 
 export interface GridDragApi {
@@ -75,11 +65,6 @@ export interface GridDragApi {
     preview: WidgetLayoutItem[] | null;
     /** Live one-column order while dragging (stacked mode), else null. */
     stackPreview: string[] | null;
-    /**
-     * The card the drag has been resting on long enough to merge with. While
-     * this is set the drop placeholder is suppressed: one hover, one meaning.
-     */
-    mergeTargetId: string | null;
     getItemProps: (id: string) => {
         onPointerDown: (e: React.PointerEvent) => void;
         onPointerMove: (e: React.PointerEvent) => void;
@@ -105,7 +90,6 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
     const [offset, setOffset] = useState({ dx: 0, dy: 0 });
     const [preview, setPreview] = useState<WidgetLayoutItem[] | null>(null);
     const [stackPreview, setStackPreview] = useState<string[] | null>(null);
-    const [mergeTargetId, setMergeTargetId] = useState<string | null>(null);
 
     // Mutable drag bookkeeping — read by handlers without re-subscribing.
     const drag = useRef({
@@ -124,9 +108,6 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
         longPressTimer: 0,
         pressX: 0,
         pressY: 0,
-        /** Card the pointer is currently over, and when it arrived there. */
-        hoverId: null as string | null,
-        dwellTimer: 0,
         /** Removes this drag's window listeners. Null when not dragging. */
         teardown: null as (() => void) | null,
     });
@@ -136,7 +117,7 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
     latest.current = opts;
 
     /**
-     * Mirror of the three pieces of drag state the drop needs to commit.
+     * Mirror of the two pieces of drag state the drop needs to commit.
      *
      * The listeners that finish a drag are attached to `window` once, at drag
      * start, so they close over whatever these were at that moment — which is
@@ -146,7 +127,6 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
     const live = useRef({
         preview: null as WidgetLayoutItem[] | null,
         stackPreview: null as string[] | null,
-        mergeTargetId: null as string | null,
     });
 
     const cancelLongPress = useCallback(() => {
@@ -154,36 +134,6 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
             window.clearTimeout(drag.current.longPressTimer);
             drag.current.longPressTimer = 0;
         }
-    }, []);
-
-    const cancelDwell = useCallback(() => {
-        if (drag.current.dwellTimer) {
-            window.clearTimeout(drag.current.dwellTimer);
-            drag.current.dwellTimer = 0;
-        }
-    }, []);
-
-    /**
-     * Which committed card the pointer is over, by grid coordinates rather than
-     * by hit-testing: the dragged card is under the pointer the whole time, so
-     * `elementFromPoint` would only ever answer "itself".
-     */
-    const cardUnderPointer = useCallback((clientX: number, clientY: number): string | null => {
-        const d = drag.current;
-        const { layout, colWidth, cols, rowHeight, gap, containerRef } = latest.current;
-        const host = containerRef.current;
-        if (!host || colWidth <= 0) return null;
-
-        const rect = host.getBoundingClientRect();
-        const gx = Math.floor((clientX - rect.left) / (colWidth + gap));
-        const gy = Math.floor((clientY - rect.top) / (rowHeight + gap));
-
-        for (const item of layout) {
-            if (item.id === d.id) continue;
-            const { w, h } = dimsOf(item, cols);
-            if (gx >= item.x && gx < item.x + w && gy >= item.y && gy < item.y + h) return item.id;
-        }
-        return null;
     }, []);
 
     /** Recompute offset + preview from the last pointer position. */
@@ -221,26 +171,6 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
             return;
         }
 
-        // Merging is a grid-mode gesture only: in one column there are no
-        // neighbours to hover, just an order to rearrange.
-        const over = cardUnderPointer(d.lastX, d.lastY);
-        const mergeable = over && latest.current.canMerge(d.id, over) ? over : null;
-        if (mergeable !== d.hoverId) {
-            d.hoverId = mergeable;
-            cancelDwell();
-            live.current.mergeTargetId = null;
-            setMergeTargetId(null);
-            if (mergeable) {
-                d.dwellTimer = window.setTimeout(() => {
-                    d.dwellTimer = 0;
-                    if (drag.current.hoverId === mergeable) {
-                        live.current.mergeTargetId = mergeable;
-                        setMergeTargetId(mergeable);
-                    }
-                }, MERGE_DWELL_MS);
-            }
-        }
-
         const target = dropTargetCell(
             { x: d.originX, y: d.originY },
             { dx, dy },
@@ -251,7 +181,7 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
         const next = moveItem(layout, d.id, target.x, target.y, cols);
         live.current.preview = next;
         setPreview(next);
-    }, [cancelDwell, cardUnderPointer]);
+    }, []);
 
     /** Scroll the pane while the pointer sits in an edge zone. */
     const step = useCallback(() => {
@@ -293,29 +223,22 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
         d.id = null;
         d.pointerId = -1;
         d.scrollEl = null;
-        d.hoverId = null;
-        cancelDwell();
         detach();
-        live.current = { preview: null, stackPreview: null, mergeTargetId: null };
+        live.current = { preview: null, stackPreview: null };
         setDragId(null);
         setPreview(null);
         setStackPreview(null);
-        setMergeTargetId(null);
         setOffset({ dx: 0, dy: 0 });
-    }, [cancelDwell, detach]);
+    }, [detach]);
 
     /** Commit the drop (or throw it away) and clear the drag. */
     const finishDrag = useCallback(
         (commit: boolean) => {
             const source = drag.current.id;
             if (commit && source) {
-                const { stacked, onCommitLayout, onCommitStackOrder, onMerge } = latest.current;
-                const { preview: p, stackPreview: sp, mergeTargetId: merge } = live.current;
-                if (merge) {
-                    // A merge replaces the move entirely — the card doesn't land
-                    // in a cell, it goes inside another one.
-                    onMerge(source, merge);
-                } else if (stacked) {
+                const { stacked, onCommitLayout, onCommitStackOrder } = latest.current;
+                const { preview: p, stackPreview: sp } = live.current;
+                if (stacked) {
                     if (sp) onCommitStackOrder(sp);
                 } else if (p) {
                     onCommitLayout(p);
@@ -373,16 +296,12 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
     }, [detach, finishDrag, update]);
 
     // Never leave an animation frame, a window listener OR a timer behind if
-    // the view unmounts mid-drag.
-    //
-    // The two timers were the gap. Both fire into `useState` setters, which
-    // React 18 turns into a silent no-op once the component is gone — so
-    // nothing was visibly wrong, and the cleanup quietly depended on that
-    // rather than on doing what its own first line claims.
+    // the view unmounts mid-drag. The timer fires into a `useState` setter,
+    // which React 18 turns into a silent no-op once the component is gone — so
+    // nothing would visibly go wrong, and the cleanup must not depend on that.
     useEffect(
         () => () => {
             if (drag.current.raf) window.cancelAnimationFrame(drag.current.raf);
-            if (drag.current.dwellTimer) window.clearTimeout(drag.current.dwellTimer);
             if (drag.current.longPressTimer) window.clearTimeout(drag.current.longPressTimer);
             drag.current.teardown?.();
             drag.current.teardown = null;
@@ -464,5 +383,5 @@ export function useGridDrag(opts: DragOptions): GridDragApi {
         [attach, cancelLongPress, step]
     );
 
-    return { dragId, offset, preview, stackPreview, mergeTargetId, getItemProps };
+    return { dragId, offset, preview, stackPreview, getItemProps };
 }

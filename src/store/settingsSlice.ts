@@ -9,7 +9,6 @@ import {
 import type { ModuleManifest } from '../core/IModule';
 import { DEFAULT_TRACKERS, migrateHabits, type JournalTracker } from '../core/journalConfig';
 import type { WidgetLayoutItem } from '../modules/dashboard/grid/gridTypes';
-import type { WidgetBundle } from '../modules/dashboard/grid/bundleTypes';
 import { normalizeSession, type TimerSession } from '../modules/tasks/services/taskTimer';
 import { DEFAULT_CONTENT_TYPES, type ContentTypeConfig } from '../core/contentTypes';
 import type { WeatherPlace } from '../modules/weather/weatherTypes';
@@ -473,17 +472,17 @@ export interface ZenithSettings {
     /** Grid placement of dashboard widgets. Empty = auto-place everything. */
     dashboardLayout: WidgetLayoutItem[];
     /**
-     * Widgets grouped into bundles — several sharing one cell. Membership only;
-     * a bundle's position and size live in `dashboardLayout` like any widget's,
-     * under the same `bundle:…` id.
+     * Bundles — several widgets sharing one cell — from before stage 11 took
+     * them out. Read once, to lay a board's bundles out as their cards (see
+     * `unpackBundles`); kept as the file had them, so going back to 0.7.0
+     * finds them where they were.
      */
-    dashboardBundles: WidgetBundle[];
+    dashboardBundles: unknown[];
     /**
-     * Widget order for the single-column (narrow/mobile) layout. Kept separate
-     * from `dashboardLayout` so rearranging on a phone doesn't rewrite the grid
-     * you arranged on desktop. Empty = derive from the grid's reading order.
+     * The phone's own order of the cards, from before stage 11: a phone now
+     * reads the board's order. Not read; kept for a downgrade.
      */
-    dashboardStackOrder: string[];
+    dashboardStackOrder: unknown[];
     /**
      * Saved arrangements of the whole dashboard, from before stage 11 took
      * them out. Not read: kept as the file had it, so going back to 0.7.0

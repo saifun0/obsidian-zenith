@@ -307,24 +307,41 @@ export function reconcileLayout(
 // ── Single-column (stacked) order ────────────────────
 
 /**
- * Order the layout for the narrow, one-column view.
+ * Lay the board out again so it reads in `ids`' order.
  *
- * `saved` is the user's explicit stacked order; anything it doesn't mention
- * (newly added widgets) falls in afterwards in grid reading order, so the two
- * views stay sensible without being locked together.
+ * The one-column view is the board read top to bottom, left to right; a card
+ * moved there is moved on the board. Each card takes the first free spot that
+ * comes after the one before it in reading order — never a hole further up,
+ * which would put it back before cards it was dragged past. Ids the layout
+ * does not have are skipped; cards `ids` leaves out follow in reading order.
  */
-export function stackOrder(layout: WidgetLayoutItem[], saved: string[]): WidgetLayoutItem[] {
-    const byId = new Map(layout.map((i) => [i.id, i]));
-    const ordered: WidgetLayoutItem[] = [];
-    for (const id of saved) {
-        const item = byId.get(id);
-        if (item) {
-            ordered.push(item);
-            byId.delete(id);
+export function relayInOrder(
+    items: WidgetLayoutItem[],
+    ids: string[],
+    cols: number = GRID_COLS
+): WidgetLayoutItem[] {
+    const byId = new Map(items.map((i) => [i.id, i]));
+    const order = [
+        ...ids.map((id) => byId.get(id)).filter((i): i is WidgetLayoutItem => !!i),
+        ...sortItems(items).filter((i) => !ids.includes(i.id)),
+    ];
+    const placed: WidgetLayoutItem[] = [];
+    let at = { x: -1, y: 0 };
+    for (const item of order) {
+        const dims = dimsOf(item, cols);
+        let spot: { x: number; y: number } | null = null;
+        for (let y = at.y; !spot; y++) {
+            for (let x = y === at.y ? at.x + 1 : 0; x <= cols - dims.w; x++) {
+                if (!collidesAny(placed, { x, y, ...dims }, cols)) {
+                    spot = { x, y };
+                    break;
+                }
+            }
         }
+        placed.push({ ...item, ...spot });
+        at = spot;
     }
-    for (const item of sortItems([...byId.values()])) ordered.push(item);
-    return ordered;
+    return sortItems(placed);
 }
 
 /** Move `id` to `index`, returning a new array. Out-of-range indexes clamp. */
@@ -375,4 +392,59 @@ export function layoutsEqual(a: WidgetLayoutItem[], b: WidgetLayoutItem[]): bool
             item.size === other.size
         );
     });
+}
+
+// ── Boards saved before stage 11 ─────────────────────
+
+/** Marked a bundle's layout id; widget ids are `module.widget`, never this. */
+const BUNDLE_PREFIX = 'bundle:';
+
+/** How a bundle was saved: its layout id and the cards it held, in order. */
+interface SavedBundle {
+    id: string;
+    members: string[];
+}
+
+function isSavedBundle(value: unknown): value is SavedBundle {
+    if (!value || typeof value !== 'object') return false;
+    const b = value as Record<string, unknown>;
+    return (
+        typeof b.id === 'string' &&
+        Array.isArray(b.members) &&
+        b.members.every((m) => typeof m === 'string')
+    );
+}
+
+/**
+ * A board with its bundles laid out as the cards they held.
+ *
+ * A bundle stood in the layout as `bundle:<n>`, with its members kept apart in
+ * `dashboardBundles`. Each member now stands on its own, in the bundle's order,
+ * from where the bundle stood and at its width; compaction finds them room.
+ * A bundle with no record left is dropped. A board without bundles comes back
+ * as it was — the same array — so this is free on every board but the first.
+ */
+export function unpackBundles(
+    layout: WidgetLayoutItem[],
+    bundles: unknown,
+    cols: number = GRID_COLS
+): WidgetLayoutItem[] {
+    if (!layout.some((i) => i.id.startsWith(BUNDLE_PREFIX))) return layout;
+    const saved = new Map(
+        (Array.isArray(bundles) ? bundles : []).filter(isSavedBundle).map((b) => [b.id, b])
+    );
+    const onBoard = new Set(layout.map((i) => i.id));
+    const out: WidgetLayoutItem[] = [];
+    for (const item of layout) {
+        if (!item.id.startsWith(BUNDLE_PREFIX)) {
+            out.push(item);
+            continue;
+        }
+        for (const member of saved.get(item.id)?.members ?? []) {
+            if (onBoard.has(member)) continue;
+            onBoard.add(member);
+            out.push({ id: member, x: item.x, y: item.y, size: item.size });
+        }
+    }
+    return compact(out, cols);
 }

@@ -46,11 +46,9 @@
     --zenith-font-ink: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
 
     /* ── Widget chrome ──────────────────────────── */
-    /* Height of a widget card's header band. One number, because two things
-       have to agree on it: the header itself, and the bundle rail that floats
-       over it. That agreement is what puts the pips on the title's line
-       instead of near it. Derived from the spacing scale so it breathes with
-       the rest of the theme.
+    /* Height of a widget card's header band, and of the arranging panel's
+       head, which wears the same band. Derived from the spacing scale so it
+       breathes with the rest of the theme.
 
        It was `18px + space-md` — 34px, and every one of those pixels came out
        of the widget below it. The band carries one line of 11px uppercase and

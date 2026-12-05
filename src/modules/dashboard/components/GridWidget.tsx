@@ -60,23 +60,6 @@ interface GridWidgetProps {
     onRemove: () => void;
     /** Open the settings page of the module this widget is from, when it has one. */
     onModuleSettings?: () => void;
-    /**
-     * Replaces the card body entirely. Used by bundles, which draw their own
-     * cards — one per member — inside the cell this component provides.
-     */
-    children?: React.ReactNode;
-    /**
-     * What the back is headed, when that is not what the front is: a bundle's
-     * back is about the widget on top, whatever the bundle itself is called.
-     */
-    backTitle?: string;
-    backIcon?: string;
-    /** Controls in the back's header, before the way back — a bundle's members. */
-    backHeader?: React.ReactNode;
-    /** What the settings face opens with, in a card's own settings' place — a bundle's top widget's. */
-    panelLead?: React.ReactNode;
-    /** Extra controls appended to the settings face — the bundle inspector. */
-    panelExtra?: React.ReactNode;
 }
 
 /**
@@ -110,12 +93,6 @@ export const GridWidget: FC<GridWidgetProps> = ({
     onResize,
     onRemove,
     onModuleSettings,
-    children,
-    backTitle,
-    backIcon,
-    backHeader,
-    panelLead,
-    panelExtra,
 }) => {
     const t = useTranslation();
     const ready = useWidgetBodiesReady();
@@ -368,66 +345,61 @@ export const GridWidget: FC<GridWidgetProps> = ({
                 `aria-hidden` it may be set while something inside still holds
                 the focus. */}
             <div className="zenith-widget-flip__front" ref={front}>
-                {children ?? (
-                    <div className="zenith-widget-card" ref={cardEl}>
-                        {/* Every widget wears the same header. A widget that
+                <div className="zenith-widget-card" ref={cardEl}>
+                    {/* Every widget wears the same header. A widget that
                             thinks its own hero line says enough still gets one,
                             because a dashboard of cards that disagree about
                             whether they have a title reads as unfinished rather
                             than as minimal. */}
-                        <div
-                            className="zenith-widget-card__header"
-                            {...(editing
-                                ? {}
-                                : {
-                                      onContextMenu: headerPress.onContextMenu,
-                                      onPointerDown: headerPress.onPointerDown,
-                                      onPointerMove: headerPress.onPointerMove,
-                                      onPointerUp: headerPress.onPointerUp,
-                                      onPointerCancel: headerPress.onPointerCancel,
-                                  })}
-                        >
-                            <DynamicIcon name={def.icon} size={ICON.sm} />
-                            <span className="zenith-widget-card__title">{title}</span>
-                            {!editing && onFlip && (
-                                <button
-                                    type="button"
-                                    className="zenith-widget-card__more"
-                                    onClick={() => onFlip(true)}
-                                    aria-label={t('dashboard.widget.settings', { name: title })}
-                                    title={t('dashboard.widget.settings', { name: title })}
-                                >
-                                    <MoreHorizontal size={ICON.sm} />
-                                </button>
-                            )}
-                        </div>
-                        <div
-                            className={`zenith-widget-card__body${fit ? ' is-fit' : ''}`}
-                            ref={bodyEl}
-                            style={{ '--zenith-card-slack': `${slackPx}px` } as CSSProperties}
-                        >
-                            <CardRoomContext.Provider value={room}>
-                                {fit ? (
-                                    <div className="zenith-widget-card__fit" ref={fitEl}>
-                                        {ready && Body && (
-                                            <Body size={size} instanceId={instanceId} />
-                                        )}
-                                    </div>
-                                ) : (
-                                    ready && Body && <Body size={size} instanceId={instanceId} />
-                                )}
-                            </CardRoomContext.Provider>
-                        </div>
+                    <div
+                        className="zenith-widget-card__header"
+                        {...(editing
+                            ? {}
+                            : {
+                                  onContextMenu: headerPress.onContextMenu,
+                                  onPointerDown: headerPress.onPointerDown,
+                                  onPointerMove: headerPress.onPointerMove,
+                                  onPointerUp: headerPress.onPointerUp,
+                                  onPointerCancel: headerPress.onPointerCancel,
+                              })}
+                    >
+                        <DynamicIcon name={def.icon} size={ICON.sm} />
+                        <span className="zenith-widget-card__title">{title}</span>
+                        {!editing && onFlip && (
+                            <button
+                                type="button"
+                                className="zenith-widget-card__more"
+                                onClick={() => onFlip(true)}
+                                aria-label={t('dashboard.widget.settings', { name: title })}
+                                title={t('dashboard.widget.settings', { name: title })}
+                            >
+                                <MoreHorizontal size={ICON.sm} />
+                            </button>
+                        )}
                     </div>
-                )}
+                    <div
+                        className={`zenith-widget-card__body${fit ? ' is-fit' : ''}`}
+                        ref={bodyEl}
+                        style={{ '--zenith-card-slack': `${slackPx}px` } as CSSProperties}
+                    >
+                        <CardRoomContext.Provider value={room}>
+                            {fit ? (
+                                <div className="zenith-widget-card__fit" ref={fitEl}>
+                                    {ready && Body && <Body size={size} instanceId={instanceId} />}
+                                </div>
+                            ) : (
+                                ready && Body && <Body size={size} instanceId={instanceId} />
+                            )}
+                        </CardRoomContext.Provider>
+                    </div>
+                </div>
             </div>
 
             {hasBack && (
                 <div className="zenith-widget-settings" ref={back}>
                     <div className="zenith-widget-settings__header">
-                        <DynamicIcon name={backIcon ?? def.icon} size={ICON.sm} />
-                        <span className="zenith-widget-settings__title">{backTitle ?? title}</span>
-                        {backHeader}
+                        <DynamicIcon name={def.icon} size={ICON.sm} />
+                        <span className="zenith-widget-settings__title">{title}</span>
                         <button
                             className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-widget-settings__done"
                             onClick={() => onFlip?.(false)}
@@ -445,7 +417,6 @@ export const GridWidget: FC<GridWidgetProps> = ({
                             page: that page has no way to say which of three
                             pictures is being talked about. */}
                         <MemberSettings def={def} instanceId={instanceId} />
-                        {panelLead}
 
                         {/* How big the card is — on the back however it was
                             reached. One of the widget's own sizes and nothing
@@ -471,8 +442,6 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                 </span>
                             </div>
                         )}
-
-                        {panelExtra}
 
                         {/* The back is reachable without arranging the board,
                             so taking the card off it has to be as well. It only

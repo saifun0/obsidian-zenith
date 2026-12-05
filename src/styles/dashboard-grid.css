@@ -825,8 +825,7 @@
 }
 
 /* A card that has just been added says where it landed. */
-.zenith-grid__item.is-new .zenith-widget-card,
-.zenith-grid__item.is-new .zenith-bundle__card {
+.zenith-grid__item.is-new .zenith-widget-card {
     animation: zenith-card-arrive 1.4s ease-out both;
 }
 @keyframes zenith-card-arrive {

@@ -199,27 +199,17 @@
 
        So a pseudo-element carries the blur and the fill, sits behind the
        content as a sibling of it, and the card itself paints nothing. Anything
-       the card holds now composites *over* finished glass.
-
-       `:not(.zenith-bundle__member)` is the other thing going on here. A
-       bundle's active widget IS a `.zenith-widget-card`, and the bundle
-       stylesheet gives it `background: none` on purpose — the frame around it
-       does the painting. Without the exclusion the member tints itself on top
-       of the frame: two 72% fills stacked into one dark panel. */
-    .zenith-dashboard.has-bg-glass .zenith-widget-card:not(.zenith-bundle__member),
-    .zenith-dashboard.has-bg-glass .zenith-bundle__card,
-    .zenith-dashboard.has-bg-glass .zenith-add-sheet,
-    .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder {
+       the card holds now composites *over* finished glass. */
+    .zenith-dashboard.has-bg-glass .zenith-widget-card,
+    .zenith-dashboard.has-bg-glass .zenith-add-sheet {
         background: none;
         /* The layer below is behind the content, and `isolate` is what keeps it
            there rather than letting it fall out behind the board itself. */
         isolation: isolate;
     }
 
-    .zenith-dashboard.has-bg-glass .zenith-widget-card:not(.zenith-bundle__member)::before,
-    .zenith-dashboard.has-bg-glass .zenith-bundle__card::before,
-    .zenith-dashboard.has-bg-glass .zenith-add-sheet::before,
-    .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder::before {
+    .zenith-dashboard.has-bg-glass .zenith-widget-card::before,
+    .zenith-dashboard.has-bg-glass .zenith-add-sheet::before {
         content: '';
         position: absolute;
         inset: 0;
@@ -233,17 +223,6 @@
         );
         backdrop-filter: blur(14px) saturate(1.1);
     }
-
-    /* The paper edges peeking out under a bundle. They are the same object as
-       the card, so they take the same fill — left solid they read as a shadow
-       the card is not casting. */
-    .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder::before {
-        background: color-mix(
-            in srgb,
-            var(--zenith-bg-tertiary) var(--zenith-card-opacity, 72%),
-            transparent
-        );
-    }
 }
 
 /* The glass layer is absolutely positioned, so the surfaces that carry one have
@@ -256,19 +235,10 @@
     position: relative;
 }
 
-/* The bundle's pip rail is deliberately absent from all of this. It sits on the
-   card rather than on the picture, so every treatment that suits a card turns
-   it into a chip: a fill of its own stacks with the card's and comes out about
-   92% opaque against a 72% card, and a `backdrop-filter` paints a blurred copy
-   of that same fill to exactly the same effect. It carries no surface at all —
-   the members are clipped out of its box instead, so there is nothing for it to
-   have to cover. See `.zenith-bundle__layers`. */
-
 /* Without backdrop-filter the translucency is a legibility bug rather than a
    style, so those surfaces stay nearly solid and simply sit on the picture. */
 @supports not (backdrop-filter: blur(1px)) {
-    .zenith-dashboard.has-bg-glass .zenith-widget-card:not(.zenith-bundle__member),
-    .zenith-dashboard.has-bg-glass .zenith-bundle__card {
+    .zenith-dashboard.has-bg-glass .zenith-widget-card {
         background: color-mix(in srgb, var(--zenith-bg-secondary) 94%, transparent);
     }
 }
@@ -285,11 +255,7 @@ body.is-mobile .zenith-dashboard.no-bg-mobile .zenith-dashboard__bg {
 }
 
 @supports (backdrop-filter: blur(1px)) {
-    body.is-mobile
-        .zenith-dashboard.has-bg-glass
-        .zenith-widget-card:not(.zenith-bundle__member)::before,
-    body.is-mobile .zenith-dashboard.has-bg-glass .zenith-bundle__card::before,
-    body.is-mobile .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder::before,
+    body.is-mobile .zenith-dashboard.has-bg-glass .zenith-widget-card::before,
     body.is-mobile .zenith-dashboard.has-bg-glass .zenith-add-sheet::before {
         backdrop-filter: none;
         /* Denser than on a desktop, because nothing is blurring the picture
@@ -644,10 +610,6 @@ body.is-phone .zenith-dashboard__bg::before {
 @media (pointer: coarse) {
     /* A finger's width, not a pointer's. */
     .zenith-root button.zenith-widget-card__more {
-        width: 30px;
-        height: 30px;
-    }
-    .zenith-root button.zenith-bundle__pip {
         width: 30px;
         height: 30px;
     }

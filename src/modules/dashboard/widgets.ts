@@ -153,7 +153,7 @@ export interface DashboardWidgetDefinition {
      * board goes on working. For a card another has taken over from.
      */
     retired?: boolean;
-    /** What the widget draws. Absent only for a bundle's own card, which draws its members. */
+    /** What the widget draws. */
     component?: ComponentType<DashboardWidgetProps>;
 }
 
@@ -194,7 +194,7 @@ export function prettifyWidgetId(id: string): string {
  * Three answers in order of authority: the translated key, the author's
  * literal, then the id made readable. Every place that used to write
  * `def.title ?? prettifyWidgetId(def.id)` goes through this instead — there
- * were seven of them, and a header, a gallery card and a bundle's tab strip
+ * were seven of them, and a header and a gallery card
  * disagreeing about a widget's name is worse than any of them being wrong.
  */
 export function widgetLabel(

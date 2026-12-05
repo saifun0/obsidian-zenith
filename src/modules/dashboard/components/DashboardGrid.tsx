@@ -9,29 +9,23 @@ import React, {
     type FC,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { Layers } from 'lucide-react';
 import { useZenithStore } from '../../../store';
 import type { ZenithSettings } from '../../../store/settingsSlice';
 import { useApp } from '../../../context/AppContext';
 import { moduleHasSettings, openZenithSettings } from '../../../settings/openSettings';
 import { useTranslation } from '../../../core/i18n';
-import {
-    prettifyWidgetId,
-    widgetDescription,
-    widgetLabel,
-    useDashboardWidgets,
-    widgetSizes,
-} from '../widgets';
+import { widgetDescription, widgetLabel, useDashboardWidgets, widgetSizes } from '../widgets';
 import {
     addItem,
     bottomOf,
     layoutsEqual,
     moveItem,
     reconcileLayout,
+    relayInOrder,
     removeItem,
     resizeItem,
     sortItems,
-    stackOrder,
+    unpackBundles,
     type WidgetSizeInfo,
     fitLayout,
 } from '../grid/gridEngine';
@@ -44,41 +38,24 @@ import {
     type GridConfig,
     type WidgetLayoutItem,
 } from '../grid/gridTypes';
-import {
-    BUNDLE_MAX_MEMBERS,
-    addMember,
-    bundleSizes,
-    bundledWidgetIds,
-    isBundleId,
-    newBundleId,
-    normalizeBundles,
-    removeMember,
-    renameBundle,
-    reorderMembers,
-    setActive,
-    type WidgetBundle,
-} from '../grid/bundleTypes';
 import { GridWidget } from './GridWidget';
-import { BundleCard, BundlePips } from './BundleCard';
-import { BundleInspector } from './BundleInspector';
 import { AddWidgetSheet, type AddableWidget } from './AddWidgetSheet';
 import { ArrangePanel } from './ArrangePanel';
 import { isCopyId, newCopyId, widgetIdOf } from '../grid/widgetInstances';
-import { cardNameOf, withoutWidgetConfig } from '../widgetConfig';
-import { MemberSettings } from './MemberSettings';
+import { withoutWidgetConfig } from '../widgetConfig';
 import { featureEnabled } from '../../../core/features';
 
-import { ICON } from '../../../components/shared/iconSize';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
-/**
- * Arrow keys nudge the focused widget one cell — the keyboard equivalent of
- * dragging, so arranging doesn't require a pointer at all.
- */
+
 /** Where the keyboard is typing — its keys are the field's, not the board's. */
 const isTypingTarget = (el: EventTarget | null) =>
     el instanceof HTMLElement &&
     (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
+/**
+ * Arrow keys nudge the focused widget one cell — the keyboard equivalent of
+ * dragging, so arranging doesn't require a pointer at all.
+ */
 const ARROW_DELTA: Record<string, [number, number]> = {
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],
@@ -132,7 +109,7 @@ function stackGeometry(
     return { tops, heights, total: Math.max(0, y - cfg.gap) };
 }
 
-/** The arranging panel, when it is open: where to draw it and which section. */
+/** The arranging panel, when it is open: where to draw it. */
 export interface ArrangePanelSlot {
     host: HTMLElement;
     onClose: () => void;
@@ -152,10 +129,11 @@ interface DashboardGridProps {
  * widgets from unloaded modules drop out, and the repaired result is written
  * back so the two never drift apart.
  *
- * Below `GRID_STACK_BREAKPOINT` the grid becomes a single column. That view has
- * its own order (`dashboardStackOrder`) so rearranging on a phone doesn't
- * rewrite the grid arranged on a desktop. Both views position their cards
- * absolutely, which lets the same drag code serve each of them.
+ * Below `GRID_STACK_BREAKPOINT` the grid becomes a single column, read in the
+ * board's own order — top to bottom, left to right. Rearranging there
+ * rearranges the board: a phone and a desktop show one desk, not two. Both
+ * views position their cards absolutely, which lets the same drag code serve
+ * each of them.
  */
 export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange, panel }) => {
     /* One card at a time: two open settings faces would be two panels
@@ -192,7 +170,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     }, [allRegistered, switchedOff]);
     const savedLayout = useZenithStore((s) => s.settings.dashboardLayout);
     const savedBundles = useZenithStore((s) => s.settings.dashboardBundles);
-    const savedStackOrder = useZenithStore((s) => s.settings.dashboardStackOrder);
     const hiddenWidgetIds = useZenithStore((s) => s.settings.hiddenWidgetIds);
     const widgetOrder = useZenithStore((s) => s.settings.widgetOrder);
     // Read here only so a deleted copy can take its bucket with it; the cards
@@ -207,47 +184,31 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     const stacked = shouldStack(width);
 
     /**
-     * Bundles, repaired against the registry: members whose module was disabled
-     * drop out, and a bundle left with one member stops being a bundle. Those
-     * freed widgets are handed back to the grid below rather than vanishing.
+     * The saved board, with the bundles a board from before stage 11 had laid
+     * out as the cards they held, where the bundle stood. Once written back the
+     * board has none left to lay out; the bundles themselves stay in the file,
+     * unread, for a downgrade.
      */
-    const { bundles, released } = useMemo(
-        () => normalizeBundles(savedBundles, new Set(registered.map((d) => d.id))),
-        [savedBundles, registered]
+    const board = useMemo(
+        () => unpackBundles(savedLayout, savedBundles),
+        [savedLayout, savedBundles]
     );
-
-    const inBundles = useMemo(() => bundledWidgetIds(bundles), [bundles]);
 
     /**
      * What the board keeps for widgets that are switched off right now.
      *
      * Turning a module or a feature off takes its widgets out of the registry,
      * and everything below is worked out from the registry — so every write
-     * from here used to save a board without them: their places, the bundles
-     * they were in, their `#2` copies, gone for good the moment the board was
-     * open while they were off. They are parked instead: not drawn, not in the
-     * way, written back with every save, and found where they were when the
-     * widget comes back.
+     * from here used to save a board without them: their places and their `#2`
+     * copies, gone for good the moment the board was open while they were off.
+     * They are parked instead: not drawn, not in the way, written back with
+     * every save, and found where they were when the widget comes back.
      */
     const registeredIds = useMemo(() => new Set(registered.map((d) => d.id)), [registered]);
-    const parkedBundles = useMemo(() => {
-        if (!Array.isArray(savedBundles)) return [];
-        const live = new Set(bundles.map((b) => b.id));
-        return savedBundles.filter(
-            (b: WidgetBundle) =>
-                !!b &&
-                typeof b.id === 'string' &&
-                !live.has(b.id) &&
-                Array.isArray(b.members) &&
-                b.members.some((m) => typeof m === 'string' && !registeredIds.has(widgetIdOf(m)))
-        );
-    }, [savedBundles, bundles, registeredIds]);
-    const parkedLayout = useMemo(() => {
-        const parkedIds = new Set(parkedBundles.map((b) => b.id));
-        return savedLayout.filter((item) =>
-            isBundleId(item.id) ? parkedIds.has(item.id) : !registeredIds.has(widgetIdOf(item.id))
-        );
-    }, [savedLayout, parkedBundles, registeredIds]);
+    const parkedLayout = useMemo(
+        () => board.filter((item) => !registeredIds.has(widgetIdOf(item.id))),
+        [board, registeredIds]
+    );
     const withParked = useCallback(
         (next: WidgetLayoutItem[]) => {
             const ids = new Set(next.map((i) => i.id));
@@ -260,16 +221,9 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         (patch: Partial<ZenithSettings>) => {
             const next = { ...patch };
             if (patch.dashboardLayout) next.dashboardLayout = withParked(patch.dashboardLayout);
-            if (patch.dashboardBundles) {
-                const ids = new Set(patch.dashboardBundles.map((b) => b.id));
-                next.dashboardBundles = [
-                    ...patch.dashboardBundles,
-                    ...parkedBundles.filter((b) => !ids.has(b.id)),
-                ];
-            }
             updateSettings(next);
         },
-        [updateSettings, withParked, parkedBundles]
+        [updateSettings, withParked]
     );
 
     /**
@@ -279,20 +233,15 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
      * that is the only record that they exist: the registry knows the widget
      * may be copied, not how many times the user did it.
      */
-    const copyIds = useMemo(() => {
-        const ids = new Set<string>();
-        for (const item of savedLayout) if (isCopyId(item.id)) ids.add(item.id);
-        for (const id of inBundles) if (isCopyId(id)) ids.add(id);
-        return ids;
-    }, [savedLayout, inBundles]);
+    const copyIds = useMemo(() => new Set(board.map((item) => item.id).filter(isCopyId)), [board]);
 
     /**
      * Everything the grid can be asked about, keyed by *layout* id.
      *
      * A copy answers to the definition it was copied from, so it is entered
      * here under its own id. That is what lets the rest of this component — and
-     * the bundles, and the drag — go on doing a plain map lookup instead of
-     * each learning to strip a copy number.
+     * the drag — go on doing a plain map lookup instead of each learning to
+     * strip a copy number.
      */
     const defsById = useMemo(() => {
         const map = new Map(registered.map((def) => [def.id, def]));
@@ -302,25 +251,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         }
         return map;
     }, [registered, copyIds]);
-
-    /**
-     * What to call a placed item, in the user's language.
-     *
-     * An id rather than a definition, because the callers hold ids: a bundle's
-     * tab strip and a drop target both name a widget they only know by id, and
-     * a copy's id is not its widget's. `prettifyWidgetId` is the answer for an
-     * id nothing is registered under — a layout that outlived its module.
-     */
-    const labelOf = useCallback(
-        (id: string) => {
-            const def = defsById.get(id);
-            if (!def) return prettifyWidgetId(id);
-            // A card the user named is called that wherever it is named: on
-            // its own header, on a bundle's strip, on a drop target.
-            return (def.multiple && cardNameOf(widgetConfig, id)) || widgetLabel(def, t);
-        },
-        [defsById, widgetConfig, t]
-    );
 
     /**
      * The way from a card to its module's settings page, when there is one.
@@ -340,8 +270,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         [defsById, plugin]
     );
 
-    /** Presets per placeable item — widgets by their own, bundles by the
-     *  intersection of their members'. */
+    /** Widths, the starting one and the height, per placed item. */
     const sizesById = useMemo(
         () => new Map([...defsById].map(([id, def]) => [id, widgetSizes(def)])),
         [defsById]
@@ -351,10 +280,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
      * Widgets available for placement, in the user's preferred order. Widgets
      * listed in `widgetOrder` come first; the rest keep registration order
      * (which the registry already sorts by each widget's `order`).
-     *
-     * A bundle joins this list as a single entry — to the grid engine it's an
-     * item like any other — and its members drop out, because they're rendered
-     * inside it rather than beside it.
      */
     const available = useMemo<WidgetSizeInfo[]>(() => {
         const rank = new Map(widgetOrder.map((id, i) => [id, i]));
@@ -364,43 +289,23 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             return ra - rb;
         });
         return [
-            ...bundles.map((b) => ({ id: b.id, ...bundleSizes(b.members, sizesById) })),
-            ...ordered
-                .filter((def) => !inBundles.has(def.id))
-                .map((def) => ({ id: def.id, ...widgetSizes(def) })),
+            ...ordered.map((def) => ({ id: def.id, ...widgetSizes(def) })),
             // Copies are never auto-placed — they exist only because someone
             // asked for them — so they enter the list from the board they are
             // already on rather than from the registry.
             ...[...copyIds]
-                .filter((id) => !inBundles.has(id))
                 .map((id): WidgetSizeInfo | null => {
-                    const def = defsById.get(id);
-                    return def ? { id, ...widgetSizes(def) } : null;
+                    const info = sizesById.get(id);
+                    return info ? { id, ...info } : null;
                 })
                 .filter((info): info is WidgetSizeInfo => !!info),
         ];
-    }, [registered, widgetOrder, bundles, inBundles, copyIds, defsById, sizesById]);
+    }, [registered, widgetOrder, copyIds, sizesById]);
 
     const layout = useMemo(
-        () => reconcileLayout(savedLayout, available, hiddenWidgetIds, cfg.columns),
-        [savedLayout, available, hiddenWidgetIds, cfg.columns]
+        () => reconcileLayout(board, available, hiddenWidgetIds, cfg.columns),
+        [board, available, hiddenWidgetIds, cfg.columns]
     );
-
-    // Bundles that lost members below the minimum released their leftovers —
-    // put them back on the grid instead of leaving them nowhere.
-    // Written only when it changes something: a bundle waiting on a switched-
-    // off member stays saved as it is (see `parkedBundles`), and rewriting it
-    // on every pass would never stop.
-    useEffect(() => {
-        if (released.length === 0) return;
-        const patch: Partial<ZenithSettings> = {};
-        const unhidden = hiddenWidgetIds.filter((id) => !released.includes(id));
-        if (unhidden.length !== hiddenWidgetIds.length) patch.hiddenWidgetIds = unhidden;
-        if (JSON.stringify([...bundles, ...parkedBundles]) !== JSON.stringify(savedBundles)) {
-            patch.dashboardBundles = bundles;
-        }
-        if (Object.keys(patch).length > 0) save(patch);
-    }, [released, bundles, parkedBundles, savedBundles, hiddenWidgetIds, save]);
 
     // Persist the repaired layout so settings and reality stay in sync. Guarded
     // by an equality check so this can't loop.
@@ -423,29 +328,17 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         // The layout is named so the scroll waits for the card to be on the board.
     }, [freshId, layout]);
 
-    /** Presets for anything the grid can place, bundles included. */
-    const presetsFor = useCallback(
-        (id: string) =>
-            isBundleId(id)
-                ? bundleSizes(bundles.find((b) => b.id === id)?.members ?? [], sizesById)
-                : sizesById.get(id),
-        [bundles, sizesById]
-    );
-
     const colWidth = width > 0 ? (width - (cfg.columns - 1) * cfg.gap) / cfg.columns : 0;
-
-    const commitBundles = useCallback(
-        (next: WidgetBundle[]) => save({ dashboardBundles: next }),
-        [save]
-    );
 
     const commitLayout = useCallback(
         (next: WidgetLayoutItem[]) => save({ dashboardLayout: next }),
         [save]
     );
+    /* The one-column view has no order of its own: a card moved there is
+       moved on the board, which is then read in the new order. */
     const commitStackOrder = useCallback(
-        (ids: string[]) => save({ dashboardStackOrder: ids }),
-        [save]
+        (ids: string[]) => commitLayout(relayInOrder(layout, ids, cfg.columns)),
+        [commitLayout, layout, cfg.columns]
     );
     const enterEditing = useCallback(() => onEditingChange(true), [onEditingChange]);
 
@@ -456,20 +349,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
      */
     const removeWidget = useCallback(
         (id: string) => {
-            // Taking a bundle off the dashboard dissolves it rather than hiding
-            // it: a hidden bundle would keep owning its members, and they'd be
-            // gone from both the grid and the add panel with no way back.
-            if (isBundleId(id)) {
-                save({
-                    dashboardBundles: bundles.filter((b) => b.id !== id),
-                    dashboardLayout: removeItem(layout, id, cfg.columns),
-                    hiddenWidgetIds: [
-                        ...hiddenWidgetIds,
-                        ...(bundles.find((b) => b.id === id)?.members ?? []),
-                    ],
-                });
-                return;
-            }
             // A further copy has nowhere to be put back to — it is not in the
             // registry and the add panel offers the widget, not this one of it
             // — so taking it off the board deletes it, settings and all. Hiding
@@ -489,7 +368,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 dashboardLayout: removeItem(layout, id, cfg.columns),
             });
         },
-        [bundles, hiddenWidgetIds, layout, save, cfg.columns, widgetConfig]
+        [hiddenWidgetIds, layout, save, cfg.columns, widgetConfig]
     );
 
     const addWidget = useCallback(
@@ -498,12 +377,15 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             // more of it, not "put it back" — and only for the widgets that say
             // they can be copied. For everything else the id is already free,
             // because the panel only offers what is off the board.
-            const onBoard = layout.some((i) => i.id === id) || inBundles.has(id);
+            const onBoard = layout.some((i) => i.id === id);
             const target =
                 defsById.get(id)?.multiple && onBoard
-                    ? newCopyId(id, [...layout.map((i) => i.id), ...inBundles])
+                    ? newCopyId(
+                          id,
+                          layout.map((i) => i.id)
+                      )
                     : id;
-            const info = presetsFor(target) ?? presetsFor(id);
+            const info = sizesById.get(id);
             save({
                 hiddenWidgetIds: hiddenWidgetIds.filter((h) => h !== target),
                 dashboardLayout: addItem(
@@ -516,40 +398,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             });
             setFreshId(target);
         },
-        [hiddenWidgetIds, layout, inBundles, defsById, presetsFor, save, cfg.columns]
-    );
-
-    // ── Bundle operations ────────────────────────────
-
-    /** Take a widget out of its bundle and give it its own cell again. */
-    const extractMember = useCallback(
-        (bundleId: string, widgetId: string) => {
-            if (!bundles.some((b) => b.id === bundleId)) return;
-            const result = removeMember(bundles, bundleId, widgetId);
-            const info = sizesById.get(widgetId);
-
-            // Once one member is left the bundle dissolves, and the survivor
-            // takes over the cell — so nothing appears to move. The extracted
-            // widget goes to the first free spot.
-            const survivor = result.dissolvedInto;
-            const withSurvivor = survivor
-                ? layout.map((i) => (i.id === bundleId ? { ...i, id: survivor } : i))
-                : layout;
-            const nextLayout = addItem(
-                withSurvivor,
-                widgetId,
-                info?.defaultSize ?? 'sm',
-                cfg.columns,
-                info?.rows
-            );
-
-            save({
-                dashboardBundles: result.bundles,
-                dashboardLayout: nextLayout,
-                hiddenWidgetIds: hiddenWidgetIds.filter((h) => h !== widgetId),
-            });
-        },
-        [bundles, layout, sizesById, cfg.columns, hiddenWidgetIds, save]
+        [hiddenWidgetIds, layout, defsById, sizesById, save, cfg.columns]
     );
 
     const handleItemKey = useCallback(
@@ -599,55 +448,10 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         return registered.filter((def) => !def.multiple && placed.has(def.id)).map(describe);
     }, [registered, layout, describe]);
 
-    // Committed one-column order and its geometry (what a drag measures against).
-    const stackItems = useMemo(
-        () => stackOrder(layout, savedStackOrder),
-        [layout, savedStackOrder]
-    );
+    // The one-column order — the board's reading order — and its geometry
+    // (what a drag measures against).
+    const stackItems = useMemo(() => sortItems(layout), [layout]);
     const committedStack = useMemo(() => stackGeometry(stackItems, cfg), [stackItems, cfg]);
-
-    /**
-     * Two widgets merge; a widget joins a bundle. Two bundles don't merge —
-     * the members would have to be concatenated and one of the two names
-     * silently thrown away, and there's no reading of that a user could predict.
-     */
-    const canMerge = useCallback(
-        (sourceId: string, targetId: string) => {
-            if (isBundleId(sourceId)) return false;
-            const target = bundles.find((b) => b.id === targetId);
-            if (target) return target.members.length < BUNDLE_MAX_MEMBERS;
-            return !isBundleId(targetId);
-        },
-        [bundles]
-    );
-
-    /** Drop a widget onto another card: join its bundle, or start a new one. */
-    const mergeInto = useCallback(
-        (sourceId: string, targetId: string) => {
-            const existing = bundles.find((b) => b.id === targetId);
-            if (existing) {
-                save({
-                    dashboardBundles: addMember(bundles, existing.id, sourceId),
-                    dashboardLayout: removeItem(layout, sourceId, cfg.columns),
-                });
-                return;
-            }
-            // A new bundle takes over the target's cell — the receiving card
-            // keeps its place and size, the dragged one gives up its own.
-            const id = newBundleId(bundles);
-            const bundle: WidgetBundle = {
-                id,
-                members: [targetId, sourceId],
-                activeId: sourceId,
-            };
-            const withoutSource = removeItem(layout, sourceId, cfg.columns);
-            save({
-                dashboardBundles: [...bundles, bundle],
-                dashboardLayout: withoutSource.map((i) => (i.id === targetId ? { ...i, id } : i)),
-            });
-        },
-        [bundles, layout, cfg.columns, save]
-    );
 
     useEffect(() => {
         // Leaving arrange mode puts every card face up again: whatever was
@@ -677,15 +481,11 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         editing,
         stacked,
         containerRef,
-        canMerge,
-        onMerge: mergeInto,
         onCommitLayout: commitLayout,
         onCommitStackOrder: commitStackOrder,
         onLongPress: enterEditing,
     });
 
-    // A bundle is exactly one cell tall, whatever it holds, so the laid-out
-    // grid is the grid — nothing grows underneath the drag preview.
     const effective = drag.preview ?? layout;
     const effectiveStack = useMemo(() => {
         if (!drag.stackPreview) return stackItems;
@@ -695,30 +495,11 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             .filter((i): i is WidgetLayoutItem => !!i);
     }, [drag.stackPreview, stackItems]);
     /* Which cards follow their content right now. Not while arranging: there
-       every card is its saved cell, so what is dragged and sized is what was
-       saved, and the ceilings can be seen for what they are.
-
-       A bundle follows its content when every member is content: it is then
-       as tall as its tallest member, measured whether or not that member is on
-       top (see `BundleCard`) — not as tall as the one on top, since a cell
-       that changed size with every switch would throw the board about under
-       it. One member that fills its cell, and the bundle is held at the height
-       it was given. */
-    const canFollow = useCallback(
-        (id: string): boolean => {
-            if (!isBundleId(id)) return !!defsById.get(id)?.autoHeight;
-            const bundle = bundles.find((b) => b.id === id);
-            return (
-                !!bundle &&
-                bundle.members.length > 0 &&
-                bundle.members.every((m) => !!defsById.get(m)?.autoHeight)
-            );
-        },
-        [defsById, bundles]
-    );
+       every card is its saved cell, so what is dragged is what was saved, and
+       the ceilings can be seen for what they are. */
     const follows = useCallback(
-        (item: WidgetLayoutItem) => !editing && canFollow(item.id),
-        [editing, canFollow]
+        (item: WidgetLayoutItem) => !editing && !!defsById.get(item.id)?.autoHeight,
+        [editing, defsById]
     );
     const neededNow = useMemo(() => {
         const map = new Map<string, number>();
@@ -799,21 +580,9 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         };
     };
 
-    // While a merge is armed the landing-spot highlight is suppressed: the card
-    // isn't going to land in a cell, and showing both signals at once would ask
-    // the user to guess which one wins.
-    const dropTarget =
-        drag.dragId && !drag.mergeTargetId
-            ? (stacked ? effectiveStack : effective).find((i) => i.id === drag.dragId)
-            : undefined;
-
-    const mergeRect = drag.mergeTargetId
-        ? layout.find((i) => i.id === drag.mergeTargetId)
+    const dropTarget = drag.dragId
+        ? (stacked ? effectiveStack : effective).find((i) => i.id === drag.dragId)
         : undefined;
-    // Every widget is drawn at every size now, so there is nothing to warn of:
-    // this used to say a widget "does not come in" the bundle's size, and the
-    // bundle then drew a strip in its place.
-    const mergeLabel = drag.mergeTargetId ? t('dashboard.bundle.mergeHint') : null;
 
     const rendered = stacked ? effectiveStack : sortItems(shown);
     /** The height a card was given — its ceiling, when it follows its content. */
@@ -828,9 +597,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 ref={containerRef}
                 className={`zenith-grid ${stacked ? 'is-stacked' : ''} ${
                     editing ? 'is-editing' : ''
-                } ${drag.dragId ? 'is-dragging-any' : ''} ${
-                    drag.mergeTargetId ? 'is-merging' : ''
-                } ${flippedId ? 'has-flipped' : ''}`}
+                } ${drag.dragId ? 'is-dragging-any' : ''} ${flippedId ? 'has-flipped' : ''}`}
                 style={{
                     height: stacked
                         ? liveStack.total
@@ -842,162 +609,12 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                     <div className="zenith-grid__placeholder" style={cellStyle(dropTarget)} />
                 )}
 
-                {/* Held long enough over another card: this is what release does. */}
-                {mergeRect && mergeLabel && (
-                    <div className="zenith-grid__merge" style={cellStyle(mergeRect)}>
-                        <span className="zenith-grid__merge-badge">
-                            <Layers size={ICON.sm} />
-                            {mergeLabel}
-                        </span>
-                    </div>
-                )}
-
                 {/* Wait for the first measure so widgets don't flash at x=0. */}
                 {width > 0 &&
                     rendered.map((item) => {
-                        const isDragging = drag.dragId === item.id;
-                        const presets = presetsFor(item.id);
-                        const bundle = bundles.find((b) => b.id === item.id);
-
-                        // A bundle is a grid item like any other — same cell
-                        // chrome, same drag handles, same size panel — but its
-                        // body is the bundle rather than one widget's component.
-                        if (bundle) {
-                            return (
-                                <GridWidget
-                                    key={item.id}
-                                    def={{
-                                        id: bundle.id,
-                                        // Named, it is called that; otherwise it
-                                        // goes by the widget on top, as its
-                                        // front does.
-                                        title: bundle.name || labelOf(bundle.activeId),
-                                        icon: bundle.name
-                                            ? 'layers'
-                                            : (defsById.get(bundle.activeId)?.icon ?? 'layers'),
-                                    }}
-                                    instanceId={bundle.id}
-                                    style={isDragging ? dragStyle(item) : cellStyle(item)}
-                                    editing={editing}
-                                    dragging={isDragging}
-                                    flipped={flippedId === item.id}
-                                    fresh={freshId === item.id}
-                                    onFlip={(on) => setFlippedId(on ? item.id : null)}
-                                    dragProps={{
-                                        ...drag.getItemProps(item.id),
-                                        tabIndex: editing && !stacked ? 0 : undefined,
-                                        onKeyDown:
-                                            editing && !stacked
-                                                ? (e: React.KeyboardEvent) => handleItemKey(e, item)
-                                                : undefined,
-                                        ...(drag.mergeTargetId === item.id
-                                            ? { 'data-merge-target': '' }
-                                            : {}),
-                                    }}
-                                    /* A widget inside a bundle had no way to
-                                       its own settings short of being taken
-                                       out of it. The back of the bundle is the
-                                       back of one of its widgets: headed with
-                                       that widget's name, opening with its
-                                       settings where a card's own would be —
-                                       and carrying the rail, so the next
-                                       widget is one tap away rather than a
-                                       turn back, a switch and a turn over.
-                                       Every member is on it: there is no
-                                       swipe here to reach the ones a front's
-                                       rail folds into "+N". */
-                                    backTitle={labelOf(bundle.activeId)}
-                                    backIcon={defsById.get(bundle.activeId)?.icon}
-                                    backHeader={
-                                        <>
-                                            <BundlePips
-                                                members={bundle.members}
-                                                activeId={bundle.activeId}
-                                                defsById={defsById}
-                                                labelOf={labelOf}
-                                                onPick={(widgetId) =>
-                                                    commitBundles(
-                                                        setActive(bundles, bundle.id, widgetId)
-                                                    )
-                                                }
-                                            />
-                                            <span
-                                                className="zenith-bundle__sep"
-                                                aria-hidden="true"
-                                            />
-                                        </>
-                                    }
-                                    panelLead={
-                                        // Keyed: two texts in one bundle share a
-                                        // settings component, and one must not
-                                        // inherit what the other was typing.
-                                        <MemberSettings
-                                            key={bundle.activeId}
-                                            def={defsById.get(bundle.activeId)}
-                                            instanceId={bundle.activeId}
-                                        />
-                                    }
-                                    panelExtra={
-                                        <BundleInspector
-                                            bundle={bundle}
-                                            members={bundle.members.map((id) => ({
-                                                id,
-                                                label: labelOf(id),
-                                                sizes: sizesById.get(id)?.sizes ?? [],
-                                            }))}
-                                            onRename={(name) =>
-                                                commitBundles(
-                                                    renameBundle(bundles, bundle.id, name)
-                                                )
-                                            }
-                                            onExtract={(widgetId) =>
-                                                extractMember(bundle.id, widgetId)
-                                            }
-                                            onReorder={(widgetId, index) =>
-                                                commitBundles(
-                                                    reorderMembers(
-                                                        bundles,
-                                                        bundle.id,
-                                                        widgetId,
-                                                        index
-                                                    )
-                                                )
-                                            }
-                                        />
-                                    }
-                                    size={item.size}
-                                    sizes={presets?.sizes ?? [item.size]}
-                                    onResize={(next) =>
-                                        commitLayout(resizeItem(layout, item.id, next, cfg.columns))
-                                    }
-                                    onRemove={() => removeWidget(item.id)}
-                                    onModuleSettings={moduleSettingsOf(bundle.activeId)}
-                                >
-                                    <BundleCard
-                                        bundle={bundle}
-                                        defsById={defsById}
-                                        size={item.size}
-                                        fit={
-                                            follows(item)
-                                                ? {
-                                                      ceilingPx: ceilingPx(item.id),
-                                                      onNeeded: (px) => reportNeeded(item.id, px),
-                                                  }
-                                                : null
-                                        }
-                                        editing={editing}
-                                        onSetActive={(widgetId) =>
-                                            commitBundles(setActive(bundles, bundle.id, widgetId))
-                                        }
-                                        labelOf={labelOf}
-                                        onConfigure={() => setFlippedId(item.id)}
-                                    />
-                                </GridWidget>
-                            );
-                        }
-
                         const def = defsById.get(item.id);
                         if (!def) return null;
+                        const isDragging = drag.dragId === item.id;
                         return (
                             <GridWidget
                                 key={item.id}
@@ -1031,7 +648,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                             : undefined,
                                 }}
                                 size={item.size}
-                                sizes={presets?.sizes ?? [item.size]}
+                                sizes={sizesById.get(item.id)?.sizes ?? [item.size]}
                                 onResize={(next) =>
                                     commitLayout(resizeItem(layout, item.id, next, cfg.columns))
                                 }

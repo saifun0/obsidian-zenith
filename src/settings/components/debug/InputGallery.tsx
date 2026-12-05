@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { FileUp, Layers, Minus, Plus, X } from 'lucide-react';
+import { FileUp, Minus, Plus, X } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
 import { CONTENT_STATUSES, PRIORITIES, TASK_STATUSES } from '../../../core/constants';
@@ -702,7 +702,6 @@ const InlineFields: React.FC = () => {
     const trackerStep = useText('1');
     const picture = useText('Attachments/cover.png');
     const missingPicture = useText('Attachments/nope.png');
-    const bundleName = useText();
     const authCode = useText();
     const deviceName = useText('Desktop');
     const [typeColour, setTypeColour] = useState('#8b5cf6');
@@ -755,23 +754,6 @@ const InlineFields: React.FC = () => {
                             spellCheck={false}
                             {...missingPicture}
                         />
-                    </div>
-                </RootScope>
-            </Demo>
-            <Demo label="zenith-bundle-inspector__name" source="BundleInspector">
-                <RootScope>
-                    <div className="zenith-bundle-inspector">
-                        <div className="zenith-bundle-inspector__head">
-                            <Layers size={ICON.sm} />
-                            <span className="zenith-bundle-inspector__label">
-                                {t.plural('dashboard.bundle.count', 3)}
-                            </span>
-                            <input
-                                className="zenith-input zenith-input--sm zenith-bundle-inspector__name"
-                                placeholder={t('dashboard.bundle.namePlaceholder')}
-                                {...bundleName}
-                            />
-                        </div>
                     </div>
                 </RootScope>
             </Demo>

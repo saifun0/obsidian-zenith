@@ -21,10 +21,6 @@ interface MemberSettingsProps {
  * What one widget's card says about itself on its back: its name, and the
  * widget's own settings.
  *
- * One component for two backs. A card on the board turns over to this; so does
- * a bundle, for whichever of its widgets is on top — a widget inside a bundle
- * used to have no way to its own settings short of being taken out of it.
- *
  * The name is offered only to a card the board may hold several of: one clock
  * needs no name to tell it from the others. Left empty, the card goes by the
  * widget's name, which is what the field shows, greyed.

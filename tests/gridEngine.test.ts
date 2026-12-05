@@ -12,7 +12,8 @@ import {
     addItem,
     removeItem,
     reconcileLayout,
-    stackOrder,
+    relayInOrder,
+    unpackBundles,
     reorderIds,
     stackDropIndex,
     layoutsEqual,
@@ -321,21 +322,50 @@ describe('default dashboard layout', () => {
     });
 });
 
-describe('stacked (one-column) ordering', () => {
-    it('honours the saved order and appends unknown widgets in reading order', () => {
+describe('relayInOrder (a card moved in one column)', () => {
+    it('lays the board out to read in the new order', () => {
+        const layout = [item('a', 0, 0), item('b', 2, 0), item('c', 0, 2, 'md')];
+        const next = relayInOrder(layout, ['c', 'a', 'b']);
+        expect(shape(next)).toEqual(['c@0,0', 'a@0,2', 'b@2,2']);
+    });
+
+    it('never puts a card in a hole above the one before it', () => {
+        // A half card, a full one, a half one: the last must not climb up
+        // beside the first, or the phone would read it second.
+        const layout = [item('a', 0, 0), item('c', 0, 2, 'md'), item('b', 2, 0)];
+        const next = relayInOrder(layout, ['a', 'c', 'b']);
+        expect(sortItems(next).map((i) => i.id)).toEqual(['a', 'c', 'b']);
+    });
+
+    it('skips ids it does not have, and keeps the cards it was not told about', () => {
         const layout = [item('a', 0, 0), item('b', 2, 0), item('c', 0, 2)];
-        // 'c' first, then whatever the grid order says for the rest.
-        expect(stackOrder(layout, ['c']).map((i) => i.id)).toEqual(['c', 'a', 'b']);
+        const next = relayInOrder(layout, ['gone', 'b']);
+        expect(sortItems(next).map((i) => i.id)).toEqual(['b', 'a', 'c']);
+    });
+});
+
+describe('unpackBundles (a board saved before stage 11)', () => {
+    const bundles = [{ id: 'bundle:1', members: ['weather', 'picture.frame#2'], activeId: 'weather' }];
+
+    it('stands each member where the bundle stood, in its order', () => {
+        const saved = [item('clock', 0, 0), item('bundle:1', 2, 0), item('text', 0, 2, 'md')];
+        const next = unpackBundles(saved, bundles);
+        expect(next.map((i) => i.id).sort()).toEqual(['clock', 'picture.frame#2', 'text', 'weather']);
+        expect(next.find((i) => i.id === 'weather')).toMatchObject({ x: 2, y: 0, size: 'sm' });
+        for (const a of next)
+            for (const b of next)
+                if (a !== b) expect(collides({ ...a, ...dimsOf(a) }, { ...b, ...dimsOf(b) })).toBe(false);
     });
 
-    it('ignores saved ids that are no longer placed', () => {
-        const layout = [item('a', 0, 0)];
-        expect(stackOrder(layout, ['gone', 'a']).map((i) => i.id)).toEqual(['a']);
+    it('gives back a board with no bundles untouched', () => {
+        const saved = [item('clock', 0, 0)];
+        expect(unpackBundles(saved, bundles)).toBe(saved);
     });
 
-    it('falls back to grid reading order when nothing is saved', () => {
-        const layout = [item('b', 2, 0), item('a', 0, 0), item('c', 0, 2)];
-        expect(stackOrder(layout, []).map((i) => i.id)).toEqual(['a', 'b', 'c']);
+    it('drops a bundle with no record, and never doubles a card already on the board', () => {
+        const saved = [item('weather', 0, 0), item('bundle:1', 2, 0), item('bundle:9', 0, 2)];
+        expect(unpackBundles(saved, bundles).map((i) => i.id)).toEqual(['weather', 'picture.frame#2']);
+        expect(unpackBundles([item('bundle:1', 0, 0)], 'junk')).toEqual([]);
     });
 });
 

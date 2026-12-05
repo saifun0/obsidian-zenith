@@ -5,10 +5,7 @@
  * name the same city. A few are not — a picture is only ever *a* picture — and
  * for those the board needs to hold several copies, each configured on its own.
  *
- * The layout already knows how to carry an id that is not a registered widget:
- * a bundle sits in `dashboardLayout` as `bundle:<n>` and resolves to its
- * membership elsewhere. Copies follow the same road. A layout id is either the
- * widget's own id — the first copy, so every board written before this still
+ * A layout id is either the widget's own id — the first copy, so every board written before this still
  * reads — or that id with `#<n>` after it. Everything that needs the widget
  * behind a layout id asks {@link widgetIdOf}; everything that needs to tell two
  * copies apart uses the layout id itself, which is what the grid, the drag and
@@ -36,7 +33,7 @@ export function isCopyId(layoutId: string): boolean {
  * A layout id for one more copy of `widgetId`.
  *
  * Numbering starts at 2 because the first copy is the bare id — the one every
- * saved board and every bundle already refers to.
+ * saved board already refers to.
  */
 export function newCopyId(widgetId: string, used: Iterable<string>): string {
     const taken = new Set(used);

@@ -924,16 +924,6 @@ const EN: Dict = {
     'hijri.month.12': 'Dhu al-Hijjah',
 
     // ── Widget bundles ──────────────────────────────
-    'dashboard.bundle.role': 'Widget bundle',
-    'dashboard.bundle.count.one': 'Bundle · {count}',
-    'dashboard.bundle.count.other': 'Bundle · {count}',
-    'dashboard.bundle.extract': 'Give this widget its own cell',
-    'dashboard.bundle.moveUp': 'Move earlier in the bundle',
-    'dashboard.bundle.moveDown': 'Move later in the bundle',
-    'dashboard.bundle.name': 'Bundle name',
-    'dashboard.bundle.namePlaceholder': 'name (optional)',
-    'dashboard.bundle.mergeHint': 'Bundle these together',
-    'dashboard.bundle.dissolved': 'Zenith: bundle dissolved — one widget left.',
 
     // ── Tasks ───────────────────────────────────────
     'tasks.title': 'Tasks',
@@ -2779,17 +2769,6 @@ const RU: Dict = {
     'hijri.month.12': 'Зуль-хиджа',
 
     // ── Связки виджетов ─────────────────────────────
-    'dashboard.bundle.role': 'Связка виджетов',
-    'dashboard.bundle.count.one': 'Связка · {count}',
-    'dashboard.bundle.count.few': 'Связка · {count}',
-    'dashboard.bundle.count.many': 'Связка · {count}',
-    'dashboard.bundle.extract': 'Вынуть виджет в свою ячейку',
-    'dashboard.bundle.moveUp': 'Сдвинуть раньше в связке',
-    'dashboard.bundle.moveDown': 'Сдвинуть позже в связке',
-    'dashboard.bundle.name': 'Имя связки',
-    'dashboard.bundle.namePlaceholder': 'имя (необязательно)',
-    'dashboard.bundle.mergeHint': 'Объединить в связку',
-    'dashboard.bundle.dissolved': 'Zenith: связка распущена — остался один виджет.',
 
     // ── Задачи ──────────────────────────────────────
     'tasks.title': 'Задачи',
