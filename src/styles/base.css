@@ -428,7 +428,7 @@ button.zenith-icons__item.is-current {
 }
 .zenith-scaffold__preview {
     font-size: var(--zenith-fs-md);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     margin-top: 8px;
     word-break: break-word;
 }

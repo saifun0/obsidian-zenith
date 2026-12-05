@@ -28,7 +28,7 @@
     /* ── Text Colors ────────────────────────────── */
     --zenith-text-normal: var(--text-normal);
     --zenith-text-muted: var(--text-muted);
-    --zenith-text-faint: var(--text-faint);
+    /* --zenith-text-faint is on <body>, under Colour: it changes with the theme. */
 
     /* ── Interactive ────────────────────────────── */
     /* `--zenith-accent-user` is the accent picked in Zenith's settings, set on
@@ -66,21 +66,7 @@
     --zenith-transition: var(--zenith-dur-base) var(--zenith-ease-standard);
     --zenith-transition-slow: var(--zenith-dur-slow) var(--zenith-ease-standard);
 
-    /* ── Status Colors ──────────────────────────── */
-    --zenith-success: #10b981;
-    --zenith-success-bg: rgba(16, 185, 129, 0.12);
-    --zenith-warning: #f59e0b;
-    --zenith-warning-bg: rgba(245, 158, 11, 0.12);
-    --zenith-danger: #ef4444;
-    --zenith-danger-bg: rgba(239, 68, 68, 0.12);
-    --zenith-info: #3b82f6;
-    --zenith-info-bg: rgba(59, 130, 246, 0.12);
-
-    /* ── Priority Colors ────────────────────────── */
-    --zenith-priority-low: #6b7280;
-    --zenith-priority-medium: #3b82f6;
-    --zenith-priority-high: #f59e0b;
-    --zenith-priority-urgent: #ef4444;
+    /* Status and priority colours are on <body>, under Colour, below. */
 
     /* ── Sky (weather sparkline) ────────────────────
        Daylight is what gets painted; night is the card's own background. The
@@ -107,6 +93,19 @@
     --zenith-glyph-cloud-far: #7c8699;
     --zenith-glyph-moon: #f2efe2;
     --zenith-glyph-snow: #eaf1ff;
+
+    /* The sun and the moon as the weather card draws them large: the same
+       on either paper, because a sun is yellow whatever it is drawn on. */
+    --zenith-glyph-sun: #fbbf24;
+    --zenith-glyph-sun-core: #fde68a;
+    --zenith-glyph-sun-rim: #f59e0b;
+    --zenith-glyph-sun-low: #fb923c;
+    --zenith-glyph-halo: #dbeafe;
+    --zenith-glyph-moon-lit: #fdfcf5;
+    --zenith-glyph-moon-dim: #b3ae9e;
+    --zenith-glyph-moonlight: #ece9dd;
+    --zenith-glyph-crater: #6f6857;
+    --zenith-glyph-night: #3b4152;
 
     /* ── Spacing Scale ──────────────────────────── */
     --zenith-space-xs: 4px;
@@ -299,6 +298,75 @@ body.theme-light {
         0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 28px rgb(0 0 0 / 0.12);
     --zenith-elev-3:
         0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.08), 0 24px 56px rgb(0 0 0 / 0.18);
+}
+
+/* ── Colour ─────────────────────────────────────
+   Everything else takes its colour from the theme. These are the few the
+   theme has no word for. There were two hundred and fifty-seven colour
+   literals in the stylesheets: the status colours written out again by hand
+   (and as fallbacks for themselves, in case the token was missing), six
+   blacks for the chip on a picture, three for the shade behind a dialog, a
+   white for every piece of text on a coloured button.
+
+     success … info    what a state is: done, at risk, gone wrong, informative
+     priority-*        a task's priority
+     love              a favourite: the heart
+     on-fill           ink on a fixed colour — a red button, a photograph
+                       (on the accent it is the theme's --text-on-accent,
+                       which knows how light the accent is)
+     on-warning        ink on the amber, which is light on both papers
+     veil, -strong     the dark chip laid on a picture: a score, a count, a
+                       close button; stronger under the pointer
+     scrim, -deep      the shade behind a dialog; deeper where there is no
+                       blur to help it (a phone) and behind an image held up
+     edge              the hairline round a sample of colour, so a white
+                       swatch on white paper is still a swatch
+     mark-shadow       the shadow under a small mark on a coloured ground: a
+                       slider's thumb, a switch's knob, a check
+     shade             black, to darken a colour with color-mix()
+
+   On <body>, for the menus and dialogs portalled outside every root. A
+   translucent version of any of these is color-mix() of the token, not a
+   new rgba(). */
+body {
+    --zenith-success: #10b981;
+    --zenith-success-bg: rgba(16, 185, 129, 0.12);
+    --zenith-warning: #f59e0b;
+    --zenith-warning-bg: rgba(245, 158, 11, 0.12);
+    --zenith-danger: #ef4444;
+    --zenith-danger-bg: rgba(239, 68, 68, 0.12);
+    --zenith-info: #3b82f6;
+    --zenith-info-bg: rgba(59, 130, 246, 0.12);
+
+    --zenith-priority-low: #6b7280;
+    --zenith-priority-medium: #3b82f6;
+    --zenith-priority-high: #f59e0b;
+    --zenith-priority-urgent: #ef4444;
+
+    --zenith-love: #ec4899;
+    --zenith-on-fill: #fff;
+    --zenith-on-warning: #241a03;
+    --zenith-veil: rgb(0 0 0 / 0.5);
+    --zenith-veil-strong: rgb(0 0 0 / 0.7);
+    --zenith-scrim: rgb(0 0 0 / 0.55);
+    --zenith-scrim-deep: rgb(0 0 0 / 0.8);
+    --zenith-edge: rgb(0 0 0 / 0.18);
+    --zenith-mark-shadow: rgb(0 0 0 / 0.35);
+    --zenith-shade: #000;
+}
+
+/* The faintest text: a count beside a heading, a unit, "+3 more", the hour
+   under a chart. Obsidian's own faint is 3.7:1 against a dark page and 2.3:1
+   against a light one — under what anyone can read at 11px. On a light page
+   Zenith's faint stands halfway to muted, which is the dark theme's contrast
+   again. Every faint label goes through this token; `--text-faint` itself is
+   Obsidian's, and its own interface keeps it. */
+body {
+    --zenith-text-faint: var(--text-faint);
+}
+
+body.theme-light {
+    --zenith-text-faint: color-mix(in srgb, var(--text-faint), var(--text-muted));
 }
 
 /* ── Lines ──────────────────────────────────────

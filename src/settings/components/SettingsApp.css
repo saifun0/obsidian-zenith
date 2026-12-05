@@ -162,7 +162,7 @@
     font-weight: 600;
     letter-spacing: var(--zenith-track-caps);
     text-transform: uppercase;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-settings__menu-divider::after {
@@ -230,7 +230,7 @@
 }
 
 .zenith-settings__menu-chevron {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     transition:
         transform var(--zenith-dur-base) var(--zenith-ease-standard),
         color var(--zenith-dur-base) var(--zenith-ease-standard);
@@ -441,7 +441,7 @@ label.zenith-settings__item-name {
    field look filled in. */
 .zenith-settings__input::placeholder,
 .zenith-settings__textarea::placeholder {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     opacity: 1;
 }
 
@@ -502,7 +502,7 @@ label.zenith-settings__item-name {
     height: 16px;
     border-radius: 50%;
     background: var(--background-primary);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+    box-shadow: 0 1px 2px var(--zenith-mark-shadow);
     transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
@@ -522,7 +522,7 @@ label.zenith-settings__item-name {
 
 @media (hover: hover) {
     .zenith-settings__toggle-label input[type='checkbox']:hover:not(:disabled):not(#_) {
-        background: var(--background-modifier-border-hover, var(--text-faint));
+        background: var(--background-modifier-border-hover, var(--zenith-text-faint));
     }
 }
 
@@ -632,7 +632,7 @@ button.zenith-settings__noteMark {
     border-radius: 50%;
     background: transparent;
     box-shadow: none;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: help;
 }
 button.zenith-settings__noteMark:not(#_) {
@@ -896,7 +896,7 @@ button.zenith-settings__noteMark:not(#_) {
 }
 
 .zenith-settings__widget-name.is-hidden {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     text-decoration: line-through;
 }
 
@@ -1059,7 +1059,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-about__dot {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-about__author-link {
@@ -1234,7 +1234,7 @@ button.zenith-settings__icon-btn {
 
 .zenith-about__link-trail {
     flex-shrink: 0;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     transition:
         transform var(--zenith-dur-fast) var(--zenith-ease-standard),
         color var(--zenith-dur-fast) var(--zenith-ease-standard);
@@ -1308,7 +1308,7 @@ button.zenith-settings__icon-btn {
     box-shadow: none;
     font-size: var(--zenith-fs-sm);
     font-weight: 500;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
     transition:
         background var(--zenith-dur-fast) var(--zenith-ease-standard),
@@ -1690,7 +1690,7 @@ button.zenith-settings__icon-btn {
 .zenith-wplace__from {
     flex: none;
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     white-space: nowrap;
 }
 
@@ -1754,7 +1754,7 @@ button.zenith-settings__icon-btn {
     flex: none;
     margin-left: auto;
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -1802,7 +1802,7 @@ button.zenith-settings__icon-btn {
 
 .zenith-iconpack__meta {
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-iconpack__count {
@@ -1833,7 +1833,7 @@ button.zenith-settings__icon-btn {
 
 .zenith-iconpack__more {
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
 

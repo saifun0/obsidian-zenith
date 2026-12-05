@@ -32,7 +32,7 @@ body {
     --zenith-field-font: var(--zenith-fs-lg);
     --zenith-field-bg: var(--background-primary);
     --zenith-field-border: var(--zenith-frame);
-    --zenith-field-border-hover: var(--background-modifier-border-hover, var(--text-faint));
+    --zenith-field-border-hover: var(--background-modifier-border-hover, var(--zenith-text-faint));
     --zenith-field-accent: var(--zenith-accent-user, var(--interactive-accent));
     --zenith-field-ring: 0 0 0 2px color-mix(in srgb, var(--zenith-field-accent) 20%, transparent);
 }
@@ -128,7 +128,7 @@ div.zenith-input.is-open {
 
 .zenith-input::placeholder,
 .zenith-input input::placeholder {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     opacity: 1;
 }
 
@@ -318,7 +318,7 @@ button.zenith-select {
 }
 
 .zenith-select__value.is-placeholder {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-select__chevron {
@@ -382,7 +382,7 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
 }
 
 .zenith-datefield__value.is-placeholder {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* The calendar. `zenith-datepick`, not `zenith-cal`: that block is the
@@ -421,7 +421,7 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
 
 .zenith-datepick__dow {
     padding: 2px 0 4px;
-    color: var(--text-faint, #7a7a7a);
+    color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: var(--zenith-track-caps);
@@ -436,7 +436,7 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
 }
 
 .zenith-datepick button.zenith-datepick__day.is-outside {
-    color: var(--text-faint, #7a7a7a);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-datepick button.zenith-datepick__day.is-today {
@@ -513,7 +513,7 @@ div.zenith-timefield > input {
 
 .zenith-timepick__head {
     padding: 2px 0 4px;
-    color: var(--text-faint, #7a7a7a);
+    color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: var(--zenith-track-caps);
@@ -566,7 +566,7 @@ button.zenith-input.zenith-colorfield {
     height: 100%;
     border-radius: calc(var(--zenith-field-radius) - 3px);
     background: var(--zenith-chip);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 0 0 1px var(--zenith-edge);
 }
 
 .zenith-colorfield__chip.is-empty {
@@ -594,7 +594,7 @@ button.zenith-input.zenith-colorfield {
     background:
         linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent),
         hsl(var(--zenith-hue) 100% 50%);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    box-shadow: inset 0 0 0 1px var(--zenith-edge);
     cursor: crosshair;
     outline: none;
     /* The finger steers the colour, not the page. */
@@ -612,8 +612,8 @@ button.zenith-input.zenith-colorfield {
     border: 2px solid white;
     border-radius: 50%;
     box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.35),
-        0 1px 4px rgba(0, 0, 0, 0.4);
+        0 0 0 1px var(--zenith-mark-shadow),
+        0 1px 4px var(--zenith-mark-shadow);
     pointer-events: none;
 }
 
@@ -664,7 +664,7 @@ button.zenith-input.zenith-colorfield {
     height: var(--zenith-field-h-sm);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-chip);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 0 0 1px var(--zenith-edge);
 }
 
 .zenith-colorpick button.zenith-colorpick__tool {
@@ -689,21 +689,21 @@ button.zenith-input.zenith-colorfield {
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-chip);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 0 0 1px var(--zenith-edge);
     cursor: pointer;
 }
 
 @media (hover: hover) {
     .zenith-colorpick button.zenith-colorpick__swatch:hover {
         box-shadow:
-            inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+            inset 0 0 0 1px var(--zenith-edge),
             0 0 0 2px var(--background-modifier-border-hover, #666);
     }
 }
 
 .zenith-colorpick button.zenith-colorpick__swatch:focus-visible {
     box-shadow:
-        inset 0 0 0 1px rgba(0, 0, 0, 0.18),
+        inset 0 0 0 1px var(--zenith-edge),
         0 0 0 2px var(--background-modifier-border-hover, #666);
 }
 

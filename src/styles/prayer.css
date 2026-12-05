@@ -17,7 +17,7 @@
     --zp-missed: var(--zenith-danger);
     /* Text drawn on the amber fill. Black at low alpha rather than white:
        warning is a light colour on both themes, and white on it is unreadable. */
-    --zp-on-warning: #241a03;
+    --zp-on-warning: var(--zenith-on-warning);
 
     display: flex;
     flex-direction: column;
@@ -1116,7 +1116,7 @@
 .zenith-prayer button.zenith-prayer__primary.is-ontime {
     border-color: transparent;
     background: var(--zp-done);
-    color: #fff;
+    color: var(--zenith-on-fill);
 }
 
 .zenith-prayer button.zenith-prayer__primary.is-late {
@@ -1128,7 +1128,7 @@
 .zenith-prayer button.zenith-prayer__primary.is-missed {
     border-color: transparent;
     background: var(--zp-missed);
-    color: #fff;
+    color: var(--zenith-on-fill);
 }
 
 @media (hover: hover) {
@@ -1167,7 +1167,7 @@
 
 .zenith-prayer button.zenith-prayer__pick.is-active {
     border-color: transparent;
-    color: #fff;
+    color: var(--zenith-on-fill);
 }
 
 .zenith-prayer button.zenith-prayer__pick.is-ontime.is-active {

@@ -635,7 +635,7 @@
    not pressable and must not be announced as though it were. */
 .zenith-pop__label {
     padding: 6px 10px 2px;
-    color: var(--zenith-text-faint, var(--text-faint, #7a7a7a));
+    color: var(--zenith-text-faint, var(--zenith-text-faint));
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: var(--zenith-track-caps);
@@ -751,7 +751,7 @@
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* Nothing in it is live, so nothing in it should invite a press. */

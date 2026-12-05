@@ -1629,11 +1629,11 @@ button.zenith-weather__retry {
 }
 
 .zenith-wglyph__sun {
-    fill: #fbbf24;
+    fill: var(--zenith-glyph-sun);
 }
 
 .zenith-wglyph__rays {
-    stroke: #fbbf24;
+    stroke: var(--zenith-glyph-sun);
     stroke-width: 2.4;
     stroke-linecap: round;
     transform-box: fill-box;
@@ -1662,12 +1662,12 @@ button.zenith-weather__retry {
 }
 
 .zenith-wglyph__glow-in {
-    stop-color: #fbbf24;
+    stop-color: var(--zenith-glyph-sun);
     stop-opacity: 0.32;
 }
 
 .zenith-wglyph__glow-out {
-    stop-color: #fbbf24;
+    stop-color: var(--zenith-glyph-sun);
     stop-opacity: 0;
 }
 
@@ -1779,7 +1779,7 @@ button.zenith-weather__retry {
    bolt blinking on a metronome. */
 .zenith-wglyph__bolt {
     fill: none;
-    stroke: #fbbf24;
+    stroke: var(--zenith-glyph-sun);
     stroke-width: 2.6;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -2252,7 +2252,7 @@ button.zenith-weather__retry {
     height: 100%;
     border-radius: var(--zenith-radius-pill);
     min-width: 6px;
-    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06) inset;
+    box-shadow: 0 0 0 0.5px var(--zenith-line) inset;
 }
 
 /* ── Clickable card affordance ───────────────────── */
@@ -2573,11 +2573,11 @@ button.zenith-weather__retry {
 /* The part of the day already spent. Warm at the ends and bright in the middle,
    because that is what the light does. */
 .zenith-weather__arc-stop-low {
-    stop-color: #fb923c;
+    stop-color: var(--zenith-glyph-sun-low);
 }
 
 .zenith-weather__arc-stop-high {
-    stop-color: #fbbf24;
+    stop-color: var(--zenith-glyph-sun);
 }
 
 .zenith-weather__arc-done {
@@ -2651,17 +2651,17 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__glow-stop-in {
-    stop-color: #fbbf24;
+    stop-color: var(--zenith-glyph-sun);
     stop-opacity: 0.5;
 }
 
 .zenith-weather__glow-stop-out {
-    stop-color: #fbbf24;
+    stop-color: var(--zenith-glyph-sun);
     stop-opacity: 0;
 }
 
 .zenith-weather__sun-rays {
-    stroke: #fbbf24;
+    stroke: var(--zenith-glyph-sun);
     stroke-width: 1.6;
     stroke-linecap: round;
     opacity: 0.85;
@@ -2673,8 +2673,8 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__sun-core {
-    fill: #fde68a;
-    stroke: #f59e0b;
+    fill: var(--zenith-glyph-sun-core);
+    stroke: var(--zenith-glyph-sun-rim);
     stroke-width: 1.4;
     vector-effect: non-scaling-stroke;
 }
@@ -2788,7 +2788,11 @@ button.zenith-weather__retry {
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background:
-        radial-gradient(130% 170% at 10% 0%, rgba(148, 163, 255, 0.11), transparent 62%),
+        radial-gradient(
+            130% 170% at 10% 0%,
+            color-mix(in srgb, var(--zenith-glyph-halo) 14%, transparent),
+            transparent 62%
+        ),
         var(--zenith-bg-secondary);
     animation: zenith-fact-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) 340ms both;
 }
@@ -2822,12 +2826,12 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__halo-stop-in {
-    stop-color: #dbeafe;
+    stop-color: var(--zenith-glyph-halo);
     stop-opacity: 0.3;
 }
 
 .zenith-weather__halo-stop-out {
-    stop-color: #dbeafe;
+    stop-color: var(--zenith-glyph-halo);
     stop-opacity: 0;
 }
 
@@ -2838,15 +2842,15 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__moon-stop-in {
-    stop-color: #fdfcf5;
+    stop-color: var(--zenith-glyph-moon-lit);
 }
 
 .zenith-weather__moon-stop-out {
-    stop-color: #b3ae9e;
+    stop-color: var(--zenith-glyph-moon-dim);
 }
 
 .zenith-weather__moon-craters circle {
-    fill: #6f6857;
+    fill: var(--zenith-glyph-crater);
 }
 
 .zenith-weather__moon-limb {
@@ -2898,7 +2902,12 @@ button.zenith-weather__retry {
     min-width: 70px;
     height: 4px;
     border-radius: var(--zenith-radius-pill);
-    background: linear-gradient(90deg, #3b4152, #ece9dd 50%, #3b4152);
+    background: linear-gradient(
+        90deg,
+        var(--zenith-glyph-night),
+        var(--zenith-glyph-moonlight) 50%,
+        var(--zenith-glyph-night)
+    );
 }
 
 .zenith-weather__lunation-tick {
@@ -2923,12 +2932,12 @@ button.zenith-weather__retry {
     height: 9px;
     margin: -4.5px 0 0 -4.5px;
     border-radius: 50%;
-    background: #f6f4ea;
+    background: var(--zenith-glyph-moon-lit);
     /* Rimmed, because it crosses its own track: cream on cream at the full moon
        is where an unrimmed dot disappears. */
     box-shadow:
-        0 0 0 1.5px rgba(20, 24, 38, 0.7),
-        0 0 9px rgba(232, 230, 223, 0.45);
+        0 0 0 1.5px var(--zenith-veil-strong),
+        0 0 9px color-mix(in srgb, var(--zenith-glyph-moonlight) 45%, transparent);
     /* Walks the month from the last new moon to tonight. */
     animation: zenith-lunation-in 950ms cubic-bezier(0.4, 0, 0.2, 1) 420ms backwards;
 }

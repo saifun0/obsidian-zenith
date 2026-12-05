@@ -56,7 +56,7 @@ body:not(.is-mobile) .zenith-search input.prompt-input {
     overflow: hidden;
     max-width: 14em;
     font-size: var(--font-ui-smaller);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
 }

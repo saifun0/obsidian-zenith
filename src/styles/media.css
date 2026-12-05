@@ -41,8 +41,8 @@
     width: 28px;
     height: 28px;
     border-radius: var(--zenith-radius-sm);
-    color: #fff;
-    background: rgba(0, 0, 0, 0.45);
+    color: var(--zenith-on-fill);
+    background: var(--zenith-veil);
     backdrop-filter: blur(4px);
     opacity: 0;
     transition: opacity var(--zenith-dur-fast) var(--zenith-ease-standard);
@@ -350,7 +350,7 @@ button.zenith-media-tile__pick:focus-visible {
     border-radius: 50%;
     background: var(--zenith-accent);
     color: var(--text-on-accent, #fff);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    box-shadow: 0 1px 4px var(--zenith-mark-shadow);
     pointer-events: none;
 }
 
@@ -368,9 +368,9 @@ button.zenith-media-tile__keep {
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: rgb(0 0 0 / 0.5);
+    background: var(--zenith-veil);
     box-shadow: none;
-    color: #fff;
+    color: var(--zenith-on-fill);
     cursor: pointer;
     opacity: 0;
     transition: opacity var(--zenith-transition-fast);
@@ -384,9 +384,9 @@ button.zenith-media-tile__keep:focus-visible {
 
 @media (hover: hover) {
     button.zenith-media-tile__keep:hover {
-        background: rgb(0 0 0 / 0.7);
+        background: var(--zenith-veil-strong);
         box-shadow: none;
-        color: #fff;
+        color: var(--zenith-on-fill);
     }
 }
 

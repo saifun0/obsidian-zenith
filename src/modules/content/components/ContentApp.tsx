@@ -59,7 +59,8 @@ export const ContentApp: React.FC = () => {
         return {
             inProgress: contentItems.filter((i) => i.status === 'in-progress').length,
             completed: contentItems.filter((i) => i.status === 'completed').length,
-            avgRating: rated.length > 0 ? rated.reduce((s, i) => s + i.rating, 0) / rated.length : 0,
+            avgRating:
+                rated.length > 0 ? rated.reduce((s, i) => s + i.rating, 0) / rated.length : 0,
         };
     }, [contentItems]);
 
@@ -78,8 +79,11 @@ export const ContentApp: React.FC = () => {
                     summary.completed > 0 &&
                         t('content.summary.completed', { count: summary.completed }),
                     summary.avgRating > 0 && (
-                        <span className="zenith-content__rating" title={t('content.stats.avgRating')}>
-                            <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
+                        <span
+                            className="zenith-content__rating"
+                            title={t('content.stats.avgRating')}
+                        >
+                            <Star size={ICON.xs} className="zenith-rating-star" />
                             {summary.avgRating.toFixed(1)}
                         </span>
                     ),
@@ -134,13 +138,12 @@ export const ContentApp: React.FC = () => {
                 />
             )}
 
-            {seriesOn && showFindSeries && <SeriesSuggestModal onClose={() => setShowFindSeries(false)} />}
+            {seriesOn && showFindSeries && (
+                <SeriesSuggestModal onClose={() => setShowFindSeries(false)} />
+            )}
 
             {importOn && showImport && (
-                <ContentImportModal
-                    onClose={() => setShowImport(false)}
-                    onImported={loadContent}
-                />
+                <ContentImportModal onClose={() => setShowImport(false)} onImported={loadContent} />
             )}
 
             {statsOn && showStats ? (

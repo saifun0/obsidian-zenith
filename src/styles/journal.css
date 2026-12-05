@@ -827,7 +827,7 @@ body.is-phone .zenith-journal {
 /* ── In-note code block (```zenith-daily```) ──────── */
 
 .zenith-dblock__off {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-size: var(--font-ui-smaller);
 }
 

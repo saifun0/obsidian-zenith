@@ -167,9 +167,9 @@
 
 @media (hover: hover) {
     .zenith-grid__item button.zenith-grid__remove:hover {
-        background: var(--zenith-danger, #ef4444);
-        border-color: var(--zenith-danger, #ef4444);
-        color: #fff;
+        background: var(--zenith-danger);
+        border-color: var(--zenith-danger);
+        color: var(--zenith-on-fill);
         box-shadow: var(--zenith-elev-1);
     }
 }
@@ -383,7 +383,7 @@
 
 .zenith-widget-settings__presets button.is-active {
     background: var(--zenith-accent);
-    color: #fff;
+    color: var(--text-on-accent);
 }
 
 .zenith-widget-settings__value {
@@ -454,8 +454,8 @@
 
 @media (hover: hover) {
     .zenith-widget-settings button.zenith-widget-settings__remove:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--zenith-danger, #e5534b) 14%, transparent);
-        color: var(--zenith-danger, #e5534b);
+        background: color-mix(in srgb, var(--zenith-danger) 14%, transparent);
+        color: var(--zenith-danger);
     }
 }
 
@@ -489,7 +489,7 @@
     .zenith-grid__item button.zenith-grid__configure:hover {
         background: var(--zenith-accent);
         border-color: var(--zenith-accent);
-        color: #fff;
+        color: var(--text-on-accent);
         box-shadow: var(--zenith-elev-1);
     }
 }
@@ -930,7 +930,7 @@
     height: 6px;
     flex: 0 0 auto;
     border-radius: 50%;
-    background: var(--zenith-warning, #f59e0b);
+    background: var(--zenith-warning);
 }
 
 .zenith-root button.zenith-presets__save {

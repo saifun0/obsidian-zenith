@@ -352,7 +352,7 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
                         </span>
                         {counts.avgRating > 0 && (
                             <span className="zenith-cw__avg" title={t('content.stats.avgRating')}>
-                                <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
+                                <Star size={ICON.xs} className="zenith-rating-star" />
                                 {counts.avgRating.toFixed(1)}
                             </span>
                         )}
@@ -592,7 +592,7 @@ const Spotlight: React.FC<RowProps> = ({ item, facts, cheering, onOpen, onBump }
                     </button>
                     {item.rating > 0 && (
                         <span className="zenith-cw__item-rating">
-                            <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
+                            <Star size={ICON.xs} className="zenith-rating-star" />
                             {item.rating}
                         </span>
                     )}
@@ -694,7 +694,7 @@ const Row = React.forwardRef<HTMLLIElement, RowProps & { at: number }>(function 
 
             {item.rating > 0 && (
                 <span className="zenith-cw__item-rating">
-                    <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
+                    <Star size={ICON.xs} className="zenith-rating-star" />
                     {item.rating}
                 </span>
             )}

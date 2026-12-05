@@ -406,7 +406,7 @@
     border-radius: 50%;
     background: var(--zenith-text-normal);
     box-shadow:
-        0 1px 3px rgb(0 0 0 / 0.35),
+        0 1px 3px var(--zenith-mark-shadow),
         0 0 0 3px color-mix(in srgb, var(--study-kind, var(--zenith-accent)) 32%, transparent);
     /* Longer than a minute's travel needs: the one time the slide is really
        seen is when the card mounts and the bead finds its place. */
@@ -419,7 +419,7 @@
 @keyframes zenith-study-now-breathe {
     50% {
         box-shadow:
-            0 1px 3px rgb(0 0 0 / 0.35),
+            0 1px 3px var(--zenith-mark-shadow),
             0 0 0 6px color-mix(in srgb, var(--study-kind, var(--zenith-accent)) 14%, transparent);
     }
 }
@@ -1017,7 +1017,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--zenith-on-fill);
     transition: transform var(--zenith-transition-fast);
 }
 

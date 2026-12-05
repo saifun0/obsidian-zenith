@@ -468,7 +468,7 @@
 
 .zenith-pop__title {
     padding: 6px 8px 4px;
-    color: var(--text-faint, #7a7a7a);
+    color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: var(--zenith-track-caps);
@@ -668,7 +668,7 @@ body.is-mobile .zenith-phead__actions {
     border-radius: var(--zenith-radius-md);
     background: transparent;
     box-shadow: none;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
     transition:
         color var(--zenith-transition-fast),
@@ -701,7 +701,7 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     align-items: baseline;
     gap: 2px 8px;
     margin: 6px 0 0;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-lg);
     font-variant-numeric: tabular-nums;
 }
@@ -726,7 +726,7 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
 .zenith-pempty__hint {
     margin: 0;
     font-size: var(--zenith-fs-md);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* ══════════════════════════════════════════════════════

@@ -65,7 +65,8 @@ export const ContentRow: React.FC<ContentRowProps> = ({
         if (tracksProgress && progress.current > 0) {
             return formatProgress(progress, type.progressUnit, { short: true });
         }
-        if (tracksProgress && progress.total) return `${progress.total} ${shortUnit(type.progressUnit)}`;
+        if (tracksProgress && progress.total)
+            return `${progress.total} ${shortUnit(type.progressUnit)}`;
         return '';
     })();
 
@@ -118,7 +119,10 @@ export const ContentRow: React.FC<ContentRowProps> = ({
                 }
             >
                 {selectionMode ? (
-                    <span className={`zenith-poster__check ${selected ? 'is-on' : ''}`} aria-hidden="true">
+                    <span
+                        className={`zenith-poster__check ${selected ? 'is-on' : ''}`}
+                        aria-hidden="true"
+                    >
                         {selected && <Check size={ICON.xs} strokeWidth={3} />}
                     </span>
                 ) : (
@@ -127,7 +131,10 @@ export const ContentRow: React.FC<ContentRowProps> = ({
             </span>
 
             <span className="zenith-crow__main">
-                <span className="zenith-crow__title" title={title && title !== item.title ? item.title : undefined}>
+                <span
+                    className="zenith-crow__title"
+                    title={title && title !== item.title ? item.title : undefined}
+                >
                     {title ?? item.title}
                 </span>
                 <span className="zenith-crow__sub">{sub}</span>
@@ -149,7 +156,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
 
             {item.rating > 0 && (
                 <span className="zenith-crow__score" title={t('content.form.rating')}>
-                    <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
+                    <Star size={ICON.xs} className="zenith-rating-star" />
                     {item.rating}
                 </span>
             )}
@@ -170,7 +177,8 @@ export const ContentRow: React.FC<ContentRowProps> = ({
                     <Plus size={ICON.sm} />
                 </button>
             ) : (
-                quickOn && !selectionMode && <span className="zenith-crow__bump-slot" aria-hidden="true" />
+                quickOn &&
+                !selectionMode && <span className="zenith-crow__bump-slot" aria-hidden="true" />
             )}
         </div>
     );

@@ -563,3 +563,66 @@ describe('buttons from the vocabulary', () => {
         ).toBeLessThanOrEqual(BESPOKE_BUDGET);
     });
 });
+
+/**
+ * Two hundred and fifty-seven colour literals outside variables.css: the
+ * status colours written out by hand, six blacks for the chip on a picture,
+ * a white for every piece of text on a coloured button. A colour is named
+ * before it is used. Allowed outside variables.css:
+ *   - a custom property's own value — naming a colour is the point (a scale's
+ *     stops, a card's sky);
+ *   - a fallback for one of Obsidian's variables, which an old theme may lack;
+ *   - black in a mask, which is an alpha channel, not a colour;
+ *   - black at a strength the user chose (`rgb(0 0 0 / var(…))`).
+ * Not allowed: a fallback for a Zenith token — they are all on <body>.
+ */
+describe('one palette', () => {
+    const LITERAL = /#[0-9a-f]{3,8}\b|rgba?\(/i;
+    /** The value with every allowed literal taken out. */
+    const bare = (value: string) => {
+        let v = value.replace(/rgba?\(\s*0[ ,]+0[ ,]+0\s*\/\s*var\([^)]*\)\s*\)/g, '');
+        let prev;
+        do {
+            prev = v;
+            // var(--obsidian-thing, fallback) → '', innermost first.
+            v = v.replace(/var\(--(?!zenith-)[\w-]+\s*,[^()]*(?:\([^()]*\)[^()]*)*\)/g, '');
+        } while (v !== prev);
+        return v;
+    };
+
+    it('finds the colours', () => {
+        expect(declarations(/^(color|background|fill|stroke)$/).length).toBeGreaterThan(400);
+    });
+
+    it('names a colour before using it', () => {
+        const rogue = declarations(/^(?!--)(?!-webkit-mask|mask)[-\w]+$/)
+            .filter((d) => !d.where.startsWith('styles/variables.css'))
+            .filter((d) => LITERAL.test(bare(d.value)))
+            .map((d) => d.where);
+        expect(rogue).toEqual([]);
+    });
+
+    it("sets faint text with Zenith's faint, which is readable on a light page", () => {
+        const direct = sheets
+            .filter((s) => s.file !== 'styles/variables.css')
+            .filter((s) => /var\(--text-faint\b/.test(s.text))
+            .map((s) => s.file);
+        expect(direct).toEqual([]);
+    });
+
+    it('declares the palette where a portalled menu can see it', () => {
+        for (const t of [
+            'success',
+            'danger',
+            'warning',
+            'info',
+            'love',
+            'on-fill',
+            'veil',
+            'scrim',
+            'edge',
+            'shade',
+        ])
+            expect(bodyTokens.has(`--zenith-${t}`)).toBe(true);
+    });
+});

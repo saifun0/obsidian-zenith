@@ -119,10 +119,10 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
     color: var(--text-normal);
 }
 .zenith-status__box.is-done {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-status__box.is-cancelled {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* The moment of closing: the ink spreads from the middle and the tick is
@@ -266,7 +266,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -341,7 +341,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     border-radius: 50%;
     background: transparent;
     box-shadow: none;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
 }
 
@@ -527,7 +527,7 @@ button.zenith-subtask__action {
     border-radius: 50%;
     background: transparent;
     box-shadow: none;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
 }
 @media (hover: hover) {
@@ -548,7 +548,7 @@ button.zenith-subtask__action {
     font-family: var(--zenith-font-ink);
     font-style: italic;
     font-size: var(--zenith-fs-lg);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-dialog textarea.zenith-tsheet__title {
     width: 100%;
@@ -569,7 +569,7 @@ button.zenith-subtask__action {
     color: var(--text-normal);
 }
 .zenith-dialog textarea.zenith-tsheet__title::placeholder {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-dialog textarea.zenith-tsheet__title:focus {
     box-shadow: none;
@@ -584,7 +584,7 @@ button.zenith-subtask__action {
     font-size: var(--zenith-fs-lg);
 }
 .zenith-tsheet__sep {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-dialog button.zenith-tsheet__prop {
     display: inline-flex;
@@ -615,7 +615,7 @@ button.zenith-subtask__action {
     text-underline-offset: 4px;
 }
 .zenith-dialog button.zenith-tsheet__prop.is-unset {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     margin-inline-start: 4px;
 }
 @media (hover: hover) {
@@ -682,7 +682,7 @@ button.zenith-subtask__action {
     color: var(--color-red, #e5534b);
 }
 .zenith-tsheet__prio.is-p-low {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-tsheet__fields {
     display: flex;
@@ -700,7 +700,7 @@ button.zenith-subtask__action {
     width: 100%;
 }
 .zenith-tsheet__dash {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* Tags, and the field a new one is typed into — inline, like the words. */
@@ -738,7 +738,7 @@ button.zenith-subtask__action {
     background: none;
     box-shadow: none;
     font-size: var(--zenith-fs-md);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
 }
 @media (hover: hover) {
@@ -766,7 +766,7 @@ button.zenith-subtask__action {
 }
 .zenith-dialog textarea.zenith-tsheet__note::placeholder {
     font-style: italic;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-dialog textarea.zenith-tsheet__note:focus {
     box-shadow: none;
@@ -794,7 +794,7 @@ button.zenith-subtask__action {
     min-height: 30px;
 }
 .zenith-tsheet__sub .zenith-status__box {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-dialog input.zenith-tsheet__sub-input {
     flex: 1;
@@ -823,7 +823,7 @@ button.zenith-subtask__action {
     border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
 }
 @media (hover: hover) {
@@ -844,7 +844,7 @@ button.zenith-subtask__action {
     background: none;
     box-shadow: none;
     font-size: var(--zenith-fs-md);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
 }
 @media (hover: hover) {
@@ -883,7 +883,7 @@ button.zenith-subtask__action {
     background: none;
     box-shadow: none;
     font-size: var(--zenith-fs-md);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 @media (hover: hover) {
     .zenith-dialog .zenith-tsheet button.zenith-add-row.zenith-attach__btn:hover {
@@ -898,7 +898,7 @@ button.zenith-subtask__action {
 .zenith-tsheet__keys {
     margin-inline-end: auto;
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-dialog button.zenith-tsheet__cancel {
     height: auto;
@@ -1013,13 +1013,13 @@ button.zenith-add-row {
 }
 /* One colour per kind, so the list is scannable without reading the paths. */
 .zenith-attach__icon.is-image {
-    color: var(--zenith-info, #4c9be8);
+    color: var(--zenith-info);
 }
 .zenith-attach__icon.is-note {
     color: var(--zenith-text-muted);
 }
 .zenith-attach__icon.is-task {
-    color: var(--zenith-success, #3fb950);
+    color: var(--zenith-success);
 }
 .zenith-attach__icon.is-link {
     color: var(--zenith-accent);
@@ -1061,7 +1061,7 @@ button.zenith-add-row {
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* Four buttons, one per kind — the kind is chosen before the target because it
@@ -1297,7 +1297,7 @@ button.zenith-add-row {
     font-size: var(--zenith-fs-lg);
 }
 .zenith-trep__sep {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-root button.zenith-trep__range-item {
     height: auto;
@@ -1306,7 +1306,7 @@ button.zenith-add-row {
     background: none;
     box-shadow: none;
     font: inherit;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     cursor: pointer;
     --zenith-underline: underline 1px transparent;
     text-decoration: var(--zenith-underline);
@@ -1350,7 +1350,7 @@ button.zenith-add-row {
 .zenith-trep__line {
     margin: 10px 0 0;
     font-size: var(--zenith-fs-md);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-trep__section {
@@ -1381,10 +1381,14 @@ button.zenith-add-row {
     background: var(--text-muted);
 }
 .zenith-trep__stack > .is-todo {
-    background: color-mix(in srgb, var(--text-faint) 55%, transparent);
+    background: color-mix(in srgb, var(--zenith-text-faint) 55%, transparent);
 }
 .zenith-trep__stack > .is-cancelled {
-    background: repeating-linear-gradient(-45deg, var(--text-faint) 0 1px, transparent 1px 4px);
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--zenith-text-faint) 0 1px,
+        transparent 1px 4px
+    );
 }
 .zenith-trep__legend {
     display: flex;
@@ -1423,7 +1427,7 @@ button.zenith-add-row {
 .zenith-trep__tag-leader {
     flex: 1;
     min-width: 12px;
-    border-bottom: 1px dotted color-mix(in srgb, var(--text-faint) 70%, transparent);
+    border-bottom: 1px dotted color-mix(in srgb, var(--zenith-text-faint) 70%, transparent);
     transform: translateY(-4px);
 }
 .zenith-trep__tag .zenith-ink-figure {
@@ -1462,13 +1466,13 @@ button.zenith-add-row {
     font-style: italic;
     font-size: var(--zenith-fs-sm);
     line-height: var(--zenith-lh-none);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 .zenith-heatmap__cell {
     width: 11px;
     height: 11px;
     border-radius: var(--zenith-radius-2xs);
-    background: color-mix(in srgb, var(--text-faint) 14%, transparent);
+    background: color-mix(in srgb, var(--zenith-text-faint) 14%, transparent);
 }
 .zenith-heatmap__cell--l1 {
     background: color-mix(in srgb, var(--text-normal) 24%, transparent);

@@ -80,17 +80,17 @@
    JS instead of reading these — it mixes them into `color-mix()` fills — but
    the mapping is the one place it's written down. */
 .zenith-tcal .is-overdue {
-    --tcal-kind: var(--zenith-danger, #ef4444);
+    --tcal-kind: var(--zenith-danger);
 }
 .zenith-tcal .is-due,
 .zenith-tcal .is-process {
     --tcal-kind: var(--zenith-accent);
 }
 .zenith-tcal .is-recurrence {
-    --tcal-kind: var(--zenith-info, #3b82f6);
+    --tcal-kind: var(--zenith-info);
 }
 .zenith-tcal .is-start {
-    --tcal-kind: var(--zenith-success, #10b981);
+    --tcal-kind: var(--zenith-success);
 }
 .zenith-tcal .is-scheduled {
     --tcal-kind: var(--zenith-text-muted);
@@ -99,7 +99,7 @@
     --tcal-kind: var(--zenith-text-faint);
 }
 .zenith-tcal .is-done {
-    --tcal-kind: var(--zenith-success, #10b981);
+    --tcal-kind: var(--zenith-success);
 }
 .zenith-tcal .is-cancelled {
     --tcal-kind: var(--zenith-text-faint);
@@ -275,25 +275,25 @@
    variables: the rules that styled it in place silently stop applying the
    moment it moves to where it can no longer be clipped. */
 .zenith-tcal__pop--stats .is-overdue {
-    --tcal-kind: #ef4444;
+    --tcal-kind: var(--zenith-danger);
 }
 .zenith-tcal__pop--stats .is-due,
 .zenith-tcal__pop--stats .is-process {
     --tcal-kind: var(--interactive-accent, #8b5cf6);
 }
 .zenith-tcal__pop--stats .is-recurrence {
-    --tcal-kind: #3b82f6;
+    --tcal-kind: var(--zenith-info);
 }
 .zenith-tcal__pop--stats .is-start,
 .zenith-tcal__pop--stats .is-done {
-    --tcal-kind: #10b981;
+    --tcal-kind: var(--zenith-success);
 }
 .zenith-tcal__pop--stats .is-scheduled {
     --tcal-kind: var(--text-muted, #a5a5a5);
 }
 .zenith-tcal__pop--stats .is-dailyNote,
 .zenith-tcal__pop--stats .is-cancelled {
-    --tcal-kind: var(--text-faint, #7a7a7a);
+    --tcal-kind: var(--zenith-text-faint);
 }
 
 .zenith-tcal__pop--stats .zenith-pop__item svg {
@@ -648,11 +648,11 @@
 }
 
 .zenith-root button.zenith-tcal__chip.is-priority-high {
-    color: var(--zenith-warning, #f59e0b);
+    color: var(--zenith-warning);
 }
 
 .zenith-root button.zenith-tcal__chip.is-priority-urgent {
-    color: var(--zenith-danger, #ef4444);
+    color: var(--zenith-danger);
 }
 
 /* ── Ribbons ─────────────────────────────────────────

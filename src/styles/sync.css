@@ -360,7 +360,7 @@
 .zenith-sync button.zenith-sync__btn.is-primary {
     border-color: transparent;
     background: var(--zenith-accent);
-    color: #fff;
+    color: var(--text-on-accent);
 }
 
 @media (hover: hover) {
@@ -438,7 +438,7 @@
 .zenith-sync button.zenith-sync__btn.is-danger {
     border-color: transparent;
     background: var(--zenith-danger);
-    color: #fff;
+    color: var(--zenith-on-fill);
 }
 
 /* Undo sits at the end of a history row and stays quiet: it is available on
@@ -725,7 +725,7 @@
        the `<bdi>` inside is what stops it reordering the path. */
     direction: rtl;
     text-align: left;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-family: var(--font-monospace);
     font-size: 0.72em;
 }
@@ -1240,12 +1240,12 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 
 .zenith-syncq button.zenith-syncq__confirm.is-danger {
     background: var(--zenith-danger);
-    color: #fff;
+    color: var(--zenith-on-fill);
 }
 
 @media (hover: hover) {
     .zenith-syncq button.zenith-syncq__confirm.is-danger:hover {
-        background: color-mix(in srgb, var(--zenith-danger) 85%, #000);
+        background: color-mix(in srgb, var(--zenith-danger) 85%, var(--zenith-shade));
     }
 }
 
@@ -1275,7 +1275,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 }
 
 .zenith-syncbar.is-quiet {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-syncbar.is-held svg {

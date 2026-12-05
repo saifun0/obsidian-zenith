@@ -325,7 +325,7 @@
 
 .zenith-grid__merge.is-warning .zenith-grid__merge-badge {
     background: var(--zenith-warning);
-    color: #1c1710;
+    color: var(--zenith-on-warning);
 }
 
 /* The card being dropped onto steps back so the ring and badge read clearly. */

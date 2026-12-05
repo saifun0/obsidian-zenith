@@ -136,7 +136,9 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                 style={
                     coverUrl
                         ? { backgroundImage: cssUrl(coverUrl) }
-                        : { background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)` }
+                        : {
+                              background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)`,
+                          }
                 }
             >
                 {!coverUrl && (
@@ -146,21 +148,22 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                 )}
 
                 {selectionMode ? (
-                    <span className={`zenith-poster__check ${selected ? 'is-on' : ''}`} aria-hidden="true">
+                    <span
+                        className={`zenith-poster__check ${selected ? 'is-on' : ''}`}
+                        aria-hidden="true"
+                    >
                         {selected && <Check size={ICON.xs} strokeWidth={3} />}
                     </span>
                 ) : (
                     item.rating > 0 && (
                         <span className="zenith-poster__score" title={t('content.form.rating')}>
-                            <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
+                            <Star size={ICON.xs} className="zenith-rating-star" />
                             {item.rating}
                         </span>
                     )
                 )}
 
-                {!selectionMode && (
-                    <ItemHeart item={item} quiet className="zenith-poster__heart" />
-                )}
+                {!selectionMode && <ItemHeart item={item} quiet className="zenith-poster__heart" />}
 
                 {/* The only mark left on the artwork besides the score: how far
                     in this is, as a hairline along the bottom edge. It carries
@@ -193,7 +196,6 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                         <Plus size={ICON.sm} />
                     </button>
                 )}
-
             </div>
 
             {/* Text below the artwork, not over it: a solid surface reads at a
@@ -209,7 +211,10 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                     </span>
                     {slot &&
                         (slot.done ? (
-                            <span className="zenith-poster__slot is-done" title={t('content.status.completed')}>
+                            <span
+                                className="zenith-poster__slot is-done"
+                                title={t('content.status.completed')}
+                            >
                                 <Check size={ICON.xs} strokeWidth={2.6} />
                             </span>
                         ) : (

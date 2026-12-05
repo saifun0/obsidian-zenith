@@ -12,7 +12,7 @@
 .zenith-debug__env {
     font-size: var(--zenith-fs-sm);
     font-family: var(--font-monospace, monospace);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-debug__pane,
@@ -59,7 +59,7 @@
     font-family: var(--font-monospace, monospace);
     font-size: var(--zenith-fs-xs);
     letter-spacing: 0;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 /* Where a specimen was taken from, after its class: quieter still, since it is
@@ -190,7 +190,7 @@
 
 .zenith-debug__note {
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     line-height: var(--zenith-lh-text);
 }
 
@@ -262,7 +262,7 @@
     margin-left: 6px;
     font-style: normal;
     font-size: var(--zenith-fs-sm);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-debug__row-id,
@@ -274,7 +274,7 @@
 }
 
 .zenith-debug__row-key {
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 .zenith-debug__row-problem {
@@ -438,7 +438,7 @@
 
 .zenith-debug__code-words {
     padding: 0 var(--size-4-3) var(--size-4-2);
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
     font-family: var(--font-monospace);
     font-size: var(--font-ui-smaller);
     overflow-wrap: anywhere;

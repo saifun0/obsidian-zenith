@@ -231,7 +231,7 @@
 .notice button.zenith-feedback-notice__btn--muted {
     border-color: transparent;
     background: transparent;
-    color: var(--text-faint);
+    color: var(--zenith-text-faint);
 }
 
 @media (hover: hover) {
