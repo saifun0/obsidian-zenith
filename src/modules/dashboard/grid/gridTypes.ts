@@ -107,30 +107,13 @@ export interface WidgetLayoutItem {
     y: number;
     size: WidgetSize;
     /**
-     * Explicit width in columns, overriding the preset's.
-     *
-     * Without this the column count is very nearly a no-op: every preset is
-     * "half the grid" or "all of it", and half of four columns looks exactly
-     * like half of six. An explicit span is what turns extra columns into extra
-     * layouts — three 2-wide cards in a row on a 6-column grid. Absent = follow
-     * the preset, which is what picking a preset resets it to.
-     */
-    w?: number;
-    /**
-     * Explicit height in rows, overriding the preset's. Same rules as `w`:
-     * absent means follow the preset, and choosing a preset clears it.
+     * The rows a card is drawn at, where that is not its size's: set by
+     * `fitLayout` on the layout as it is drawn, for a card that follows its
+     * content. Never chosen and never saved — a board from before stage 11
+     * may still carry a width, a height and a hold, and `reconcileLayout`
+     * drops all three.
      */
     h?: number;
-    /**
-     * Keep the height above whatever the card holds.
-     *
-     * A card whose widget can be measured is otherwise only as tall as what is
-     * in it — its height here is then a ceiling, not a size — because a list
-     * of three lines in a cell four rows tall is mostly an empty cell. Set,
-     * the card stays the height it was given, for the boards that line two
-     * cards up on purpose. Means nothing for a widget that cannot be measured.
-     */
-    fixed?: boolean;
 }
 
 /** A resolved rectangle in grid units. */
@@ -139,16 +122,11 @@ export interface GridRect extends GridDims {
     y: number;
 }
 
-/**
- * A layout item's actual dimensions: its explicit width if it has one, else the
- * preset's. Always clamped to the grid, so narrowing the grid can't leave a
- * widget wider than the whole thing.
- */
+/** A layout item's dimensions: its size's, at the height it is drawn at when that differs. */
 export function dimsOf(item: WidgetLayoutItem, columns: number = GRID_COLS): GridDims {
-    const cols = Math.max(1, Math.round(columns));
-    const preset = sizeDims(item.size, cols);
+    const preset = sizeDims(item.size, columns);
     return {
-        w: item.w == null ? preset.w : Math.min(cols, Math.max(1, Math.round(item.w))),
+        w: preset.w,
         h: item.h == null ? preset.h : Math.min(MAX_ROWS, Math.max(1, Math.round(item.h))),
     };
 }

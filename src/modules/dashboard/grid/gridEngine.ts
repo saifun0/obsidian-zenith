@@ -2,7 +2,6 @@ import {
     GRID_COLS,
     GRID_GAP,
     ROW_HEIGHT,
-    MAX_ROWS,
     dimsOf,
     rectOf,
     sizeDims,
@@ -166,11 +165,7 @@ export function resizeItem(
     // it, so compaction floated it to row 0 — the widget "jumped to the top" on
     // every resize. Reading order keeps it anchored, growing down into its
     // neighbours the way a drag would.
-    // Dropping `w` is deliberate: the preset defines a width, so choosing one
-    // is also how you clear a manual span.
-    const order = sortItems(
-        items.map((i) => (i.id === id ? { ...i, size, w: undefined, h: undefined } : i))
-    );
+    const order = sortItems(items.map((i) => (i.id === id ? { ...i, size } : i)));
     return placeAll(order, cols);
 }
 
@@ -184,50 +179,6 @@ export function addItem(
     if (items.some((i) => i.id === id)) return items;
     const spot = findFreeSpot(items, sizeDims(size, cols), cols);
     return compact([...items, { id, size, ...spot }], cols);
-}
-
-/**
- * Set a widget's width in columns, then re-flow. Clamped to the grid.
- *
- * This is the control that gives the column setting a purpose: presets only
- * offer half-width and full-width, which look the same at any column count.
- */
-export function setWidth(
-    items: WidgetLayoutItem[],
-    id: string,
-    w: number,
-    cols: number = GRID_COLS
-): WidgetLayoutItem[] {
-    if (!items.some((i) => i.id === id)) return items;
-    const clamped = Math.min(cols, Math.max(1, Math.round(w)));
-    const order = sortItems(items.map((i) => (i.id === id ? { ...i, w: clamped } : i)));
-    return placeAll(order, cols);
-}
-
-/** Set a widget's height in rows, then re-flow. Clamped to `MAX_ROWS`. */
-export function setHeight(
-    items: WidgetLayoutItem[],
-    id: string,
-    h: number,
-    cols: number = GRID_COLS
-): WidgetLayoutItem[] {
-    if (!items.some((i) => i.id === id)) return items;
-    const clamped = Math.min(MAX_ROWS, Math.max(1, Math.round(h)));
-    const order = sortItems(items.map((i) => (i.id === id ? { ...i, h: clamped } : i)));
-    return placeAll(order, cols);
-}
-
-/** Hold a card at the height it was given, or let it follow its content again. */
-export function setFixed(
-    items: WidgetLayoutItem[],
-    id: string,
-    fixed: boolean
-): WidgetLayoutItem[] {
-    return items.map((item) => {
-        if (item.id !== id) return item;
-        const { fixed: _was, ...rest } = item;
-        return fixed ? { ...rest, fixed: true } : rest;
-    });
 }
 
 /** The fewest rows a card of `px` height fits in. Never less than one. */
@@ -264,7 +215,7 @@ export function fitLayout(
     let changed = false;
     const fitted = items.map((item) => {
         const px = needed.get(item.id);
-        if (px === undefined || item.fixed) return item;
+        if (px === undefined) return item;
         const ceiling = dimsOf(item, cols).h;
         const h = Math.min(ceiling, rowsFor(px, rowHeight, gap));
         if (h === ceiling) return item;
@@ -272,23 +223,6 @@ export function fitLayout(
         return { ...item, h };
     });
     return changed ? compact(fitted, cols) : items;
-}
-
-/**
- * Re-lay the whole grid at a new column count, in reading order.
- *
- * Unlike {@link compact}, this discards each widget's saved `x`. Compaction
- * only ever moves things *down*, so widening the grid would leave two
- * half-width widgets stranded on separate rows at their old columns instead of
- * pairing up in the space that just appeared.
- */
-export function repack(items: WidgetLayoutItem[], cols: number): WidgetLayoutItem[] {
-    const placed: WidgetLayoutItem[] = [];
-    for (const item of sortItems(items)) {
-        const spot = findFreeSpot(placed, dimsOf(item, cols), cols);
-        placed.push({ ...item, ...spot });
-    }
-    return sortItems(placed);
 }
 
 export function removeItem(
@@ -337,7 +271,9 @@ export function reconcileLayout(
         if (!info || hidden.has(item.id) || seen.has(item.id)) continue;
         seen.add(item.id);
         const size = info.sizes.includes(item.size) ? item.size : info.defaultSize;
-        kept.push({ ...item, size });
+        // A width, a height or a hold a board saved before they went: the
+        // card is its size now, and nothing else.
+        kept.push({ id: item.id, x: item.x, y: item.y, size });
     }
 
     let layout = compact(kept, cols);

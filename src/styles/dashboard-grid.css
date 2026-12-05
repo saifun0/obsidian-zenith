@@ -309,8 +309,7 @@
     white-space: nowrap;
 }
 
-.zenith-widget-settings__presets,
-.zenith-widget-settings__stepper {
+.zenith-widget-settings__presets {
     display: inline-flex;
     align-items: center;
     gap: var(--zenith-space-2);
@@ -364,15 +363,6 @@
 .zenith-widget-settings__presets button.is-active {
     background: var(--zenith-accent);
     color: var(--text-on-accent);
-}
-
-.zenith-widget-settings__value {
-    min-width: 34px;
-    text-align: center;
-    font-size: var(--zenith-fs-xs);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--zenith-text-normal);
 }
 
 /* A card's own name: a field, not a pill group, so it takes the room the

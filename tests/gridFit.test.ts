@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
     fitLayout,
     rowsFor,
-    setFixed,
     sortItems,
 } from '../src/modules/dashboard/grid/gridEngine';
 import { dimsOf, pxHeight, type WidgetLayoutItem } from '../src/modules/dashboard/grid/gridTypes';
@@ -72,11 +71,6 @@ describe('fitLayout', () => {
         expect(shape(fit(board, { text: 100 }))).toContain('tasks@0,0×4');
     });
 
-    it('leaves a card held at its height alone, whatever it holds', () => {
-        const held = [item('tasks', 0, 0, 'lg', { fixed: true }), item('text', 0, 4)];
-        expect(shape(fit(held, { tasks: 100 }))).toEqual(['tasks@0,0×4', 'text@0,4×2']);
-    });
-
     it('takes the ceiling from a height set by hand, not only from the preset', () => {
         const tall = [item('links', 0, 0, 'sm', { h: 5 })];
         expect(shape(fit(tall, { links: pxHeight(3, ROW, GAP) }))).toEqual(['links@0,0×3']);
@@ -97,21 +91,5 @@ describe('fitLayout', () => {
         const before = JSON.stringify(board);
         fit(board, { tasks: 240, text: 100 });
         expect(JSON.stringify(board)).toBe(before);
-    });
-});
-
-describe('setFixed', () => {
-    const board = [item('tasks', 0, 0, 'lg'), item('text', 0, 4)];
-
-    it('holds one card at its height and leaves the rest', () => {
-        const held = setFixed(board, 'tasks', true);
-        expect(held[0].fixed).toBe(true);
-        expect(held[1]).toBe(board[1]);
-    });
-
-    it('lets it follow its content again without leaving a flag behind', () => {
-        const back = setFixed(setFixed(board, 'tasks', true), 'tasks', false);
-        expect('fixed' in back[0]).toBe(false);
-        expect(back).toEqual(board);
     });
 });

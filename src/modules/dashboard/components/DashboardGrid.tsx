@@ -29,19 +29,15 @@ import {
     moveItem,
     reconcileLayout,
     removeItem,
-    setHeight,
-    setWidth,
     resizeItem,
     sortItems,
     stackOrder,
     type WidgetSizeInfo,
     fitLayout,
-    setFixed,
 } from '../grid/gridEngine';
 import { useGridDrag } from '../grid/useGridDrag';
 import {
     GRID,
-    MAX_ROWS,
     dimsOf,
     shouldStack,
     pxHeight,
@@ -124,7 +120,7 @@ function stackGeometry(
 ): { tops: number[]; heights: number[]; total: number } {
     const heights = items.map((i) => {
         const ceiling = pxHeight(dimsOf(i, cfg.columns).h, cfg.rowHeight, cfg.gap);
-        const px = i.fixed ? undefined : needed?.get(i.id);
+        const px = needed?.get(i.id);
         return px === undefined ? ceiling : Math.min(ceiling, Math.max(px, 1));
     });
     const tops: number[] = [];
@@ -709,7 +705,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         [defsById, bundles]
     );
     const follows = useCallback(
-        (item: WidgetLayoutItem) => !editing && !item.fixed && canFollow(item.id),
+        (item: WidgetLayoutItem) => !editing && canFollow(item.id),
         [editing, canFollow]
     );
     const neededNow = useMemo(() => {
@@ -717,8 +713,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         for (const item of effective) {
             // A card turned over stands at the height it was given, not at its
             // content's: its back is a form, which a card fitted to one line
-            // of text has no room for, and the height being set there is that
-            // ceiling — so it is what the steppers should be seen to change.
+            // of text has no room for.
             if (item.id === flippedId) continue;
             const px = needed.get(item.id);
             if (px !== undefined && follows(item)) map.set(item.id, px);
@@ -960,27 +955,11 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                     }
                                     size={item.size}
                                     sizes={presets?.sizes ?? [item.size]}
-                                    width={dimsOf(item, cfg.columns).w}
-                                    columns={cfg.columns}
-                                    height={dimsOf(item, cfg.columns).h}
-                                    maxRows={MAX_ROWS}
-                                    customWidth={item.w != null || item.h != null}
-                                    onSetWidth={(w) =>
-                                        commitLayout(setWidth(layout, item.id, w, cfg.columns))
-                                    }
-                                    onSetHeight={(h) =>
-                                        commitLayout(setHeight(layout, item.id, h, cfg.columns))
-                                    }
                                     onResize={(next) =>
                                         commitLayout(resizeItem(layout, item.id, next, cfg.columns))
                                     }
                                     onRemove={() => removeWidget(item.id)}
                                     onModuleSettings={moduleSettingsOf(bundle.activeId)}
-                                    canFit={canFollow(item.id)}
-                                    fixed={!!item.fixed}
-                                    onSetFixed={(hold) =>
-                                        commitLayout(setFixed(layout, item.id, hold))
-                                    }
                                 >
                                     <BundleCard
                                         bundle={bundle}
@@ -1022,9 +1001,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                         ? { ceilingPx: ceilingPx(item.id), onNeeded: reportNeeded }
                                         : null
                                 }
-                                canFit={!!def.autoHeight}
-                                fixed={!!item.fixed}
-                                onSetFixed={(hold) => commitLayout(setFixed(layout, item.id, hold))}
                                 onFlip={(on) => setFlippedId(on ? item.id : null)}
                                 dragProps={{
                                     ...drag.getItemProps(item.id),
@@ -1044,17 +1020,6 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                 }}
                                 size={item.size}
                                 sizes={presets?.sizes ?? [item.size]}
-                                width={dimsOf(item, cfg.columns).w}
-                                columns={cfg.columns}
-                                height={dimsOf(item, cfg.columns).h}
-                                maxRows={MAX_ROWS}
-                                customWidth={item.w != null || item.h != null}
-                                onSetWidth={(w) =>
-                                    commitLayout(setWidth(layout, item.id, w, cfg.columns))
-                                }
-                                onSetHeight={(h) =>
-                                    commitLayout(setHeight(layout, item.id, h, cfg.columns))
-                                }
                                 onResize={(next) =>
                                     commitLayout(resizeItem(layout, item.id, next, cfg.columns))
                                 }

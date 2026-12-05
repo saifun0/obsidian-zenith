@@ -5,7 +5,6 @@ import {
     rectOf,
     pxHeight,
     shouldStack,
-    MAX_ROWS,
 } from '../src/modules/dashboard/grid/gridTypes';
 import {
     addItem,
@@ -15,10 +14,6 @@ import {
     moveItem,
     dropTargetCell,
     reconcileLayout,
-    repack,
-    resizeItem,
-    setHeight,
-    setWidth,
     type WidgetSizeInfo,
 } from '../src/modules/dashboard/grid/gridEngine';
 import type { WidgetLayoutItem } from '../src/modules/dashboard/grid/gridTypes';
@@ -126,79 +121,6 @@ describe('engine at a non-default column count', () => {
     });
 });
 
-describe('explicit widths', () => {
-    it('overrides the preset, clamped to the grid', () => {
-        expect(dimsOf({ ...item('a', 0, 0, 'sm'), w: 3 }, 6)).toEqual({ w: 3, h: 2 });
-        // Wider than the whole grid is impossible.
-        expect(dimsOf({ ...item('a', 0, 0, 'sm'), w: 9 }, 4)).toEqual({ w: 4, h: 2 });
-        expect(dimsOf({ ...item('a', 0, 0, 'sm'), w: 0 }, 4)).toEqual({ w: 1, h: 2 });
-    });
-
-    it('falls back to the preset when unset', () => {
-        expect(dimsOf(item('a', 0, 0, 'sm'), 6)).toEqual(sizeDims('sm', 6));
-    });
-
-    it('is what makes the column count matter', () => {
-        // The presets alone are proportional: half of 4 and half of 6 are the
-        // same fraction, so the dashboard looks identical either way.
-        expect(sizeDims('sm', 4).w / 4).toBe(sizeDims('sm', 6).w / 6);
-        // With explicit spans, 6 columns fit three 2-wide cards in a row where
-        // 4 columns only fit two.
-        const three = [item('a', 0, 0), item('b', 0, 0), item('c', 0, 0)].map((i) => ({ ...i, w: 2 }));
-        // repack, not compact: compaction keeps each saved x, so three widgets
-        // all stored at x:0 would stack regardless of how wide the grid is.
-        expect(repack(three, 6).every((i) => i.y === 0)).toBe(true);
-        expect(repack(three, 4).filter((i) => i.y === 0)).toHaveLength(2);
-    });
-
-    it('re-flows neighbours when a widget is widened', () => {
-        const layout = setWidth([item('a', 0, 0), item('b', 2, 0)], 'a', 4, 4);
-        expect(layout.find((i) => i.id === 'a')).toMatchObject({ x: 0, y: 0, w: 4 });
-        // 'b' can no longer share the row.
-        expect(layout.find((i) => i.id === 'b')?.y).toBe(2);
-    });
-
-    it('clears the manual span when a preset is picked again', () => {
-        const widened = setWidth([item('a', 0, 0)], 'a', 4, 4);
-        expect(widened[0].w).toBe(4);
-        expect(resizeItem(widened, 'a', 'sm', 4)[0].w).toBeUndefined();
-    });
-
-    it('survives a change of column count, clamped on read', () => {
-        const wide = setWidth([item('a', 0, 0)], 'a', 6, 6);
-        expect(dimsOf(wide[0], 2).w).toBe(2);
-        // The stored value is untouched, so widening the grid restores it.
-        expect(dimsOf(wide[0], 6).w).toBe(6);
-    });
-});
-
-describe('repack', () => {
-    it('pairs half-width widgets up when the grid widens', () => {
-        // Saved on 4 columns: two `sm` side by side at x 0 and 2.
-        const saved = [item('a', 0, 0), item('b', 2, 0)];
-        // On 6 columns `sm` is 3 wide, so their old x values now overlap.
-        // Compaction alone would strand 'b' on its own row.
-        expect(compact(saved, 6).find((i) => i.id === 'b')?.y).toBe(2);
-        const packed = repack(saved, 6);
-        expect(packed.map((i) => ({ id: i.id, x: i.x, y: i.y }))).toEqual([
-            { id: 'a', x: 0, y: 0 },
-            { id: 'b', x: 3, y: 0 },
-        ]);
-    });
-
-    it('keeps reading order when the grid narrows', () => {
-        const saved = [item('a', 0, 0), item('b', 2, 0), item('c', 0, 2)];
-        const packed = repack(saved, 2);
-        expect(packed.map((i) => i.id)).toEqual(['a', 'b', 'c']);
-        expect(packed.every((i) => i.x + sizeDims(i.size, 2).w <= 2)).toBe(true);
-    });
-
-    it('leaves a single full-width column alone', () => {
-        const saved = [item('a', 0, 0, 'md'), item('b', 0, 2, 'md')];
-        expect(repack(saved, 4)).toEqual(saved);
-    });
-});
-
 describe('dropTargetCell', () => {
     it('snaps using the configured row height and gap', () => {
         // One row step down = rowHeight + gap.
@@ -212,23 +134,13 @@ describe('dropTargetCell', () => {
     });
 });
 
-describe('explicit heights', () => {
-    it('overrides the preset and clamps to MAX_ROWS', () => {
-        expect(dimsOf({ ...item('a', 0, 0, 'sm'), h: 5 }, 4).h).toBe(5);
-        expect(dimsOf({ ...item('a', 0, 0, 'sm'), h: 99 }, 4).h).toBe(MAX_ROWS);
-        expect(dimsOf({ ...item('a', 0, 0, 'sm'), h: 0 }, 4).h).toBe(1);
-    });
+describe('a board saved before stage 11', () => {
+    const sizes: WidgetSizeInfo[] = [{ id: 'a', sizes: ['sm', 'md'], defaultSize: 'sm' }];
 
-    it('pushes the widgets below it down', () => {
-        const layout = setHeight([item('a', 0, 0, 'md'), item('b', 0, 2, 'md')], 'a', 4, 4);
-        expect(layout.find((i) => i.id === 'b')?.y).toBe(4);
-    });
-
-    it('is cleared along with the width when a preset is picked', () => {
-        const custom = setHeight(setWidth([item('a', 0, 0)], 'a', 3, 4), 'a', 6, 4);
-        expect(custom[0].h).toBe(6);
-        const reset = resizeItem(custom, 'a', 'sm', 4);
-        expect(reset[0].h).toBeUndefined();
-        expect(reset[0].w).toBeUndefined();
+    it('drops a width, a height and a hold set by hand: the card is its size', () => {
+        const saved = [{ ...item('a', 0, 0, 'sm'), w: 3, h: 6, fixed: true } as WidgetLayoutItem];
+        const [a] = reconcileLayout(saved, sizes, [], 4);
+        expect(a).toEqual({ id: 'a', x: 0, y: 0, size: 'sm' });
+        expect(dimsOf(a, 4)).toEqual(sizeDims('sm', 4));
     });
 });

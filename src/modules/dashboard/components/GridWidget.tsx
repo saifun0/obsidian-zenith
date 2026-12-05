@@ -50,28 +50,13 @@ interface GridWidgetProps {
      * to say what it needs. Null for a card drawn at the height it was given.
      */
     fit?: { ceilingPx: number; onNeeded: (instanceId: string, px: number) => void } | null;
-    /** The widget can be measured, so the card offers the choice at all. */
-    canFit?: boolean;
-    /** The card is held at its height rather than following its content. */
-    fixed?: boolean;
-    onSetFixed?: (fixed: boolean) => void;
     /** Turn the card over, or back. */
     onFlip?: (flipped: boolean) => void;
     /** Preset the widget is currently rendered at. */
     size: WidgetSize;
     /** Presets this widget offers, smallest first. */
     sizes: readonly WidgetSize[];
-    /** Current width in columns, and the grid's column count. */
-    width: number;
-    columns: number;
-    /** Current height in rows, and the ceiling. */
-    height: number;
-    maxRows: number;
-    /** The size came from the steppers, not from the preset. */
-    customWidth: boolean;
     onResize: (size: WidgetSize) => void;
-    onSetWidth: (w: number) => void;
-    onSetHeight: (h: number) => void;
     onRemove: () => void;
     /** Open the settings page of the module this widget is from, when it has one. */
     onModuleSettings?: () => void;
@@ -119,20 +104,10 @@ export const GridWidget: FC<GridWidgetProps> = ({
     flipped = false,
     fresh = false,
     fit = null,
-    canFit = false,
-    fixed = false,
-    onSetFixed,
     onFlip,
     size,
     sizes,
-    width,
-    columns,
-    height,
-    maxRows,
-    customWidth,
     onResize,
-    onSetWidth,
-    onSetHeight,
     onRemove,
     onModuleSettings,
     children,
@@ -349,43 +324,6 @@ export const GridWidget: FC<GridWidgetProps> = ({
                   },
               };
 
-    const stepper = (
-        label: string,
-        value: React.ReactNode,
-        hint: string,
-        onLess: () => void,
-        onMore: () => void,
-        canLess: boolean,
-        canMore: boolean,
-        lessLabel: string,
-        moreLabel: string
-    ) => (
-        <div className="zenith-widget-settings__row">
-            <span className="zenith-widget-settings__label">{label}</span>
-            <span className="zenith-widget-settings__stepper">
-                <button
-                    onClick={onLess}
-                    disabled={!canLess}
-                    aria-label={lessLabel}
-                    title={lessLabel}
-                >
-                    −
-                </button>
-                <span className="zenith-widget-settings__value" title={hint}>
-                    {value}
-                </span>
-                <button
-                    onClick={onMore}
-                    disabled={!canMore}
-                    aria-label={moreLabel}
-                    title={moreLabel}
-                >
-                    +
-                </button>
-            </span>
-        </div>
-    );
-
     return (
         <div
             className={`zenith-grid__item ${editing ? 'is-editing' : ''} ${
@@ -510,14 +448,10 @@ export const GridWidget: FC<GridWidgetProps> = ({
                         {panelLead}
 
                         {/* How big the card is — on the back however it was
-                            reached. For a while it was there only while
-                            arranging, which left a widget with no settings of
-                            its own turning over to a single button, the one
-                            that takes it off the board.
-                            Presets set a shape; the steppers set an exact size.
-                            Without them the column count would have nothing to
-                            act on, since every preset is either half the grid
-                            or all of it. */}
+                            reached. One of the widget's own sizes and nothing
+                            in between: a card is drawn for those, and a width
+                            or height set apart from them was a shape nobody had
+                            drawn it for. */}
                         {sizes.length > 1 && (
                             <div className="zenith-widget-settings__row">
                                 <span className="zenith-widget-settings__label">
@@ -527,64 +461,11 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                     {sizes.map((s) => (
                                         <button
                                             key={s}
-                                            className={
-                                                s === size && !customWidth ? 'is-active' : ''
-                                            }
+                                            className={s === size ? 'is-active' : ''}
                                             onClick={() => onResize(s)}
-                                            aria-pressed={s === size && !customWidth}
+                                            aria-pressed={s === size}
                                         >
                                             {SIZE_LABEL[s]}
-                                        </button>
-                                    ))}
-                                </span>
-                            </div>
-                        )}
-
-                        {stepper(
-                            t('dashboard.widget.width'),
-                            `${width}/${columns}`,
-                            t('dashboard.widget.widthHint'),
-                            () => onSetWidth(width - 1),
-                            () => onSetWidth(width + 1),
-                            width > 1,
-                            width < columns,
-                            t('dashboard.widget.narrower'),
-                            t('dashboard.widget.wider')
-                        )}
-
-                        {stepper(
-                            t('dashboard.widget.height'),
-                            t.plural('dashboard.widget.rows', height),
-                            t('dashboard.widget.heightHint'),
-                            () => onSetHeight(height - 1),
-                            () => onSetHeight(height + 1),
-                            height > 1,
-                            height < maxRows,
-                            t('dashboard.widget.shorter'),
-                            t('dashboard.widget.taller')
-                        )}
-
-                        {/* For a widget that can be measured: the height
-                            above is then how tall the card may get, not
-                            how tall it is. */}
-                        {canFit && onSetFixed && (
-                            <div className="zenith-widget-settings__row">
-                                <span className="zenith-widget-settings__label">
-                                    {t('dashboard.widget.fit')}
-                                </span>
-                                <span className="zenith-widget-settings__presets">
-                                    {[false, true].map((hold) => (
-                                        <button
-                                            key={String(hold)}
-                                            className={hold === fixed ? 'is-active' : ''}
-                                            aria-pressed={hold === fixed}
-                                            onClick={() => onSetFixed(hold)}
-                                        >
-                                            {t(
-                                                hold
-                                                    ? 'dashboard.widget.fit.off'
-                                                    : 'dashboard.widget.fit.on'
-                                            )}
                                         </button>
                                     ))}
                                 </span>
