@@ -29,7 +29,7 @@
    card is as tall as they are. */
 .zenith-widget-card__body .zenith-launcher {
     padding: 0;
-    gap: 0 24px;
+    gap: 0 var(--zenith-space-24);
 }
 /* A hundred and twelve: two columns still fit a third of a six-column board. */
 .zenith-widget-card__body .zenith-launcher--grid {
@@ -38,10 +38,10 @@
 .zenith-widget-card__body .zenith-launcher button.zenith-launcher__btn {
     flex-direction: row;
     justify-content: flex-start;
-    gap: 9px;
+    gap: var(--zenith-space-8);
     height: auto;
     min-height: var(--zenith-w-row);
-    padding: 4px 0;
+    padding: var(--zenith-space-4) 0;
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -114,7 +114,7 @@
 .zenith-widget-card__body .zenith-launcher--list .zenith-launcher__text {
     flex-direction: row;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--zenith-space-8);
 }
 .zenith-widget-card__body .zenith-launcher--list .zenith-launcher__label {
     flex: none;
@@ -131,7 +131,7 @@
 .zenith-widget-card__body .zenith-launcher--grid.is-icons-only {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     margin: 0 -8px;
 }
 .zenith-widget-card__body .zenith-launcher--grid.is-icons-only button.zenith-launcher__btn {
@@ -309,8 +309,8 @@
 .zenith-panel {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 6px 8px 16px;
+    gap: var(--zenith-space-2);
+    padding: var(--zenith-space-6) var(--zenith-space-8) var(--zenith-space-16);
 }
 
 .zenith-panel__head {
@@ -318,7 +318,7 @@
     align-items: center;
     justify-content: space-between;
     min-height: 28px;
-    padding: 0 0 4px 6px;
+    padding: 0 0 var(--zenith-space-4) var(--zenith-space-6);
 }
 
 .zenith-panel__title {
@@ -335,8 +335,8 @@
 .zenith-panel__buttons {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: var(--zenith-space-6);
+    margin-bottom: var(--zenith-space-8);
 }
 
 /* Icon above the label, as on the dashboard launcher: the label gets the
@@ -346,10 +346,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
     height: auto;
-    padding: 8px 6px;
+    padding: var(--zenith-space-8) var(--zenith-space-6);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-primary);
@@ -400,12 +400,12 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     width: 100%;
     height: auto;
     /* Not `--nav-item-padding`: it keeps 24px on the left for the file tree's
        fold arrow, which these rows don't have. */
-    padding: 4px 8px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-xs);
     background: transparent;
@@ -435,7 +435,7 @@
 
 /* ── Arranging ───────────────────────────────────── */
 .zenith-panel__section {
-    margin: 10px 6px 4px;
+    margin: var(--zenith-space-8) var(--zenith-space-6) var(--zenith-space-4);
     font-size: var(--font-ui-smaller);
     font-weight: var(--font-semibold);
     color: var(--zenith-text-faint);
@@ -446,14 +446,14 @@
 .zenith-panel__list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--zenith-space-2);
 }
 
 .zenith-panel__edit-row {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 4px;
+    gap: var(--zenith-space-4);
+    padding: var(--zenith-space-2) var(--zenith-space-4);
     border-radius: var(--zenith-radius-xs);
 }
 
@@ -500,7 +500,7 @@
 .zenith-panel__icon-static {
     display: flex;
     flex: none;
-    padding: 0 6px;
+    padding: 0 var(--zenith-space-6);
     color: var(--zenith-text-muted);
 }
 
@@ -515,7 +515,7 @@
 .zenith-root input.zenith-panel__label-input {
     width: 100%;
     height: 26px;
-    padding: 2px 6px;
+    padding: var(--zenith-space-2) var(--zenith-space-6);
     border: 1px solid transparent;
     border-radius: var(--zenith-radius-xs);
     background: transparent;
@@ -534,7 +534,7 @@
 }
 
 .zenith-panel__note {
-    padding: 0 6px 2px;
+    padding: 0 var(--zenith-space-6) var(--zenith-space-2);
     font-size: var(--font-ui-smaller);
     color: var(--zenith-text-faint);
 }
@@ -543,11 +543,11 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     width: 100%;
     height: auto;
-    margin-top: 4px;
-    padding: 5px 8px;
+    margin-top: var(--zenith-space-4);
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: 1px dashed var(--zenith-line);
     border-radius: var(--zenith-radius-xs);
     background: transparent;
@@ -566,7 +566,7 @@
 
 .zenith-panel__hint,
 .zenith-panel__empty {
-    margin: 10px 6px 0;
+    margin: var(--zenith-space-8) var(--zenith-space-6) 0;
     font-size: var(--font-ui-smaller);
     line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
@@ -574,11 +574,11 @@
 
 /* A finger needs more room than a pointer. */
 .is-mobile .zenith-root button.zenith-panel__row {
-    padding: 8px 10px;
+    padding: var(--zenith-space-8) var(--zenith-space-8);
 }
 
 .is-mobile .zenith-root button.zenith-panel__tile {
-    padding: 10px 8px;
+    padding: var(--zenith-space-8) var(--zenith-space-8);
 }
 
 .is-mobile .zenith-panel__grip {

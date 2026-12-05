@@ -52,8 +52,8 @@
 /* On a phone the margin column is the left edge's whitespace already. */
 @media (max-width: 600px) {
     .zenith-tasks {
-        padding-inline-start: 8px;
-        padding-inline-end: 14px;
+        padding-inline-start: var(--zenith-space-8);
+        padding-inline-end: var(--zenith-space-12);
     }
 }
 
@@ -76,14 +76,14 @@
 .zenith-tasks-head {
     /* The day sits over the titles, not over the margin. */
     padding-inline-start: var(--zenith-tcolumn);
-    margin-bottom: 22px;
+    margin-bottom: var(--zenith-space-24);
 }
 
 .zenith-tasks-head__top {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-tasks-head__day {
@@ -99,7 +99,7 @@
 
 .zenith-tasks-head__actions {
     display: flex;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     align-self: center;
 }
 
@@ -108,8 +108,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
-    margin-top: 6px;
+    gap: var(--zenith-space-2) var(--zenith-space-8);
+    margin-top: var(--zenith-space-6);
     font-size: var(--zenith-fs-lg);
     font-variant-numeric: tabular-nums;
 }
@@ -152,13 +152,13 @@
 /* The field is `SearchField`; this places it, and the words it understands
    under it — as words, not pills: they are things to type. */
 .zenith-tasks-search {
-    margin-top: 14px;
+    margin-top: var(--zenith-space-12);
 }
 .zenith-tasks-search__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 14px;
-    margin-top: 8px;
+    gap: var(--zenith-space-2) var(--zenith-space-12);
+    margin-top: var(--zenith-space-8);
     min-height: 1.3em;
     visibility: hidden;
 }
@@ -185,7 +185,7 @@
 .zenith-root button.zenith-tasks-reorder {
     display: block;
     height: auto;
-    margin: 0 0 10px;
+    margin: 0 0 var(--zenith-space-8);
     margin-inline-start: var(--zenith-tcolumn);
     padding: 0;
     border: none;
@@ -201,8 +201,8 @@
 .zenith-tasks-loading {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 32px 0 0;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-32) 0 0;
     padding-inline-start: var(--zenith-tcolumn);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-lg);
@@ -210,7 +210,7 @@
 
 /* An empty page says what to do next. */
 .zenith-tempty {
-    padding: 28px 0 0;
+    padding: var(--zenith-space-24) 0 0;
     padding-inline-start: var(--zenith-tcolumn);
 }
 .zenith-tempty__lead {
@@ -221,7 +221,7 @@
     color: var(--text-muted);
 }
 .zenith-tempty__hint {
-    margin: 4px 0 0;
+    margin: var(--zenith-space-4) 0 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
@@ -237,7 +237,7 @@
         box-shadow var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 .zenith-tgroup + .zenith-tgroup {
-    margin-top: 18px;
+    margin-top: var(--zenith-space-16);
 }
 
 .zenith-root button.zenith-tgroup__head {
@@ -248,8 +248,8 @@
     align-items: baseline;
     width: 100%;
     height: auto;
-    margin: 0 0 4px;
-    padding: 4px 0;
+    margin: 0 0 var(--zenith-space-4);
+    padding: var(--zenith-space-4) 0;
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -258,7 +258,7 @@
     cursor: pointer;
 }
 .zenith-tgroup__count {
-    padding-inline-end: 2px;
+    padding-inline-end: var(--zenith-space-2);
     text-align: end;
     font-family: var(--zenith-font-ink);
     font-style: italic;
@@ -315,7 +315,7 @@
     gap: 0 var(--zenith-tgap);
     align-items: start;
     min-height: 36px;
-    padding: 4px 0;
+    padding: var(--zenith-space-4) 0;
     /* How much room the hover's buttons take: each is 26px, 2px apart, and 6px
        clear of what moved over — and a row with no buttons keeps nothing
        clear. On the line, because more than one of its cells answers to it. */
@@ -365,9 +365,9 @@
     display: flex;
     align-items: baseline;
     justify-content: flex-end;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     min-width: 0;
-    padding-top: 6px;
+    padding-top: var(--zenith-space-6);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -395,7 +395,7 @@
 
 /* "!" — urgent, in the page's one colour. */
 .zenith-trow__mark {
-    padding-top: 5px;
+    padding-top: var(--zenith-space-6);
     text-align: center;
     font-weight: 700;
     font-size: var(--zenith-fs-lg);
@@ -409,7 +409,7 @@
     flex-direction: column;
     gap: 1px;
     min-width: 0;
-    padding-top: 4px;
+    padding-top: var(--zenith-space-4);
     cursor: pointer;
     outline: none;
 }
@@ -546,9 +546,9 @@
 .zenith-trow__side {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-height: 28px;
-    padding-inline-start: 6px;
+    padding-inline-start: var(--zenith-space-6);
     font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-faint);
@@ -577,7 +577,7 @@
 .zenith-trow__goal {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
     max-width: 180px;
 }
@@ -595,10 +595,10 @@
 .zenith-root button.zenith-trow__fold {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     height: auto;
     margin: 0 -5px;
-    padding: 2px 5px;
+    padding: var(--zenith-space-2) var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -633,7 +633,7 @@
 .zenith-tally {
     position: relative;
     display: inline-block;
-    padding-bottom: 3px;
+    padding-bottom: var(--zenith-space-4);
     font-variant-numeric: tabular-nums;
 }
 .zenith-tally__line {
@@ -657,7 +657,7 @@
 .zenith-root button.zenith-hours {
     height: auto;
     margin: 0;
-    padding: 0 0 3px;
+    padding: 0 0 var(--zenith-space-4);
     border: none;
     border-radius: 0;
     background: none;
@@ -677,7 +677,7 @@
     }
 }
 .zenith-hours__field {
-    padding: 6px;
+    padding: var(--zenith-space-6);
 }
 /* The weeks over the field: a bar a week, this one at the right, the week's
    target a hairline across. Faint, and the accent for a week that met it. */
@@ -685,9 +685,9 @@
     position: relative;
     display: flex;
     align-items: flex-end;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     height: 44px;
-    margin: 2px 2px 8px;
+    margin: var(--zenith-space-2) var(--zenith-space-2) var(--zenith-space-8);
     border-bottom: 1px solid var(--zenith-line);
 }
 .zenith-weekbars__bar {
@@ -710,7 +710,7 @@
     pointer-events: none;
 }
 .zenith-hours__story {
-    margin: 6px 2px 0;
+    margin: var(--zenith-space-6) var(--zenith-space-2) 0;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
@@ -718,7 +718,7 @@
 input.zenith-hours__input {
     width: 100%;
     height: 32px;
-    padding: 0 8px;
+    padding: 0 var(--zenith-space-8);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-sm);
     background: var(--background-primary);
@@ -742,7 +742,7 @@ input.zenith-hours__input:focus {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     width: var(--zenith-tact-w);
     height: 28px;
     opacity: 0;
@@ -795,20 +795,20 @@ input.zenith-hours__input:focus {
 .zenith-trow__details {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 0 0 8px;
+    gap: var(--zenith-space-6);
+    padding: 0 0 var(--zenith-space-8);
     padding-inline-start: var(--zenith-tcircle-x);
 }
 .zenith-trow__details > .zenith-attachments {
     padding-inline-start: calc(var(--zenith-tcircle) + var(--zenith-tgap));
 }
 .zenith-trow__details > .zenith-subtasks {
-    margin-inline-start: 8px;
+    margin-inline-start: var(--zenith-space-8);
 }
 
 /* ── The line to write on ───────────────────────── */
 .zenith-tquick {
-    margin-bottom: 14px;
+    margin-bottom: var(--zenith-space-12);
 }
 .zenith-tquick .zenith-trow__line {
     align-items: center;
@@ -879,7 +879,7 @@ input.zenith-hours__input:focus {
     background: var(--zenith-text-faint);
 }
 .zenith-tquick__hint {
-    padding-inline-start: 8px;
+    padding-inline-start: var(--zenith-space-8);
     white-space: nowrap;
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
@@ -891,14 +891,14 @@ input.zenith-hours__input:focus {
 .zenith-root button.zenith-tquick__more {
     display: none;
     margin: 0;
-    margin-inline: 6px -5px;
+    margin-inline: var(--zenith-space-6) -5px;
     color: var(--zenith-text-faint);
 }
 /* What the phrase was read as, in the margin where the row will show it. */
 .zenith-root button.zenith-tquick__read {
     display: inline-flex;
     align-items: baseline;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     height: auto;
     padding: 0;
     border: none;
@@ -925,7 +925,7 @@ input.zenith-hours__input:focus {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 18px;
+    padding: 0 var(--zenith-space-16);
     border-radius: var(--zenith-radius-md);
     background: color-mix(in srgb, var(--text-normal) 7%, transparent);
     font-family: var(--zenith-font-ink);
@@ -988,9 +988,9 @@ input.zenith-hours__input:focus {
 /* Stand-in for an empty group, rendered only while a drag it would accept is
    in flight — so the resting list still hides groups with nothing in them. */
 .zenith-tgroup__placeholder {
-    margin: 0 0 6px;
+    margin: 0 0 var(--zenith-space-6);
     margin-inline-start: var(--zenith-tcolumn);
-    padding: 12px 14px;
+    padding: var(--zenith-space-12) var(--zenith-space-12);
     border: 1px dashed var(--zenith-frame);
     border-radius: var(--zenith-radius-md);
     font-family: var(--zenith-font-ink);
@@ -1012,13 +1012,13 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 .zenith-attachments {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-attachments__images {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-root button.zenith-attachments__image {
@@ -1066,16 +1066,16 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 .zenith-attachments__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-root button.zenith-attachments__link {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     height: auto;
     max-width: 280px;
-    padding: 3px 9px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-pill);
     background: transparent;
@@ -1110,29 +1110,29 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     flex: 1 1 100%;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
 }
 .zenith-attachments__group-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: var(--zenith-space-6);
 }
 .zenith-attachments__group-body {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
-    margin-inline-start: 6px;
-    padding-inline-start: 12px;
+    gap: var(--zenith-space-6);
+    margin-inline-start: var(--zenith-space-6);
+    padding-inline-start: var(--zenith-space-12);
     border-inline-start: 1px solid var(--zenith-line);
 }
 .zenith-root button.zenith-attachments__group-head {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     max-width: 100%;
     height: auto;
-    padding: 1px 2px;
+    padding: 1px var(--zenith-space-2);
     border: none;
     background: transparent;
     box-shadow: none;
@@ -1151,8 +1151,8 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 }
 
 .zenith-subtask__attachments {
-    padding: 2px 0 6px;
-    padding-inline-start: 29px;
+    padding: var(--zenith-space-2) 0 var(--zenith-space-6);
+    padding-inline-start: var(--zenith-space-32);
 }
 
 .zenith-attachments__label {
@@ -1168,10 +1168,10 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     height: 28px;
     min-width: 28px;
-    padding: 0 6px;
+    padding: 0 var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -1213,7 +1213,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 .zenith-root .zenith-subtask button.zenith-timer {
     height: 22px;
     min-width: 22px;
-    padding: 0 4px;
+    padding: 0 var(--zenith-space-4);
 }
 .zenith-subtask .zenith-timer__clock {
     font-size: var(--zenith-fs-sm);
@@ -1239,7 +1239,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: calc(40px + var(--zenith-safe-top, 0px)) 40px
+    padding: calc(40px + var(--zenith-safe-top, 0px)) var(--zenith-space-32)
         calc(40px + var(--zenith-safe-bottom, 0px));
     background: var(--zenith-scrim-deep);
     backdrop-filter: blur(3px);
@@ -1264,7 +1264,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-lightbox__name {
@@ -1303,7 +1303,7 @@ button.zenith-lightbox__btn {
    something a thumb can hit. */
 @media (max-width: 700px), (pointer: coarse) {
     .zenith-lightbox {
-        padding: 12px;
+        padding: var(--zenith-space-12);
     }
     .zenith-lightbox__bar {
         top: 10px;
@@ -1328,7 +1328,7 @@ button.zenith-lightbox__btn {
     inset: auto;
     z-index: auto;
     height: 360px;
-    padding: 56px 16px 16px;
+    padding: var(--zenith-space-48) var(--zenith-space-16) var(--zenith-space-16);
     border-radius: var(--zenith-radius-md);
     animation: none;
 }
@@ -1357,7 +1357,7 @@ button.zenith-lightbox__btn {
 .zenith-subtask__time {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     flex: 0 0 auto;
     font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
@@ -1412,7 +1412,7 @@ button.zenith-lightbox__btn {
         isolation: isolate;
         grid-column: 4;
         grid-row: 1;
-        padding-inline-start: 8px;
+        padding-inline-start: var(--zenith-space-8);
         /* Nothing to cut it to: a date is a word or two, and its backdrop
            below has to reach out past its own edge. */
         overflow: visible;
@@ -1469,15 +1469,15 @@ button.zenith-lightbox__btn {
         padding-inline-start: 0;
     }
     .zenith-trow__side > * {
-        margin-inline-start: 8px;
+        margin-inline-start: var(--zenith-space-8);
     }
     /* Its own -5px either side is for the plate it wears when pressed. */
     .zenith-root button.zenith-trow__fold {
-        margin-inline-start: 3px;
+        margin-inline-start: var(--zenith-space-4);
     }
     /* And after another of its kind, the same 4px between the two plates. */
     .zenith-root button.zenith-trow__fold + button.zenith-trow__fold {
-        margin-inline-start: 9px;
+        margin-inline-start: var(--zenith-space-8);
     }
     .zenith-trow__note {
         grid-column: 3 / -1;
@@ -1485,7 +1485,7 @@ button.zenith-lightbox__btn {
     /* A group's name over the titles still, its count after it. */
     .zenith-root button.zenith-tgroup__head {
         grid-template-columns: auto 1fr auto;
-        gap: 0 8px;
+        gap: 0 var(--zenith-space-8);
         padding-inline-start: var(--zenith-tcolumn);
     }
     .zenith-tgroup__count {
@@ -1547,7 +1547,7 @@ button.zenith-lightbox__btn {
 
     /* Shallower indents: four levels of 18px is most of a phone's width. */
     .zenith-subtask-group {
-        padding-inline-start: 12px;
+        padding-inline-start: var(--zenith-space-12);
     }
     .zenith-subtask-group::after {
         width: 8px;
@@ -1663,7 +1663,7 @@ button.zenith-lightbox__btn {
     }
     .zenith-trow__line {
         min-height: 44px;
-        padding: 6px 0;
+        padding: var(--zenith-space-6) 0;
     }
     .zenith-trow:hover > .zenith-trow__sheet::before {
         opacity: 0;
@@ -1673,7 +1673,7 @@ button.zenith-lightbox__btn {
     .zenith-trow.is-reordering .zenith-trow__actions {
         width: auto;
         height: 34px;
-        padding-inline-start: 4px;
+        padding-inline-start: var(--zenith-space-4);
         opacity: 1;
         transform: none;
         pointer-events: auto;
@@ -1713,7 +1713,7 @@ button.zenith-lightbox__btn {
     padding-inline-start: var(--zenith-tcolumn);
 }
 .zenith-goal + .zenith-goal {
-    margin-top: 30px;
+    margin-top: var(--zenith-space-32);
 }
 
 .zenith-goal__row,
@@ -1721,7 +1721,7 @@ button.zenith-lightbox__btn {
 .zenith-goal__new {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-height: 34px;
 }
 /* The checkbox of a goal stands in the margin, where a group's count does,
@@ -1784,7 +1784,7 @@ button.zenith-lightbox__btn {
 .zenith-root button.zenith-goal__count {
     display: inline;
     height: auto;
-    padding: 1px 3px;
+    padding: 1px var(--zenith-space-4);
     border: none;
     border-radius: var(--zenith-radius-xs);
     background: none;
@@ -1798,15 +1798,15 @@ button.zenith-lightbox__btn {
     cursor: pointer;
 }
 .zenith-goal__title > button.zenith-goal__count {
-    margin-inline-start: 6px;
+    margin-inline-start: var(--zenith-space-6);
 }
 .zenith-goal__title > button.zenith-hours {
-    margin-inline-start: 8px;
+    margin-inline-start: var(--zenith-space-8);
     vertical-align: baseline;
 }
 /* A step that stands for a project: how far the project's tasks have got. */
 .zenith-goal__title > .zenith-goal__project {
-    margin-inline-start: 8px;
+    margin-inline-start: var(--zenith-space-8);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-md);
     font-weight: normal;
@@ -1824,7 +1824,7 @@ button.zenith-lightbox__btn {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 6px;
+    gap: var(--zenith-space-2) var(--zenith-space-6);
     margin: -2px 0 0;
     margin-inline-start: -3px;
     color: var(--zenith-text-faint);
@@ -1846,8 +1846,8 @@ button.zenith-lightbox__btn {
 }
 /* An area the goals under it are filed in (`#goal/здоровье`): a quiet name over them. */
 .zenith-goals__area {
-    margin: 22px 0 2px;
-    padding-bottom: 4px;
+    margin: var(--zenith-space-24) 0 var(--zenith-space-2);
+    padding-bottom: var(--zenith-space-4);
     border-bottom: 1px solid var(--zenith-line);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-2xl);
@@ -1871,7 +1871,7 @@ button.zenith-lightbox__btn {
 .zenith-goal__progress {
     position: relative;
     height: 3px;
-    margin: 8px 0 10px;
+    margin: var(--zenith-space-8) 0 var(--zenith-space-8);
     border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-text-faint) 22%, transparent);
     overflow: hidden;
@@ -1959,16 +1959,16 @@ button.zenith-lightbox__btn {
 }
 .zenith-goal__steps .zenith-goal__steps {
     margin-inline-start: calc(var(--zenith-tcircle) / 2 - 1px);
-    padding-inline-start: 9px;
+    padding-inline-start: var(--zenith-space-8);
 }
 
 /* The goals that are done: one line at the bottom, and under it, if asked. */
 .zenith-root button.zenith-goals__done {
     display: block;
     height: auto;
-    margin: 34px 0 12px;
+    margin: var(--zenith-space-32) 0 var(--zenith-space-12);
     margin-inline-start: -3px;
-    padding: 2px 3px;
+    padding: var(--zenith-space-2) var(--zenith-space-4);
     border: none;
     border-radius: var(--zenith-radius-xs);
     background: none;
@@ -1990,20 +1990,20 @@ button.zenith-lightbox__btn {
     flex: none;
     width: 16px;
     height: 16px;
-    margin: 0 6px;
+    margin: 0 var(--zenith-space-6);
     border: 1.5px solid var(--zenith-text-faint);
     border-radius: 50%;
     opacity: 0.5;
 }
 .zenith-goal__new {
-    margin-bottom: 22px;
+    margin-bottom: var(--zenith-space-24);
     margin-inline-start: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
     border-bottom: 1px solid var(--zenith-line);
 }
 .zenith-goal__new .zenith-goal__ring {
     width: 18px;
     height: 18px;
-    margin: 0 5px;
+    margin: 0 var(--zenith-space-6);
 }
 .zenith-root input.zenith-goal__input {
     flex: 1;
@@ -2031,12 +2031,12 @@ button.zenith-lightbox__btn {
 
 /* Tying a task under a step: a list to choose from. */
 .zenith-goalpick__list {
-    margin: 10px 0 0;
+    margin: var(--zenith-space-8) 0 0;
     padding: 0;
     list-style: none;
 }
 .zenith-goalpick__none {
-    margin: 14px 0 0;
+    margin: var(--zenith-space-12) 0 0;
     font-family: var(--zenith-font-ink);
     font-style: italic;
     color: var(--zenith-text-faint);
@@ -2045,10 +2045,10 @@ button.zenith-lightbox__btn {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--zenith-space-12);
     width: 100%;
     height: auto;
-    padding: 8px 4px;
+    padding: var(--zenith-space-8) var(--zenith-space-4);
     border: none;
     border-bottom: 1px solid var(--zenith-line);
     border-radius: 0;
@@ -2083,22 +2083,22 @@ button.zenith-lightbox__btn {
 .zenith-gw {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 .zenith-gw__list {
-    gap: 12px;
+    gap: var(--zenith-space-12);
 }
 .zenith-gw__goal {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
 }
 .zenith-root button.zenith-gw__head {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     width: 100%;
     height: auto;
     padding: 0;
@@ -2138,7 +2138,7 @@ button.zenith-lightbox__btn {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 .zenith-root button.zenith-gw__all {

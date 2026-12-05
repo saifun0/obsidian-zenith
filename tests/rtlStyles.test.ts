@@ -52,6 +52,6 @@ describe('Arabic RTL layout', () => {
         expect(ritualModal).toContain("addClass('zenith-ritual-modal__close')");
         expect(styles).toContain('.modal.zenith-ritual-modal-window .zenith-ritual-modal__close');
         expect(styles).toContain('.zenith-ritual__task');
-        expect(styles).toContain('padding-left: 28px;');
+        expect(styles).toContain('padding-left: var(--zenith-space-24);');
     });
 });

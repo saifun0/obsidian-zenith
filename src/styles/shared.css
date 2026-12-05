@@ -42,7 +42,7 @@
 .zenith-badge {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     font-weight: 500;
     border-radius: var(--zenith-radius-xl);
     white-space: nowrap;
@@ -50,12 +50,12 @@
 }
 
 .zenith-badge--md {
-    padding: 4px 10px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     font-size: var(--zenith-fs-sm);
 }
 
 .zenith-badge--sm {
-    padding: 2px 8px;
+    padding: var(--zenith-space-2) var(--zenith-space-8);
     font-size: var(--zenith-fs-xs);
 }
 
@@ -103,7 +103,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     margin-bottom: var(--zenith-space-16);
 }
 
@@ -112,8 +112,8 @@
     --tab: var(--zenith-tab-color, var(--zenith-accent));
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 6px 13px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-12);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
@@ -174,7 +174,7 @@
 .zenith-tabs__tab-count {
     font-size: var(--zenith-fs-xs);
     font-weight: 700;
-    padding: 1px 6px;
+    padding: 1px var(--zenith-space-6);
     border-radius: var(--zenith-radius-xl);
     background: var(--zenith-bg-tertiary);
     color: var(--zenith-text-faint);
@@ -195,7 +195,7 @@
     /* The row wraps rather than hiding labels: an icon-only pill is only
        readable once you already know what the icons mean. */
     .zenith-tabs button.zenith-tabs__tab {
-        padding: 6px 10px;
+        padding: var(--zenith-space-6) var(--zenith-space-8);
     }
 }
 
@@ -272,7 +272,7 @@
 .zenith-progress-bar {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     width: 100%;
 }
 
@@ -361,14 +361,14 @@
 .zenith-pie-chart__legend {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     width: 100%;
 }
 
 .zenith-pie-chart__legend-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
 }
 

@@ -126,10 +126,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     height: 28px;
     min-width: 28px;
-    padding: 0 6px;
+    padding: 0 var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -161,8 +161,8 @@
 
 .zenith-tcal__modes {
     display: inline-flex;
-    gap: 2px;
-    padding: 2px;
+    gap: var(--zenith-space-2);
+    padding: var(--zenith-space-2);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
 }
@@ -170,7 +170,7 @@
 .zenith-tcal__nav {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     margin: 0 auto;
 }
 
@@ -178,9 +178,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     min-width: 9em;
-    padding: 4px 10px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -218,7 +218,7 @@
 .zenith-tcal__bar-end {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 
 /* How much of the range is already done, under the counter.
@@ -236,7 +236,7 @@
    something. */
 .zenith-tcal__stat {
     position: relative;
-    padding-right: 8px;
+    padding-right: var(--zenith-space-8);
 }
 
 .zenith-tcal__stat::after {
@@ -353,9 +353,9 @@
 .zenith-tcal__weekdays {
     display: grid;
     grid-template-columns: var(--tcal-cols);
-    gap: 0 4px;
+    gap: 0 var(--zenith-space-4);
     flex: 0 0 auto;
-    padding-bottom: 4px;
+    padding-bottom: var(--zenith-space-4);
 }
 
 /* The one part that scrolls. The weekday strip above stays put, because a
@@ -385,7 +385,7 @@
 .zenith-tcal__row {
     display: grid;
     grid-template-columns: var(--tcal-cols);
-    gap: 0 4px;
+    gap: 0 var(--zenith-space-4);
     min-height: var(--tcal-row-h);
     padding: var(--tcal-row-pad-top) 0 var(--tcal-row-pad-bottom);
     border-top: 1px solid var(--zenith-line);
@@ -444,7 +444,7 @@
    else was the grid apologising for the calendar having months in it. */
 
 .zenith-tcal__weekday {
-    padding: 0 4px;
+    padding: 0 var(--zenith-space-4);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
@@ -459,14 +459,14 @@
     display: flex;
     align-items: flex-end;
     min-width: 0;
-    padding-bottom: 3px;
+    padding-bottom: var(--zenith-space-4);
 }
 
 /* The number and, where there is no header strip, the weekday beside it. */
 .zenith-tcal__dayline {
     display: inline-flex;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     min-width: 0;
 }
 
@@ -606,7 +606,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     width: 100%;
     /* `height: auto` because Obsidian's bare `button` pins one at 30px and a
        `min-height` under that is simply ignored — which would make every chip
@@ -614,7 +614,7 @@
        as it needs. */
     height: auto;
     min-height: 20px;
-    padding: 2px 6px;
+    padding: var(--zenith-space-2) var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-xs);
     background: color-mix(in srgb, var(--tcal-kind, var(--zenith-text-muted)) 11%, transparent);
@@ -643,7 +643,7 @@
    nothing. */
 .zenith-root button.zenith-tcal__chip.is-priority-high,
 .zenith-root button.zenith-tcal__chip.is-priority-urgent {
-    padding-inline-start: 8px;
+    padding-inline-start: var(--zenith-space-8);
     box-shadow: inset 2px 0 0 0 currentColor;
 }
 
@@ -662,11 +662,11 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     align-self: center;
     min-width: 0;
     height: calc(var(--tcal-lane-h) - 3px);
-    padding: 0 5px;
+    padding: 0 var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 22%, transparent);
@@ -780,7 +780,7 @@
 
 .zenith-tcal__chip-flag {
     flex: 0 0 auto;
-    padding: 0 3px;
+    padding: 0 var(--zenith-space-4);
     border-radius: var(--zenith-radius-xs);
     background: var(--zenith-danger-bg);
     color: var(--zenith-danger);
@@ -789,7 +789,7 @@
 }
 
 .zenith-root button.zenith-tcal__more {
-    padding: 1px 4px;
+    padding: 1px var(--zenith-space-4);
     border: none;
     background: transparent;
     box-shadow: none;
@@ -832,7 +832,7 @@
 .zenith-tcal__hour-grid {
     display: grid;
     grid-template-columns: var(--tcal-gutter) repeat(var(--tcal-days, 7), minmax(0, 1fr));
-    gap: 0 4px;
+    gap: 0 var(--zenith-space-4);
 }
 
 /* All three bands reserve a scrollbar gutter, whether or not they have one.
@@ -849,16 +849,16 @@
 
 .zenith-tcal__week-heads {
     flex: 0 0 auto;
-    padding-bottom: 4px;
+    padding-bottom: var(--zenith-space-4);
     border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-tcal__week-head {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
-    padding: 0 2px;
+    padding: 0 var(--zenith-space-2);
 }
 
 .zenith-tcal__col-weekday {
@@ -881,14 +881,14 @@
 .zenith-tcal__band {
     flex: 0 0 auto;
     max-height: 30%;
-    padding: 4px 0 3px;
+    padding: var(--zenith-space-4) 0 var(--zenith-space-4);
     border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-tcal__band-label {
     grid-row: 1 / -1;
     align-self: start;
-    padding: 2px 6px 0 0;
+    padding: var(--zenith-space-2) var(--zenith-space-6) 0 0;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-2xs);
     line-height: var(--zenith-lh-tight);
@@ -925,7 +925,7 @@
 
 .zenith-tcal__hour-grid {
     position: relative;
-    padding-top: 2px;
+    padding-top: var(--zenith-space-2);
 }
 
 .zenith-tcal__gutter {
@@ -968,7 +968,7 @@
     flex-direction: column;
     justify-content: flex-start;
     gap: 1px;
-    padding: 2px 5px 2px 6px;
+    padding: var(--zenith-space-2) var(--zenith-space-6) var(--zenith-space-2) var(--zenith-space-6);
     border: none;
     border-left: 3px solid var(--tcal-kind, var(--zenith-accent));
     border-radius: var(--zenith-radius-xs);
@@ -1034,7 +1034,7 @@
     flex-direction: column;
     gap: 1px;
     box-sizing: border-box;
-    padding: 3px 6px;
+    padding: var(--zenith-space-4) var(--zenith-space-6);
     overflow: hidden;
     border-left: 2px solid color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
     border-radius: var(--zenith-radius-xs);
@@ -1105,7 +1105,7 @@
 .zenith-tcal__event-head {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
 }
 
@@ -1152,7 +1152,7 @@
 .zenith-root button.zenith-tcal__event.is-compact {
     flex-direction: row;
     align-items: baseline;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     padding-top: 1px;
     padding-bottom: 1px;
 }
@@ -1208,7 +1208,7 @@
     position: absolute;
     left: 2px;
     transform: translateY(-50%);
-    padding: 0 3px;
+    padding: 0 var(--zenith-space-4);
     border-radius: var(--zenith-radius-xs);
     background: var(--zenith-danger);
     color: var(--text-on-accent, #fff);
@@ -1235,7 +1235,7 @@
     display: flex;
     align-items: center;
     gap: var(--zenith-space-8);
-    padding-bottom: 4px;
+    padding-bottom: var(--zenith-space-4);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -1261,7 +1261,7 @@
     display: flex;
     flex-direction: column;
     gap: 1px;
-    margin: 4px 0 0;
+    margin: var(--zenith-space-4) 0 0;
     padding: 0;
     list-style: none;
 }
@@ -1270,7 +1270,7 @@
     display: flex;
     align-items: center;
     gap: var(--zenith-space-8);
-    padding: 3px 6px;
+    padding: var(--zenith-space-4) var(--zenith-space-6);
     border-radius: var(--zenith-radius-sm);
     transition: background var(--zenith-transition-fast);
 }
@@ -1350,7 +1350,7 @@
 .zenith-tcalw {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     /* As tall as the card where the card is held at its height; as tall as its
        lanes where the card follows its content. */
     min-height: 100%;
@@ -1375,10 +1375,10 @@
 .zenith-tcalw__day {
     display: flex;
     align-items: baseline;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     flex: 1;
     min-width: 0;
-    padding-left: 6px;
+    padding-left: var(--zenith-space-6);
 }
 
 .zenith-tcalw__day-name {
@@ -1405,10 +1405,10 @@
 .zenith-tcalw__overdue {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     flex: none;
     min-height: 22px;
-    padding: 0 8px 0 7px;
+    padding: 0 var(--zenith-space-8) 0 var(--zenith-space-6);
     border-left: 2px solid var(--zenith-danger);
     border-radius: var(--zenith-radius-sm);
     background: color-mix(in oklab, var(--zenith-danger) 12%, var(--zenith-bg-primary));
@@ -1445,7 +1445,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-height: 0;
 }
 
@@ -1483,8 +1483,8 @@
     bottom: 0;
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 3px 7px 3px 6px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-4) var(--zenith-space-6) var(--zenith-space-4) var(--zenith-space-6);
     border-radius: var(--zenith-radius-sm);
     box-sizing: border-box;
     color: var(--zenith-text-normal);
@@ -1576,7 +1576,7 @@
     flex: 1;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-md);
 }
@@ -1589,9 +1589,9 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     flex: none;
-    padding-left: 6px;
+    padding-left: var(--zenith-space-6);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     transition: color var(--zenith-transition-fast);
@@ -1603,9 +1603,9 @@
 .zenith-tcalw__foot {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     flex: none;
-    padding-top: 5px;
+    padding-top: var(--zenith-space-6);
     border-top: 1px solid var(--zenith-line);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-2xs);
@@ -1652,7 +1652,7 @@
     left: 1px;
     right: 2px;
     z-index: 3;
-    padding: 2px 6px;
+    padding: var(--zenith-space-2) var(--zenith-space-6);
     border: 1px dashed var(--zenith-accent);
     border-radius: var(--zenith-radius-xs);
     background: color-mix(in srgb, var(--zenith-accent) 18%, transparent);

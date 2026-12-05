@@ -185,26 +185,26 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
    rule weighs what the selector it replaces weighed and still outranks the
    nested list's own margin below. */
 .zenith-subtasks.has-rows.has-rows {
-    margin-top: 2px;
+    margin-top: var(--zenith-space-2);
 }
 .zenith-subtask {
     display: flex;
     /* A long title wraps, and everything else on the row stays on its first
        line — where the branch's elbow meets the checkbox. */
     align-items: flex-start;
-    gap: 7px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-md);
     color: var(--text-normal);
     border-radius: var(--zenith-radius-sm);
     padding: 0;
-    padding-inline-end: 4px;
+    padding-inline-end: var(--zenith-space-4);
     min-height: 26px;
 }
 /* The 22px controls, centred on that 26px first line. */
 .zenith-subtask > .zenith-status,
 .zenith-subtask > .zenith-timer,
 .zenith-subtask > .zenith-drag-handle {
-    margin-top: 2px;
+    margin-top: var(--zenith-space-2);
 }
 .zenith-subtask > .zenith-subtask__time {
     min-height: 26px;
@@ -222,7 +222,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 }
 .zenith-subhours {
     display: flex;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 .zenith-subhours > input {
     flex: 1;
@@ -248,7 +248,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-subtask__title {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     flex: 1;
     min-width: 0;
     /* One line of it is the row's 26px exactly. */
@@ -275,13 +275,13 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-quick-add__form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-quick-add__field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     min-width: 0;
 }
 
@@ -301,7 +301,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-quick-add__row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 12px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-quick-add__actions {
@@ -314,15 +314,15 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-quick-add__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-quick-add__chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 0;
-    padding-inline: 8px 4px;
+    gap: var(--zenith-space-4);
+    padding: var(--zenith-space-2) 0;
+    padding-inline: var(--zenith-space-8) var(--zenith-space-4);
     border-radius: var(--zenith-radius-pill);
     background: var(--background-modifier-hover);
     color: var(--text-normal);
@@ -353,7 +353,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 }
 
 .zenith-quick-add button.zenith-quick-add__suggestion {
-    padding: 2px 10px;
+    padding: var(--zenith-space-2) var(--zenith-space-8);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-pill);
     background: transparent;
@@ -406,7 +406,7 @@ button.zenith-subtask__action {
 .zenith-subtask--add {
     display: flex;
     align-items: center;
-    padding-left: 18px;
+    padding-left: var(--zenith-space-16);
 }
 @media (hover: hover) {
     .zenith-subtask--add:hover {
@@ -419,7 +419,7 @@ button.zenith-subtask__action {
     display: flex;
     flex-direction: column;
     position: relative;
-    padding-inline-start: 18px;
+    padding-inline-start: var(--zenith-space-16);
 }
 /* Top segment + rounded elbow: a vertical stub from the node top down to the
    row's checkbox, then curving right to meet it. */
@@ -474,11 +474,11 @@ button.zenith-subtask__action {
    inset); nested levels nudge to the 22px subtask checkbox centre. */
 .zenith-subtask-group > .zenith-subtasks {
     margin: 0;
-    margin-inline-start: 5px;
+    margin-inline-start: var(--zenith-space-6);
 }
 .zenith-subtask--nested-add {
     align-items: center;
-    padding-left: 18px;
+    padding-left: var(--zenith-space-16);
 }
 @media (hover: hover) {
     .zenith-subtask--nested-add:hover {
@@ -494,7 +494,7 @@ button.zenith-subtask__action {
 .zenith-tagchips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 .zenith-tagchip {
     display: inline-flex;
@@ -502,7 +502,7 @@ button.zenith-subtask__action {
     gap: 1px;
     height: 24px;
     padding: 0;
-    padding-inline: 9px 3px;
+    padding-inline: var(--zenith-space-8) var(--zenith-space-4);
     border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--text-normal) 8%, transparent);
     color: var(--text-normal);
@@ -511,7 +511,7 @@ button.zenith-subtask__action {
     white-space: nowrap;
 }
 .zenith-tagchip__text {
-    padding-inline-end: 2px;
+    padding-inline-end: var(--zenith-space-2);
 }
 .zenith-tagchip button.zenith-tagchip__remove {
     display: inline-flex;
@@ -541,8 +541,8 @@ button.zenith-subtask__action {
 .zenith-tsheet {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding-top: 6px;
+    gap: var(--zenith-space-12);
+    padding-top: var(--zenith-space-6);
 }
 .zenith-tsheet__kicker {
     font-family: var(--zenith-font-ink);
@@ -580,7 +580,7 @@ button.zenith-subtask__action {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 6px;
+    gap: var(--zenith-space-4) var(--zenith-space-6);
     font-size: var(--zenith-fs-lg);
 }
 .zenith-tsheet__sep {
@@ -589,11 +589,11 @@ button.zenith-subtask__action {
 .zenith-dialog button.zenith-tsheet__prop {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     height: auto;
     min-height: 0;
     margin: 0 -4px;
-    padding: 2px 4px;
+    padding: var(--zenith-space-2) var(--zenith-space-4);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -616,7 +616,7 @@ button.zenith-subtask__action {
 }
 .zenith-dialog button.zenith-tsheet__prop.is-unset {
     color: var(--zenith-text-faint);
-    margin-inline-start: 4px;
+    margin-inline-start: var(--zenith-space-4);
 }
 @media (hover: hover) {
     .zenith-dialog button.zenith-tsheet__prop.is-unset:hover {
@@ -631,8 +631,8 @@ button.zenith-subtask__action {
 .zenith-tsheet__panel {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px 14px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-12) var(--zenith-space-12);
     border-radius: var(--zenith-radius-md);
     background: color-mix(in srgb, var(--text-normal) 4%, transparent);
     animation: zenith-fade-in var(--zenith-dur-fast) var(--zenith-ease-standard) both;
@@ -640,20 +640,20 @@ button.zenith-subtask__action {
 .zenith-tsheet__choices {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
 }
 /* Two choices side by side — hours or times, a week or in all — kept apart by a hairline. */
 .zenith-tsheet__choices + .zenith-tsheet__choices {
-    padding-inline-start: 16px;
+    padding-inline-start: var(--zenith-space-16);
     border-inline-start: 1px solid var(--zenith-line);
 }
 .zenith-dialog button.zenith-tsheet__choice {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     height: auto;
     min-height: 0;
-    padding: 2px 0;
+    padding: var(--zenith-space-2) 0;
     border: none;
     background: none;
     box-shadow: none;
@@ -688,7 +688,7 @@ button.zenith-subtask__action {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 .zenith-tsheet__field {
     width: 170px;
@@ -708,14 +708,14 @@ button.zenith-subtask__action {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     cursor: text;
 }
 .zenith-dialog input.zenith-tsheet__tag-input {
     flex: 1 1 120px;
     min-width: 100px;
     height: 24px;
-    padding: 0 2px;
+    padding: 0 var(--zenith-space-2);
     border: none;
     background: transparent;
     box-shadow: none;
@@ -727,7 +727,7 @@ button.zenith-subtask__action {
 .zenith-tsheet__suggest {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 14px;
+    gap: var(--zenith-space-2) var(--zenith-space-12);
     margin-top: -6px;
 }
 .zenith-dialog button.zenith-tsheet__suggest-item {
@@ -751,7 +751,7 @@ button.zenith-subtask__action {
 .zenith-dialog textarea.zenith-tsheet__note {
     width: 100%;
     min-height: 72px;
-    padding: 12px 0 0;
+    padding: var(--zenith-space-12) 0 0;
     border: none;
     border-top: 1px solid var(--zenith-line);
     border-radius: 0;
@@ -775,7 +775,7 @@ button.zenith-subtask__action {
 .zenith-tsheet__section {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 .zenith-tsheet__heading {
     margin: 0;
@@ -785,12 +785,12 @@ button.zenith-subtask__action {
     color: var(--text-muted);
 }
 .zenith-tsheet__tree {
-    padding-inline-start: 4px;
+    padding-inline-start: var(--zenith-space-4);
 }
 .zenith-tsheet__sub {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-height: 30px;
 }
 .zenith-tsheet__sub .zenith-status__box {
@@ -836,10 +836,10 @@ button.zenith-subtask__action {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     height: auto;
     min-height: 0;
-    padding: 2px 0;
+    padding: var(--zenith-space-2) 0;
     border: none;
     background: none;
     box-shadow: none;
@@ -866,19 +866,19 @@ button.zenith-subtask__action {
 }
 .zenith-tsheet .zenith-attach__row {
     border: none;
-    padding: 4px 8px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     background: color-mix(in srgb, var(--text-normal) 4%, transparent);
 }
 .zenith-tsheet .zenith-attach__icon[class*='is-'] {
     color: var(--text-muted);
 }
 .zenith-tsheet .zenith-attach__add {
-    gap: 4px 16px;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
 }
 .zenith-dialog .zenith-tsheet button.zenith-add-row.zenith-attach__btn {
     height: auto;
     min-height: 0;
-    padding: 2px 0;
+    padding: var(--zenith-space-2) 0;
     border: none;
     background: none;
     box-shadow: none;
@@ -903,7 +903,7 @@ button.zenith-subtask__action {
 .zenith-dialog button.zenith-tsheet__cancel {
     height: auto;
     min-height: 0;
-    padding: 6px 8px;
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: none;
     background: none;
     box-shadow: none;
@@ -961,10 +961,10 @@ button.zenith-icon-ghost {
 button.zenith-add-row {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     align-self: flex-start;
-    padding: 6px 12px;
-    margin-top: 2px;
+    padding: var(--zenith-space-6) var(--zenith-space-12);
+    margin-top: var(--zenith-space-2);
     border: 1px dashed var(--zenith-frame);
     background: transparent;
     color: var(--text-muted);
@@ -992,15 +992,15 @@ button.zenith-add-row {
 .zenith-attach__list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-bottom: 6px;
+    gap: var(--zenith-space-4);
+    margin-bottom: var(--zenith-space-6);
 }
 
 .zenith-attach__row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 8px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-sm);
     background: var(--background-primary);
@@ -1069,11 +1069,11 @@ button.zenith-add-row {
 .zenith-attach__add {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 .zenith-attach__btn {
-    gap: 5px;
-    padding: 5px 10px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
 }
 .zenith-attach__btn:disabled {
@@ -1085,7 +1085,7 @@ button.zenith-add-row {
 .zenith-taskpick__bar {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     flex-wrap: wrap;
 }
 .zenith-taskpick__search {
@@ -1095,8 +1095,8 @@ button.zenith-add-row {
 .zenith-taskpick__filters {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
+    gap: var(--zenith-space-2);
+    padding: var(--zenith-space-2);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
@@ -1104,7 +1104,7 @@ button.zenith-add-row {
 .zenith-dialog button.zenith-taskpick__filter {
     height: auto;
     min-height: 26px;
-    padding: 3px 10px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -1131,8 +1131,8 @@ button.zenith-add-row {
 .zenith-taskpick__list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    margin: 12px -6px 0;
+    gap: var(--zenith-space-2);
+    margin: var(--zenith-space-12) -6px 0;
     padding: 0;
     list-style: none;
     max-height: min(52vh, 380px);
@@ -1142,11 +1142,11 @@ button.zenith-add-row {
     display: flex;
     align-items: flex-start;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     width: 100%;
     height: auto;
     min-height: 36px;
-    padding: 7px 10px;
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -1168,20 +1168,20 @@ button.zenith-add-row {
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
-    margin-top: 3px;
+    margin-top: var(--zenith-space-4);
     color: var(--zenith-text-faint);
 }
 .zenith-taskpick__status {
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
-    margin-top: 2px;
+    margin-top: var(--zenith-space-2);
     color: var(--zenith-text-muted);
 }
 .zenith-taskpick__main {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     flex: 1 1 auto;
     min-width: 0;
 }
@@ -1201,7 +1201,7 @@ button.zenith-add-row {
 .zenith-taskpick__crumb {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
     font-size: var(--zenith-fs-sm);
     line-height: var(--zenith-lh-snug);
@@ -1217,9 +1217,9 @@ button.zenith-add-row {
 .zenith-taskpick__meta {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     flex: 0 0 auto;
-    margin-top: 2px;
+    margin-top: var(--zenith-space-2);
     font-size: var(--zenith-fs-sm);
 }
 .zenith-taskpick__due {
@@ -1236,8 +1236,8 @@ button.zenith-add-row {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 8px;
-    padding: 16px 4px 6px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-16) var(--zenith-space-4) var(--zenith-space-6);
 }
 .zenith-taskpick__none {
     margin: 0;
@@ -1248,7 +1248,7 @@ button.zenith-add-row {
 .zenith-dialog button.zenith-taskpick__reveal {
     height: auto;
     min-height: 28px;
-    padding: 4px 10px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
@@ -1266,7 +1266,7 @@ button.zenith-add-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--zenith-space-12);
     width: 100%;
 }
 .zenith-taskpick__keys {
@@ -1280,7 +1280,7 @@ button.zenith-add-row {
    the tasks view, and lines up with its titles. */
 .zenith-trep {
     padding-inline-start: var(--zenith-tcolumn, 0px);
-    padding-bottom: 8px;
+    padding-bottom: var(--zenith-space-8);
     animation: zenith-fade-in var(--zenith-transition-slow);
 }
 .zenith-ink-figure {
@@ -1293,7 +1293,7 @@ button.zenith-add-row {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
+    gap: var(--zenith-space-2) var(--zenith-space-8);
     font-size: var(--zenith-fs-lg);
 }
 .zenith-trep__sep {
@@ -1331,7 +1331,7 @@ button.zenith-add-row {
 
 .zenith-trep__lead {
     max-width: 36em;
-    margin: 22px 0 0;
+    margin: var(--zenith-space-24) 0 0;
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-4xl);
     line-height: var(--zenith-lh-snug);
@@ -1348,16 +1348,16 @@ button.zenith-add-row {
     color: var(--color-red, #e5534b);
 }
 .zenith-trep__line {
-    margin: 10px 0 0;
+    margin: var(--zenith-space-8) 0 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
 
 .zenith-trep__section {
-    margin-top: 30px;
+    margin-top: var(--zenith-space-32);
 }
 .zenith-trep__title {
-    margin: 0 0 10px;
+    margin: 0 0 var(--zenith-space-8);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
@@ -1367,7 +1367,7 @@ button.zenith-add-row {
 /* The statuses, as one line of ink in four shades. */
 .zenith-trep__stack {
     display: flex;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     height: 4px;
 }
 .zenith-trep__stack > span {
@@ -1393,15 +1393,15 @@ button.zenith-add-row {
 .zenith-trep__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 18px;
-    margin-top: 10px;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
+    margin-top: var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
     color: var(--text-muted);
 }
 .zenith-trep__legend-item {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 .zenith-trep__legend-item .zenith-ink-figure {
     color: var(--text-normal);
@@ -1419,8 +1419,8 @@ button.zenith-add-row {
     position: relative;
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    padding: 4px 0 6px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-4) 0 var(--zenith-space-6);
     font-size: var(--zenith-fs-lg);
     color: var(--text-normal);
 }
@@ -1447,15 +1447,15 @@ button.zenith-add-row {
    more got done. */
 .zenith-heatmap {
     display: flex;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     justify-content: flex-end;
     overflow: hidden;
-    padding-top: 2px;
+    padding-top: var(--zenith-space-2);
 }
 .zenith-heatmap__col {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--zenith-space-4);
 }
 .zenith-heatmap__month {
     height: 14px;
@@ -1507,7 +1507,7 @@ button.zenith-add-row {
     --zenith-twmargin: 48px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     height: 100%;
     min-height: 0;
     /* The card must never scroll: whatever doesn't fit is counted into the
@@ -1518,7 +1518,7 @@ button.zenith-add-row {
     container-name: zenith-tw;
 }
 .zenith-tw--lg {
-    gap: 10px;
+    gap: var(--zenith-space-8);
     --zenith-twmargin: 50px;
 }
 .zenith-tw--sm {
@@ -1541,11 +1541,11 @@ button.zenith-add-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--zenith-space-12);
     flex: 0 0 auto;
     /* The rows keep eight pixels of air at their end; the link up here and the
        one in the foot end on the same line as what the rows carry. */
-    padding-inline-end: 8px;
+    padding-inline-end: var(--zenith-space-8);
 }
 .zenith-tw__say {
     margin: 0;
@@ -1586,7 +1586,7 @@ button.zenith-add-row {
     overflow: hidden;
 }
 .zenith-tw__groups {
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 /* Two columns, read down the first and then the second, a hairline between —
@@ -1599,7 +1599,7 @@ button.zenith-add-row {
 }
 .zenith-tw__cols.is-two {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0 48px;
+    gap: 0 var(--zenith-space-48);
     align-items: start;
 }
 .zenith-tw__cols.is-two > :nth-child(2) {
@@ -1627,7 +1627,7 @@ button.zenith-add-row {
 .zenith-tw__group-head {
     display: grid;
     grid-template-columns: var(--zenith-twmargin) 1fr;
-    gap: 0 10px;
+    gap: 0 var(--zenith-space-8);
     align-items: baseline;
     height: 20px;
     flex: 0 0 auto;
@@ -1652,14 +1652,14 @@ button.zenith-add-row {
 .zenith-tw__row {
     display: grid;
     grid-template-columns: var(--zenith-twmargin) auto minmax(0, 1fr) auto;
-    gap: 0 10px;
+    gap: 0 var(--zenith-space-8);
     align-items: center;
     flex: 0 0 auto;
     /* Air at the end of the line, inside the plate that comes up under it: the
        date in the margin has its own on the left, and without this the tags
        and the subtask count ran to the plate's very edge — the count's own
        plate, pressed, stood flush against it. */
-    padding-inline-end: 8px;
+    padding-inline-end: var(--zenith-space-8);
     border-radius: var(--zenith-radius-sm);
 }
 @media (hover: hover) {
@@ -1767,7 +1767,7 @@ button.zenith-add-row {
 .zenith-tw__info {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-faint);
@@ -1776,9 +1776,9 @@ button.zenith-add-row {
 .zenith-root button.zenith-tw__fold {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     height: auto;
-    padding: 1px 4px;
+    padding: 1px var(--zenith-space-4);
     margin: 0 -4px;
     border: none;
     border-radius: var(--zenith-radius-xs);
@@ -1826,10 +1826,10 @@ button.zenith-add-row {
 .zenith-tw__foot {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     flex: 0 0 auto;
     margin-top: auto;
-    padding-top: 8px;
+    padding-top: var(--zenith-space-8);
 }
 .zenith-tw__progress {
     position: relative;
@@ -1850,8 +1850,8 @@ button.zenith-add-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
-    padding-inline-end: 8px;
+    gap: var(--zenith-space-12);
+    padding-inline-end: var(--zenith-space-8);
 }
 .zenith-tw__foot-line > .zenith-tw__link:only-child {
     margin-inline-start: auto;
@@ -1889,12 +1889,12 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
    ══════════════════════════════════════════════════════ */
 .zenith-subdlg .zenith-dialog__header {
     align-items: flex-start;
-    padding: 22px 0 14px;
-    padding-inline: 24px 16px;
+    padding: var(--zenith-space-24) 0 var(--zenith-space-12);
+    padding-inline: var(--zenith-space-24) var(--zenith-space-16);
     border-bottom: none;
 }
 .zenith-subdlg .zenith-dialog__body {
-    padding: 0 24px 18px;
+    padding: 0 var(--zenith-space-24) var(--zenith-space-16);
 }
 
 .zenith-subdlg__head {
@@ -1916,8 +1916,8 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
-    margin: 6px 0 0;
+    gap: var(--zenith-space-2) var(--zenith-space-8);
+    margin: var(--zenith-space-6) 0 0;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-md);
     font-variant-numeric: tabular-nums;
@@ -1954,7 +1954,7 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
 }
 
 .zenith-subdlg__list {
-    margin: 6px 0 0;
+    margin: var(--zenith-space-6) 0 0;
     padding: 0;
     list-style: none;
     outline: none;
@@ -1963,13 +1963,13 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
 .zenith-subdlg__add {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-height: 40px;
     border-bottom: 1px solid var(--zenith-line);
 }
 /* A subtask of a subtask stands under its parent's title. */
 .zenith-subdlg__row {
-    padding: 6px 0;
+    padding: var(--zenith-space-6) 0;
     padding-inline-start: calc(var(--subdlg-depth, 0) * 26px);
 }
 .zenith-subdlg__name {
@@ -2063,7 +2063,7 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
     flex: none;
     width: 16px;
     height: 16px;
-    margin: 0 6px;
+    margin: 0 var(--zenith-space-6);
     border: 1.5px solid var(--zenith-text-faint);
     border-radius: 50%;
     opacity: 0.5;

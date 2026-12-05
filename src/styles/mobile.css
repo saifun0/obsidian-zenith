@@ -13,8 +13,8 @@ body.is-phone .zenith-content,
 body.is-phone .zenith-study-view,
 body.is-phone .zenith-journal,
 body.is-phone .zenith-tcal {
-    padding-right: 12px;
-    padding-left: 12px;
+    padding-right: var(--zenith-space-12);
+    padding-left: var(--zenith-space-12);
 }
 
 /* Under Obsidian's floating header, as a note is.

@@ -28,7 +28,7 @@
     --study-kind: var(--zenith-accent);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--zenith-space-12);
     min-width: 0;
 }
 
@@ -42,7 +42,7 @@
 .zenith-study__top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-width: 0;
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
@@ -56,7 +56,7 @@
 
 .zenith-study__week {
     flex: 0 0 auto;
-    padding: 1px 8px;
+    padding: 1px var(--zenith-space-8);
     border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
@@ -71,10 +71,10 @@
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     height: auto;
     min-height: 0;
-    padding: 1px 6px;
+    padding: 1px var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-warning-bg);
@@ -119,7 +119,7 @@
 
 .zenith-study__split {
     display: flex;
-    gap: 22px;
+    gap: var(--zenith-space-24);
     flex: 1;
     min-height: 0;
 }
@@ -127,7 +127,7 @@
 .zenith-study__now-side {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--zenith-space-12);
     min-width: 0;
 }
 
@@ -143,7 +143,7 @@
 .zenith-study__list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     flex: 1;
     min-width: 0;
     min-height: 0;
@@ -154,7 +154,7 @@
 
 /* A caption, as on every card: a sentence in lower case. */
 .zenith-study__list-title {
-    padding: 2px 8px 4px;
+    padding: var(--zenith-space-2) var(--zenith-space-8) var(--zenith-space-4);
     font-size: var(--zenith-w-meta);
     line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
@@ -163,11 +163,11 @@
     text-transform: uppercase;
 }
 .zenith-study__more {
-    padding: 4px 8px 0;
+    padding: var(--zenith-space-4) var(--zenith-space-8) 0;
 }
 
 .is-stacked .zenith-study__list {
-    padding-top: 10px;
+    padding-top: var(--zenith-space-8);
     border-top: 1px solid var(--zenith-line);
 }
 
@@ -175,7 +175,7 @@
 .zenith-study-now {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     min-width: 0;
 }
 
@@ -204,7 +204,7 @@
 .zenith-study-now.is-quiet .zenith-study-now__title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     font-size: var(--zenith-fs-3xl);
 }
 
@@ -222,7 +222,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: var(--zenith-space-6) var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
@@ -232,7 +232,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     font-variant-numeric: tabular-nums;
 }
 
@@ -249,7 +249,7 @@
 
 .zenith-study-now__left,
 .zenith-study-now__countdown {
-    margin-top: 4px;
+    margin-top: var(--zenith-space-4);
 }
 
 .zenith-study-now__countdown b {
@@ -261,9 +261,9 @@
 .zenith-study-now__then {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     min-width: 0;
-    margin-top: 2px;
+    margin-top: var(--zenith-space-2);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
@@ -284,7 +284,7 @@
 .zenith-study-room {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     flex: 0 1 auto;
     min-width: 0;
     max-width: 14ch;
@@ -307,7 +307,7 @@
 .zenith-study-now__place {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-study-room svg {
@@ -315,7 +315,7 @@
 }
 
 .zenith-study-room.is-strong {
-    padding: 2px 9px 2px 7px;
+    padding: var(--zenith-space-2) var(--zenith-space-8) var(--zenith-space-2) var(--zenith-space-6);
     border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-md);
     background: color-mix(in srgb, var(--study-kind) 16%, transparent);
@@ -329,7 +329,7 @@
 .zenith-study-band {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 /* Taller than what is drawn on it: the classes are six pixels and the breaks a
@@ -437,11 +437,11 @@
     display: grid;
     grid-template-columns: 42px 3px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    padding: 6px 8px;
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border-radius: var(--zenith-radius-sm);
     text-align: left;
     justify-content: flex-start;
@@ -528,8 +528,8 @@
 .zenith-study-week {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
-    gap: 6px;
-    padding-top: 12px;
+    gap: var(--zenith-space-6);
+    padding-top: var(--zenith-space-12);
     border-top: 1px solid var(--zenith-line);
 }
 
@@ -537,8 +537,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    padding: 6px 0;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) 0;
     border-radius: var(--zenith-radius-sm);
 }
 
@@ -559,7 +559,7 @@
 .zenith-study-week__blocks {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     width: min(70%, 44px);
     min-height: 26px;
 }
@@ -581,16 +581,16 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     max-width: 440px;
     margin: auto;
-    padding: 24px 12px;
+    padding: var(--zenith-space-24) var(--zenith-space-12);
     text-align: center;
 }
 
 .zenith-study-setup.is-compact {
-    padding: 8px 4px;
-    gap: 6px;
+    padding: var(--zenith-space-8) var(--zenith-space-4);
+    gap: var(--zenith-space-6);
 }
 
 .zenith-study-setup__icon {
@@ -611,14 +611,14 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 8px;
-    margin-top: 6px;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-6);
 }
 
 .zenith-study-setup__actions button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-study-setup .zenith-study-setup__prompt {
@@ -630,7 +630,7 @@
 /* ── The view ────────────────────────────────────── */
 .zenith-study-view {
     container: zenith-study / inline-size;
-    gap: 18px;
+    gap: var(--zenith-space-16);
     max-width: 1200px;
     margin: 0 auto;
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
@@ -640,7 +640,7 @@
 /* The head is `.zenith-phead` in ui.css; its own bottom margin is for views
    that stack by margin, and this one stacks by gap. */
 .zenith-study-view > .zenith-phead {
-    margin-bottom: 4px;
+    margin-bottom: var(--zenith-space-4);
 }
 
 /* What is on now, as the page says it: the subject in the planner's hand, and
@@ -662,9 +662,9 @@
 .zenith-study-view__today {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--zenith-space-12);
     max-width: 560px;
-    padding-bottom: 18px;
+    padding-bottom: var(--zenith-space-16);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -672,7 +672,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 16px;
+    gap: var(--zenith-space-8) var(--zenith-space-16);
 }
 
 /* The weeks of the cycle, as words. */
@@ -680,12 +680,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 18px;
+    gap: var(--zenith-space-2) var(--zenith-space-16);
 }
 
 .zenith-study .zenith-study-view__week {
     height: auto;
-    padding: 2px 0;
+    padding: var(--zenith-space-2) 0;
     border: none;
     border-radius: 0;
     background: none;
@@ -715,7 +715,7 @@
 
 .zenith-study .zenith-study-view__swap {
     height: auto;
-    padding: 2px 0;
+    padding: var(--zenith-space-2) 0;
     border: none;
     background: none;
     box-shadow: none;
@@ -729,14 +729,14 @@
 .zenith-study-grid {
     display: grid;
     grid-template-columns: 58px repeat(var(--study-days), minmax(0, 1fr));
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-study-grid__head {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-bottom: 4px;
+    padding-bottom: var(--zenith-space-4);
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
@@ -776,9 +776,9 @@
 .zenith-study-grid__cell {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-height: 84px;
-    padding: 2px;
+    padding: var(--zenith-space-2);
     border-radius: var(--zenith-radius-md);
 }
 
@@ -795,11 +795,11 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    padding: 7px 8px 7px 10px;
+    padding: var(--zenith-space-6) var(--zenith-space-8) var(--zenith-space-6) var(--zenith-space-8);
     border-left: 3px solid var(--study-kind);
     border-radius: var(--zenith-radius-sm);
     text-align: left;
@@ -867,13 +867,13 @@
 .zenith-study-cell .zenith-study-room {
     max-width: 100%;
     margin-top: auto;
-    padding-top: 4px;
+    padding-top: var(--zenith-space-4);
 }
 
 .zenith-study-view__days {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--zenith-space-16);
 }
 
 /* A day is named as a group of tasks is: in the planner's hand, its date
@@ -883,8 +883,8 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 8px;
-    margin: 0 0 6px;
+    gap: var(--zenith-space-8);
+    margin: 0 0 var(--zenith-space-6);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
@@ -921,7 +921,7 @@
 
 .zenith-study-view__none {
     margin: 0;
-    padding-left: 8px;
+    padding-left: var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
@@ -930,7 +930,7 @@
    numbered, in columns, read down. */
 .zenith-study-view__bells ol {
     margin: 0;
-    padding: 0 0 0 8px;
+    padding: 0 0 0 var(--zenith-space-8);
     /* As many columns of 128px or more as fit, filled downwards; the list
        counts them and its rows itself (BellsList), since a grid has to be
        told its rows to be filled that way. */
@@ -938,7 +938,7 @@
     grid-auto-flow: column;
     grid-template-columns: repeat(var(--zenith-bells-cols, 1), minmax(0, 1fr));
     grid-template-rows: repeat(var(--zenith-bells-rows, 1), auto);
-    gap: 0 24px;
+    gap: 0 var(--zenith-space-24);
     list-style: none;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
@@ -947,8 +947,8 @@
 
 .zenith-study-view__bells li {
     display: flex;
-    gap: 10px;
-    padding: 3px 0;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-4) 0;
 }
 
 .zenith-study-view__bells li b {
@@ -971,7 +971,7 @@
 .zenith-study-seg button {
     height: auto;
     min-height: 30px;
-    padding: 5px 12px;
+    padding: var(--zenith-space-6) var(--zenith-space-12);
     border: none;
     border-radius: 0;
     background: none;
@@ -1027,7 +1027,7 @@
 
 /* ── Paste box ───────────────────────────────────── */
 .zenith-study-import__help {
-    margin: 0 0 12px;
+    margin: 0 0 var(--zenith-space-12);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
@@ -1035,19 +1035,19 @@
 .zenith-study-import__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--zenith-space-8);
+    margin-bottom: var(--zenith-space-12);
 }
 
 .zenith-study-import__actions button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-study-import .zenith-study-import__text {
     height: 260px;
-    padding: 10px 12px;
+    padding: var(--zenith-space-8) var(--zenith-space-12);
 }
 
 /* A whole timetable to read through, not an answer to paste over. */
@@ -1067,35 +1067,35 @@
 .zenith-study-import__preview {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-top: 10px;
+    gap: var(--zenith-space-6);
+    margin-top: var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
 }
 
 .zenith-study-import__summary {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     color: var(--zenith-success);
 }
 
 .zenith-study-import__days {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 12px;
+    gap: var(--zenith-space-6) var(--zenith-space-12);
     color: var(--zenith-text-muted);
 }
 
 .zenith-study-import__problem {
     display: inline-flex;
     align-items: flex-start;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     color: var(--zenith-warning);
 }
 
 .zenith-study-import__problem svg {
     flex: 0 0 auto;
-    margin-top: 2px;
+    margin-top: var(--zenith-space-2);
 }
 
 /* ── Editor ──────────────────────────────────────── */
@@ -1103,9 +1103,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 14px;
-    margin-bottom: 14px;
-    padding-bottom: 14px;
+    gap: var(--zenith-space-8) var(--zenith-space-12);
+    margin-bottom: var(--zenith-space-12);
+    padding-bottom: var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -1125,7 +1125,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     flex-basis: 100%;
     font-size: var(--zenith-fs-md);
 }
@@ -1134,15 +1134,15 @@
 .zenith-study-bells {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 12px;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-12);
 }
 
 .zenith-study-editor__days {
     display: flex;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     overflow-x: auto;
-    padding-bottom: 2px;
+    padding-bottom: var(--zenith-space-2);
 }
 
 .zenith-study-editor__days button {
@@ -1151,7 +1151,7 @@
     align-items: center;
     flex: 1 0 44px;
     height: auto;
-    padding: 6px 4px;
+    padding: var(--zenith-space-6) var(--zenith-space-4);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -1177,7 +1177,7 @@
 }
 
 .zenith-study-editor__empty {
-    margin: 4px 0;
+    margin: var(--zenith-space-4) 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
@@ -1192,9 +1192,9 @@
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) auto auto 16px;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     width: 100%;
-    padding: 10px;
+    padding: var(--zenith-space-8);
     text-align: left;
     justify-content: flex-start;
     font: inherit;
@@ -1212,7 +1212,7 @@
 .zenith-study-editor__time {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-muted);
@@ -1253,7 +1253,7 @@
 }
 
 .zenith-study-editor__week {
-    padding: 1px 7px;
+    padding: 1px var(--zenith-space-6);
     border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-xs);
     color: var(--zenith-accent);
@@ -1271,21 +1271,21 @@
 }
 
 .zenith-study-editor__body {
-    padding: 4px 12px 12px;
+    padding: var(--zenith-space-4) var(--zenith-space-12) var(--zenith-space-12);
 }
 
 .zenith-study-editor__row-actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
-    margin-top: 12px;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-12);
 }
 
 .zenith-study-editor__row-actions button {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-study .zenith-study-editor__add,
@@ -1294,7 +1294,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     height: auto;
     min-height: 40px;
     border: 1px dashed var(--zenith-line);
@@ -1308,7 +1308,7 @@
 .zenith-study-editor__warnings {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--zenith-space-4) var(--zenith-space-12);
     margin-right: auto;
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-warning);
@@ -1317,20 +1317,20 @@
 .zenith-study-editor__warnings span {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
 }
 
 /* The lesson form: two columns, one on a phone. */
 .zenith-study-form {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 12px;
+    gap: var(--zenith-space-8) var(--zenith-space-12);
 }
 
 .zenith-study-form__field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
 }
 
@@ -1352,7 +1352,7 @@
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr) auto minmax(0, 1fr) 32px;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-study-bells__n {
@@ -1378,16 +1378,16 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 10px 12px;
-    margin-top: 8px;
-    padding-top: 14px;
+    gap: var(--zenith-space-8) var(--zenith-space-12);
+    margin-top: var(--zenith-space-8);
+    padding-top: var(--zenith-space-12);
     border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-study-bells__gen-title {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     flex-basis: 100%;
     font-size: var(--zenith-fs-md);
     font-weight: 600;
@@ -1396,7 +1396,7 @@
 .zenith-study-bells__gen label {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
@@ -1409,9 +1409,9 @@
 .zenith-study-lesson__head {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
-    padding-right: 32px;
+    padding-right: var(--zenith-space-32);
 }
 
 .zenith-study-lesson__head h3 {
@@ -1423,7 +1423,7 @@
 
 .zenith-study-lesson__kind {
     align-self: flex-start;
-    padding: 1px 9px;
+    padding: 1px var(--zenith-space-8);
     border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
@@ -1434,8 +1434,8 @@
 .zenith-study-lesson__row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 0;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-6) 0;
     font-size: var(--zenith-fs-lg);
 }
 
@@ -1453,7 +1453,7 @@
 }
 
 .zenith-study-lesson__next {
-    margin: 10px 0 0;
+    margin: var(--zenith-space-8) 0 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
@@ -1476,7 +1476,7 @@
     .zenith-study-editor__summary {
         grid-template-columns: minmax(0, 1fr) auto 16px;
         grid-template-areas: 'time week chev' 'what room chev';
-        row-gap: 4px;
+        row-gap: var(--zenith-space-4);
     }
 
     .zenith-study-editor__time {
@@ -1502,7 +1502,7 @@
 
     .zenith-study-bells__row {
         grid-template-columns: 60px minmax(0, 1fr) auto minmax(0, 1fr) 32px;
-        gap: 6px;
+        gap: var(--zenith-space-6);
     }
 
     .zenith-study-import .zenith-study-import__text {

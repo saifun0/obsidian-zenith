@@ -636,24 +636,9 @@ describe('one palette', () => {
  */
 describe('one space scale', () => {
     const NOT_YET = new Set([
-        'styles/base.css',
-        'styles/content.css',
         'styles/dashboard-bundles.css',
         'styles/dashboard-grid.css',
         'styles/dashboard.css',
-        'styles/journal.css',
-        'styles/media.css',
-        'styles/mobile.css',
-        'styles/navigator.css',
-        'styles/prayer.css',
-        'styles/projects.css',
-        'styles/rtl.css',
-        'styles/shared.css',
-        'styles/study.css',
-        'styles/tasks-calendar.css',
-        'styles/tasks-ui.css',
-        'styles/tasks.css',
-        'styles/utilities.css',
         'styles/widget-kit.css',
     ]);
     const SPACE =

@@ -270,7 +270,7 @@ body.is-hidden-nav .view-content.zenith-root {
     align-self: center;
     vertical-align: middle;
     line-height: 0;
-    margin-right: 5px;
+    margin-right: var(--zenith-space-6);
     color: var(--text-muted);
     flex-shrink: 0;
 }
@@ -295,7 +295,7 @@ body.is-hidden-nav .view-content.zenith-root {
 .zenith-icons {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--zenith-space-16);
 }
 
 .zenith-icons section {
@@ -309,8 +309,8 @@ body.is-hidden-nav .view-content.zenith-root {
 .zenith-icons__heading {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    margin: 0 0 8px;
+    gap: var(--zenith-space-8);
+    margin: 0 0 var(--zenith-space-8);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: var(--zenith-track-wide);
@@ -327,7 +327,7 @@ body.is-hidden-nav .view-content.zenith-root {
 .zenith-icons__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 
 /* An icon is a mark on the dialog, not a tile on it: no box until the pointer
@@ -370,7 +370,7 @@ button.zenith-icons__item.is-current {
 }
 
 .zenith-icons__note {
-    margin: 10px 0 0;
+    margin: var(--zenith-space-8) 0 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
@@ -391,14 +391,14 @@ button.zenith-icons__item.is-current {
 .zenith-scaffold__folders {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 10px 0 16px;
+    gap: var(--zenith-space-6);
+    margin: var(--zenith-space-8) 0 var(--zenith-space-16);
 }
 .zenith-scaffold__folder {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 3px 9px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border-radius: var(--zenith-radius-sm);
     background: var(--background-secondary);
     border: 1px solid var(--zenith-frame);
@@ -415,21 +415,21 @@ button.zenith-icons__item.is-current {
     display: block;
 }
 .zenith-scaffold__warn {
-    padding: 12px 14px;
+    padding: var(--zenith-space-12) var(--zenith-space-12);
     border-radius: var(--zenith-radius-md);
     background: color-mix(in srgb, var(--color-orange, #e0a030) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-orange, #e0a030) 40%, transparent);
-    margin-bottom: 16px;
+    margin-bottom: var(--zenith-space-16);
 }
 .zenith-scaffold__warn-desc {
     font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
-    margin-top: 6px;
+    margin-top: var(--zenith-space-6);
 }
 .zenith-scaffold__preview {
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
-    margin-top: 8px;
+    margin-top: var(--zenith-space-8);
     word-break: break-word;
 }
 .zenith-scaffold__note {
@@ -438,8 +438,8 @@ button.zenith-icons__item.is-current {
 .zenith-scaffold__actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    margin-top: 20px;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-20);
 }
 
 /* ── A question, or a line of text ───────────────────
@@ -455,7 +455,7 @@ button.zenith-icons__item.is-current {
     width: min(440px, 92vw);
 }
 .zenith-ask .modal-title {
-    padding-right: 28px;
+    padding-right: var(--zenith-space-24);
     font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: var(--zenith-fs-4xl);
     font-weight: 400;
@@ -476,8 +476,8 @@ button.zenith-icons__item.is-current {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 8px;
-    margin-top: 18px;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-16);
 }
 .zenith-ask .zenith-prompt__actions button:not(.mod-cta):not(.mod-warning) {
     background: transparent;

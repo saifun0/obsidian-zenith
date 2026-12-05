@@ -5,7 +5,7 @@
 /* ── Banner above the folder tree ───────────────── */
 .zenith-media-banner {
     position: relative;
-    margin: 6px 8px 10px;
+    margin: var(--zenith-space-6) var(--zenith-space-8) var(--zenith-space-8);
     border-radius: var(--zenith-radius-md);
     overflow: hidden;
     cursor: pointer;
@@ -55,8 +55,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    padding: 14px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-12);
     border-style: dashed;
     color: var(--text-muted);
     font-size: var(--zenith-fs-md);
@@ -77,7 +77,7 @@
 .zenith-media {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--zenith-space-16);
 }
 
 .zenith-media section {
@@ -91,8 +91,8 @@
 .zenith-media__heading {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin: 0 0 10px;
+    gap: var(--zenith-space-8);
+    margin: 0 0 var(--zenith-space-8);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     letter-spacing: var(--zenith-track-wide);
@@ -116,11 +116,11 @@
 .zenith-media__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-    gap: 14px 12px;
+    gap: var(--zenith-space-12) var(--zenith-space-12);
 }
 
 .zenith-media__note {
-    margin: 10px 0 0;
+    margin: var(--zenith-space-8) 0 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
@@ -129,7 +129,7 @@
 .zenith-media__found {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--zenith-space-16);
     min-width: 0;
 }
 
@@ -142,7 +142,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     min-width: 0;
 }
 
@@ -161,14 +161,14 @@
 }
 
 .zenith-media__found-text > .zenith-btn {
-    margin-top: 10px;
+    margin-top: var(--zenith-space-8);
 }
 
 /* ── What is on the banner now ──────────────────── */
 .zenith-media__current {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--zenith-space-12);
     min-width: 0;
 }
 
@@ -204,7 +204,7 @@
 button.zenith-media__clear {
     flex: none;
     height: auto;
-    padding: 4px 2px;
+    padding: var(--zenith-space-4) var(--zenith-space-2);
     border: none;
     background: none;
     box-shadow: none;
@@ -266,7 +266,7 @@ button.zenith-media-tile__pick {
        one is a picture over its name. */
     align-items: stretch;
     justify-content: flex-start;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     width: 100%;
     height: auto;
     padding: 0;
@@ -331,7 +331,7 @@ button.zenith-media-tile__pick:focus-visible {
 
 .zenith-media-tile__name {
     overflow: hidden;
-    padding: 0 2px;
+    padding: 0 var(--zenith-space-2);
     font-size: var(--zenith-fs-md);
     line-height: var(--zenith-lh-snug);
     text-overflow: ellipsis;
@@ -399,6 +399,6 @@ button.zenith-media-tile__keep:focus-visible {
 @media (max-width: 480px) {
     .zenith-media__grid {
         grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-        gap: 12px 10px;
+        gap: var(--zenith-space-12) var(--zenith-space-8);
     }
 }
