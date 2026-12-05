@@ -31,7 +31,7 @@
        empty — and the titles stand in the middle of the pane. The percentage
        is of the pane, so this grows only by what the pane has beyond the page,
        and a pane no wider than the page gives up nothing. */
-    padding-right: clamp(
+    padding-inline-end: clamp(
         var(--zenith-space-lg),
         calc(100% - var(--zenith-tpage) + var(--zenith-space-lg)),
         calc(var(--zenith-space-lg) + var(--zenith-tbalance))
@@ -52,8 +52,8 @@
 /* On a phone the margin column is the left edge's whitespace already. */
 @media (max-width: 600px) {
     .zenith-tasks {
-        padding-left: 8px;
-        padding-right: 14px;
+        padding-inline-start: 8px;
+        padding-inline-end: 14px;
     }
 }
 
@@ -75,7 +75,7 @@
 /* ── The day, and the line under it ─────────────── */
 .zenith-tasks-head {
     /* The day sits over the titles, not over the margin. */
-    padding-left: var(--zenith-tcolumn);
+    padding-inline-start: var(--zenith-tcolumn);
     margin-bottom: 22px;
 }
 
@@ -205,7 +205,8 @@
 .zenith-root button.zenith-tasks-reorder {
     display: block;
     height: auto;
-    margin: 0 0 10px var(--zenith-tcolumn);
+    margin: 0 0 10px;
+    margin-inline-start: var(--zenith-tcolumn);
     padding: 0;
     border: none;
     background: none;
@@ -221,14 +222,16 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 32px 0 0 var(--zenith-tcolumn);
+    padding: 32px 0 0;
+    padding-inline-start: var(--zenith-tcolumn);
     color: var(--text-faint);
     font-size: 0.86rem;
 }
 
 /* An empty page says what to do next. */
 .zenith-tempty {
-    padding: 28px 0 0 var(--zenith-tcolumn);
+    padding: 28px 0 0;
+    padding-inline-start: var(--zenith-tcolumn);
 }
 .zenith-tempty__lead {
     margin: 0;
@@ -269,12 +272,12 @@
     border-radius: 6px;
     background: none;
     box-shadow: none;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 }
 .zenith-tgroup__count {
-    padding-right: 2px;
-    text-align: right;
+    padding-inline-end: 2px;
+    text-align: end;
     font-family: var(--zenith-font-ink);
     font-style: italic;
     font-size: 0.9rem;
@@ -349,8 +352,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(var(--zenith-tcircle-x) - var(--zenith-tgap));
-    right: -6px;
+    inset-inline-start: calc(var(--zenith-tcircle-x) - var(--zenith-tgap));
+    inset-inline-end: -6px;
     border-radius: 8px;
     background: var(--zenith-thover);
     opacity: 0;
@@ -371,8 +374,8 @@
     content: '';
     position: absolute;
     top: 0;
-    left: var(--zenith-tcolumn);
-    right: 0;
+    inset-inline-start: var(--zenith-tcolumn);
+    inset-inline-end: 0;
     height: 1px;
     background: color-mix(in srgb, var(--background-modifier-border) 55%, transparent);
 }
@@ -557,7 +560,7 @@
     align-items: center;
     gap: 10px;
     min-height: 28px;
-    padding-left: 6px;
+    padding-inline-start: 6px;
     font-size: 0.76rem;
     font-variant-numeric: tabular-nums;
     color: var(--text-faint);
@@ -566,7 +569,7 @@
 }
 /* Only where there are buttons to make room for. */
 .zenith-trow__side:not(:last-child) {
-    transform: translateX(var(--zenith-tact-w));
+    transform: translateX(calc(var(--zenith-dir, 1) * var(--zenith-tact-w)));
 }
 .zenith-trow:not(.is-closing):hover .zenith-trow__side,
 .zenith-trow:not(.is-closing):focus-within .zenith-trow__side,
@@ -621,7 +624,7 @@
    10px: opened, the two plates met with nothing between them and read as one
    button. The second gives most of its reach back, so they stand 4px apart. */
 .zenith-root button.zenith-trow__fold + button.zenith-trow__fold {
-    margin-left: -1px;
+    margin-inline-start: -1px;
 }
 .zenith-root button.zenith-trow__fold:hover,
 .zenith-root button.zenith-trow__fold[aria-expanded='true'] {
@@ -642,9 +645,9 @@
 }
 .zenith-tally__line {
     position: absolute;
-    right: 0;
+    inset-inline-end: 0;
     bottom: 0;
-    left: 0;
+    inset-inline-start: 0;
     height: 1.5px;
     border-radius: 1px;
     background: color-mix(in srgb, currentColor 28%, transparent);
@@ -704,8 +707,8 @@
 }
 .zenith-weekbars__target {
     position: absolute;
-    right: 0;
-    left: 0;
+    inset-inline-end: 0;
+    inset-inline-start: 0;
     border-top: 1px dashed var(--text-faint);
     pointer-events: none;
 }
@@ -746,7 +749,7 @@ input.zenith-hours__input:focus {
     width: var(--zenith-tact-w);
     height: 28px;
     opacity: 0;
-    transform: translateX(8px);
+    transform: translateX(calc(var(--zenith-dir, 1) * 8px));
     pointer-events: none;
     transition:
         opacity 0.1s ease,
@@ -794,13 +797,14 @@ input.zenith-hours__input:focus {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 0 0 8px var(--zenith-tcircle-x);
+    padding: 0 0 8px;
+    padding-inline-start: var(--zenith-tcircle-x);
 }
 .zenith-trow__details > .zenith-attachments {
-    padding-left: calc(var(--zenith-tcircle) + var(--zenith-tgap));
+    padding-inline-start: calc(var(--zenith-tcircle) + var(--zenith-tgap));
 }
 .zenith-trow__details > .zenith-subtasks {
-    margin-left: 8px;
+    margin-inline-start: 8px;
 }
 
 /* ── The line to write on ───────────────────────── */
@@ -866,8 +870,8 @@ input.zenith-hours__input:focus {
     content: '';
     position: absolute;
     bottom: 0;
-    left: var(--zenith-tcolumn);
-    right: 0;
+    inset-inline-start: var(--zenith-tcolumn);
+    inset-inline-end: 0;
     height: 1px;
     background: color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
     transition: background var(--zenith-transition-fast);
@@ -876,7 +880,7 @@ input.zenith-hours__input:focus {
     background: var(--text-faint);
 }
 .zenith-tquick__hint {
-    padding-left: 8px;
+    padding-inline-start: 8px;
     white-space: nowrap;
     font-size: 0.74rem;
     color: var(--text-faint);
@@ -887,7 +891,8 @@ input.zenith-hours__input:focus {
    line does, as what a task carries does on the rows below. */
 .zenith-root button.zenith-tquick__more {
     display: none;
-    margin: 0 -5px 0 6px;
+    margin: 0;
+    margin-inline: 6px -5px;
     color: var(--text-faint);
 }
 /* What the phrase was read as, in the margin where the row will show it. */
@@ -972,7 +977,8 @@ input.zenith-hours__input:focus {
 /* Stand-in for an empty group, rendered only while a drag it would accept is
    in flight — so the resting list still hides groups with nothing in them. */
 .zenith-tgroup__placeholder {
-    margin: 0 0 6px var(--zenith-tcolumn);
+    margin: 0 0 6px;
+    margin-inline-start: var(--zenith-tcolumn);
     padding: 12px 14px;
     border: 1px dashed var(--background-modifier-border);
     border-radius: 8px;
@@ -1102,9 +1108,9 @@ input.zenith-hours__input:focus {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-left: 6px;
-    padding-left: 12px;
-    border-left: 1px solid var(--background-modifier-border);
+    margin-inline-start: 6px;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--background-modifier-border);
 }
 .zenith-root button.zenith-attachments__group-head {
     display: inline-flex;
@@ -1129,7 +1135,8 @@ input.zenith-hours__input:focus {
 }
 
 .zenith-subtask__attachments {
-    padding: 2px 0 6px 29px;
+    padding: 2px 0 6px;
+    padding-inline-start: 29px;
 }
 
 .zenith-attachments__label {
@@ -1232,8 +1239,8 @@ input.zenith-hours__input:focus {
 .zenith-lightbox__bar {
     position: fixed;
     top: calc(16px + var(--zenith-safe-top, 0px));
-    right: 16px;
-    left: 16px;
+    inset-inline-end: 16px;
+    inset-inline-start: 16px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -1243,7 +1250,7 @@ input.zenith-hours__input:focus {
 .zenith-lightbox__name {
     flex: 0 1 auto;
     min-width: 0;
-    margin-right: auto;
+    margin-inline-end: auto;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1278,8 +1285,8 @@ button.zenith-lightbox__btn {
     }
     .zenith-lightbox__bar {
         top: 10px;
-        right: 10px;
-        left: 10px;
+        inset-inline-end: 10px;
+        inset-inline-start: 10px;
     }
     .zenith-lightbox__btn {
         width: 44px;
@@ -1377,7 +1384,7 @@ button.zenith-lightbox__btn {
         isolation: isolate;
         grid-column: 4;
         grid-row: 1;
-        padding-left: 8px;
+        padding-inline-start: 8px;
         /* Nothing to cut it to: a date is a word or two, and its backdrop
            below has to reach out past its own edge. */
         overflow: visible;
@@ -1393,17 +1400,18 @@ button.zenith-lightbox__btn {
     .zenith-trow:not(.is-closing):hover .zenith-trow__margin,
     .zenith-trow:not(.is-closing):focus-within .zenith-trow__margin,
     .zenith-trow.is-dragging .zenith-trow__margin {
-        transform: translateX(calc(-1 * var(--zenith-tact-w)));
+        transform: translateX(calc(var(--zenith-dir, 1) * -1 * var(--zenith-tact-w)));
     }
     /* And takes the words it moved onto out of sight, as the side does. */
     .zenith-trow__margin::before {
         content: '';
         position: absolute;
-        inset: 0 0 0 -18px;
+        inset-block: 0;
+        inset-inline: -18px 0;
         z-index: -1;
         background:
-            linear-gradient(to right, transparent, var(--zenith-thover) 18px),
-            linear-gradient(to right, transparent, var(--background-primary) 18px);
+            linear-gradient(var(--zenith-to-end, to right), transparent, var(--zenith-thover) 18px),
+            linear-gradient(var(--zenith-to-end, to right), transparent, var(--background-primary) 18px);
         opacity: 0;
         pointer-events: none;
         transition: opacity var(--zenith-transition-fast);
@@ -1427,18 +1435,18 @@ button.zenith-lightbox__btn {
     }
     .zenith-trow__side {
         gap: 0;
-        padding-left: 0;
+        padding-inline-start: 0;
     }
     .zenith-trow__side > * {
-        margin-left: 8px;
+        margin-inline-start: 8px;
     }
     /* Its own -5px either side is for the plate it wears when pressed. */
     .zenith-root button.zenith-trow__fold {
-        margin-left: 3px;
+        margin-inline-start: 3px;
     }
     /* And after another of its kind, the same 4px between the two plates. */
     .zenith-root button.zenith-trow__fold + button.zenith-trow__fold {
-        margin-left: 9px;
+        margin-inline-start: 9px;
     }
     .zenith-trow__note {
         grid-column: 3 / -1;
@@ -1447,11 +1455,11 @@ button.zenith-lightbox__btn {
     .zenith-root button.zenith-tgroup__head {
         grid-template-columns: auto 1fr auto;
         gap: 0 8px;
-        padding-left: var(--zenith-tcolumn);
+        padding-inline-start: var(--zenith-tcolumn);
     }
     .zenith-tgroup__count {
         order: 2;
-        padding-right: 0;
+        padding-inline-end: 0;
     }
     .zenith-tgroup__title {
         order: 1;
@@ -1478,7 +1486,7 @@ button.zenith-lightbox__btn {
        end of the title's first line, and what moves over for them takes the
        words under it out of sight, softly, while the pointer is there. */
     .zenith-trow__end {
-        margin-left: calc(-1 * var(--zenith-tact-w));
+        margin-inline-start: calc(-1 * var(--zenith-tact-w));
     }
     .zenith-trow__side {
         position: relative;
@@ -1487,11 +1495,12 @@ button.zenith-lightbox__btn {
     .zenith-trow__side::before {
         content: '';
         position: absolute;
-        inset: 0 0 0 -18px;
+        inset-block: 0;
+        inset-inline: -18px 0;
         z-index: -1;
         background:
-            linear-gradient(to right, transparent, var(--zenith-thover) 18px),
-            linear-gradient(to right, transparent, var(--background-primary) 18px);
+            linear-gradient(var(--zenith-to-end, to right), transparent, var(--zenith-thover) 18px),
+            linear-gradient(var(--zenith-to-end, to right), transparent, var(--background-primary) 18px);
         opacity: 0;
         pointer-events: none;
         transition: opacity var(--zenith-transition-fast);
@@ -1503,7 +1512,7 @@ button.zenith-lightbox__btn {
 
     /* Shallower indents: four levels of 18px is most of a phone's width. */
     .zenith-subtask-group {
-        padding-left: 12px;
+        padding-inline-start: 12px;
     }
     .zenith-subtask-group::after {
         width: 8px;
@@ -1560,10 +1569,11 @@ button.zenith-lightbox__btn {
     }
     /* And the side is beside the title's words again, so its fade is back. */
     .zenith-trow__margin:not(:empty) ~ .zenith-trow__end .zenith-trow__side::before {
-        inset: 0 0 0 -18px;
+        inset-block: 0;
+        inset-inline: -18px 0;
         background:
-            linear-gradient(to right, transparent, var(--zenith-thover) 18px),
-            linear-gradient(to right, transparent, var(--background-primary) 18px);
+            linear-gradient(var(--zenith-to-end, to right), transparent, var(--zenith-thover) 18px),
+            linear-gradient(var(--zenith-to-end, to right), transparent, var(--background-primary) 18px);
     }
     .zenith-trow__mark { display: none; }
 }
@@ -1597,7 +1607,7 @@ button.zenith-lightbox__btn {
         display: none;
     }
     .zenith-trow__end {
-        margin-left: 0;
+        margin-inline-start: 0;
     }
     .zenith-trow__side::before {
         display: none;
@@ -1614,7 +1624,7 @@ button.zenith-lightbox__btn {
     .zenith-trow.is-reordering .zenith-trow__actions {
         width: auto;
         height: 34px;
-        padding-left: 4px;
+        padding-inline-start: 4px;
         opacity: 1;
         transform: none;
         pointer-events: auto;
@@ -1651,7 +1661,7 @@ button.zenith-lightbox__btn {
    its own, is set in bold with its count after its name. Each level stands a
    step further in, on a thin line that comes down from the circle above. */
 .zenith-goals {
-    padding-left: var(--zenith-tcolumn);
+    padding-inline-start: var(--zenith-tcolumn);
 }
 .zenith-goal + .zenith-goal {
     margin-top: 30px;
@@ -1668,7 +1678,7 @@ button.zenith-lightbox__btn {
 /* The checkbox of a goal stands in the margin, where a group's count does,
    so that the goal's name lines up with the titles of its steps' level. */
 .zenith-goal__row.is-head > .zenith-status {
-    margin-left: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
+    margin-inline-start: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
 }
 .zenith-goal__title {
     flex: 1;
@@ -1733,15 +1743,15 @@ button.zenith-lightbox__btn {
     cursor: pointer;
 }
 .zenith-goal__title > button.zenith-goal__count {
-    margin-left: 6px;
+    margin-inline-start: 6px;
 }
 .zenith-goal__title > button.zenith-hours {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     vertical-align: baseline;
 }
 /* A step that stands for a project: how far the project's tasks have got. */
 .zenith-goal__title > .zenith-goal__project {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     color: var(--text-faint);
     font-size: 0.8rem;
     font-weight: normal;
@@ -1758,7 +1768,8 @@ button.zenith-lightbox__btn {
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 6px;
-    margin: -2px 0 0 -3px;
+    margin: -2px 0 0;
+    margin-inline-start: -3px;
     color: var(--text-faint);
     font-size: 0.8rem;
 }
@@ -1810,7 +1821,8 @@ button.zenith-lightbox__btn {
 }
 .zenith-goal__progress > span {
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline: 0 auto;
     border-radius: 3px;
     background: var(--text-normal);
     transition: width 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -1877,22 +1889,23 @@ button.zenith-lightbox__btn {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-left: 1px solid color-mix(in srgb, var(--text-faint) 30%, transparent);
+    border-inline-start: 1px solid color-mix(in srgb, var(--text-faint) 30%, transparent);
 }
 .zenith-goal > .zenith-goal__steps {
-    margin-left: calc(-1 * (var(--zenith-tcircle) / 2 + var(--zenith-tgap)));
-    padding-left: calc(var(--zenith-tcircle) / 2 + var(--zenith-tgap) - 1px);
+    margin-inline-start: calc(-1 * (var(--zenith-tcircle) / 2 + var(--zenith-tgap)));
+    padding-inline-start: calc(var(--zenith-tcircle) / 2 + var(--zenith-tgap) - 1px);
 }
 .zenith-goal__steps .zenith-goal__steps {
-    margin-left: calc(var(--zenith-tcircle) / 2 - 1px);
-    padding-left: 9px;
+    margin-inline-start: calc(var(--zenith-tcircle) / 2 - 1px);
+    padding-inline-start: 9px;
 }
 
 /* The goals that are done: one line at the bottom, and under it, if asked. */
 .zenith-root button.zenith-goals__done {
     display: block;
     height: auto;
-    margin: 34px 0 12px -3px;
+    margin: 34px 0 12px;
+    margin-inline-start: -3px;
     padding: 2px 3px;
     border: none;
     border-radius: 4px;
@@ -1920,7 +1933,7 @@ button.zenith-lightbox__btn {
 }
 .zenith-goal__new {
     margin-bottom: 22px;
-    margin-left: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
+    margin-inline-start: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
     border-bottom: 1px solid var(--background-modifier-border);
 }
 .zenith-goal__new .zenith-goal__ring {
@@ -1977,7 +1990,7 @@ button.zenith-lightbox__btn {
     border-radius: 0;
     background: none;
     box-shadow: none;
-    text-align: left;
+    text-align: start;
     white-space: normal;
     cursor: pointer;
 }
@@ -2030,7 +2043,7 @@ button.zenith-lightbox__btn {
     font: inherit;
     font-size: var(--zenith-w-text);
     font-weight: 500;
-    text-align: left;
+    text-align: start;
     justify-content: flex-start;
     cursor: pointer;
 }

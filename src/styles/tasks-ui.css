@@ -157,7 +157,8 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
     font-size: 0.84rem;
     color: var(--text-normal);
     border-radius: 6px;
-    padding: 0 4px 0 0;
+    padding: 0;
+    padding-inline-end: 4px;
     min-height: 26px;
 }
 /* The 22px controls, centred on that 26px first line. */
@@ -259,7 +260,8 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 2px 4px 2px 8px;
+    padding: 2px 0;
+    padding-inline: 8px 4px;
     border-radius: 999px;
     background: var(--background-modifier-hover);
     color: var(--text-normal);
@@ -334,18 +336,18 @@ button.zenith-subtask__action {
     display: flex;
     flex-direction: column;
     position: relative;
-    padding-left: 18px;
+    padding-inline-start: 18px;
 }
 /* Top segment + rounded elbow: a vertical stub from the node top down to the
    row's checkbox, then curving right to meet it. */
 .zenith-subtask-group::after {
     content: '';
     position: absolute;
-    left: 6px;
+    inset-inline-start: 6px;
     top: 0;
     width: 11px;
     height: 13px;
-    border-left: 1.5px solid var(--zenith-tree-line);
+    border-inline-start: 1.5px solid var(--zenith-tree-line);
     border-bottom: 1.5px solid var(--zenith-tree-line);
     border-bottom-left-radius: 7px;
 }
@@ -354,14 +356,14 @@ button.zenith-subtask__action {
 .zenith-subtask-group::before {
     content: '';
     position: absolute;
-    left: 6px;
+    inset-inline-start: 6px;
     top: 0;
     bottom: 0;
     width: 0;
     /* Continuous straight trunk (same border mechanism as the elbow so the whole
        line is one even weight); the elbow's arc branches off it. Hidden on the
        last node so it ends in a clean "└". */
-    border-left: 1.5px solid var(--zenith-tree-line);
+    border-inline-start: 1.5px solid var(--zenith-tree-line);
 }
 .zenith-subtask-group:last-child::before,
 .zenith-subtask-group.is-before-add::before {
@@ -387,7 +389,7 @@ button.zenith-subtask__action {
 /* Tuck each trunk under its parent's checkbox so the branch clearly stems from
    it. Top level reaches back under the task's 28px checkbox (+12px gap +6px
    inset); nested levels nudge to the 22px subtask checkbox centre. */
-.zenith-subtask-group > .zenith-subtasks { margin: 0 0 0 5px; }
+.zenith-subtask-group > .zenith-subtasks { margin: 0; margin-inline-start: 5px; }
 .zenith-subtask--nested-add { align-items: center; padding-left: 18px; }
 .zenith-subtask--nested-add:hover { background: transparent; }
 
@@ -402,7 +404,8 @@ button.zenith-subtask__action {
     align-items: center;
     gap: 1px;
     height: 24px;
-    padding: 0 3px 0 9px;
+    padding: 0;
+    padding-inline: 9px 3px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--text-normal) 8%, transparent);
     color: var(--text-normal);
@@ -411,7 +414,7 @@ button.zenith-subtask__action {
     white-space: nowrap;
 }
 .zenith-tagchip__text {
-    padding-right: 2px;
+    padding-inline-end: 2px;
 }
 .zenith-tagchip button.zenith-tagchip__remove {
     display: inline-flex;
@@ -514,7 +517,7 @@ button.zenith-subtask__action {
 }
 .zenith-dialog button.zenith-tsheet__prop.is-unset {
     color: var(--text-faint);
-    margin-left: 4px;
+    margin-inline-start: 4px;
 }
 .zenith-dialog button.zenith-tsheet__prop.is-unset:hover {
     color: var(--text-muted);
@@ -540,8 +543,8 @@ button.zenith-subtask__action {
 }
 /* Two choices side by side — hours or times, a week or in all — kept apart by a hairline. */
 .zenith-tsheet__choices + .zenith-tsheet__choices {
-    padding-left: 16px;
-    border-left: 1px solid var(--zenith-border);
+    padding-inline-start: 16px;
+    border-inline-start: 1px solid var(--zenith-border);
 }
 .zenith-dialog button.zenith-tsheet__choice {
     display: inline-flex;
@@ -657,7 +660,7 @@ button.zenith-subtask__action {
     color: var(--text-muted);
 }
 .zenith-tsheet__tree {
-    padding-left: 4px;
+    padding-inline-start: 4px;
 }
 .zenith-tsheet__sub {
     display: flex;
@@ -754,7 +757,7 @@ button.zenith-subtask__action {
     align-items: center;
 }
 .zenith-tsheet__keys {
-    margin-right: auto;
+    margin-inline-end: auto;
     font-size: 0.76rem;
     color: var(--text-faint);
 }
@@ -867,7 +870,7 @@ button.zenith-add-row {
     border: none;
     background: transparent;
     box-shadow: none;
-    text-align: left;
+    text-align: start;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -975,7 +978,7 @@ button.zenith-add-row {
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
-    text-align: left;
+    text-align: start;
     white-space: normal;
     cursor: pointer;
     transition: background var(--zenith-transition-fast);
@@ -1098,7 +1101,7 @@ button.zenith-add-row {
    dotted leaders and a heatmap in the same ink. It takes the list's place in
    the tasks view, and lines up with its titles. */
 .zenith-trep {
-    padding-left: var(--zenith-tcolumn, 0px);
+    padding-inline-start: var(--zenith-tcolumn, 0px);
     padding-bottom: 8px;
     animation: zenith-fade-in var(--zenith-transition-slow);
 }
@@ -1242,7 +1245,7 @@ button.zenith-add-row {
 }
 .zenith-trep__tag-share {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     bottom: 0;
     height: 1px;
     background: var(--text-muted);
@@ -1288,7 +1291,7 @@ button.zenith-add-row {
 
 @container zenith-tasks (max-width: 560px) {
     .zenith-trep {
-        padding-left: 0;
+        padding-inline-start: 0;
     }
     .zenith-trep__lead {
         font-size: 1.2rem;
@@ -1339,7 +1342,7 @@ button.zenith-add-row {
     flex: 0 0 auto;
     /* The rows keep eight pixels of air at their end; the link up here and the
        one in the foot end on the same line as what the rows carry. */
-    padding-right: 8px;
+    padding-inline-end: 8px;
 }
 .zenith-tw__say {
     margin: 0;
@@ -1394,7 +1397,8 @@ button.zenith-add-row {
 .zenith-tw__cols.is-two > :nth-child(2)::before {
     content: '';
     position: absolute;
-    inset: 0 auto 0 -24px;
+    inset-block: 0;
+    inset-inline: -24px auto;
     width: 1px;
     background: var(--zenith-border);
 }
@@ -1421,7 +1425,7 @@ button.zenith-add-row {
    the top of the card and the dates down its margin, so the card has one
    voice and the board's cards agree on what a label looks like. */
 .zenith-tw__group-count {
-    text-align: right;
+    text-align: end;
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     color: var(--zenith-text-faint);
@@ -1443,7 +1447,7 @@ button.zenith-add-row {
        date in the margin has its own on the left, and without this the tags
        and the subtask count ran to the plate's very edge — the count's own
        plate, pressed, stood flush against it. */
-    padding-right: 8px;
+    padding-inline-end: 8px;
     border-radius: 6px;
 }
 .zenith-tw__row:hover { background-color: color-mix(in srgb, var(--zenith-bg-hover) 70%, transparent); }
@@ -1452,7 +1456,7 @@ button.zenith-add-row {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    text-align: right;
+    text-align: end;
     font-family: var(--zenith-font-ink);
     font-style: italic;
     font-size: 12px;
@@ -1465,7 +1469,7 @@ button.zenith-add-row {
 
 .zenith-tw__row--more {
     display: flex;
-    padding-left: calc(var(--zenith-twmargin) + 46px);
+    padding-inline-start: calc(var(--zenith-twmargin) + 46px);
 }
 
 .zenith-tw__title {
@@ -1579,7 +1583,7 @@ button.zenith-add-row {
 }
 .zenith-root button.zenith-tw__more {
     align-self: flex-start;
-    margin-left: calc(var(--zenith-twmargin) + 10px);
+    margin-inline-start: calc(var(--zenith-twmargin) + 10px);
 }
 
 /* ── The day's progress (md, lg) ─────────────────── */
@@ -1602,7 +1606,8 @@ button.zenith-add-row {
 }
 .zenith-tw__progress-ink {
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline: 0 auto;
     border-radius: 2px;
     background: var(--zenith-text-normal);
     transition: width 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -1612,10 +1617,10 @@ button.zenith-add-row {
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
-    padding-right: 8px;
+    padding-inline-end: 8px;
 }
 .zenith-tw__foot-line > .zenith-tw__link:only-child {
-    margin-left: auto;
+    margin-inline-start: auto;
 }
 .zenith-tw__foot-say {
     min-width: 0;
@@ -1650,7 +1655,8 @@ button.zenith-add-row {
    ══════════════════════════════════════════════════════ */
 .zenith-subdlg .zenith-dialog__header {
     align-items: flex-start;
-    padding: 22px 16px 14px 24px;
+    padding: 22px 0 14px;
+    padding-inline: 24px 16px;
     border-bottom: none;
 }
 .zenith-subdlg .zenith-dialog__body {
@@ -1702,7 +1708,8 @@ button.zenith-add-row {
 }
 .zenith-subdlg__progress > span {
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline: 0 auto;
     border-radius: 2px;
     background: var(--zenith-text-normal);
     transition: width 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
@@ -1724,7 +1731,8 @@ button.zenith-add-row {
 }
 /* A subtask of a subtask stands under its parent's title. */
 .zenith-subdlg__row {
-    padding: 6px 0 6px calc(var(--subdlg-depth, 0) * 26px);
+    padding: 6px 0;
+    padding-inline-start: calc(var(--subdlg-depth, 0) * 26px);
 }
 .zenith-subdlg__name {
     flex: 1;
