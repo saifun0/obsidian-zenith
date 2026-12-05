@@ -131,36 +131,16 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
 
     return (
         <div className="zenith-tcal__bar">
-            <button
-                className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool ${hideDone ? 'is-active' : ''}`}
-                onClick={() => onToggle('hideDone')}
-                title={t('calendar.option.hideDone')}
-                aria-pressed={hideDone}
-            >
-                <Filter size={ICON.md} />
-            </button>
-
-            {modes.length > 1 && (
-                <div
-                    className="zenith-tcal__modes"
-                    role="group"
-                    aria-label={t('calendar.viewMode')}
-                >
-                    {MODES.filter(({ id }) => modes.includes(id)).map(({ id, icon: Icon, key }) => (
-                        <button
-                            key={id}
-                            className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__mode ${mode === id ? 'is-active' : ''}`}
-                            onClick={() => onMode(id)}
-                            title={t(key)}
-                            aria-pressed={mode === id}
-                        >
-                            <Icon size={ICON.md} />
-                        </button>
-                    ))}
-                </div>
-            )}
-
+            {/* The page's title first, as on every other page: the month in the
+                planner's hand, its arrows beside it, the tools at the far end. */}
             <div className="zenith-tcal__nav">
+                <button
+                    className={`zenith-tcal__title ${atCurrent ? 'is-current' : ''}`}
+                    onClick={onToday}
+                    title={t('calendar.today')}
+                >
+                    {title}
+                </button>
                 {paging && (
                     <button
                         className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool"
@@ -170,13 +150,6 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                         <ChevronLeft size={ICON.md} />
                     </button>
                 )}
-                <button
-                    className={`zenith-tcal__title ${atCurrent ? 'is-current' : ''}`}
-                    onClick={onToday}
-                    title={t('calendar.today')}
-                >
-                    {title}
-                </button>
                 {paging && (
                     <button
                         className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool"
@@ -188,114 +161,153 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                 )}
             </div>
 
-            <div className="zenith-tcal__bar-end">
-                {/* A grid, and the width written next to it. The number alone
+            {/* The tools go as one: on a narrow leaf they wrap under the title
+                together, not one at a time. */}
+            <div className="zenith-tcal__tools">
+                <button
+                    className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool ${hideDone ? 'is-active' : ''}`}
+                    onClick={() => onToggle('hideDone')}
+                    title={t('calendar.option.hideDone')}
+                    aria-pressed={hideDone}
+                >
+                    <Filter size={ICON.md} />
+                </button>
+
+                {modes.length > 1 && (
+                    <div
+                        className="zenith-tcal__modes"
+                        role="group"
+                        aria-label={t('calendar.viewMode')}
+                    >
+                        {MODES.filter(({ id }) => modes.includes(id)).map(
+                            ({ id, icon: Icon, key }) => (
+                                <button
+                                    key={id}
+                                    className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__mode ${mode === id ? 'is-active' : ''}`}
+                                    onClick={() => onMode(id)}
+                                    title={t(key)}
+                                    aria-pressed={mode === id}
+                                >
+                                    <Icon size={ICON.md} />
+                                </button>
+                            )
+                        )}
+                    </div>
+                )}
+
+                <div className="zenith-tcal__bar-end">
+                    {/* A grid, and the width written next to it. The number alone
                     was a bare digit among icons and read as a badge rather than
                     a button; no glyph alone says "seven days across" either.
                     A different grid from the week view's columns, which is a
                     mode and not a width. Only the month grid has one. */}
-                {mode === 'month' && (
-                    <button
-                        className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool zenith-tcal__cols"
-                        onClick={onColumns}
-                        title={t('calendar.columns')}
-                        aria-label={t('calendar.columns')}
-                    >
-                        <Grid3x3 size={ICON.md} />
-                        {columns}
-                    </button>
-                )}
-
-                <button
-                    {...opts.anchorProps}
-                    className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool ${opts.open ? 'is-active' : ''}`}
-                    onClick={opts.toggle}
-                    title={t('calendar.options')}
-                >
-                    <Settings2 size={ICON.md} />
-                </button>
-                <Popover
-                    anchor={opts.anchor}
-                    open={opts.open}
-                    onClose={opts.close}
-                    width={260}
-                    height={options.length * 44 + 8}
-                    align="end"
-                    label={t('calendar.options')}
-                >
-                    {options
-                        .filter((o) => o.shown !== false)
-                        .map((o) => (
-                            <button
-                                key={o.key}
-                                type="button"
-                                className={`zenith-pop__item ${o.on ? 'is-on' : ''}`}
-                                onClick={() => onToggle(o.key)}
-                                role="menuitemcheckbox"
-                                aria-checked={o.on}
-                            >
-                                <span className="zenith-tcal__pop-check">{o.on ? '✓' : ''}</span>
-                                <span className="zenith-tcal__pop-label">{o.label}</span>
-                            </button>
-                        ))}
-                </Popover>
-
-                <button
-                    {...stats.anchorProps}
-                    className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__stat ${stats.open ? 'is-active' : ''}`}
-                    onClick={stats.toggle}
-                    title={t('calendar.stats', { percent: counts.percentDone })}
-                    style={{ ['--zenith-tcal-progress' as string]: `${counts.percentDone}%` }}
-                >
-                    <StatusIcon size={ICON.md} />
-                    {counts.remaining > 0 && (
-                        <span className="zenith-tcal__stat-count">
-                            {counts.remaining > 99 ? '99+' : counts.remaining}
-                        </span>
-                    )}
-                </button>
-                <Popover
-                    anchor={stats.anchor}
-                    open={stats.open}
-                    onClose={stats.close}
-                    width={210}
-                    height={(ENTRY_KINDS.length + 2) * 38}
-                    align="end"
-                    label={t('calendar.stats', { percent: counts.percentDone })}
-                    className="zenith-tcal__pop--stats"
-                >
-                    <div className="zenith-pop__title">
-                        {t('calendar.stats', { percent: counts.percentDone })}
-                    </div>
-                    {ENTRY_KINDS.map((kind) => {
-                        const n = counts.byKind[kind];
-                        if (n === 0) return null;
-                        return (
-                            <button
-                                key={kind}
-                                type="button"
-                                className={`zenith-pop__item is-${kind} ${
-                                    focus === kind ? 'is-on' : ''
-                                }`}
-                                onClick={() => onFocus(focus === kind ? null : kind)}
-                                aria-pressed={focus === kind}
-                            >
-                                <KindIcon kind={kind} size={ICON.sm} />
-                                <span className="zenith-tcal__pop-label">{t(kindKey(kind))}</span>
-                                <span className="zenith-tcal__pop-count">{n}</span>
-                            </button>
-                        );
-                    })}
-                    {focus && (
+                    {mode === 'month' && (
                         <button
-                            type="button"
-                            className="zenith-pop__item zenith-tcal__pop-clear"
-                            onClick={() => onFocus(null)}
+                            className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool zenith-tcal__cols"
+                            onClick={onColumns}
+                            title={t('calendar.columns')}
+                            aria-label={t('calendar.columns')}
                         >
-                            {t('calendar.clearFocus')}
+                            <Grid3x3 size={ICON.md} />
+                            {columns}
                         </button>
                     )}
-                </Popover>
+
+                    <button
+                        {...opts.anchorProps}
+                        className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__tool ${opts.open ? 'is-active' : ''}`}
+                        onClick={opts.toggle}
+                        title={t('calendar.options')}
+                    >
+                        <Settings2 size={ICON.md} />
+                    </button>
+                    <Popover
+                        anchor={opts.anchor}
+                        open={opts.open}
+                        onClose={opts.close}
+                        width={260}
+                        height={options.length * 44 + 8}
+                        align="end"
+                        label={t('calendar.options')}
+                    >
+                        {options
+                            .filter((o) => o.shown !== false)
+                            .map((o) => (
+                                <button
+                                    key={o.key}
+                                    type="button"
+                                    className={`zenith-pop__item ${o.on ? 'is-on' : ''}`}
+                                    onClick={() => onToggle(o.key)}
+                                    role="menuitemcheckbox"
+                                    aria-checked={o.on}
+                                >
+                                    <span className="zenith-tcal__pop-check">
+                                        {o.on ? '✓' : ''}
+                                    </span>
+                                    <span className="zenith-tcal__pop-label">{o.label}</span>
+                                </button>
+                            ))}
+                    </Popover>
+
+                    <button
+                        {...stats.anchorProps}
+                        className={`zenith-btn zenith-btn--ghost zenith-btn--md zenith-tcal__stat ${stats.open ? 'is-active' : ''}`}
+                        onClick={stats.toggle}
+                        title={t('calendar.stats', { percent: counts.percentDone })}
+                        style={{ ['--zenith-tcal-progress' as string]: `${counts.percentDone}%` }}
+                    >
+                        <StatusIcon size={ICON.md} />
+                        {counts.remaining > 0 && (
+                            <span className="zenith-tcal__stat-count">
+                                {counts.remaining > 99 ? '99+' : counts.remaining}
+                            </span>
+                        )}
+                    </button>
+                    <Popover
+                        anchor={stats.anchor}
+                        open={stats.open}
+                        onClose={stats.close}
+                        width={210}
+                        height={(ENTRY_KINDS.length + 2) * 38}
+                        align="end"
+                        label={t('calendar.stats', { percent: counts.percentDone })}
+                        className="zenith-tcal__pop--stats"
+                    >
+                        <div className="zenith-pop__title">
+                            {t('calendar.stats', { percent: counts.percentDone })}
+                        </div>
+                        {ENTRY_KINDS.map((kind) => {
+                            const n = counts.byKind[kind];
+                            if (n === 0) return null;
+                            return (
+                                <button
+                                    key={kind}
+                                    type="button"
+                                    className={`zenith-pop__item is-${kind} ${
+                                        focus === kind ? 'is-on' : ''
+                                    }`}
+                                    onClick={() => onFocus(focus === kind ? null : kind)}
+                                    aria-pressed={focus === kind}
+                                >
+                                    <KindIcon kind={kind} size={ICON.sm} />
+                                    <span className="zenith-tcal__pop-label">
+                                        {t(kindKey(kind))}
+                                    </span>
+                                    <span className="zenith-tcal__pop-count">{n}</span>
+                                </button>
+                            );
+                        })}
+                        {focus && (
+                            <button
+                                type="button"
+                                className="zenith-pop__item zenith-tcal__pop-clear"
+                                onClick={() => onFocus(null)}
+                            >
+                                {t('calendar.clearFocus')}
+                            </button>
+                        )}
+                    </Popover>
+                </div>
             </div>
         </div>
     );

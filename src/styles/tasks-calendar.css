@@ -106,9 +106,10 @@
 }
 
 /* ── Toolbar ─────────────────────────────────────────
-   One row: filter, view switcher, the month you're on, options and progress.
-   `flex-wrap` so a narrow leaf drops the trailing controls to a second line
-   instead of squashing the title until it's unreadable. */
+   One row, read as every page's head is: the month you're on in the planner's
+   hand at the start, then the filter, the view switcher, options and progress
+   at the far end. `flex-wrap` so a narrow leaf drops the tools to a second
+   line instead of squashing the title until it's unreadable. */
 .zenith-tcal__bar {
     display: flex;
     align-items: center;
@@ -140,33 +141,30 @@
     display: inline-flex;
     align-items: center;
     gap: var(--zenith-space-2);
-    margin: 0 auto;
+    min-width: 0;
+    margin-inline-end: auto;
 }
 
 .zenith-root button.zenith-tcal__title {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-6);
-    min-width: 9em;
-    padding: var(--zenith-space-4) var(--zenith-space-8);
+    gap: var(--zenith-space-8);
+    height: auto;
+    min-width: 0;
+    padding: 0;
     border: none;
-    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-xl);
-    font-weight: 600;
-    text-align: center;
+    /* The page title's type (ui.css, `.zenith-phead__title`). */
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
     text-transform: capitalize;
+    white-space: nowrap;
     cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-tcal__title:hover {
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
 }
 
 /* A dot when the title is naming the day, week or month we are living in.
@@ -178,10 +176,17 @@
 .zenith-root button.zenith-tcal__title.is-current::before {
     content: '';
     flex: 0 0 auto;
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-accent);
+}
+
+.zenith-tcal__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-tcal__bar-end {
