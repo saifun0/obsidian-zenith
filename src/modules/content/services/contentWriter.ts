@@ -219,7 +219,7 @@ export class ContentWriter {
         // was made and then nowhere to be seen), the names Windows reserves for
         // devices, and a length past what a file system takes in one name.
         let out = name
-            // eslint-disable-next-line no-control-regex
+            // eslint-disable-next-line no-control-regex -- control characters are what is being stripped.
             .replace(/[\u0000-\u001f\u007f]/g, '')
             .replace(/[\\/:*?"<>|#^[\]]/g, '')
             .replace(/^[.\s]+/, '')
