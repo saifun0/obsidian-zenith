@@ -644,6 +644,15 @@ body.is-phone .zenith-dashboard__bg::before {
     flex-direction: column;
     padding-bottom: calc(var(--zenith-space-16) / 2);
 }
+/* Under a finger a link carries an invisible target taller than its letters
+   (see "A finger's target" in ui.css). On the card's last line half a padding
+   was less than the target spills, so a card fitted exactly to its content
+   could be scrolled by those few pixels. */
+@media (pointer: coarse) {
+    .zenith-widget-card__body.is-fit {
+        padding-bottom: var(--zenith-space-12);
+    }
+}
 .zenith-widget-card__body.is-fit > .zenith-widget-card__fit {
     flex: none;
 }
@@ -1075,6 +1084,10 @@ body.is-phone .zenith-dashboard__bg::before {
     aspect-ratio: 1 / 1;
     min-width: 0;
     min-height: 0;
+    /* The ratio alone does not yield to the row: the width is the column's,
+       so the height followed it out of the bottom of a full-width clock at
+       two rows, by the few pixels that gave the card a scrollbar. */
+    max-height: 100%;
     padding: 0;
     border: none;
     background: transparent;
