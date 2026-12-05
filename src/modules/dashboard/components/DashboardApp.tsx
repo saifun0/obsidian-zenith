@@ -6,9 +6,7 @@ import { intlLocale, useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
 import { NotificationCenterModal } from '../../../core/notifications/NotificationCenterModal';
 import { unreadCount } from '../../../core/notifications/notificationState';
-import { normalizeGridConfig } from '../grid/gridTypes';
 import { DashboardGrid } from './DashboardGrid';
-import type { ArrangeTab } from './ArrangePanel';
 import { panelFitsBeside } from '../grid/panelRoom';
 import { backgroundClasses, backgroundStyle } from '../dashboardBackground';
 import { pixelGradientImage, type PixelTheme } from '../pixelGradient';
@@ -61,8 +59,6 @@ function formatDateParts(date: Date, locale: string): { weekday: string; dayMont
 
 export const DashboardApp: React.FC = () => {
     const { app, plugin } = useApp();
-    const savedGrid = useZenithStore((s) => s.settings.dashboardGrid);
-    const grid = useMemo(() => normalizeGridConfig(savedGrid), [savedGrid]);
     const heading = useZenithStore((s) => s.settings.dashboardHeading);
     const headingText = useZenithStore((s) => s.settings.dashboardHeadingText);
     const showDate = useFeature('dashboard.date');
@@ -96,7 +92,6 @@ export const DashboardApp: React.FC = () => {
     const railRef = useRef<HTMLDivElement>(null);
     const [panelHost, setPanelHost] = useState<HTMLDivElement | null>(null);
     const [panelOpen, setPanelOpen] = useState(false);
-    const [panelTab, setPanelTab] = useState<ArrangeTab>('widgets');
 
     /* Arranging opens the panel with it where there is room for both — the
        gallery used to be on screen for the whole of edit mode, and on a wide
@@ -205,14 +200,10 @@ export const DashboardApp: React.FC = () => {
         <div
             ref={rootRef}
             className={`zenith-dashboard ${bgClasses}${editing && panelOpen ? ' has-panel' : ''}`}
-            // The stylesheet works out where the open panel stands, and needs
-            // the canvas width for it; `none` has no arithmetic, so "to the
-            // edges of the pane" is said as a width no pane has.
             style={
-                {
-                    '--zenith-dash-canvas': `${grid.maxWidth > 0 ? grid.maxWidth : 100000}px`,
-                    ...(viewHeight > 0 ? { '--zenith-dash-view-h': `${viewHeight}px` } : {}),
-                } as CSSProperties
+                viewHeight > 0
+                    ? ({ '--zenith-dash-view-h': `${viewHeight}px` } as CSSProperties)
+                    : undefined
             }
         >
             {/* The wallpaper, as a layer of its own rather than a background on
@@ -222,14 +213,7 @@ export const DashboardApp: React.FC = () => {
                 photograph would be announcing furniture. */}
             {bgStyle && <div className="zenith-dashboard__bg" style={bgStyle} aria-hidden="true" />}
 
-            {/* The canvas width lives here rather than in CSS so the setting
-                can reach it; `none` is how "run to the edges of the pane" is
-                expressed. */}
-            <div
-                ref={mainRef}
-                className="zenith-dashboard__main"
-                style={{ maxWidth: grid.maxWidth > 0 ? grid.maxWidth : 'none' }}
-            >
+            <div ref={mainRef} className="zenith-dashboard__main">
                 {/* First inside the canvas, because on a narrow pane it goes back
                     into the flow and belongs above the board. On a wide one it is
                     lifted out of the flow and stands at the board's own right
@@ -320,8 +304,6 @@ export const DashboardApp: React.FC = () => {
                         panelOpen && panelHost
                             ? {
                                   host: panelHost,
-                                  tab: panelTab,
-                                  onTab: setPanelTab,
                                   onClose: () => setPanelOpen(false),
                               }
                             : null

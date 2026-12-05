@@ -234,14 +234,10 @@ body.zenith-rtl .zenith-countdowns .zenith-wfig__unit {
 /* The arrange panel and its gallery are RTL menus, not LTR toolbars. */
 body.zenith-rtl .zenith-arrange,
 body.zenith-rtl .zenith-arrange__head,
-body.zenith-rtl .zenith-arrange__tabs,
 body.zenith-rtl .zenith-add-sheet,
 body.zenith-rtl .zenith-add-sheet__head {
     direction: rtl;
     text-align: right;
-}
-body.zenith-rtl .zenith-arrange__tabs {
-    justify-content: flex-start;
 }
 body.zenith-rtl .zenith-arrange__close {
     flex: none;

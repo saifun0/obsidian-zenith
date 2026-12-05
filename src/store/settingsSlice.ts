@@ -8,14 +8,7 @@ import {
 } from '../core/constants';
 import type { ModuleManifest } from '../core/IModule';
 import { DEFAULT_TRACKERS, migrateHabits, type JournalTracker } from '../core/journalConfig';
-import {
-    DEFAULT_GRID_CONFIG,
-    normalizeGridConfig,
-    type GridConfig,
-    type WidgetLayoutItem,
-    CANVAS_WIDTH,
-    LEGACY_CANVAS_WIDTH,
-} from '../modules/dashboard/grid/gridTypes';
+import type { WidgetLayoutItem } from '../modules/dashboard/grid/gridTypes';
 import type { WidgetBundle } from '../modules/dashboard/grid/bundleTypes';
 import { normalizeSession, type TimerSession } from '../modules/tasks/services/taskTimer';
 import { DEFAULT_CONTENT_TYPES, type ContentTypeConfig } from '../core/contentTypes';
@@ -511,8 +504,12 @@ export interface ZenithSettings {
     mediaSelected: string;
     /** Media module: saved/pinned image references (URLs or vault paths) */
     mediaSaved: string[];
-    /** Dashboard grid geometry (columns, row height, gap). */
-    dashboardGrid: GridConfig;
+    /**
+     * The board's geometry — columns, row height, gap, width — from before
+     * stage 11 fixed it. Not read: kept as the file had it, so going back to
+     * 0.7.0 finds the board it left.
+     */
+    dashboardGrid: Record<string, unknown>;
     /** Content library: where you left the view. */
     contentView: ContentViewState;
     /** Tasks: where you left the view. */
@@ -917,7 +914,7 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     folderIcons: {},
     mediaSelected: '',
     mediaSaved: [],
-    dashboardGrid: { ...DEFAULT_GRID_CONFIG },
+    dashboardGrid: {},
     contentView: {
         type: 'all',
         status: 'all',
@@ -1003,7 +1000,13 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
     // field existed would otherwise replace the whole default with a
     // partial object, leaving that field undefined. Driven by a list so
     // a future object-valued setting is covered by construction.
-    merged.dashboardGrid = normalizeGridConfig(saved.dashboardGrid);
+    // No longer read, only kept for a downgrade; see `dashboardGrid`.
+    merged.dashboardGrid =
+        saved.dashboardGrid &&
+        typeof saved.dashboardGrid === 'object' &&
+        !Array.isArray(saved.dashboardGrid)
+            ? saved.dashboardGrid
+            : {};
     // Saved arrangements are no longer read, only kept for a downgrade:
     // whatever the file had goes back into it as it was.
     merged.dashboardPresets = Array.isArray(saved.dashboardPresets) ? saved.dashboardPresets : [];
@@ -1170,16 +1173,6 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
         }));
     }
 
-    // ── v15 → v16 ──
-    // The board got wider by default: 920px left half of a desktop pane
-    // empty either side of it. A board still on the old default is
-    // widened with it — nobody chose that number, it was only what a
-    // board started at. A width that was picked stays as picked.
-    if (from < 16 && Object.keys(saved).length > 0) {
-        const widen = <T extends { maxWidth: number }>(grid: T): T =>
-            grid.maxWidth === LEGACY_CANVAS_WIDTH ? { ...grid, maxWidth: CANVAS_WIDTH } : grid;
-        merged.dashboardGrid = widen(merged.dashboardGrid);
-    }
     return merged;
 }
 

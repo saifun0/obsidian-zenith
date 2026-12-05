@@ -495,114 +495,6 @@
     pointer-events: none;
 }
 
-/* ── Add-widget panel (edit mode) ────────────────── */
-/* ── Grid settings bar (edit mode) ───────────────── */
-.zenith-gridbar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-16);
-    margin-top: var(--zenith-space-24);
-    padding: var(--zenith-space-8) var(--zenith-space-16);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-lg);
-    background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
-    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
-}
-
-.zenith-gridbar__title {
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-wide);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-gridbar__controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-16);
-    flex: 1;
-}
-
-.zenith-gridbar__control {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-}
-
-.zenith-gridbar__control.is-disabled {
-    opacity: var(--zenith-disabled);
-}
-
-.zenith-gridbar__label {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-muted);
-    white-space: nowrap;
-}
-
-.zenith-gridbar__stepper {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-primary);
-    overflow: hidden;
-}
-
-.zenith-gridbar__stepper button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-xl);
-    line-height: var(--zenith-lh-none);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-gridbar__stepper button:hover:not(:disabled) {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
-.zenith-gridbar__stepper button:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
-.zenith-gridbar__value {
-    min-width: 3.4em;
-    padding: 0 var(--zenith-space-2);
-    text-align: center;
-    font-size: var(--zenith-fs-md);
-    font-weight: 600;
-    color: var(--zenith-text-normal);
-    font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) {
-    .zenith-gridbar button.zenith-gridbar__reset:hover:not(:disabled) {
-        color: var(--zenith-text-normal);
-        border-color: var(--zenith-accent);
-    }
-}
-
-.zenith-gridbar button.zenith-gridbar__reset:disabled {
-    opacity: var(--zenith-disabled);
-}
-
 /* ── Add-widget gallery (edit mode) ──────────────── */
 .zenith-add-sheet {
     /* The badge's edge, in one place: the row's floor is derived from it, and
@@ -811,18 +703,14 @@
    All of it is arithmetic on widths the stylesheet already knows, so it is done
    here rather than measured: no frame in which the panel is in the wrong place,
    and nothing to keep in step when the pane is dragged wider. `100cqi` is the
-   pane (the mount is the query container); the canvas width comes from the
-   setting (`--zenith-dash-canvas`, set on the board's root). */
+   pane (the mount is the query container); the board is the page width. */
 .zenith-dashboard {
     --zenith-arrange-w: 320px;
 }
 
 .zenith-dashboard.has-panel {
     /* The board as it stands: its canvas, or the pane less its gutters. */
-    --zenith-ap-board: min(
-        var(--zenith-dash-canvas, 1200px),
-        100cqi - 2 * var(--zenith-dash-gutter)
-    );
+    --zenith-ap-board: min(var(--zenith-page-width), 100cqi - 2 * var(--zenith-dash-gutter));
     /* Board, panel and rail with a gap between each. */
     --zenith-ap-line: calc(
         var(--zenith-ap-board) + var(--zenith-arrange-w) + var(--zenith-dash-rail-w) + 2 *
@@ -894,40 +782,16 @@
     border-bottom: 1px solid var(--zenith-line);
 }
 
-.zenith-arrange__tabs {
-    display: flex;
+.zenith-arrange__title {
     flex: 1;
-    gap: var(--zenith-space-2);
-    min-width: 0;
-}
-
-.zenith-root button.zenith-arrange__tab {
-    height: 26px;
     min-width: 0;
     padding: 0 var(--zenith-space-8);
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
+    color: var(--zenith-text-normal);
     font-size: var(--zenith-fs-md);
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-arrange__tab:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
-.zenith-root button.zenith-arrange__tab.is-active {
-    background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
-    color: var(--zenith-text-normal);
 }
 
 .zenith-arrange__body {
@@ -939,20 +803,15 @@
     scrollbar-width: thin;
 }
 
-/* The three sections were cards of their own, each with a frame and a title.
-   Inside the panel the panel is the frame and the tab is the title. */
-.zenith-arrange .zenith-add-sheet,
-.zenith-arrange .zenith-gridbar {
+/* The gallery was a card of its own, with a frame and a title. Inside the
+   panel the panel is the frame and its head is the title. */
+.zenith-arrange .zenith-add-sheet {
     margin: 0;
     padding: 0;
     border: none;
     border-radius: 0;
     background: none;
     animation: none;
-}
-
-.zenith-arrange .zenith-gridbar__title {
-    display: none;
 }
 
 /* The gallery: one column of rows, and the count on a line of its own over the
@@ -973,25 +832,6 @@
 .zenith-arrange .zenith-add-sheet__list {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--zenith-space-2);
-}
-
-/* The grid: a row per knob, its name on the left and the stepper on the right. */
-.zenith-arrange .zenith-gridbar {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--zenith-space-8);
-}
-.zenith-arrange .zenith-gridbar__controls {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--zenith-space-6);
-}
-.zenith-arrange .zenith-gridbar__control {
-    justify-content: space-between;
-}
-.zenith-arrange .zenith-gridbar button.zenith-gridbar__reset {
-    align-self: flex-start;
 }
 
 /* A card that has just been added says where it landed. */
@@ -1051,8 +891,5 @@
         padding-bottom: var(--zenith-inset-bottom, 0px);
         border-width: 1px 0 0;
         border-radius: var(--zenith-radius-xl) var(--zenith-radius-xl) 0 0;
-    }
-    .zenith-root button.zenith-arrange__tab {
-        height: 34px;
     }
 }

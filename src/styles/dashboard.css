@@ -208,7 +208,6 @@
        of the frame: two 72% fills stacked into one dark panel. */
     .zenith-dashboard.has-bg-glass .zenith-widget-card:not(.zenith-bundle__member),
     .zenith-dashboard.has-bg-glass .zenith-bundle__card,
-    .zenith-dashboard.has-bg-glass .zenith-gridbar,
     .zenith-dashboard.has-bg-glass .zenith-add-sheet,
     .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder {
         background: none;
@@ -219,7 +218,6 @@
 
     .zenith-dashboard.has-bg-glass .zenith-widget-card:not(.zenith-bundle__member)::before,
     .zenith-dashboard.has-bg-glass .zenith-bundle__card::before,
-    .zenith-dashboard.has-bg-glass .zenith-gridbar::before,
     .zenith-dashboard.has-bg-glass .zenith-add-sheet::before,
     .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder::before {
         content: '';
@@ -254,7 +252,6 @@
    own absolutely positioned children by a pixel the moment somebody chose one,
    and a layout that depends on a setting is a bug waiting for a bug report. */
 .zenith-widget-card,
-.zenith-gridbar,
 .zenith-add-sheet {
     position: relative;
 }
@@ -293,7 +290,6 @@ body.is-mobile .zenith-dashboard.no-bg-mobile .zenith-dashboard__bg {
         .zenith-widget-card:not(.zenith-bundle__member)::before,
     body.is-mobile .zenith-dashboard.has-bg-glass .zenith-bundle__card::before,
     body.is-mobile .zenith-dashboard.has-bg-glass .zenith-bundle__shoulder::before,
-    body.is-mobile .zenith-dashboard.has-bg-glass .zenith-gridbar::before,
     body.is-mobile .zenith-dashboard.has-bg-glass .zenith-add-sheet::before {
         backdrop-filter: none;
         /* Denser than on a desktop, because nothing is blurring the picture
@@ -318,6 +314,7 @@ body.is-phone .zenith-dashboard__bg::before {
 .zenith-dashboard__main {
     position: relative;
     left: 0;
+    max-width: var(--zenith-page-width);
     margin: 0 auto;
     min-width: 0;
     /* It moves over when the arranging panel takes the place beside it — moves,

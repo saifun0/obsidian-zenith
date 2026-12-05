@@ -4,13 +4,8 @@ import {
     dimsOf,
     rectOf,
     pxHeight,
-    normalizeGridConfig,
-    DEFAULT_GRID_CONFIG,
-    GRID_LIMITS,
+    shouldStack,
     MAX_ROWS,
-    CANVAS_WIDTH,
-    normalizeCanvasWidth,
-    stepCanvasWidth,
 } from '../src/modules/dashboard/grid/gridTypes';
 import {
     addItem,
@@ -66,61 +61,13 @@ describe('sizeDims', () => {
     });
 });
 
-describe('normalizeGridConfig', () => {
-    it('falls back to the defaults for missing or junk values', () => {
-        expect(normalizeGridConfig(undefined)).toEqual(DEFAULT_GRID_CONFIG);
-        expect(normalizeGridConfig({ columns: NaN, rowHeight: NaN, gap: NaN })).toEqual(
-            DEFAULT_GRID_CONFIG
-        );
-    });
-
-    it('clamps hand-edited settings into range', () => {
-        const [minCols, maxCols] = GRID_LIMITS.columns;
-        expect(normalizeGridConfig({ columns: 0 }).columns).toBe(minCols);
-        expect(normalizeGridConfig({ columns: 99 }).columns).toBe(maxCols);
-        expect(normalizeGridConfig({ rowHeight: 10 }).rowHeight).toBe(GRID_LIMITS.rowHeight[0]);
-        expect(normalizeGridConfig({ gap: -5 }).gap).toBe(GRID_LIMITS.gap[0]);
-    });
-
-    it('keeps values that are already valid', () => {
-        expect(normalizeGridConfig({ columns: 6, rowHeight: 150, gap: 8, maxWidth: 1200 })).toEqual({
-            columns: 6,
-            rowHeight: 150,
-            gap: 8,
-            maxWidth: 1200,
-        });
-    });
-
-    it('fills in the canvas width for configs saved before it existed', () => {
-        expect(normalizeGridConfig({ columns: 4 }).maxWidth).toBe(DEFAULT_GRID_CONFIG.maxWidth);
-    });
-});
-
-describe('canvas width', () => {
-    it('keeps 0 as "full width"', () => {
-        expect(normalizeCanvasWidth(0)).toBe(0);
-        expect(normalizeGridConfig({ maxWidth: 0 }).maxWidth).toBe(0);
-    });
-
-    it('snaps an arbitrary width onto the nearest offered step', () => {
-        expect(normalizeCanvasWidth(1000)).toBe(1040);
-        expect(normalizeCanvasWidth(910)).toBe(920);
-        expect(normalizeCanvasWidth(99999)).toBe(1600);
-        expect(normalizeCanvasWidth(-5)).toBe(CANVAS_WIDTH);
-        expect(normalizeCanvasWidth('nonsense')).toBe(CANVAS_WIDTH);
-    });
-
-    it('steps through the list, with "full" as the widest setting', () => {
-        expect(stepCanvasWidth(720, 1)).toBe(840);
-        expect(stepCanvasWidth(840, -1)).toBe(720);
-        // One past the widest fixed size is "full".
-        expect(stepCanvasWidth(1600, 1)).toBe(0);
-        expect(stepCanvasWidth(0, -1)).toBe(1600);
-    });
-
-    it('stops at both ends instead of wrapping', () => {
-        expect(stepCanvasWidth(720, -1)).toBe(720);
-        expect(stepCanvasWidth(0, 1)).toBe(0);
+describe('shouldStack', () => {
+    it('stacks a narrow pane and nothing else — the board has four columns', () => {
+        expect(shouldStack(0)).toBe(false);
+        expect(shouldStack(400)).toBe(true);
+        expect(shouldStack(719)).toBe(true);
+        expect(shouldStack(720)).toBe(false);
+        expect(shouldStack(1200)).toBe(false);
     });
 });
 

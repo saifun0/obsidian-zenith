@@ -1,15 +1,14 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState, type FC } from 'react';
 import { useTranslation, type Translator } from '../../../core/i18n';
 import { moduleNameKey } from '../../../core/moduleLabels';
-import { useZenithStore } from '../../../store';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { GridWidget } from '../../../modules/dashboard/components/GridWidget';
 import { rowsFor } from '../../../modules/dashboard/grid/gridEngine';
 import {
     CANVAS_WIDTH,
+    GRID,
     MAX_ROWS,
     SIZE_LABEL,
-    normalizeGridConfig,
     pxHeight,
     sizeDims,
     type GridConfig,
@@ -201,8 +200,7 @@ const Specimen: FC<SpecimenProps> = ({ def, size, wide, tall, cfg, pane, phone, 
 export const WidgetGallery: FC = () => {
     const t = useTranslation();
     const registered = useDashboardWidgets();
-    const savedGrid = useZenithStore((s) => s.settings.dashboardGrid);
-    const cfg = useMemo(() => normalizeGridConfig(savedGrid), [savedGrid]);
+    const cfg = GRID;
 
     const [module, setModule] = useState('all');
     const [pane, setPane] = useState<'board' | 'phone'>('board');
@@ -233,9 +231,8 @@ export const WidgetGallery: FC = () => {
     const wide = phone || widthChoice === 'preset' ? undefined : columnsOf(widthChoice, cfg.columns);
     const tall = rows > 0 ? rows : undefined;
     const custom = wide !== undefined || tall !== undefined;
-    // The board the cards are drawn for: the canvas as it is set, or the
-    // default where it is set to run to the edges of whatever pane it is in.
-    const width = phone ? PHONE_WIDTH : cfg.maxWidth > 0 ? cfg.maxWidth : CANVAS_WIDTH;
+    // The board the cards are drawn for.
+    const width = phone ? PHONE_WIDTH : CANVAS_WIDTH;
     const scale = zoom === 'fit' && room > 0 ? Math.min(1, room / width) : 1;
 
     return (

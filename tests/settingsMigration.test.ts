@@ -337,29 +337,16 @@ describe('loadSettings — v11 → v12: the prayer method is asked, not assumed'
     });
 });
 
-describe('loadSettings — v15 → v16: the board is wider by default', () => {
-    const grid = (maxWidth: number) => ({ columns: 4, rowHeight: 120, gap: 16, maxWidth });
-
-    it('widens a board still on the old default', () => {
-        // Nobody chose 920: it was only where a board started.
-        const s = load({ settingsVersion: 15, dashboardGrid: grid(920) });
-        expect(s.dashboardGrid.maxWidth).toBe(1200);
-    });
-
-    it('leaves a width somebody picked', () => {
-        expect(load({ settingsVersion: 15, dashboardGrid: grid(840) }).dashboardGrid.maxWidth).toBe(
-            840
+describe('loadSettings — the board geometry (no longer read)', () => {
+    it('keeps it as the file had it, so going back to 0.7.0 finds the board it left', () => {
+        const grid = { columns: 6, rowHeight: 140, gap: 8, maxWidth: 920 };
+        expect(load({ settingsVersion: 15, dashboardGrid: grid } as never).dashboardGrid).toEqual(
+            grid
         );
-        resetZenithStore();
-        expect(load({ settingsVersion: 15, dashboardGrid: grid(0) }).dashboardGrid.maxWidth).toBe(0);
     });
 
-    it('does not widen a board narrowed after the change', () => {
-        const s = load({ settingsVersion: 16, dashboardGrid: grid(920) });
-        expect(s.dashboardGrid.maxWidth).toBe(920);
-    });
-
-    it('starts a new board at the new default', () => {
-        expect(load({}).dashboardGrid.maxWidth).toBe(1200);
+    it('treats anything but an object as nothing kept', () => {
+        expect(load({}).dashboardGrid).toEqual({});
+        expect(load({ dashboardGrid: [1, 2] } as never).dashboardGrid).toEqual({});
     });
 });

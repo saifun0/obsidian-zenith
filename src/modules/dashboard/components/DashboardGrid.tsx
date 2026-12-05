@@ -29,7 +29,6 @@ import {
     moveItem,
     reconcileLayout,
     removeItem,
-    repack,
     setHeight,
     setWidth,
     resizeItem,
@@ -41,9 +40,9 @@ import {
 } from '../grid/gridEngine';
 import { useGridDrag } from '../grid/useGridDrag';
 import {
+    GRID,
     MAX_ROWS,
     dimsOf,
-    normalizeGridConfig,
     shouldStack,
     pxHeight,
     type GridConfig,
@@ -67,11 +66,10 @@ import { GridWidget } from './GridWidget';
 import { BundleCard, BundlePips } from './BundleCard';
 import { BundleInspector } from './BundleInspector';
 import { AddWidgetSheet, type AddableWidget } from './AddWidgetSheet';
-import { ArrangePanel, type ArrangeTab } from './ArrangePanel';
+import { ArrangePanel } from './ArrangePanel';
 import { isCopyId, newCopyId, widgetIdOf } from '../grid/widgetInstances';
 import { cardNameOf, withoutWidgetConfig } from '../widgetConfig';
 import { MemberSettings } from './MemberSettings';
-import { GridSettingsBar } from './GridSettingsBar';
 import { featureEnabled } from '../../../core/features';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -141,8 +139,6 @@ function stackGeometry(
 /** The arranging panel, when it is open: where to draw it and which section. */
 export interface ArrangePanelSlot {
     host: HTMLElement;
-    tab: ArrangeTab;
-    onTab: (tab: ArrangeTab) => void;
     onClose: () => void;
 }
 
@@ -203,19 +199,16 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     const savedStackOrder = useZenithStore((s) => s.settings.dashboardStackOrder);
     const hiddenWidgetIds = useZenithStore((s) => s.settings.hiddenWidgetIds);
     const widgetOrder = useZenithStore((s) => s.settings.widgetOrder);
-    const savedGrid = useZenithStore((s) => s.settings.dashboardGrid);
     // Read here only so a deleted copy can take its bucket with it; the cards
     // themselves subscribe to their own bucket and to nothing else.
     const widgetConfig = useZenithStore((s) => s.settings.widgetConfig);
     const updateSettings = useZenithStore((s) => s.updateSettings);
 
-    // Normalised on read as well as on load: settings can be replaced by any
-    // code path, and every measurement below divides by `columns`.
-    const cfg = useMemo(() => normalizeGridConfig(savedGrid), [savedGrid]);
+    const cfg = GRID;
 
     const containerRef = useRef<HTMLDivElement>(null);
     const width = useElementWidth(containerRef);
-    const stacked = shouldStack(width, cfg.columns, cfg.gap);
+    const stacked = shouldStack(width);
 
     /**
      * Bundles, repaired against the registry: members whose module was disabled
@@ -1072,44 +1065,18 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                     })}
             </div>
 
-            {/* The gallery and the grid, in the panel beside the board. They
-                were bars under it — the one place a board being arranged cannot
-                be seen from. */}
+            {/* The gallery, in the panel beside the board. */}
             {editing &&
                 panel &&
                 createPortal(
-                    <ArrangePanel
-                        tab={panel.tab}
-                        onTab={panel.onTab}
-                        onClose={panel.onClose}
-                        widgets={
-                            <AddWidgetSheet
-                                widgets={addable}
-                                placed={placedWidgets}
-                                onAdd={addWidget}
-                                onRemove={removeWidget}
-                            />
-                        }
-                        grid={
-                            <GridSettingsBar
-                                config={cfg}
-                                stacked={stacked}
-                                onChange={(next) =>
-                                    save(
-                                        // A new column count invalidates every saved x, so
-                                        // re-lay the grid in reading order rather than
-                                        // letting compaction push widgets downwards.
-                                        next.columns === cfg.columns
-                                            ? { dashboardGrid: next }
-                                            : {
-                                                  dashboardGrid: next,
-                                                  dashboardLayout: repack(layout, next.columns),
-                                              }
-                                    )
-                                }
-                            />
-                        }
-                    />,
+                    <ArrangePanel onClose={panel.onClose}>
+                        <AddWidgetSheet
+                            widgets={addable}
+                            placed={placedWidgets}
+                            onAdd={addWidget}
+                            onRemove={removeWidget}
+                        />
+                    </ArrangePanel>,
                     panel.host
                 )}
         </>

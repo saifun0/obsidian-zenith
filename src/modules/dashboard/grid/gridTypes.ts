@@ -18,134 +18,43 @@ export interface GridDims {
     h: number;
 }
 
-/** Default column count. Widgets are placed within `0 .. columns - w`. */
+/**
+ * The board's geometry. Fixed: it used to be four settings — columns from two
+ * to six, the row height, the gap and the board's width — and every one of
+ * them changed the room each card is laid out in, so no card could be made to
+ * look right in all of them. The board is the width every page is
+ * (`--zenith-page-width`).
+ */
 export const GRID_COLS = 4;
 
 /**
- * Default height of a single grid row, in px. Chosen so the smallest preset
- * (2 rows = 256px) comfortably fits the densest compact widget — the collapsed
- * weather card — and `lg` (4 rows = 528px) fits the tasks list without
- * scrolling.
+ * Height of a single grid row, in px. Chosen so the smallest preset (2 rows =
+ * 256px) comfortably fits the densest compact widget — the collapsed weather
+ * card — and 4 rows (528px) fits the tasks list without scrolling.
  */
 export const ROW_HEIGHT = 120;
 
-/** Default gap between cells, in px. Applies both horizontally and vertically. */
+/** Gap between cells, in px. Applies both horizontally and vertically. */
 export const GRID_GAP = 16;
 
-/** Below this viewport width the grid collapses to a single column. */
-export const GRID_STACK_BREAKPOINT = 720;
+/** The board's width, as `--zenith-page-width` has it — for the code that has to draw a board off one. */
+export const CANVAS_WIDTH = 1200;
 
-/**
- * Narrowest a column may get before the grid gives up and stacks.
- *
- * The fixed breakpoint alone isn't enough once the column count is
- * user-configurable: six columns in a 760px pane are ~110px each, which is too
- * narrow to render anything useful in.
- */
-export const MIN_COL_WIDTH = 120;
-
-/** Whether a pane of `width` px should fall back to the one-column layout. */
-export function shouldStack(width: number, columns: number, gap: number): boolean {
-    if (width <= 0) return false;
-    if (width < GRID_STACK_BREAKPOINT) return true;
-    return (width - (columns - 1) * gap) / columns < MIN_COL_WIDTH;
-}
-
-/**
- * User-tunable grid geometry.
- *
- * Only the *frame* is configurable, not each widget's size: presets stay
- * relative to the column count (see {@link sizeDims}), so changing columns
- * re-flows an existing dashboard instead of invalidating it.
- */
+/** The three numbers together, for the code that measures with them. */
 export interface GridConfig {
     columns: number;
     rowHeight: number;
     gap: number;
-    /**
-     * Widest the dashboard canvas may get, in px. `0` means no limit — the
-     * grid runs to the edges of whatever pane it's in.
-     */
-    maxWidth: number;
 }
 
-/**
- * Default canvas width.
- *
- * Wide enough that a board on a desktop pane is the pane's, not a column down
- * the middle of it; a pane narrower than this simply fills.
- */
-export const CANVAS_WIDTH = 1200;
+export const GRID: GridConfig = { columns: GRID_COLS, rowHeight: ROW_HEIGHT, gap: GRID_GAP };
 
-/**
- * What the default was before it was widened. A board still on it never chose
- * its width, which is how the settings migration tells the two apart.
- */
-export const LEGACY_CANVAS_WIDTH = 920;
+/** Below this pane width the grid collapses to a single column. */
+export const GRID_STACK_BREAKPOINT = 720;
 
-/**
- * Selectable canvas widths, narrowest first, ending in `0` — "full width".
- *
- * A fixed list rather than a free number: the useful values are few and far
- * apart, and "as wide as the pane" has to be reachable as the last step rather
- * than as some arbitrary large number.
- */
-export const CANVAS_WIDTHS: readonly number[] = [720, 840, 920, 1040, 1200, 1400, 1600, 0];
-
-export const DEFAULT_GRID_CONFIG: GridConfig = {
-    columns: GRID_COLS,
-    rowHeight: ROW_HEIGHT,
-    gap: GRID_GAP,
-    maxWidth: CANVAS_WIDTH,
-};
-
-/** Snap a stored canvas width onto the nearest offered step (0 stays "full"). */
-export function normalizeCanvasWidth(value: unknown): number {
-    const n = Math.round(Number(value));
-    if (!Number.isFinite(n) || n < 0) return CANVAS_WIDTH;
-    if (n === 0) return 0;
-    return CANVAS_WIDTHS.filter((w) => w > 0).reduce((best, w) =>
-        Math.abs(w - n) < Math.abs(best - n) ? w : best
-    );
-}
-
-/** The next/previous canvas width in {@link CANVAS_WIDTHS}. */
-export function stepCanvasWidth(current: number, direction: 1 | -1): number {
-    const list = CANVAS_WIDTHS;
-    const index = list.indexOf(normalizeCanvasWidth(current));
-    const next = index + direction;
-    return next >= 0 && next < list.length ? list[next] : current;
-}
-
-/** Bounds for each knob: `[min, max, step]`. */
-export const GRID_LIMITS = {
-    columns: [2, 6, 1],
-    /** Roomy enough for a widget's header + a line of content at the low end. */
-    rowHeight: [80, 200, 10],
-    gap: [0, 32, 4],
-} as const;
-
-function clampTo(value: unknown, [min, max]: readonly [number, number, number], fallback: number): number {
-    const n = Math.round(Number(value));
-    if (!Number.isFinite(n)) return fallback;
-    return Math.min(max, Math.max(min, n));
-}
-
-/**
- * Coerce a stored config into a usable one. Settings come back from
- * `data.json`, so the values are untrusted — a hand-edited `columns: 0` would
- * otherwise divide the grid by zero.
- */
-export function normalizeGridConfig(raw: Partial<GridConfig> | undefined): GridConfig {
-    return {
-        columns: clampTo(raw?.columns, GRID_LIMITS.columns, DEFAULT_GRID_CONFIG.columns),
-        rowHeight: clampTo(raw?.rowHeight, GRID_LIMITS.rowHeight, DEFAULT_GRID_CONFIG.rowHeight),
-        gap: clampTo(raw?.gap, GRID_LIMITS.gap, DEFAULT_GRID_CONFIG.gap),
-        maxWidth:
-            raw?.maxWidth === undefined
-                ? DEFAULT_GRID_CONFIG.maxWidth
-                : normalizeCanvasWidth(raw.maxWidth),
-    };
+/** Whether a pane of `width` px should fall back to the one-column layout. */
+export function shouldStack(width: number): boolean {
+    return width > 0 && width < GRID_STACK_BREAKPOINT;
 }
 
 /**
