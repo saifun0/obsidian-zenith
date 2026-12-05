@@ -91,9 +91,9 @@ body.is-hidden-nav .view-content.zenith-root {
     font-size: var(--zenith-fs-5xl);
     font-weight: 700;
     color: var(--zenith-text-normal);
-    letter-spacing: -0.02em;
+    letter-spacing: var(--zenith-track-tight);
     margin: 0;
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
 }
 
 .zenith-serif {
@@ -103,7 +103,7 @@ body.is-hidden-nav .view-content.zenith-root {
 .zenith-text {
     font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-normal);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-text--muted {
@@ -313,7 +313,7 @@ body.is-hidden-nav .view-content.zenith-root {
     margin: 0 0 8px;
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--zenith-track-wide);
     text-transform: uppercase;
     color: var(--zenith-text-faint);
 }
@@ -459,15 +459,15 @@ button.zenith-icons__item.is-current {
     font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: var(--zenith-fs-4xl);
     font-weight: 400;
-    line-height: 1.3;
-    letter-spacing: -0.006em;
+    line-height: var(--zenith-lh-snug);
+    letter-spacing: var(--zenith-track-tight);
     text-wrap: balance;
 }
 .zenith-ask .zenith-prompt p {
     margin: 0;
     color: var(--text-muted);
     font-size: var(--zenith-fs-xl);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
 }
 .zenith-prompt__input {
     width: 100%;

@@ -117,7 +117,10 @@ export const PieChart: React.FC<PieChartProps> = ({
                         dominantBaseline="central"
                         fill="var(--zenith-text-muted)"
                         fontSize={size * 0.075}
-                        style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}
+                        style={{
+                            textTransform: 'uppercase',
+                            letterSpacing: 'var(--zenith-track-caps)',
+                        }}
                     >
                         {centerCaption}
                     </text>

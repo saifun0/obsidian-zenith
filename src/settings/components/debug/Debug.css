@@ -58,7 +58,7 @@
 .zenith-debug__demo-label {
     font-family: var(--font-monospace, monospace);
     font-size: var(--zenith-fs-xs);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     color: var(--text-faint);
 }
 
@@ -191,7 +191,7 @@
 .zenith-debug__note {
     font-size: var(--zenith-fs-sm);
     color: var(--text-faint);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-debug__dump {
@@ -224,7 +224,7 @@
     border: 1px solid var(--zenith-frame);
     font-family: var(--font-monospace, monospace);
     font-size: var(--zenith-fs-sm);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     white-space: pre;
     color: var(--text-normal);
 }
@@ -279,7 +279,7 @@
 
 .zenith-debug__row-problem {
     font-size: var(--zenith-fs-md);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     color: var(--text-normal);
 }
 
@@ -379,7 +379,7 @@
 .zenith-debug__stage-error {
     font-family: var(--font-monospace, monospace);
     font-size: var(--zenith-fs-sm);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     white-space: pre-wrap;
     color: var(--text-error);
 }

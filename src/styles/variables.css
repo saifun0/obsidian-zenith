@@ -210,6 +210,34 @@ body {
     --zenith-fs-8xl: 3.5rem;
 }
 
+/* ── Rhythm: line height and tracking ──────────
+   Seventeen line heights (1.05 to 1.6, a twentieth apart) and nineteen
+   letter-spacings (-0.02em to 0.12em, down to 0.002em — a thirtieth of a
+   pixel). Four of one and three of the other, by what the text is:
+
+     lh-none   1     a figure, a glyph, a control that is one line by
+                     construction
+     lh-tight  1.2   a title — it wraps rarely and should wrap close
+     lh-snug   1.3   a row, a label, a caption: one or two lines in a list
+     lh-text   1.5   text to be read: a note, a dialog's body, a description
+
+     track-tight  -0.01em  a large serif title or figure, drawn in
+     track-caps    0.05em  capitals at 11–12px: a card's header, a column's
+     track-wide    0.1em   capitals at 10px, where the letters need more air
+
+   A literal `0` or `normal` is not a step but the absence of one; a line
+   height in px is a box's own height (a badge's text centred in it). */
+body {
+    --zenith-lh-none: 1;
+    --zenith-lh-tight: 1.2;
+    --zenith-lh-snug: 1.3;
+    --zenith-lh-text: 1.5;
+
+    --zenith-track-tight: -0.01em;
+    --zenith-track-caps: 0.05em;
+    --zenith-track-wide: 0.1em;
+}
+
 /* ── Corners ────────────────────────────────────
    A corner follows the size of the thing, not the taste of the rule that
    drew it. There were thirty-seven radii — 7px on one menu item, 8px on the

@@ -264,7 +264,7 @@
 
 .zenith-launcher__label {
     font-weight: 500;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     min-width: 0;
 }
 
@@ -379,7 +379,7 @@
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     overflow-wrap: anywhere;
 }
 
@@ -440,7 +440,7 @@
     font-weight: var(--font-semibold);
     color: var(--zenith-text-faint);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 .zenith-panel__list {
@@ -568,7 +568,7 @@
 .zenith-panel__empty {
     margin: 10px 6px 0;
     font-size: var(--font-ui-smaller);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
 }
 

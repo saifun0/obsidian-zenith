@@ -19,7 +19,7 @@
     font-weight: 600;
     color: var(--zenith-text-faint);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 .zenith-notify__list {
@@ -186,7 +186,7 @@
 
 .zenith-feedback-notice__body {
     font-size: 0.86em;
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     color: var(--text-muted);
 }
 

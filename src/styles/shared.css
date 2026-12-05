@@ -46,7 +46,7 @@
     font-weight: 500;
     border-radius: var(--zenith-radius-xl);
     white-space: nowrap;
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
 }
 
 .zenith-badge--md {
@@ -121,7 +121,7 @@
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-md);
     font-weight: 500;
-    line-height: 1.2;
+    line-height: var(--zenith-lh-tight);
     white-space: nowrap;
     cursor: pointer;
     transition:

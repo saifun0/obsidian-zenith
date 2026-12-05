@@ -282,6 +282,52 @@ describe('one type scale', () => {
     });
 });
 
+/**
+ * Seventeen line heights and nineteen letter-spacings, a twentieth apart.
+ * `variables.css` names four line heights and three trackings; a value is
+ * one of them, `0`, `normal`, or — a line height only — a box's own height
+ * in px.
+ */
+describe('one rhythm', () => {
+    const values = (prop: string) => {
+        const out: string[] = [];
+        for (const { file, text } of sheets)
+            for (const m of text.matchAll(
+                new RegExp(String.raw`(?:^|[;{\s])${prop}\s*:\s*([^;{}]+)`, 'g')
+            ))
+                out.push(`${file}: ${m[1].trim()}`);
+        return out;
+    };
+    const stray = (entry: string) => !/: (var\(--[\w-]+\)|0|normal|\d+px)$/.test(entry);
+
+    it('finds them', () => {
+        expect(values('line-height').length).toBeGreaterThan(100);
+        expect(values('letter-spacing').length).toBeGreaterThan(50);
+    });
+
+    it('sets line height on a step', () => {
+        expect(values('line-height').filter(stray)).toEqual([]);
+    });
+
+    it('sets tracking on a step', () => {
+        expect(values('letter-spacing').filter((e) => stray(e) || /\d+px$/.test(e))).toEqual([]);
+    });
+
+    it('declares the steps where a portalled menu can see them', () => {
+        const vars = sheets.find((s) => s.file === 'styles/variables.css')!.text;
+        for (const step of [
+            'lh-none',
+            'lh-tight',
+            'lh-snug',
+            'lh-text',
+            'track-tight',
+            'track-caps',
+            'track-wide',
+        ])
+            expect(vars).toContain(`--zenith-${step}:`);
+    });
+});
+
 /** Every declaration of a property, as `file: selector { prop: value }`. */
 function declarations(prop: RegExp) {
     const out: { where: string; selector: string; value: string }[] = [];

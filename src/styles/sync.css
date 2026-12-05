@@ -586,7 +586,7 @@
     font-family: var(--zenith-font-mono);
     font-size: var(--zenith-fs-4xl);
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: var(--zenith-track-wide);
     user-select: all;
 }
 

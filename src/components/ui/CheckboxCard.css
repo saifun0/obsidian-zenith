@@ -151,7 +151,7 @@
 .zenith-checkbox-card__title {
     font-size: var(--zenith-fs-xl);
     font-weight: 500;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     color: var(--text-normal);
     transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
@@ -162,6 +162,6 @@
 
 .zenith-checkbox-card__desc {
     font-size: var(--zenith-fs-md);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     color: var(--text-muted);
 }

@@ -33,7 +33,7 @@
     justify-content: center;
     flex: 0 0 auto;
     box-sizing: border-box;
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     font-style: normal;
 }
 
@@ -157,7 +157,7 @@
     font-family: var(--zenith-font-ink);
     font-weight: 400;
     font-size: var(--zenith-fs-4xl);
-    line-height: 1.1;
+    line-height: var(--zenith-lh-tight);
     font-variant-numeric: tabular-nums;
 }
 
@@ -304,7 +304,7 @@
     font-family: var(--zenith-font);
     font-size: 16px;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: var(--zenith-lh-tight);
     text-align: center;
 }
 
@@ -344,7 +344,7 @@
 /* A caption, as on every card: a sentence in lower case. */
 .zenith-prayer__kicker {
     font-size: var(--zenith-w-meta);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
 }
 .zenith-prayer__kicker::first-letter {
@@ -360,8 +360,8 @@
 .zenith-prayer__hero-name {
     font-size: var(--zenith-fs-5xl);
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
     margin-top: 9px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -372,8 +372,8 @@
     font-family: var(--zenith-w-fig-font, var(--zenith-font-ink));
     font-weight: 400;
     font-size: var(--zenith-fs-8xl);
-    line-height: 1;
-    letter-spacing: -0.015em;
+    line-height: var(--zenith-lh-none);
+    letter-spacing: var(--zenith-track-tight);
     margin-top: 4px;
     font-variant-numeric: tabular-nums;
 }
@@ -574,7 +574,7 @@
     align-items: baseline;
     gap: 8px;
     font-size: var(--zenith-fs-sm);
-    line-height: 1.2;
+    line-height: var(--zenith-lh-tight);
     white-space: nowrap;
     overflow: hidden;
 }
@@ -640,7 +640,7 @@
 
 .zenith-prayer__week-label {
     font-size: var(--zenith-fs-2xs);
-    letter-spacing: 0.07em;
+    letter-spacing: var(--zenith-track-caps);
     text-transform: uppercase;
     color: var(--zenith-text-faint);
 }
@@ -778,7 +778,7 @@
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
     max-width: 34ch;
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-prayer__empty-hint.is-warn {
@@ -848,7 +848,7 @@
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    line-height: 1.2;
+    line-height: var(--zenith-lh-tight);
     color: var(--zenith-text-normal);
     white-space: nowrap;
     overflow: hidden;
@@ -887,7 +887,7 @@
     gap: 4px 10px;
     margin: 0;
     font-size: var(--zenith-fs-sm);
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
 }
 
@@ -929,8 +929,8 @@
     font-family: var(--zenith-font-ink);
     font-weight: 400;
     font-size: var(--zenith-fs-5xl);
-    line-height: 1;
-    letter-spacing: -0.01em;
+    line-height: var(--zenith-lh-none);
+    letter-spacing: var(--zenith-track-tight);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1186,7 +1186,7 @@
 .zenith-prayer__note {
     margin: 4px 0 0;
     font-size: var(--zenith-fs-sm);
-    line-height: 1.6;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
 }
 
@@ -1209,8 +1209,8 @@
     font-family: var(--zenith-font-ink);
     font-weight: 400;
     font-size: var(--zenith-fs-5xl);
-    line-height: 1;
-    letter-spacing: -0.01em;
+    line-height: var(--zenith-lh-none);
+    letter-spacing: var(--zenith-track-tight);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1414,7 +1414,7 @@
     background: transparent;
     color: var(--zenith-text-muted);
     font-family: var(--zenith-font);
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     cursor: pointer;
     box-shadow: none;
 }
@@ -1515,7 +1515,7 @@
 .zenith-prayer-match__warn {
     margin: 0;
     font-size: var(--zenith-fs-md);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-muted);
 }
 
@@ -1605,7 +1605,7 @@
 .zenith-prayer-match__kicker {
     font-size: var(--zenith-fs-xs);
     font-weight: 500;
-    letter-spacing: 0.09em;
+    letter-spacing: var(--zenith-track-wide);
     text-transform: uppercase;
     color: var(--zenith-text-muted);
 }
@@ -1699,7 +1699,7 @@
 .zenith-prayer-choose__lead {
     margin: 0;
     font-size: var(--zenith-fs-md);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-muted);
 }
 

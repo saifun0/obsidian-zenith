@@ -449,7 +449,7 @@
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 /* `flex-end` rather than `center`: the cell of a 1st is taller than the rest,
@@ -481,7 +481,7 @@
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 /* The 1st: name over number. `stretch` so the name can centre itself across
@@ -514,8 +514,8 @@
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.01em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: 0;
     text-align: center;
 }
 
@@ -621,7 +621,7 @@
     box-shadow: none;
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-sm);
-    line-height: 1.35;
+    line-height: var(--zenith-lh-snug);
     text-align: left;
     cursor: pointer;
     transition:
@@ -674,7 +674,7 @@
         color-mix(in srgb, var(--tcal-kind, var(--zenith-accent)) 40%, transparent);
     color: var(--zenith-text-normal);
     font-size: var(--zenith-fs-xs);
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     text-align: left;
     cursor: pointer;
     transition:
@@ -866,7 +866,7 @@
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 .zenith-tcal__week-head.is-today .zenith-tcal__col-weekday {
@@ -891,10 +891,10 @@
     padding: 2px 6px 0 0;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-2xs);
-    line-height: 1.2;
+    line-height: var(--zenith-lh-tight);
     text-align: right;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 .zenith-tcal__band-stack {
@@ -980,7 +980,7 @@
     box-shadow: none;
     color: var(--zenith-text-normal);
     font-size: var(--zenith-fs-sm);
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     text-align: left;
     cursor: pointer;
     overflow: hidden;
@@ -1041,7 +1041,7 @@
     background: color-mix(in srgb, var(--zenith-text-normal) 4%, transparent);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     pointer-events: none;
 }
 
@@ -1384,7 +1384,7 @@
 .zenith-tcalw__day-name {
     font-size: var(--zenith-fs-2xs);
     font-weight: 600;
-    letter-spacing: 0.07em;
+    letter-spacing: var(--zenith-track-caps);
     text-transform: uppercase;
     color: var(--zenith-text-muted);
 }
@@ -1512,7 +1512,7 @@
 .zenith-tcalw__title {
     min-width: 0;
     font-size: var(--zenith-fs-sm);
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -1521,7 +1521,7 @@
 .zenith-tcalw__kind {
     flex: none;
     font-size: var(--zenith-fs-2xs);
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
     text-transform: uppercase;
     white-space: nowrap;
 }

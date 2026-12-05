@@ -95,7 +95,7 @@
     margin: 0 0 10px;
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
-    letter-spacing: 0.1em;
+    letter-spacing: var(--zenith-track-wide);
     text-transform: uppercase;
     color: var(--zenith-text-faint);
 }
@@ -333,7 +333,7 @@ button.zenith-media-tile__pick:focus-visible {
     overflow: hidden;
     padding: 0 2px;
     font-size: var(--zenith-fs-md);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     text-overflow: ellipsis;
     white-space: nowrap;
 }

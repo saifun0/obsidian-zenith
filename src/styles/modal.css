@@ -211,7 +211,7 @@
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
     color: var(--zenith-text-muted);
 }
 
@@ -219,7 +219,7 @@
    the value is still saved. */
 .zenith-dialog .zenith-field__hint {
     font-size: var(--zenith-fs-sm);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-warning, #f59e0b);
 }
 
@@ -232,7 +232,7 @@
 .zenith-dialog .zenith-field__textarea {
     resize: vertical;
     min-height: 84px;
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
 }
 
 /* Two/three-up field rows that fold to one column on narrow panels. */
@@ -485,7 +485,7 @@
 .zenith-dialog .zenith-feedback__lead {
     margin: 0;
     font-size: var(--zenith-fs-lg);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-muted);
 }
 
@@ -642,7 +642,7 @@
 
 .zenith-dialog .zenith-feedback__fallback-text {
     font-size: var(--zenith-fs-md);
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-normal);
 }
 
@@ -699,6 +699,6 @@
 .zenith-dialog .zenith-feedback__thanks-body {
     margin: 0;
     font-size: var(--zenith-fs-lg);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-muted);
 }

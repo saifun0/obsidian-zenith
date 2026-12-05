@@ -15,7 +15,7 @@
    note's page can afford and a card cannot: the air around a paragraph, and
    headings sized for a screen of their own. */
 .zenith-md .zenith-md__body {
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-normal);
     overflow-wrap: anywhere;
 }
@@ -30,7 +30,7 @@
 }
 .zenith-md .zenith-md__body :is(h1, h2, h3, h4, h5, h6) {
     margin: 0.8em 0 0.3em;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
 }
 .zenith-md .zenith-md__body h1 {
     font-size: 1.3em;
@@ -88,7 +88,7 @@
 .zenith-utext.is-face-serif .zenith-md {
     font-family: var(--zenith-w-fig-font);
     font-weight: 400;
-    letter-spacing: 0.002em;
+    letter-spacing: 0;
 }
 .zenith-utext.is-face-serif.is-lg .zenith-md {
     font-size: var(--zenith-fs-5xl);
@@ -109,7 +109,7 @@
     font-weight: 500;
 }
 .zenith-utext.is-lg .zenith-md .zenith-md__body {
-    line-height: 1.35;
+    line-height: var(--zenith-lh-snug);
 }
 /* Centred both ways. The margins, not `justify-content`: a text taller than
    the card would otherwise be centred past its own first line, with no way to
@@ -408,7 +408,7 @@
     min-height: 84px;
     padding: 6px 8px;
     font-size: var(--zenith-fs-md);
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     resize: vertical;
 }
 

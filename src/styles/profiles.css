@@ -17,7 +17,7 @@
 .zenith-profile-preview__line,
 .zenith-profile-preview__empty {
     margin: 0;
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-profile-preview__label {

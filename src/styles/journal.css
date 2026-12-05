@@ -145,7 +145,7 @@ body.is-phone .zenith-journal {
     text-align: center;
     font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
     color: var(--zenith-text-faint);
     padding-bottom: 2px;
 }
@@ -253,7 +253,7 @@ body.is-phone .zenith-journal {
 
 .zenith-jcal__num {
     position: relative;
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     font-variant-numeric: tabular-nums;
 }
 
@@ -334,8 +334,8 @@ body.is-phone .zenith-journal {
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-4xl);
     font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: -0.008em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
     color: var(--zenith-text-normal);
 }
 /* Indented to the title's first letter, past the ‹ in front of it, so the
@@ -535,7 +535,7 @@ body.is-phone .zenith-journal {
     color: var(--zenith-text-muted);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-2xl);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     text-align: left;
     cursor: pointer;
     /* Four lines is a preview; the rest is what opening the note is for. */
@@ -878,7 +878,7 @@ body.is-phone .zenith-journal {
     color: var(--zenith-accent);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
 }
 .zenith-dblock__streak {
     display: inline-flex;
@@ -948,8 +948,8 @@ body.is-phone .zenith-journal {
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-4xl);
     font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: -0.008em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
     color: var(--zenith-text-normal);
 }
 
@@ -987,7 +987,7 @@ body.is-phone .zenith-journal {
     padding-bottom: 7px;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-2xs);
-    line-height: 1.1;
+    line-height: var(--zenith-lh-tight);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1425,8 +1425,8 @@ body.is-phone .zenith-journal {
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-5xl);
     font-weight: 400;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1645,7 +1645,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     flex: none;
     min-width: 0;
     font-size: var(--zenith-fs-xs);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-faint);
 }
 
@@ -1713,13 +1713,13 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-jw__metric-value {
     font-size: var(--zenith-fs-3xl);
     font-weight: 600;
-    line-height: 1.1;
+    line-height: var(--zenith-lh-tight);
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
 .zenith-jw__metric-label {
     font-size: var(--zenith-fs-xs);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
     overflow-wrap: break-word;
 }
@@ -1775,7 +1775,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     padding: 0 6px;
     border-radius: var(--zenith-radius-sm);
     font-size: var(--zenith-fs-md);
-    line-height: 1.2;
+    line-height: var(--zenith-lh-tight);
     animation: zenith-jhab-in var(--zenith-dur-slow) var(--zenith-ease-settle) backwards;
     animation-delay: calc(var(--jhab-at, 0) * 35ms);
     transition: background var(--zenith-transition-fast);
@@ -2051,8 +2051,8 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: var(--zenith-fs-5xl);
     font-weight: 400;
-    line-height: 1.25;
-    letter-spacing: -0.006em;
+    line-height: var(--zenith-lh-snug);
+    letter-spacing: var(--zenith-track-tight);
 }
 
 .zenith-ritual {
@@ -2295,7 +2295,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     font-family: var(--zenith-w-fig-font);
     font-size: var(--zenith-fs-3xl);
     font-style: italic;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
 }
 .zenith-today__go {
     flex: none;
@@ -2550,7 +2550,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-yreview__label {
     font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
     color: var(--zenith-text-faint);
 }
 

@@ -91,7 +91,7 @@
     font-family: inherit;
     font-weight: 600;
     margin: 0;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--zenith-track-tight);
     color: var(--text-normal);
     /* Icon and wordmark travel together, and the pair is what gets centred. */
     display: flex;
@@ -137,7 +137,7 @@
 .zenith-settings__back-text:not(#_) {
     font-size: var(--zenith-fs-lg);
     font-weight: 500;
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
 }
 
 /* ── Root Menu (iOS Settings Grouped Style) ── */
@@ -160,7 +160,7 @@
     margin: 24px 4px 10px;
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--zenith-track-caps);
     text-transform: uppercase;
     color: var(--text-faint);
 }
@@ -372,7 +372,7 @@ label.zenith-settings__item-name {
 .zenith-settings__item-desc {
     font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-settings__item-control {
@@ -665,7 +665,7 @@ button.zenith-settings__noteMark:not(#_) {
     color: var(--text-muted);
     font-size: var(--zenith-fs-md);
     font-weight: 400;
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     box-shadow: var(--zenith-elev-2);
     /* Never in the way of the pointer that is chasing it. */
     pointer-events: none;
@@ -774,9 +774,9 @@ button.zenith-settings__noteMark:not(#_) {
     display: flex;
     align-items: center;
     gap: 6px;
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
     font-weight: 600;
     /* The distance between one section and the next is paid for once, here,
        and it meets the card's own bottom margin in a block container — where
@@ -824,7 +824,7 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__disclosure {
     font-size: var(--zenith-fs-md);
     color: var(--text-muted);
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-settings__disclosure > summary {
@@ -1033,8 +1033,8 @@ button.zenith-settings__icon-btn {
     font-size: var(--zenith-fs-4xl);
     font-weight: 700;
     color: var(--text-normal);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
 }
 
 .zenith-about__version-badge {
@@ -1115,7 +1115,7 @@ button.zenith-settings__icon-btn {
 
 .zenith-about__desc {
     font-size: var(--zenith-fs-lg);
-    line-height: 1.55;
+    line-height: var(--zenith-lh-text);
     color: var(--text-normal);
     margin: 0;
 }
@@ -1128,7 +1128,7 @@ button.zenith-settings__icon-btn {
     border-radius: var(--zs-radius-control);
     background: var(--background-secondary);
     font-size: var(--zenith-fs-md);
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     color: var(--text-muted);
 }
 
@@ -1221,13 +1221,13 @@ button.zenith-settings__icon-btn {
     font-size: var(--zenith-fs-lg);
     font-weight: 600;
     color: var(--text-normal);
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
 }
 
 .zenith-about__link-desc {
     font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
-    line-height: 1.35;
+    line-height: var(--zenith-lh-snug);
     /* Wrapped, not cut: in Russian three of the four lines ended in "…". */
     overflow-wrap: anywhere;
 }
@@ -1544,7 +1544,7 @@ button.zenith-settings__icon-btn {
     color: var(--text-normal);
     font-family: inherit;
     font-size: var(--zenith-field-font);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     resize: vertical;
 }
 

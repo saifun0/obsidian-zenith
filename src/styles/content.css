@@ -33,7 +33,7 @@
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    letter-spacing: 0.002em;
+    letter-spacing: 0;
     color: var(--zenith-text-normal);
 }
 .zenith-content-section__count {
@@ -159,7 +159,7 @@
 .zenith-poster__title {
     font-size: var(--zenith-fs-md);
     font-weight: 600;
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-normal);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -758,7 +758,7 @@
     font-size: var(--zenith-fs-xs);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
 }
 .zenith-content-modal__type .zenith-obsidian-icon {
     display: inline-flex;
@@ -767,7 +767,7 @@
     margin: 0;
     font-size: var(--zenith-fs-5xl);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: var(--zenith-lh-tight);
     color: var(--zenith-text-normal);
 }
 .zenith-content-modal__sub {
@@ -817,7 +817,7 @@ button.zenith-content-modal__chip {
 .zenith-content-modal__control-label {
     font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--zenith-track-caps);
     color: var(--zenith-text-faint);
     font-weight: 600;
 }
@@ -837,7 +837,7 @@ button.zenith-content-modal__chip {
 .zenith-content-modal__desc {
     margin: 0;
     font-size: var(--zenith-fs-lg);
-    line-height: 1.55;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-muted);
 }
 .zenith-content-modal__tags {
@@ -1270,7 +1270,7 @@ button.zenith-ctype__add {
 .zenith-import__intro {
     margin: 0;
     font-size: var(--zenith-fs-md);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-muted);
 }
 /* The native file input is unstylable across platforms; the button in front of
@@ -1358,7 +1358,7 @@ button.zenith-ctype__add {
 .zenith-import__note {
     margin: 0;
     font-size: var(--zenith-fs-sm);
-    line-height: 1.45;
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
 }
 
@@ -1507,7 +1507,7 @@ button.zenith-ctype__add {
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    letter-spacing: 0.002em;
+    letter-spacing: 0;
     text-align: left;
     cursor: pointer;
 }
@@ -1770,7 +1770,7 @@ button.zenith-ctype__add {
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    letter-spacing: 0.002em;
+    letter-spacing: 0;
 }
 
 .zenith-cstats__aside {
@@ -2596,7 +2596,7 @@ button.zenith-ctype__add {
     list-style: none;
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-md);
-    line-height: 1.6;
+    line-height: var(--zenith-lh-text);
 }
 
 /* ── Import: grouping what it brings ── */

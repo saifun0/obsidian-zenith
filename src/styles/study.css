@@ -156,7 +156,7 @@
 .zenith-study__list-title {
     padding: 2px 8px 4px;
     font-size: var(--zenith-w-meta);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
 }
 .zenith-study__list-title::first-letter {
@@ -182,7 +182,7 @@
 /* A caption, as on every card: a sentence in lower case. */
 .zenith-study-now__kicker {
     font-size: var(--zenith-w-meta);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
 }
 .zenith-study-now__kicker::first-letter {
@@ -196,8 +196,8 @@
     overflow: hidden;
     font-size: var(--zenith-fs-4xl);
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
     overflow-wrap: anywhere;
 }
 
@@ -478,7 +478,7 @@
     display: flex;
     flex-direction: column;
     font-variant-numeric: tabular-nums;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
 }
 
 .zenith-study-row__time b {
@@ -650,8 +650,8 @@
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-5xl);
     font-weight: 400;
-    line-height: 1.2;
-    letter-spacing: -0.008em;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
 }
 .zenith-study-view .zenith-study-now .zenith-study-room.is-strong {
     padding: 0;
@@ -756,7 +756,7 @@
     flex-direction: column;
     justify-content: center;
     font-size: var(--zenith-fs-xs);
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-faint);
     font-variant-numeric: tabular-nums;
 }
@@ -849,7 +849,7 @@
     overflow: hidden;
     font-size: var(--zenith-fs-md);
     font-weight: 600;
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     overflow-wrap: break-word;
     hyphens: auto;
 }
@@ -888,7 +888,7 @@
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    letter-spacing: 0.002em;
+    letter-spacing: 0;
 }
 
 .zenith-study-view__day h3 span {
@@ -1061,7 +1061,7 @@
     resize: vertical;
     font-family: var(--zenith-font-mono);
     font-size: var(--zenith-fs-md);
-    line-height: 1.5;
+    line-height: var(--zenith-lh-text);
 }
 
 .zenith-study-import__preview {
@@ -1417,7 +1417,7 @@
 .zenith-study-lesson__head h3 {
     margin: 0;
     font-size: var(--zenith-fs-3xl);
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     overflow-wrap: anywhere;
 }
 

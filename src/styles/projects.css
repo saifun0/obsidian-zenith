@@ -145,8 +145,8 @@
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    line-height: 1.25;
-    letter-spacing: 0.002em;
+    line-height: var(--zenith-lh-snug);
+    letter-spacing: 0;
     text-decoration: none;
     cursor: pointer;
 }
@@ -588,7 +588,7 @@
     margin: 0;
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-md);
-    line-height: 1.4;
+    line-height: var(--zenith-lh-text);
     display: -webkit-box;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
@@ -638,7 +638,7 @@
     color: var(--zenith-text-faint, var(--text-faint, #7a7a7a));
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--zenith-track-caps);
     text-transform: uppercase;
 }
 
@@ -717,8 +717,8 @@
     font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: var(--zenith-fs-4xl);
     font-weight: 400;
-    line-height: 1.25;
-    letter-spacing: -0.006em;
+    line-height: var(--zenith-lh-snug);
+    letter-spacing: var(--zenith-track-tight);
 }
 .zenith-project-modal .zenith-settings__card {
     border: none;

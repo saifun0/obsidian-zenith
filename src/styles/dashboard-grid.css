@@ -272,9 +272,9 @@
     white-space: nowrap;
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     text-transform: uppercase;
-    letter-spacing: 0.07em;
+    letter-spacing: var(--zenith-track-caps);
 }
 
 .zenith-root button.zenith-widget-settings__done {
@@ -355,7 +355,7 @@
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-xs);
     font-weight: 700;
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     cursor: pointer;
     transition:
         color var(--zenith-transition-fast),
@@ -534,7 +534,7 @@
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--zenith-track-wide);
     color: var(--zenith-text-muted);
 }
 
@@ -586,7 +586,7 @@
     box-shadow: none;
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-xl);
-    line-height: 1;
+    line-height: var(--zenith-lh-none);
     cursor: pointer;
 }
 
@@ -669,7 +669,7 @@
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--zenith-track-wide);
     color: var(--zenith-text-muted);
 }
 
@@ -694,7 +694,7 @@
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--zenith-track-caps);
     color: var(--zenith-text-faint);
 }
 
@@ -801,7 +801,7 @@
 .zenith-add-sheet__name {
     font-size: var(--zenith-fs-lg);
     font-weight: 500;
-    line-height: 1.3;
+    line-height: var(--zenith-lh-snug);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -809,7 +809,7 @@
 
 .zenith-add-sheet__meta {
     font-size: var(--zenith-fs-sm);
-    line-height: 1.25;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-faint);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -864,7 +864,7 @@
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: var(--zenith-track-wide);
     color: var(--zenith-text-muted);
 }
 
