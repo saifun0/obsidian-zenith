@@ -228,7 +228,7 @@ export const ProjectsApp: FC = () => {
                             <button
                                 key={tab.id}
                                 type="button"
-                                className={`zenith-projects__tab ${statusFilter === tab.id ? 'is-active' : ''}`}
+                                className={`zenith-btn zenith-btn--word zenith-projects__tab ${statusFilter === tab.id ? 'is-on' : ''}`}
                                 aria-pressed={statusFilter === tab.id}
                                 onClick={() => setStatusFilter(tab.id)}
                             >

@@ -47,46 +47,13 @@
 
 .zenith-projects__status-tabs {
     display: flex;
+    font-size: var(--zenith-fs-lg);
     align-items: center;
     gap: var(--zenith-space-2) var(--zenith-space-16);
+    /* A box that scrolls sideways clips up and down as well: the room for the
+       chosen word's underline, which hangs below its letters. */
+    padding-block: var(--zenith-space-8);
     overflow-x: auto;
-}
-
-/* Scoped through the root, because one class loses to Obsidian's
-   `button:not(.clickable-icon)` and these came out as a row of grey boxes
-   with drop shadows — which is not what any of the rules below asked for. */
-.zenith-root button.zenith-projects__tab {
-    padding: 0;
-    height: auto;
-    min-height: var(--zenith-ctl-md);
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    font-family: inherit;
-    font-size: var(--zenith-fs-lg);
-    white-space: nowrap;
-    cursor: pointer;
-    /* The underline is there, a pixel thick, and unseen until this is the one
-       chosen. One value, restated whole by the state that shows it. */
-    --zenith-underline: underline 1px transparent;
-    text-decoration: var(--zenith-underline);
-    text-underline-offset: 5px;
-    transition: color var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-projects__tab:hover {
-        color: var(--zenith-text-muted);
-        background: transparent;
-        box-shadow: none;
-    }
-}
-
-.zenith-root button.zenith-projects__tab.is-active {
-    color: var(--zenith-text-normal);
-    --zenith-underline: underline 1px currentColor;
 }
 
 /* ── The grid ────────────────────────────────────── */

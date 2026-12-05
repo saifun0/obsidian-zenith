@@ -207,7 +207,7 @@ export const StudyApp: FC = () => {
                                     <button
                                         key={w}
                                         type="button"
-                                        className={`zenith-study-view__week${shown === w ? ' is-on' : ''}`}
+                                        className={`zenith-btn zenith-btn--word zenith-study-view__week${shown === w ? ' is-on' : ''}`}
                                         aria-pressed={shown === w}
                                         onClick={() => setShown(w)}
                                     >

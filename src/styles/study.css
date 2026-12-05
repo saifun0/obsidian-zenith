@@ -672,39 +672,10 @@
 /* The weeks of the cycle, as words. */
 .zenith-study-view__weeks {
     display: flex;
+    font-size: var(--zenith-fs-lg);
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--zenith-space-2) var(--zenith-space-16);
-}
-
-.zenith-study .zenith-study-view__week {
-    height: auto;
-    padding: var(--zenith-space-2) 0;
-    border: none;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    font-size: var(--zenith-fs-lg);
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-    /* The underline is there, a pixel thick, and unseen until this is the week
-       shown. One value, restated whole by the state that shows it. */
-    --zenith-underline: underline 1px transparent;
-    text-decoration: var(--zenith-underline);
-    text-underline-offset: 5px;
-    transition: color var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-study .zenith-study-view__week:hover {
-        color: var(--zenith-text-muted);
-        background: none;
-    }
-}
-
-.zenith-study .zenith-study-view__week.is-on {
-    color: var(--zenith-text-normal);
-    --zenith-underline: underline 1px currentColor;
 }
 
 .zenith-study-grid {

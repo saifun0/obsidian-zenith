@@ -369,6 +369,9 @@
    17 to 30px. Each gets an invisible box the size of a small control centred
    on it: where the finger lands, not how much ink there is.
 
+   The text kinds are on it too: a word that acts — a tab of words, "+3 more" —
+   is as tall as its letters, and a finger needs more than that.
+
    Only controls with room around them are on this list. Two marks closer
    together than the box (a tracker's steps, a habit's days) would steal each
    other's taps; those are content, and are sized as content. */
@@ -380,7 +383,9 @@
             button.zenith-jw__open,
             button.zenith-project-card__menu,
             button.zenith-project-card__add,
-            .zenith-tw button.zenith-status__btn
+            .zenith-tw button.zenith-status__btn,
+            button.zenith-btn--word,
+            button.zenith-btn--link
         ) {
         position: relative;
     }
@@ -392,7 +397,9 @@
             button.zenith-jw__open,
             button.zenith-project-card__menu,
             button.zenith-project-card__add,
-            .zenith-tw button.zenith-status__btn
+            .zenith-tw button.zenith-status__btn,
+            button.zenith-btn--word,
+            button.zenith-btn--link
         )::after {
         content: '';
         position: absolute;
