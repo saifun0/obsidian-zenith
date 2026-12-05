@@ -60,7 +60,7 @@ export const PieChart: React.FC<PieChartProps> = ({
                         cy={center}
                         r={normalizedRadius}
                         fill="none"
-                        stroke="var(--zenith-border)"
+                        stroke="var(--zenith-line)"
                         strokeWidth={strokeWidth}
                     />
                 </svg>

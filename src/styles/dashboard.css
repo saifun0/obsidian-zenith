@@ -359,7 +359,7 @@ body.is-phone .zenith-dashboard__bg::before {
     align-items: flex-end;
     gap: var(--zenith-space-sm);
     pointer-events: auto;
-    z-index: 5;
+    z-index: var(--zenith-z-sticky);
 }
 
 @media (min-width: 720px) {
@@ -433,7 +433,7 @@ body.is-phone .zenith-dashboard__bg::before {
     height: 0.8em;
     margin-right: 9px;
     vertical-align: -0.08em;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 /* Layouts and arranging share one control: they are the same errand, and three
@@ -442,7 +442,7 @@ body.is-phone .zenith-dashboard__bg::before {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);
     overflow: hidden;
@@ -451,7 +451,7 @@ body.is-phone .zenith-dashboard__bg::before {
 /* A hairline between them rather than a gap — a gap would make two buttons
    again. */
 .zenith-dashboard__group .zenith-dashboard__action + .zenith-dashboard__action {
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-dashboard button.zenith-dashboard__action {
@@ -476,7 +476,7 @@ body.is-phone .zenith-dashboard__bg::before {
 /* A button that is its own errand keeps its own edges. */
 .zenith-dashboard button.zenith-dashboard__action--lone {
     height: 32px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);
 }
@@ -493,7 +493,7 @@ body.is-phone .zenith-dashboard__bg::before {
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-accent);
     color: var(--text-on-accent);
     font-size: var(--zenith-fs-2xs);
@@ -533,7 +533,7 @@ body.is-phone .zenith-dashboard__bg::before {
 
     .zenith-dashboard__group .zenith-dashboard__action + .zenith-dashboard__action {
         border-top: none;
-        border-left: 1px solid var(--zenith-border);
+        border-left: 1px solid var(--zenith-line);
     }
 
     .zenith-dashboard button.zenith-dashboard__action {
@@ -560,7 +560,6 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-dashboard button.zenith-dashboard__action:focus,
-.zenith-dashboard button.zenith-dashboard__action:focus-visible,
 .zenith-dashboard button.zenith-dashboard__action:active {
     outline: none;
     box-shadow: none;
@@ -585,9 +584,9 @@ body.is-phone .zenith-dashboard__bg::before {
     display: flex;
     flex-direction: column;
     background: var(--zenith-bg-secondary);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
-    box-shadow: var(--zenith-shadow-xs);
+    box-shadow: var(--zenith-elev-1);
     overflow: hidden;
     animation: zenith-slide-up var(--zenith-dur-slow) var(--zenith-ease-settle) both;
     min-width: 0;
@@ -605,7 +604,7 @@ body.is-phone .zenith-dashboard__bg::before {
     box-sizing: border-box;
     height: var(--zenith-widget-head-h);
     padding: 0 var(--zenith-space-md);
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
     color: var(--zenith-text-muted);
 }
 
@@ -736,7 +735,7 @@ body.is-phone .zenith-dashboard__bg::before {
     position: absolute;
     inset: 0 auto 0 -20px;
     width: 1px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 /* Under the clock the month is as wide as the card. */
 .zenith-clock.is-below > .zenith-cal {
@@ -776,7 +775,7 @@ body.is-phone .zenith-dashboard__bg::before {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;
     padding-top: 12px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 .zenith-root button.zenith-clock__wday {
     display: flex;
@@ -875,7 +874,7 @@ body.is-phone .zenith-dashboard__bg::before {
     height: 0.75em;
     margin-right: 7px;
     vertical-align: -0.06em;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 /* ── Day strip ───────────────────────────────────── */
@@ -902,7 +901,7 @@ body.is-phone .zenith-dashboard__bg::before {
 .zenith-clock__tick {
     flex: 0 0 3px;
     height: 7px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     transform-origin: bottom center;
     /* Rises in sequence on first paint — left to right, the way the day runs.
@@ -949,7 +948,7 @@ body.is-phone .zenith-dashboard__bg::before {
     bottom: -2px;
     width: 2px;
     margin-left: -1px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-accent);
     /* The slide is longer than a minute's travel needs, so the one time it is
        really seen is when the widget mounts and the needle finds its place. */
@@ -1093,7 +1092,6 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-cal button:focus,
-.zenith-cal button:focus-visible,
 .zenith-cal button:active {
     box-shadow: none;
     outline: none;
@@ -1270,7 +1268,7 @@ button.zenith-weather__retry {
     margin-top: 4px;
     padding: 4px 12px;
     border-radius: var(--zenith-radius-sm);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     background: transparent;
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-sm);
@@ -1364,7 +1362,6 @@ button.zenith-weather__retry {
     background: transparent;
     box-shadow: none;
     border: none;
-    outline: none;
 }
 
 .zenith-weather__details {
@@ -1372,7 +1369,7 @@ button.zenith-weather__retry {
     flex-wrap: wrap;
     gap: var(--zenith-space-md);
     padding-top: var(--zenith-space-xs);
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-weather__detail {
@@ -1388,7 +1385,7 @@ button.zenith-weather__retry {
     display: flex;
     flex-direction: column;
     padding-top: var(--zenith-space-xs);
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 /* A caption, as on every card: a sentence in lower case. */
@@ -1438,7 +1435,7 @@ button.zenith-weather__retry {
     grid-column: 2;
     margin-top: 0;
     padding: var(--zenith-space-xs) 0 0 var(--zenith-space-lg);
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-weather--md .zenith-weather__section--hourly > .zenith-weather__section-title,
@@ -1587,7 +1584,7 @@ button.zenith-weather__retry {
     gap: var(--zenith-space-xs) var(--zenith-space-md);
     padding-top: var(--zenith-space-sm);
     margin-top: 2px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-weather__sm-stat {
@@ -2079,7 +2076,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__spark-baseline {
-    stroke: var(--zenith-border);
+    stroke: var(--zenith-line);
     vector-effect: non-scaling-stroke;
 }
 
@@ -2341,7 +2338,7 @@ button.zenith-weather__retry {
 .zenith-weather__day-track {
     position: relative;
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     overflow: hidden;
 }
@@ -2350,7 +2347,7 @@ button.zenith-weather__retry {
     position: absolute;
     top: 0;
     height: 100%;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     min-width: 6px;
     box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06) inset;
 }
@@ -2363,11 +2360,6 @@ button.zenith-weather__retry {
     position: relative;
     cursor: pointer;
     border-radius: var(--zenith-radius-md);
-}
-
-.zenith-weather--interactive:focus-visible {
-    outline: 2px solid var(--zenith-accent);
-    outline-offset: 2px;
 }
 
 .zenith-weather__expand-hint {
@@ -2544,7 +2536,7 @@ button.zenith-weather__retry {
 .zenith-weather__sky {
     position: relative;
     overflow: hidden;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background: linear-gradient(180deg, var(--sky-top), var(--sky-bot)), var(--zenith-bg-secondary);
     /* Registered above precisely so this works: the wash crossfades as the
@@ -2632,7 +2624,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__arc-horizon {
-    stroke: var(--zenith-border);
+    stroke: var(--zenith-line);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
 }
@@ -2840,8 +2832,8 @@ button.zenith-weather__retry {
 
 .zenith-weather__sky-count {
     padding: 5px 13px;
-    border-radius: 999px;
-    border: 1px solid var(--zenith-border);
+    border-radius: var(--zenith-radius-pill);
+    border: 1px solid var(--zenith-line);
     background: color-mix(in srgb, var(--zenith-bg-primary) 55%, transparent);
     font-size: var(--zenith-fs-md);
     font-weight: 600;
@@ -2890,7 +2882,7 @@ button.zenith-weather__retry {
     align-items: center;
     gap: var(--zenith-space-md);
     padding: var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background:
         radial-gradient(130% 170% at 10% 0%, rgba(148, 163, 255, 0.11), transparent 62%),
@@ -2956,7 +2948,7 @@ button.zenith-weather__retry {
 
 .zenith-weather__moon-limb {
     fill: none;
-    stroke: var(--zenith-border);
+    stroke: var(--zenith-line);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
 }
@@ -3002,7 +2994,7 @@ button.zenith-weather__retry {
     flex: 1 1 auto;
     min-width: 70px;
     height: 4px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: linear-gradient(90deg, #3b4152, #ece9dd 50%, #3b4152);
 }
 
@@ -3012,7 +3004,7 @@ button.zenith-weather__retry {
     width: 1px;
     height: 10px;
     margin-left: -0.5px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 .zenith-weather__lunation-tick.is-full {
@@ -3159,7 +3151,7 @@ button.zenith-weather__retry {
 
 .zenith-weather__aqi-track {
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     overflow: hidden;
 }
@@ -3167,7 +3159,7 @@ button.zenith-weather__retry {
 .zenith-weather__aqi-fill {
     display: block;
     height: 100%;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-aqi);
 }
 
@@ -3262,7 +3254,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__day-row + .zenith-weather__day-row {
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-weather__daily.is-detailed .zenith-weather__day-row {
@@ -3401,7 +3393,7 @@ button.zenith-cw__cta {
         position: absolute;
         inset: 0 auto 0 -24px;
         width: 1px;
-        background: var(--zenith-border);
+        background: var(--zenith-line);
     }
     .zenith-cw__shelf.has-spot > .zenith-cw__spot {
         padding: 4px 0;
@@ -3471,7 +3463,7 @@ button.zenith-cw__cta {
 .zenith-cw__bar {
     display: flex;
     height: 3px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     overflow: hidden;
     background: var(--zenith-bg-tertiary);
 }
@@ -3697,7 +3689,7 @@ button.zenith-cw__cta {
     width: 24px;
     height: 24px;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: 50%;
     background: transparent;
     box-shadow: none;
@@ -3752,7 +3744,7 @@ button.zenith-cw__cta {
     flex-shrink: 0;
     width: 22px;
     height: 31px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-xs);
     background: var(--zenith-bg-tertiary) center / cover no-repeat;
     display: inline-flex;
     align-items: center;
@@ -3806,7 +3798,7 @@ button.zenith-cw__cta {
    says the shelf continues, which a gap alone does not. */
 .zenith-cw__spot + .zenith-cw__rows {
     padding-top: var(--zenith-space-sm);
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-cw button.zenith-cw__spot-art {
@@ -4112,8 +4104,8 @@ button.zenith-cw__cta {
     width: 26px;
     height: 26px;
     padding: 0;
-    border: 1px solid var(--background-modifier-border, #444);
-    border-radius: 7px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-muted, #9a9a9a);
@@ -4186,8 +4178,8 @@ button.zenith-cw__cta {
 .zenith-cwp button.zenith-cwp__jump {
     height: 26px;
     padding: 0;
-    border: 1px solid var(--background-modifier-border, #444);
-    border-radius: 7px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-muted, #9a9a9a);
@@ -4212,7 +4204,7 @@ button.zenith-cw__cta {
     height: 28px;
     padding: 0 10px;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--zenith-radius-sm);
     background: var(--background-modifier-hover, #2f2f2f);
     box-shadow: none;
     color: var(--text-normal, #dcddde);
@@ -4294,10 +4286,6 @@ button.zenith-cw__cta {
     border-radius: var(--zenith-radius-sm);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-}
-.zenith-periods:focus-visible {
-    outline: 1px solid var(--zenith-accent);
-    outline-offset: 6px;
 }
 /* A row is a grid of its own on the card's three columns, so the labels, the
    bars and the figures of every row line up — the card's columns handed down

@@ -77,7 +77,7 @@ body:not(.is-mobile) .zenith-search input.prompt-input {
 
 .zenith-search .zenith-search__chip {
     padding: 1px var(--size-4-2);
-    border-radius: var(--radius-s);
+    border-radius: var(--zenith-radius-xs);
     background: var(--background-modifier-hover);
     font-size: var(--font-ui-smaller);
     color: var(--text-muted);

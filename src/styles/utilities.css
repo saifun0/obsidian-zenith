@@ -411,7 +411,7 @@
     height: 26px;
     min-width: 0;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-primary);
 }

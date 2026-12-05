@@ -42,7 +42,7 @@
     right: 8px;
     bottom: -5px;
     height: 14px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-top: none;
     border-radius: 0 0 var(--zenith-radius-md) var(--zenith-radius-md);
     background: var(--zenith-bg-tertiary);
@@ -62,13 +62,13 @@
     flex-direction: column;
     height: 100%;
     min-height: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     /* The same corner a plain widget card has. A bundle is one cell of the
        dashboard like any other; rounding it differently made it read as a
        different kind of object sitting among them. */
     border-radius: var(--zenith-radius-lg);
     background: var(--zenith-bg-secondary);
-    box-shadow: var(--zenith-shadow-xs);
+    box-shadow: var(--zenith-elev-1);
     overflow: hidden;
 }
 
@@ -238,7 +238,7 @@
     width: 1px;
     height: 14px;
     margin: 0 1px 0 3px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 .zenith-root button.zenith-bundle__more {
@@ -320,7 +320,7 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: var(--zenith-shadow-sm);
+    box-shadow: var(--zenith-elev-1);
 }
 
 .zenith-grid__merge.is-warning .zenith-grid__merge-badge {
@@ -350,7 +350,7 @@
     width: 100%;
     margin-top: 2px;
     padding-top: 8px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-bundle-inspector__head {

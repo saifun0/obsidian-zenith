@@ -57,7 +57,7 @@
 .zenith-study__week {
     flex: 0 0 auto;
     padding: 1px 8px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     color: var(--zenith-accent);
@@ -76,7 +76,7 @@
     min-height: 0;
     padding: 1px 6px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-warning-bg);
     box-shadow: none;
     color: var(--zenith-warning);
@@ -137,7 +137,7 @@
 
 .zenith-study__divider {
     flex: 0 0 1px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 .zenith-study__list {
@@ -168,7 +168,7 @@
 
 .is-stacked .zenith-study__list {
     padding-top: 10px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 /* ── Now: the first thing read ───────────────────── */
@@ -316,7 +316,7 @@
 
 .zenith-study-room.is-strong {
     padding: 2px 9px 2px 7px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-md);
     background: color-mix(in srgb, var(--study-kind) 16%, transparent);
 }
@@ -347,7 +347,7 @@
     top: 2px;
     bottom: 2px;
     overflow: hidden;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-2xs);
     background: color-mix(in srgb, var(--study-kind) 30%, transparent);
     transition: background-color var(--zenith-transition-slow);
 }
@@ -504,7 +504,7 @@
 
 .zenith-study-row__bar {
     align-self: stretch;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-2xs);
     background: var(--study-kind);
 }
 
@@ -537,7 +537,7 @@
     grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
     gap: 6px;
     padding-top: 12px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-study-week__day {
@@ -573,7 +573,7 @@
 
 .zenith-study-week__block {
     height: 6px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--study-kind);
 }
 
@@ -672,7 +672,7 @@
     gap: 14px;
     max-width: 560px;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-study-view__weekbar {
@@ -718,12 +718,6 @@
 .zenith-study .zenith-study-view__week.is-on {
     color: var(--zenith-text-normal);
     --zenith-underline: underline 1px currentColor;
-}
-
-.zenith-study .zenith-study-view__week:focus-visible {
-    outline: none;
-    border-radius: 3px;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
 }
 
 .zenith-study .zenith-study-view__swap {
@@ -976,7 +970,7 @@
     display: inline-flex;
     align-self: flex-start;
     flex-wrap: wrap;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     overflow: hidden;
 }
@@ -995,7 +989,7 @@
 }
 
 .zenith-study-seg button + button {
-    border-left: 1px solid var(--zenith-border);
+    border-left: 1px solid var(--zenith-line);
 }
 
 .zenith-study-seg button.is-active {
@@ -1010,12 +1004,12 @@
     height: 22px;
     padding: 0;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     cursor: pointer;
 }
 
 .zenith-study-switch.zenith-study-switch {
-    background: var(--zenith-bg-tertiary, var(--zenith-border));
+    background: var(--zenith-bg-tertiary, var(--zenith-line));
     box-shadow: none;
 }
 
@@ -1123,7 +1117,7 @@
     gap: 10px 14px;
     margin-bottom: 14px;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-study-editor__weeks-label {
@@ -1169,7 +1163,7 @@
     flex: 1 0 44px;
     height: auto;
     padding: 6px 4px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
@@ -1200,7 +1194,7 @@
 }
 
 .zenith-study-editor__lesson {
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-left: 3px solid var(--study-kind);
     border-radius: var(--zenith-radius-md);
 }
@@ -1271,7 +1265,7 @@
 
 .zenith-study-editor__week {
     padding: 1px 7px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-xs);
     color: var(--zenith-accent);
     background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
@@ -1314,7 +1308,7 @@
     gap: 6px;
     height: auto;
     min-height: 40px;
-    border: 1px dashed var(--zenith-border);
+    border: 1px dashed var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: none;
     box-shadow: none;
@@ -1398,7 +1392,7 @@
     gap: 10px 12px;
     margin-top: 8px;
     padding-top: 14px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-study-bells__gen-title {
@@ -1441,7 +1435,7 @@
 .zenith-study-lesson__kind {
     align-self: flex-start;
     padding: 1px 9px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     color: var(--study-kind);

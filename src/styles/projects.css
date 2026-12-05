@@ -90,12 +90,6 @@
     --zenith-underline: underline 1px currentColor;
 }
 
-.zenith-root button.zenith-projects__tab:focus-visible {
-    outline: none;
-    border-radius: 3px;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
-}
-
 /* ── The grid ────────────────────────────────────── */
 .zenith-projects__grid {
     display: grid;
@@ -128,7 +122,7 @@
     flex-direction: column;
     gap: 7px;
     padding-top: 14px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-project-card__top {
@@ -433,7 +427,6 @@
 .zenith-pw__item:hover,
 .zenith-pw__item:focus-visible {
     background: var(--zenith-bg-hover);
-    outline: none;
 }
 
 .zenith-pw__title {
@@ -569,7 +562,7 @@
     left: 0;
     width: 36px;
     height: 2px;
-    border-radius: 1px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--project-color);
     /* Quiet by default and full strength for a project that named its own
        colour: a mark that shouts on all six is a mark that sorts nothing. */
@@ -729,7 +722,7 @@
 }
 .zenith-project-modal .zenith-settings__card {
     border: none;
-    border-top: 1px solid var(--background-modifier-border);
+    border-top: 1px solid var(--zenith-line);
     border-radius: 0;
     background: none;
 }

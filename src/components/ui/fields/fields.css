@@ -28,10 +28,10 @@ body {
     --zenith-field-h-sm: 28px;
     --zenith-field-px: 10px;
     --zenith-field-px-sm: 8px;
-    --zenith-field-radius: 8px;
+    --zenith-field-radius: var(--zenith-radius-md);
     --zenith-field-font: var(--zenith-fs-lg);
     --zenith-field-bg: var(--background-primary);
-    --zenith-field-border: var(--background-modifier-border);
+    --zenith-field-border: var(--zenith-frame);
     --zenith-field-border-hover: var(--background-modifier-border-hover, var(--text-faint));
     --zenith-field-accent: var(--zenith-accent-user, var(--interactive-accent));
     --zenith-field-ring: 0 0 0 2px color-mix(in srgb, var(--zenith-field-accent) 20%, transparent);
@@ -206,7 +206,7 @@ div.zenith-input button.zenith-field-btn {
     margin: 0 -4px 0 0;
     padding: 0;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-muted);
@@ -267,7 +267,7 @@ input.zenith-input[type='number']::-webkit-outer-spin-button,
     margin: 0;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-normal, #dcddde);
@@ -295,7 +295,6 @@ input.zenith-input[type='number']::-webkit-outer-spin-button,
 .zenith-colorpick button.zenith-colorpick__tool:focus-visible,
 .zenith-colorpick button.zenith-colorpick__reset:focus-visible {
     background: var(--background-modifier-hover, #2f2f2f);
-    outline: none;
 }
 
 /* ── Dropdown ──────────────────────────────────────── */
@@ -326,11 +325,6 @@ button.zenith-select {
     flex: none;
     margin-right: -2px;
     color: var(--text-muted);
-}
-
-.zenith-select__menu button.zenith-pop__item:focus-visible {
-    background: var(--background-modifier-hover, #2f2f2f);
-    outline: none;
 }
 
 .zenith-select__menu button.zenith-pop__item:disabled {
@@ -457,18 +451,12 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
     font-weight: 600;
 }
 
-.zenith-datepick button.zenith-datepick__day.is-selected:focus-visible {
-    box-shadow:
-        0 0 0 2px var(--background-secondary, #262626),
-        0 0 0 4px var(--interactive-accent, #8b5cf6);
-}
-
 .zenith-datepick__foot {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding-top: 2px;
-    border-top: 1px solid var(--background-modifier-border, #454545);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-datepick button.zenith-datepick__link {
@@ -602,7 +590,7 @@ button.zenith-input.zenith-colorfield {
     position: relative;
     flex: none;
     height: 150px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background:
         linear-gradient(to top, black, transparent), linear-gradient(to right, white, transparent),
         hsl(var(--zenith-hue) 100% 50%);
@@ -611,13 +599,6 @@ button.zenith-input.zenith-colorfield {
     outline: none;
     /* The finger steers the colour, not the page. */
     touch-action: none;
-}
-
-.zenith-colorpick__sv:focus-visible,
-.zenith-colorpick__hue:focus-visible {
-    box-shadow:
-        0 0 0 2px var(--background-secondary, #262626),
-        0 0 0 4px var(--interactive-accent, #8b5cf6);
 }
 
 /* Both thumbs: a ring in the colour they sit on, white-edged with a dark halo
@@ -645,7 +626,7 @@ button.zenith-input.zenith-colorfield {
     flex: none;
     height: 14px;
     margin: 0 8px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: linear-gradient(
         to right,
         hsl(0 100% 50%),
@@ -681,7 +662,7 @@ button.zenith-input.zenith-colorfield {
     flex: none;
     width: var(--zenith-field-h-sm);
     height: var(--zenith-field-h-sm);
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: var(--zenith-chip);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
@@ -706,7 +687,7 @@ button.zenith-input.zenith-colorfield {
     margin: 0;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: var(--zenith-chip);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
     cursor: pointer;
@@ -724,7 +705,6 @@ button.zenith-input.zenith-colorfield {
     box-shadow:
         inset 0 0 0 1px rgba(0, 0, 0, 0.18),
         0 0 0 2px var(--background-modifier-border-hover, #666);
-    outline: none;
 }
 
 .zenith-colorpick button.zenith-colorpick__swatch.is-selected {

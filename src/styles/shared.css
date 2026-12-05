@@ -6,7 +6,7 @@
 /* ── Card ───────────────────────────────────────── */
 .zenith-card {
     background: color-mix(in srgb, var(--zenith-bg-secondary) 40%, transparent);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     box-shadow: none; /* We remove default shadow for cleaner look, hover adds it */
     transition:
@@ -34,7 +34,7 @@
 
 @media (hover: hover) {
     .zenith-card--hoverable:hover {
-        box-shadow: var(--zenith-shadow-md);
+        box-shadow: var(--zenith-elev-2);
         transform: translateY(-2px);
     }
 }
@@ -115,8 +115,8 @@
     align-items: center;
     gap: 7px;
     padding: 6px 13px;
-    border: 1px solid var(--zenith-border);
-    border-radius: 999px;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
     box-shadow: none;
     color: var(--zenith-text-muted);
@@ -136,16 +136,11 @@
     .zenith-tabs button.zenith-tabs__tab:hover {
         color: var(--zenith-text-normal);
         background: var(--zenith-bg-hover);
-        border-color: color-mix(in srgb, var(--tab) 40%, var(--zenith-border));
+        border-color: color-mix(in srgb, var(--tab) 40%, var(--zenith-line));
         /* Obsidian gives every hovered button a deeper shadow; this one has none
        to deepen. */
         box-shadow: none;
     }
-}
-
-.zenith-tabs button.zenith-tabs__tab:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tab) 45%, transparent);
 }
 
 .zenith-tabs button.zenith-tabs__tab--active {
@@ -242,11 +237,6 @@
 .zenith-root button.zenith-icon-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-.zenith-root button.zenith-icon-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--zenith-accent) 45%, transparent);
 }
 
 /* The one that is meant to look like a control rather than a glyph — the "add"

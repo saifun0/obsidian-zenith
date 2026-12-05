@@ -406,7 +406,7 @@ body.zenith-rtl .zenith-hmon__corner {
     left: auto;
     right: 0;
     border-right: 0;
-    border-left: 1px solid var(--zenith-border);
+    border-left: 1px solid var(--zenith-line);
 }
 body.zenith-rtl .zenith-hmon__label {
     flex-direction: row;

@@ -21,8 +21,8 @@
        their descriptions are. */
     height: 100%;
     padding: 14px;
-    border-radius: 10px;
-    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--zenith-radius-md);
+    border: 1px solid var(--zenith-frame);
     background: transparent;
     cursor: pointer;
     user-select: none;
@@ -63,7 +63,7 @@
     flex-shrink: 0;
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: var(--background-secondary);
     color: var(--text-muted);
     transition:
@@ -83,7 +83,7 @@
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     border: 1px solid var(--text-muted);
     color: transparent;
     transition:
@@ -118,8 +118,8 @@
 }
 .zenith-checkbox-card__settings:not(#_) {
     padding: 0;
-    border-radius: 6px;
-    border: 1px solid var(--background-modifier-border);
+    border-radius: var(--zenith-radius-sm);
+    border: 1px solid var(--zenith-frame);
     background: var(--background-primary);
     box-shadow: none;
     color: var(--text-muted);

@@ -51,8 +51,8 @@
 }
 
 .zenith-grid__item .zenith-widget-card__body::-webkit-scrollbar-thumb {
-    background: var(--zenith-border);
-    border-radius: 4px;
+    background: var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
 }
 
 .zenith-grid__item .zenith-widget-card__body::-webkit-scrollbar-track {
@@ -75,7 +75,7 @@
 
 .zenith-grid.is-editing .zenith-widget-flip__front > .zenith-widget-card {
     animation: zenith-widget-wiggle 0.28s ease-in-out infinite;
-    border-color: var(--zenith-border);
+    border-color: var(--zenith-line);
     cursor: grab;
 }
 
@@ -118,12 +118,11 @@
     .zenith-widget-flip__front
     > .zenith-widget-card {
     border-color: var(--zenith-accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--zenith-accent) 45%, transparent);
 }
 
 /* The widget being dragged tracks the pointer 1:1, so no easing on it. */
 .zenith-grid__item.is-dragging {
-    z-index: 10;
+    z-index: var(--zenith-z-drag);
     transition: none;
     cursor: grabbing;
 }
@@ -137,7 +136,7 @@
 .zenith-grid__item.is-dragging .zenith-widget-flip__front > .zenith-widget-card {
     animation: none;
     transform: scale(1.02);
-    box-shadow: var(--zenith-shadow-lg);
+    box-shadow: var(--zenith-elev-2);
     border-color: var(--zenith-accent);
     cursor: grabbing;
 }
@@ -154,10 +153,10 @@
     width: 24px;
     height: 24px;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: 50%;
     background: var(--zenith-bg-primary);
-    box-shadow: var(--zenith-shadow-sm);
+    box-shadow: var(--zenith-elev-1);
     color: var(--zenith-text-muted);
     cursor: pointer;
     transition:
@@ -171,12 +170,11 @@
         background: var(--zenith-danger, #ef4444);
         border-color: var(--zenith-danger, #ef4444);
         color: #fff;
-        box-shadow: var(--zenith-shadow-sm);
+        box-shadow: var(--zenith-elev-1);
     }
 }
 
 .zenith-grid__item button.zenith-grid__remove:focus,
-.zenith-grid__item button.zenith-grid__remove:focus-visible,
 .zenith-grid__item button.zenith-grid__remove:active {
     outline: none;
 }
@@ -240,7 +238,7 @@
     border: 1px solid var(--zenith-accent);
     border-radius: var(--zenith-radius-lg);
     background: var(--zenith-bg-secondary);
-    box-shadow: var(--zenith-shadow-sm);
+    box-shadow: var(--zenith-elev-1);
     overflow: hidden;
     /* Belt and braces with `inert`: a face turned away must not be clickable
        even where the attribute is unsupported. */
@@ -262,7 +260,7 @@
     box-sizing: border-box;
     height: var(--zenith-widget-head-h);
     padding: 0 var(--zenith-space-sm) 0 var(--zenith-space-md);
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
     color: var(--zenith-text-muted);
 }
 
@@ -337,9 +335,9 @@
     align-items: center;
     gap: 2px;
     padding: 2px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-primary);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
 }
 
 /* Scoped with the tag so it out-specifies Obsidian's default button box. */
@@ -351,7 +349,7 @@
     height: 22px;
     padding: 0 6px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-muted);
@@ -378,7 +376,6 @@
 }
 
 .zenith-widget-settings button:focus,
-.zenith-widget-settings button:focus-visible,
 .zenith-widget-settings button:active {
     outline: none;
     box-shadow: none;
@@ -476,10 +473,10 @@
     width: 24px;
     height: 24px;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: 50%;
     background: var(--zenith-bg-primary);
-    box-shadow: var(--zenith-shadow-sm);
+    box-shadow: var(--zenith-elev-1);
     color: var(--zenith-text-muted);
     cursor: pointer;
     transition:
@@ -493,12 +490,11 @@
         background: var(--zenith-accent);
         border-color: var(--zenith-accent);
         color: #fff;
-        box-shadow: var(--zenith-shadow-sm);
+        box-shadow: var(--zenith-elev-1);
     }
 }
 
 .zenith-grid__item button.zenith-grid__configure:focus,
-.zenith-grid__item button.zenith-grid__configure:focus-visible,
 .zenith-grid__item button.zenith-grid__configure:active {
     outline: none;
 }
@@ -543,7 +539,7 @@
     gap: var(--zenith-space-md);
     margin-top: var(--zenith-space-lg);
     padding: var(--zenith-space-sm) var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
     animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
@@ -587,7 +583,7 @@
 .zenith-gridbar__stepper {
     display: inline-flex;
     align-items: center;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-primary);
     overflow: hidden;
@@ -636,7 +632,7 @@
     align-items: center;
     gap: 5px;
     padding: 5px 10px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
@@ -666,7 +662,7 @@
     /* Sides and floor match the bars above; the ceiling is theirs too, so the
        three panels' first lines sit on the same rhythm. */
     padding: var(--zenith-space-sm) var(--zenith-space-md) var(--zenith-space-md);
-    border: 1px dashed var(--zenith-border);
+    border: 1px dashed var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 50%, transparent);
     animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
@@ -757,7 +753,7 @@
        the two. */
     min-height: calc(var(--zenith-add-icon) + var(--zenith-space-sm) * 2);
     padding: var(--zenith-space-sm) var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-primary);
     box-shadow: none;
@@ -780,7 +776,6 @@
 
 .zenith-add-sheet__list button.zenith-add-sheet__item:focus,
 .zenith-add-sheet__list button.zenith-add-sheet__item:focus-visible {
-    outline: none;
     border-color: var(--zenith-accent);
 }
 
@@ -871,7 +866,7 @@
        from the dashboard itself, so the three read as one block. */
     margin-top: var(--zenith-space-sm);
     padding: var(--zenith-space-sm) var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background: color-mix(in srgb, var(--zenith-bg-secondary) 60%, transparent);
     animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
@@ -909,8 +904,8 @@
     align-items: center;
     gap: 2px;
     padding: 2px 4px 2px 2px;
-    border: 1px solid var(--zenith-border);
-    border-radius: 999px;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-primary);
     transition: border-color var(--zenith-transition-fast);
 }
@@ -931,7 +926,7 @@
     max-width: 220px;
     padding: 3px 8px;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-normal);
@@ -988,7 +983,7 @@
     align-items: center;
     gap: 6px;
     padding: 5px 12px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: transparent;
     box-shadow: none;
@@ -1072,7 +1067,7 @@
     left: calc(100% + var(--zenith-space-md) - var(--zenith-ap-over, 0px));
     width: var(--zenith-arrange-w);
     pointer-events: none;
-    z-index: 6;
+    z-index: calc(var(--zenith-z-sticky) + 1);
 }
 
 /* Nothing in it, nothing of it: the sheet below is in the flow, and an empty
@@ -1093,10 +1088,10 @@
     display: flex;
     flex-direction: column;
     max-height: min(680px, calc(100vh - 140px));
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
     background: var(--zenith-bg-secondary);
-    box-shadow: var(--zenith-shadow-md);
+    box-shadow: var(--zenith-elev-2);
     overflow: hidden;
     pointer-events: auto;
     animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
@@ -1111,7 +1106,7 @@
     box-sizing: border-box;
     min-height: calc(var(--zenith-widget-head-h) + 8px);
     padding: 4px var(--zenith-space-sm) 4px var(--zenith-space-sm);
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-arrange__tabs {
@@ -1314,7 +1309,7 @@
         /* Out to the pane's edges, and down over the board's bottom inset. */
         margin: var(--zenith-space-md) calc(-1 * var(--zenith-dash-gutter))
             calc(-1 * var(--zenith-dash-pad-bottom));
-        z-index: 30;
+        z-index: var(--zenith-z-float);
     }
     .zenith-arrange {
         position: static;

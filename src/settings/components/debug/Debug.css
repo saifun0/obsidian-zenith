@@ -44,8 +44,8 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 10px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     min-width: 0;
 }
 
@@ -98,7 +98,7 @@
     justify-content: center;
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: var(--background-secondary);
     color: var(--text-muted);
 }
@@ -219,9 +219,9 @@
     max-height: 320px;
     overflow: auto;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: var(--background-secondary);
-    border: 1px solid var(--background-modifier-border);
+    border: 1px solid var(--zenith-frame);
     font-family: var(--font-monospace, monospace);
     font-size: var(--zenith-fs-sm);
     line-height: 1.5;
@@ -241,8 +241,8 @@
     flex-direction: column;
     gap: 6px;
     padding: 10px 12px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 10px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
 }
 
 .zenith-debug__row-main {
@@ -298,8 +298,8 @@
 .zenith-debug__facts {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 10px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     overflow: hidden;
 }
 
@@ -309,7 +309,7 @@
     justify-content: space-between;
     gap: 16px;
     padding: 9px 12px;
-    border-bottom: 1px solid color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-debug__fact:last-child {
@@ -349,7 +349,7 @@
     max-height: 560px;
     overflow: auto;
     padding: 20px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: var(--background-modifier-cover, rgba(0, 0, 0, 0.4));
 }
 

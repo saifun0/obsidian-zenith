@@ -33,7 +33,7 @@
     gap: var(--size-4-2);
     min-height: 34px;
     padding: 0 var(--size-4-1) 0 var(--size-4-3);
-    border-bottom: 1px solid var(--background-modifier-border);
+    border-bottom: 1px solid var(--zenith-line);
     font-family: var(--font-interface);
     line-height: normal;
     white-space: normal;

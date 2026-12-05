@@ -68,7 +68,7 @@
     gap: var(--zenith-space-xs);
     height: auto;
     padding: var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);
     box-shadow: none;

@@ -149,11 +149,14 @@
 .zenith-root button.zenith-wline:focus-visible::before {
     opacity: 1;
 }
-.zenith-root button.zenith-wline:focus-visible {
-    outline: none;
+/* The row's lit band reaches past its edges, so the focus ring goes on the
+   band rather than on the button inside it. */
+.zenith-root button.zenith-wline {
+    --zenith-focus-self: none;
 }
 .zenith-root button.zenith-wline:focus-visible::before {
-    box-shadow: 0 0 0 1px var(--zenith-accent);
+    outline: var(--zenith-focus-ring);
+    outline-offset: -2px;
 }
 .zenith-wline > * {
     position: relative;
@@ -225,7 +228,7 @@
         position: absolute;
         inset: 0 auto 0 -24px;
         width: 1px;
-        background: var(--zenith-border);
+        background: var(--zenith-line);
     }
 }
 
@@ -237,7 +240,7 @@
     display: block;
     height: 2px;
     min-width: 0;
-    border-radius: 1px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-w-track);
     overflow: hidden;
 }

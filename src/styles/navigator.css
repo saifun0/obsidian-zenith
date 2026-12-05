@@ -68,11 +68,13 @@
 .zenith-widget-card__body .zenith-launcher button.zenith-launcher__btn:focus-visible::before {
     opacity: 1;
 }
-.zenith-widget-card__body .zenith-launcher button.zenith-launcher__btn:focus-visible {
-    outline: none;
+/* Same as a widget row: the ring goes on the lit band, not on the button. */
+.zenith-widget-card__body .zenith-launcher button.zenith-launcher__btn {
+    --zenith-focus-self: none;
 }
 .zenith-widget-card__body .zenith-launcher button.zenith-launcher__btn:focus-visible::before {
-    box-shadow: 0 0 0 1px var(--zenith-accent);
+    outline: var(--zenith-focus-ring);
+    outline-offset: -2px;
 }
 .zenith-widget-card__body
     .zenith-launcher
@@ -180,7 +182,7 @@
     gap: var(--zenith-space-sm);
     min-width: 0;
     padding: var(--zenith-space-sm) var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-tertiary);
     color: var(--zenith-text-normal);
@@ -225,12 +227,6 @@
 .zenith-launcher button.zenith-launcher__btn:focus,
 .zenith-launcher button.zenith-launcher__btn:focus-visible {
     box-shadow: none;
-    outline: none;
-}
-
-.zenith-launcher button.zenith-launcher__btn:focus-visible {
-    outline: 2px solid var(--zenith-accent);
-    outline-offset: 2px;
 }
 
 /* A view that already has a leaf: clicking jumps to it rather than opening
@@ -360,7 +356,7 @@
     min-width: 0;
     height: auto;
     padding: 8px 6px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-primary);
     color: var(--zenith-text-normal);
@@ -417,7 +413,7 @@
        fold arrow, which these rows don't have. */
     padding: 4px 8px;
     border: none;
-    border-radius: var(--radius-s, 4px);
+    border-radius: var(--zenith-radius-xs);
     background: transparent;
     color: var(--nav-item-color, var(--zenith-text-muted));
     font-size: var(--nav-item-size, var(--font-ui-small));
@@ -464,7 +460,7 @@
     align-items: center;
     gap: 4px;
     padding: 2px 4px;
-    border-radius: var(--radius-s, 4px);
+    border-radius: var(--zenith-radius-xs);
 }
 
 .zenith-panel__edit-row.is-dragging {
@@ -478,7 +474,7 @@
 }
 
 .zenith-panel__edit-row.is-dragging {
-    box-shadow: var(--zenith-shadow-sm);
+    box-shadow: var(--zenith-elev-1);
 }
 
 .zenith-panel__edit-row.is-hidden .zenith-panel__icon-static,
@@ -497,7 +493,7 @@
     flex: none;
     width: 18px;
     height: 26px;
-    border-radius: var(--radius-s, 4px);
+    border-radius: var(--zenith-radius-xs);
     color: var(--zenith-text-faint);
     cursor: grab;
     touch-action: none;
@@ -505,11 +501,6 @@
 
 .zenith-panel__grip:active {
     cursor: grabbing;
-}
-
-.zenith-panel__grip:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
 }
 
 .zenith-panel__icon-static {
@@ -532,7 +523,7 @@
     height: 26px;
     padding: 2px 6px;
     border: 1px solid transparent;
-    border-radius: var(--radius-s, 4px);
+    border-radius: var(--zenith-radius-xs);
     background: transparent;
     font-size: var(--font-ui-small);
     box-shadow: none;
@@ -540,7 +531,7 @@
 
 @media (hover: hover) {
     .zenith-root input.zenith-panel__label-input:hover {
-        border-color: var(--zenith-border);
+        border-color: var(--zenith-line);
     }
 }
 
@@ -563,8 +554,8 @@
     height: auto;
     margin-top: 4px;
     padding: 5px 8px;
-    border: 1px dashed var(--zenith-border);
-    border-radius: var(--radius-s, 4px);
+    border: 1px dashed var(--zenith-line);
+    border-radius: var(--zenith-radius-xs);
     background: transparent;
     color: var(--zenith-text-muted);
     font-size: var(--font-ui-small);

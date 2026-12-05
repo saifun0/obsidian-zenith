@@ -172,3 +172,193 @@ describe('one type scale', () => {
             expect(vars).toContain(`--zenith-fs-${step}:`);
     });
 });
+
+/** Every declaration of a property, as `file: selector { prop: value }`. */
+function declarations(prop: RegExp) {
+    const out: { where: string; selector: string; value: string }[] = [];
+    for (const { file, text } of sheets) {
+        // Selector, then the block: only the innermost `{ … }` holds declarations.
+        for (const block of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+            const selector = block[1].trim().replace(/\s+/g, ' ');
+            for (const m of block[2].matchAll(/(?:^|;)\s*([-\w]+)\s*:\s*([^;]+)/g)) {
+                if (prop.test(m[1]))
+                    out.push({
+                        where: `${file}: ${selector} { ${m[1]}: ${m[2].trim().replace(/\s+/g, ' ')} }`,
+                        selector,
+                        value: m[2].trim().replace(/\s+/g, ' '),
+                    });
+            }
+        }
+    }
+    return out;
+}
+
+/** The custom properties declared in variables.css's `body { … }` blocks. */
+const bodyTokens = (() => {
+    const vars = sheets.find((s) => s.file === 'styles/variables.css')!.text;
+    const names = new Set<string>();
+    for (const block of vars.matchAll(/(?:^|\n)body\s*\{([^{}]*)\}/g))
+        for (const m of block[1].matchAll(/(--[-\w]+)\s*:/g)) names.add(m[1]);
+    return names;
+})();
+
+/**
+ * Corners, from one scale. There were thirty-seven radii: 7px on a menu item,
+ * 8px on the button beside it, 10px on the field under both. A corner in
+ * pixels is a corner nobody chose; `variables.css` says which step is for
+ * what size of thing.
+ */
+describe('one corner scale', () => {
+    const radii = () => declarations(/^border(-(top|bottom)-(left|right))?-radius$/);
+
+    it('finds the corners', () => {
+        expect(radii().length).toBeGreaterThan(400);
+    });
+
+    it('rounds every corner from the scale, not by hand', () => {
+        const rogue = radii()
+            .filter(({ value }) =>
+                value
+                    .replace(/calc\([^)]*var\([^)]*\)[^)]*\)/g, '')
+                    .split(/\s+/)
+                    .some((part) => /^\d*\.?\d+(px|rem|em)$/.test(part) && parseFloat(part) !== 0)
+            )
+            .map(
+                ({ where }) => `${where}  → var(--zenith-radius-{2xs,xs,sm,md,lg,xl,pill}) or 50%`
+            );
+        expect(rogue).toEqual([]);
+    });
+
+    it('takes corners from Zenith, not from the theme', () => {
+        const rogue = radii()
+            .filter(({ value }) => /var\(--radius-/.test(value))
+            .map(({ where }) => `${where}  → var(--zenith-radius-…)`);
+        expect(rogue).toEqual([]);
+    });
+
+    it('declares the scale where a portalled menu can see it', () => {
+        for (const step of ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', 'pill'])
+            expect(bodyTokens).toContain(`--zenith-radius-${step}`);
+    });
+});
+
+/**
+ * Three heights, not forty-three shadows. A drop shadow — one cast downwards,
+ * two pixels or more — says how far a surface stands off the page, and that
+ * is one of three answers. What is left alone: a ring (no offset, no blur, or
+ * inset), which is a border; a glow (no offset); and the one-pixel shadow a
+ * knob or a check casts on its own track.
+ */
+describe('three heights', () => {
+    it('lifts every surface by a step, not by hand', () => {
+        const rogue: string[] = [];
+        for (const { where, value } of declarations(/^box-shadow$/)) {
+            for (const layer of splitTop(value, ',')) {
+                if (/\binset\b/.test(layer)) continue;
+                const lengths = splitTop(layer, ' ').filter((p) => /^-?\d*\.?\d+(px)?$/.test(p));
+                const y = parseFloat(lengths[1] ?? '0');
+                if (y >= 2) rogue.push(`${where}  → var(--zenith-elev-{1,2,3})`);
+            }
+        }
+        expect(rogue).toEqual([]);
+    });
+
+    it('has no other scale of shadows beside it', () => {
+        const rogue = declarations(/^(box-shadow|--zenith-shadow[-\w]*)$/)
+            .filter(({ where }) => /--zenith-shadow/.test(where))
+            .map(({ where }) => `${where}  → var(--zenith-elev-…)`);
+        expect(rogue).toEqual([]);
+    });
+
+    it('declares the heights for both papers, where a dialog can see them', () => {
+        const vars = sheets.find((s) => s.file === 'styles/variables.css')!.text;
+        for (const n of [1, 2, 3]) expect(bodyTokens).toContain(`--zenith-elev-${n}`);
+        const light = vars.slice(vars.indexOf('body.theme-light {'));
+        for (const n of [1, 2, 3]) expect(light).toContain(`--zenith-elev-${n}:`);
+    });
+});
+
+/**
+ * One focus ring, drawn by one rule in ui.css. There were twelve, and two
+ * dozen rules that took Obsidian's ring away and put nothing back. A module
+ * that styles its own ring is either drawing a second one beside the shared
+ * ring or fighting it; a control that shows focus another way says so with
+ * `--zenith-focus-self`.
+ */
+describe('one focus ring', () => {
+    const focusRules = () =>
+        declarations(/^(outline|outline-[-\w]+|box-shadow)$/).filter(
+            ({ selector }) =>
+                /:focus-visible/.test(selector) &&
+                // A ring drawn on a lit band instead of on the control.
+                !/::?(before|after)\b/.test(selector) &&
+                !/zenith-media-thumb/.test(selector)
+        );
+
+    it('draws the ring in one place', () => {
+        const rogue = focusRules()
+            .filter(({ where }) => !where.startsWith('styles/ui.css: :is(.zenith-root'))
+            .filter(
+                ({ value, where }) => /^outline/.test(where.split('{ ')[1]) || /^0 0 0 /.test(value)
+            )
+            .filter(
+                ({ selector }) =>
+                    !/input(?!\[type='?(checkbox|radio|range))|textarea|zenith-input/.test(selector)
+            )
+            .map(
+                ({ where }) =>
+                    `${where}  → the shared ring in ui.css (--zenith-focus-self / --zenith-focus-offset)`
+            );
+        expect(rogue).toEqual([]);
+    });
+
+    it('cannot be taken off by a module', () => {
+        const ui = sheets.find((s) => s.file === 'styles/ui.css')!.text;
+        expect(ui).toMatch(
+            /\):focus-visible:not\(#_\)\s*\{[^}]*outline: var\(--zenith-focus-self, var\(--zenith-focus-ring\)\)/
+        );
+        expect(bodyTokens).toContain('--zenith-focus-ring');
+    });
+});
+
+/**
+ * A hairline between rows and a frame round a box — not the theme's border at
+ * whatever strength a rule felt like.
+ */
+describe('two lines', () => {
+    it('draws borders with the line or the frame', () => {
+        const rogue = declarations(/^border(-[-\w]+)?$/)
+            .filter(({ value }) => /var\(--background-modifier-border[,)]/.test(value))
+            .map(
+                ({ where }) =>
+                    `${where}  → var(--zenith-line) between rows, var(--zenith-frame) round a box`
+            );
+        expect(rogue).toEqual([]);
+    });
+
+    it('declares them where a menu can see them', () => {
+        expect(bodyTokens).toContain('--zenith-line');
+        expect(bodyTokens).toContain('--zenith-frame');
+    });
+});
+
+/**
+ * Layers by name. A number up to 4 orders the parts of one component; past
+ * that, a surface is clearing other components, and which of them it clears
+ * is the layer scale's business, not a guess at a big enough number.
+ */
+describe('named layers', () => {
+    it('stacks surfaces by name', () => {
+        const rogue = declarations(/^z-index$/)
+            .filter(({ value }) => /^\d+$/.test(value) && parseInt(value, 10) > 4)
+            .map(
+                ({ where }) => `${where}  → var(--zenith-z-{sticky,drag,float,dialog,menu,overlay})`
+            );
+        expect(rogue).toEqual([]);
+    });
+
+    it('declares the layers in order', () => {
+        for (const n of ['sticky', 'drag', 'float', 'dialog', 'menu', 'overlay'])
+            expect(bodyTokens).toContain(`--zenith-z-${n}`);
+    });
+});

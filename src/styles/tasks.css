@@ -111,7 +111,7 @@
     height: 30px;
     padding: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: transparent;
     box-shadow: none;
     color: var(--text-faint);
@@ -170,11 +170,6 @@
 .zenith-root button.zenith-tasks-tally__item.is-on {
     color: var(--text-normal);
     --zenith-underline: underline 1px currentColor;
-}
-.zenith-root button.zenith-tasks-tally__item:focus-visible {
-    outline: none;
-    border-radius: 3px;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
 }
 .zenith-tasks-tally__busy {
     color: var(--text-faint);
@@ -264,7 +259,7 @@
    in the margin over the dates. Whitespace, not a rule, keeps groups apart. */
 .zenith-tgroup {
     position: relative;
-    border-radius: 10px;
+    border-radius: var(--zenith-radius-md);
     transition:
         background var(--zenith-dur-fast) var(--zenith-ease-standard),
         box-shadow var(--zenith-dur-fast) var(--zenith-ease-standard);
@@ -284,7 +279,7 @@
     margin: 0 0 4px;
     padding: 4px 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
     text-align: start;
@@ -313,10 +308,6 @@
 .zenith-root button.zenith-tgroup__head:hover .zenith-tgroup__fold,
 .zenith-root button.zenith-tgroup__head:hover .zenith-tgroup__count {
     color: var(--text-muted);
-}
-.zenith-root button.zenith-tgroup__head:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
 }
 /* What has slipped carries the page's one colour — in its name only. */
 .zenith-tgroup.is-overdue .zenith-tgroup__title {
@@ -371,7 +362,7 @@
     bottom: 0;
     inset-inline-start: calc(var(--zenith-tcircle-x) - var(--zenith-tgap));
     inset-inline-end: -6px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: var(--zenith-thover);
     opacity: 0;
     pointer-events: none;
@@ -394,7 +385,7 @@
     inset-inline-start: var(--zenith-tcolumn);
     inset-inline-end: 0;
     height: 1px;
-    background: color-mix(in srgb, var(--background-modifier-border) 55%, transparent);
+    background: var(--zenith-line);
 }
 
 /* The margin: the date in the planner's italic, right against the circle. */
@@ -449,10 +440,6 @@
     padding-top: 4px;
     cursor: pointer;
     outline: none;
-}
-.zenith-trow__head:focus-visible {
-    border-radius: 4px;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
 }
 
 .zenith-trow__title {
@@ -641,7 +628,7 @@
     margin: 0 -5px;
     padding: 2px 5px;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
     color: var(--text-muted);
@@ -683,7 +670,7 @@
     bottom: 0;
     inset-inline-start: 0;
     height: 1.5px;
-    border-radius: 1px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, currentColor 28%, transparent);
     overflow: hidden;
 }
@@ -729,12 +716,12 @@
     gap: 4px;
     height: 44px;
     margin: 2px 2px 8px;
-    border-bottom: 1px solid var(--background-modifier-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 .zenith-weekbars__bar {
     flex: 1;
     min-height: 1px;
-    border-radius: 2px 2px 0 0;
+    border-radius: var(--zenith-radius-2xs) var(--zenith-radius-2xs) 0 0;
     background: color-mix(in srgb, var(--text-faint) 55%, transparent);
 }
 .zenith-weekbars__bar.is-now {
@@ -760,8 +747,8 @@ input.zenith-hours__input {
     width: 100%;
     height: 32px;
     padding: 0 8px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 6px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-sm);
     background: var(--background-primary);
     box-shadow: none;
     color: var(--text-normal);
@@ -818,7 +805,7 @@ input.zenith-hours__input:focus {
     height: 26px;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-muted);
@@ -913,7 +900,7 @@ input.zenith-hours__input:focus {
     inset-inline-start: var(--zenith-tcolumn);
     inset-inline-end: 0;
     height: 1px;
-    background: color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
+    background: var(--zenith-line);
     transition: background var(--zenith-transition-fast);
 }
 .zenith-tquick:focus-within .zenith-trow__sheet::after {
@@ -967,7 +954,7 @@ input.zenith-hours__input:focus {
     align-items: center;
     justify-content: space-between;
     padding: 0 18px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: color-mix(in srgb, var(--text-normal) 7%, transparent);
     font-family: var(--zenith-font-ink);
     font-style: italic;
@@ -1032,8 +1019,8 @@ input.zenith-hours__input:focus {
     margin: 0 0 6px;
     margin-inline-start: var(--zenith-tcolumn);
     padding: 12px 14px;
-    border: 1px dashed var(--background-modifier-border);
-    border-radius: 8px;
+    border: 1px dashed var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     font-family: var(--zenith-font-ink);
     font-style: italic;
     font-size: var(--zenith-fs-lg);
@@ -1077,8 +1064,8 @@ input.zenith-hours__input:focus {
     width: var(--zenith-thumb, 56px);
     height: var(--zenith-thumb, 56px);
     padding: 0;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 8px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     overflow: hidden;
     background: var(--background-primary);
     box-shadow: none;
@@ -1128,8 +1115,8 @@ input.zenith-hours__input:focus {
     height: auto;
     max-width: 280px;
     padding: 3px 9px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 999px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-pill);
     background: transparent;
     box-shadow: none;
     color: var(--text-muted);
@@ -1176,7 +1163,7 @@ input.zenith-hours__input:focus {
     gap: 5px;
     margin-inline-start: 6px;
     padding-inline-start: 12px;
-    border-inline-start: 1px solid var(--background-modifier-border);
+    border-inline-start: 1px solid var(--zenith-line);
 }
 .zenith-root button.zenith-attachments__group-head {
     display: inline-flex;
@@ -1225,7 +1212,7 @@ input.zenith-hours__input:focus {
     min-width: 28px;
     padding: 0 6px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-muted);
@@ -1287,7 +1274,7 @@ input.zenith-hours__input:focus {
 .zenith-lightbox {
     position: fixed;
     inset: 0;
-    z-index: 300;
+    z-index: var(--zenith-z-overlay);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1302,9 +1289,9 @@ input.zenith-hours__input:focus {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     /* The picture is the subject; nothing frames it but the dark. */
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--zenith-elev-3);
 }
 
 /* One bar, top-right, holding the name and the two ways out. */
@@ -1338,7 +1325,7 @@ button.zenith-lightbox__btn {
     height: 36px;
     flex: 0 0 auto;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: rgba(255, 255, 255, 0.12);
     color: #fff;
     cursor: pointer;
@@ -1381,7 +1368,7 @@ button.zenith-lightbox__btn {
     z-index: auto;
     height: 360px;
     padding: 56px 16px 16px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     animation: none;
 }
 .zenith-lightbox--inline .zenith-lightbox__bar {
@@ -1838,7 +1825,7 @@ button.zenith-lightbox__btn {
     height: auto;
     padding: 1px 3px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--zenith-radius-xs);
     background: none;
     box-shadow: none;
     color: var(--text-faint);
@@ -1900,7 +1887,7 @@ button.zenith-lightbox__btn {
 .zenith-goals__area {
     margin: 22px 0 2px;
     padding-bottom: 4px;
-    border-bottom: 1px solid color-mix(in srgb, var(--zenith-border) 70%, transparent);
+    border-bottom: 1px solid var(--zenith-line);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-2xl);
     font-weight: 400;
@@ -1924,7 +1911,7 @@ button.zenith-lightbox__btn {
     position: relative;
     height: 3px;
     margin: 8px 0 10px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--text-faint) 22%, transparent);
     overflow: hidden;
 }
@@ -1932,7 +1919,7 @@ button.zenith-lightbox__btn {
     position: absolute;
     inset-block: 0;
     inset-inline: 0 auto;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--text-normal);
     transition: width var(--zenith-dur-draw) var(--zenith-ease-settle);
 }
@@ -1948,7 +1935,7 @@ button.zenith-lightbox__btn {
     height: 26px;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-faint);
@@ -2022,7 +2009,7 @@ button.zenith-lightbox__btn {
     margin-inline-start: -3px;
     padding: 2px 3px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--zenith-radius-xs);
     background: none;
     box-shadow: none;
     color: var(--text-faint);
@@ -2050,7 +2037,7 @@ button.zenith-lightbox__btn {
 .zenith-goal__new {
     margin-bottom: 22px;
     margin-inline-start: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
-    border-bottom: 1px solid var(--background-modifier-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 .zenith-goal__new .zenith-goal__ring {
     width: 18px;
@@ -2102,7 +2089,7 @@ button.zenith-lightbox__btn {
     height: auto;
     padding: 8px 4px;
     border: none;
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
     border-radius: 0;
     background: none;
     box-shadow: none;

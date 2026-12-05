@@ -111,18 +111,12 @@
 .zenith-prayer button.zenith-prayer__tile:focus,
 .zenith-prayer button.zenith-prayer__tile:focus-visible {
     box-shadow: none;
-    outline: none;
-}
-
-.zenith-prayer button.zenith-prayer__tile:focus-visible {
-    outline: 2px solid var(--zenith-accent);
-    outline-offset: 2px;
 }
 
 /* Unanswered: an empty frame, so the eye counts what's left to do. */
 .zenith-prayer button.zenith-prayer__tile.is-none {
     background: transparent;
-    border: 1px dashed var(--zenith-border);
+    border: 1px dashed var(--zenith-line);
     color: var(--zenith-text-muted);
 }
 
@@ -130,7 +124,7 @@
 .zenith-prayer button.zenith-prayer__tile.is-future,
 .zenith-prayer button.zenith-prayer__tile.is-absent {
     background: transparent;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     color: var(--zenith-text-faint);
     cursor: default;
 }
@@ -242,7 +236,7 @@
 }
 
 .zenith-prayer--widget .zenith-prayer__tile--row + .zenith-prayer__tile--row {
-    box-shadow: 0 -1px 0 0 var(--zenith-border);
+    box-shadow: 0 -1px 0 0 var(--zenith-line);
 }
 
 .zenith-prayer--widget button.zenith-prayer__tile--row.is-next {
@@ -436,14 +430,12 @@
 
 .zenith-prayer button.zenith-prayer__open:hover {
     background: var(--zenith-bg-hover);
-    border-color: var(--zenith-border);
+    border-color: var(--zenith-line);
     color: var(--zenith-text-normal);
     opacity: 1;
 }
 
 .zenith-prayer button.zenith-prayer__open:focus-visible {
-    outline: 2px solid var(--zenith-accent);
-    outline-offset: 1px;
     opacity: 1;
 }
 
@@ -481,12 +473,12 @@
 .zenith-prayer__divider {
     width: 1px;
     flex: 0 0 1px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 .zenith-prayer__rule {
     height: 1px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
     margin: 18px 0;
 }
 
@@ -683,8 +675,8 @@
 /* ── Segments (week, month) ──────────────────────── */
 .zenith-prayer__seg {
     display: block;
-    border-radius: 1px;
-    background: var(--zenith-border);
+    border-radius: var(--zenith-radius-2xs);
+    background: var(--zenith-line);
     opacity: 0.7;
     box-sizing: border-box;
 }
@@ -727,7 +719,7 @@
     gap: 9px;
     height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--zenith-text-muted);
@@ -758,7 +750,7 @@
     height: 22px;
     gap: 6px;
     padding: 0 9px;
-    border-radius: 11px;
+    border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-sm);
 }
 
@@ -799,8 +791,8 @@
     gap: 7px;
     height: 34px;
     padding: 0 14px;
-    border: 1px solid var(--zenith-border);
-    border-radius: 8px;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);
     color: var(--zenith-text-normal);
     font-family: var(--zenith-font);
@@ -871,7 +863,7 @@
     width: 24px;
     height: 24px;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--zenith-text-muted);
@@ -900,8 +892,8 @@
     margin-left: auto;
     height: 26px;
     padding: 0 10px;
-    border: 1px solid var(--zenith-border);
-    border-radius: 7px;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--zenith-text-muted);
     font-family: var(--zenith-font);
@@ -993,7 +985,7 @@
     left: 0;
     top: 5px;
     height: 3px;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-pill);
 }
 
 .zenith-prayer__rail-track {
@@ -1011,7 +1003,7 @@
     top: 1px;
     width: 2px;
     height: 11px;
-    border-radius: 1px;
+    border-radius: var(--zenith-radius-2xs);
     background: var(--zenith-text-faint);
     transform: translateX(-50%);
 }
@@ -1056,7 +1048,7 @@
 /* The prayer you're waiting for is the only framed row. */
 .zenith-prayer__row.is-next {
     background: var(--zenith-bg-secondary);
-    border-color: var(--zenith-border);
+    border-color: var(--zenith-line);
 }
 
 .zenith-prayer__row.is-marker {
@@ -1185,7 +1177,7 @@
     justify-content: center;
     width: 26px;
     height: 26px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--zenith-text-faint);
@@ -1278,7 +1270,7 @@
     min-width: 0;
     padding: 0;
     border: 0;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-2xs);
     background: transparent;
     cursor: pointer;
     box-shadow: none;
@@ -1294,14 +1286,9 @@
     box-shadow: inset 0 0 0 1px var(--zenith-accent);
 }
 
-.zenith-prayer button.zenith-prayer__stats-day:focus-visible {
-    outline: 2px solid var(--zenith-accent);
-    outline-offset: 1px;
-}
-
 .zenith-prayer__stats-bar {
     width: 100%;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-2xs);
     background: var(--zp-done);
     opacity: 0.45;
 }
@@ -1320,7 +1307,7 @@
     flex-wrap: wrap;
     gap: 4px var(--zenith-space-md);
     padding-top: var(--zenith-space-sm);
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
 }
@@ -1386,8 +1373,8 @@
     gap: 12px;
     margin: 20px 0;
     padding: 14px 0;
-    border-top: 1px solid var(--zenith-border);
-    border-bottom: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-prayer__block-head {
@@ -1452,7 +1439,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-xs);
     background: transparent;
     color: var(--zenith-text-muted);
@@ -1541,7 +1528,7 @@
     }
     .zenith-prayer button.zenith-prayer__extra.is-compact {
         height: 26px;
-        border-radius: 13px;
+        border-radius: var(--zenith-radius-pill);
     }
     .zenith-prayer__stats-strip {
         height: 30px;
@@ -1646,7 +1633,7 @@
     flex-direction: column;
     gap: var(--zenith-space-xs);
     padding-top: var(--zenith-space-md);
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-prayer-match__kicker {
@@ -1731,7 +1718,7 @@
     flex-direction: column;
     gap: var(--zenith-space-sm);
     padding: var(--zenith-space-md);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);
 }

@@ -86,8 +86,8 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--zenith-radius-md);
-    border: 1px solid var(--zenith-border);
-    box-shadow: var(--zenith-shadow-sm);
+    border: 1px solid var(--zenith-line);
+    box-shadow: var(--zenith-elev-1);
     overflow: hidden;
     transition:
         transform var(--zenith-transition),
@@ -99,7 +99,7 @@
 .zenith-poster:hover .zenith-poster__art,
 .zenith-poster:focus-visible .zenith-poster__art {
     transform: translateY(-3px);
-    box-shadow: var(--zenith-shadow-lg);
+    box-shadow: var(--zenith-elev-2);
 }
 .zenith-poster:focus-visible .zenith-poster__art {
     border-color: var(--zenith-accent);
@@ -115,7 +115,7 @@
     align-items: center;
     gap: 3px;
     padding: 2px 7px 2px 6px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: rgba(0, 0, 0, 0.6);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
@@ -349,13 +349,13 @@
 .zenith-resume__track {
     flex: 1;
     height: 3px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     overflow: hidden;
 }
 .zenith-resume__fill {
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-info);
     transition: width var(--zenith-transition);
 }
@@ -429,8 +429,8 @@
     gap: 5px;
     padding: 6px 12px;
     font-size: var(--zenith-fs-md);
-    border-radius: 999px;
-    border: 1px solid var(--zenith-border);
+    border-radius: var(--zenith-radius-pill);
+    border: 1px solid var(--zenith-line);
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
     color: var(--zenith-text-muted);
@@ -511,7 +511,7 @@
     height: 30px;
     flex-shrink: 0;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
@@ -536,7 +536,7 @@
     align-items: center;
     gap: 5px;
     padding: 6px 11px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
@@ -559,13 +559,13 @@
 .zenith-progress-control__track {
     flex: 1;
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     overflow: hidden;
 }
 .zenith-progress-control__fill {
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-accent);
     transition: width var(--zenith-transition);
 }
@@ -643,11 +643,6 @@
 .zenith-content-gallery__type.is-active .zenith-content-gallery__type-label {
     --zenith-underline: underline 1px currentColor;
 }
-.zenith-content-gallery__types button.zenith-content-gallery__type:focus-visible {
-    outline: none;
-    border-radius: 3px;
-    box-shadow: 0 0 0 2px var(--zenith-accent);
-}
 
 /* The type's own colour lands on its icon, so the row stays scannable by hue
    without tinting the whole control the way the tab bar did. */
@@ -694,7 +689,7 @@
     flex-shrink: 0;
     padding: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: transparent;
     box-shadow: none;
     color: var(--text-faint);
@@ -822,7 +817,7 @@
 button.zenith-content-modal__chip {
     font-size: var(--zenith-fs-sm);
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     color: var(--zenith-text-muted);
     box-shadow: none;
@@ -835,9 +830,9 @@ button.zenith-content-modal__chip {
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 1px;
     margin: var(--zenith-space-sm) 0 2px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
-    background: var(--zenith-border);
+    background: var(--zenith-line);
     overflow: hidden;
 }
 .zenith-content-modal__cell {
@@ -954,8 +949,8 @@ button.zenith-content-modal__chip {
     flex-direction: column;
     gap: 10px;
     padding: 12px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 10px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     background: var(--background-primary);
 }
 /* A tracker switched off is still fully editable — it just isn't being kept
@@ -985,8 +980,8 @@ button.zenith-ctype__icon {
     width: 34px;
     height: 34px;
     flex-shrink: 0;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 8px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     background: var(--background-secondary);
     cursor: pointer;
     box-shadow: none;
@@ -1009,7 +1004,7 @@ button.zenith-ctype__remove {
     height: 30px;
     flex-shrink: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -1055,9 +1050,9 @@ button.zenith-ctype__remove {
 button.zenith-ctype__chip {
     padding: 4px 10px;
     font-size: var(--zenith-fs-sm);
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     cursor: pointer;
-    border: 1px solid var(--background-modifier-border);
+    border: 1px solid var(--zenith-frame);
     background: var(--background-secondary);
     color: var(--text-muted);
     box-shadow: none;
@@ -1073,8 +1068,8 @@ button.zenith-ctype__add {
     justify-content: center;
     gap: 6px;
     padding: 9px;
-    border: 1px dashed var(--background-modifier-border);
-    border-radius: 8px;
+    border: 1px dashed var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -1109,7 +1104,7 @@ button.zenith-ctype__add {
     border: none;
     border-radius: 50%;
     background: var(--zenith-accent);
-    box-shadow: var(--zenith-shadow-md);
+    box-shadow: var(--zenith-elev-2);
     color: #fff;
     cursor: pointer;
     opacity: 0;
@@ -1141,7 +1136,7 @@ button.zenith-ctype__add {
     justify-content: center;
     width: 20px;
     height: 20px;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     border: 2px solid rgba(255, 255, 255, 0.75);
     background: rgba(0, 0, 0, 0.45);
     color: #fff;
@@ -1165,7 +1160,7 @@ button.zenith-ctype__add {
     gap: 5px;
     padding: 3px 10px;
     border: 1px solid var(--zenith-accent);
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
     box-shadow: none;
     color: var(--zenith-text-normal);
@@ -1190,7 +1185,7 @@ button.zenith-ctype__add {
     gap: var(--zenith-space-sm);
     margin: -4px 0 12px;
     padding: 8px 12px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);
 }
@@ -1206,7 +1201,7 @@ button.zenith-ctype__add {
     gap: 5px;
     padding: 5px 12px;
     border: 1px solid var(--zenith-danger);
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--zenith-danger);
@@ -1232,7 +1227,7 @@ button.zenith-ctype__add {
 .zenith-root button.zenith-content-modal__chip {
     padding: 3px 9px;
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
     color: var(--zenith-text-muted);
@@ -1357,7 +1352,7 @@ button.zenith-ctype__add {
 }
 .zenith-import__badge {
     padding: 2px 9px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-accent) 18%, transparent);
     color: var(--zenith-accent);
     font-size: var(--zenith-fs-sm);
@@ -1382,7 +1377,7 @@ button.zenith-ctype__add {
     gap: 5px;
     padding: 3px 9px;
     border: 1px solid currentColor;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
 }
@@ -1458,7 +1453,7 @@ button.zenith-ctype__add {
 }
 .zenith-challenge.is-compact .zenith-challenge__bar {
     height: 2px;
-    border-radius: 1px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-w-track);
 }
 .zenith-challenge.is-compact .zenith-challenge__bar > span {
@@ -1504,7 +1499,7 @@ button.zenith-ctype__add {
     position: relative;
     display: block;
     height: 4px;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-secondary);
 }
 
@@ -1561,7 +1556,7 @@ button.zenith-ctype__add {
     height: auto;
     padding: 8px 4px;
     border: none;
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -1647,7 +1642,7 @@ button.zenith-ctype__add {
     flex: none;
     width: 30px;
     height: 40px;
-    border-radius: 5px;
+    border-radius: var(--zenith-radius-xs);
     background-size: cover;
     background-position: center;
 }
@@ -1680,7 +1675,7 @@ button.zenith-ctype__add {
     flex: none;
     width: 64px;
     height: 4px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     overflow: hidden;
 }
@@ -1730,7 +1725,7 @@ button.zenith-ctype__add {
     width: 26px;
     height: 26px;
     padding: 0;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: 50%;
     background: var(--zenith-bg-primary);
     box-shadow: none;
@@ -1876,7 +1871,7 @@ button.zenith-ctype__add {
     display: flex;
     gap: 2px;
     height: 10px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     overflow: hidden;
 }
 
@@ -1932,7 +1927,7 @@ button.zenith-ctype__add {
 
 .zenith-cstats__type-track {
     height: 8px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     overflow: hidden;
 }
@@ -1983,7 +1978,7 @@ button.zenith-ctype__add {
 .zenith-cstats__month-fill {
     display: block;
     width: 100%;
-    border-radius: 3px 3px 0 0;
+    border-radius: var(--zenith-radius-2xs) var(--zenith-radius-2xs) 0 0;
     background: #10b981;
 }
 
@@ -2037,8 +2032,8 @@ button.zenith-ctype__add {
     gap: 6px;
     height: auto;
     padding: 4px 10px;
-    border: 1px solid var(--zenith-border);
-    border-radius: 999px;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-tertiary);
     box-shadow: none;
     color: var(--zenith-text-normal);
@@ -2126,7 +2121,7 @@ button.zenith-ctype__add {
     flex: none;
     width: 30px;
     height: 40px;
-    border-radius: 5px;
+    border-radius: var(--zenith-radius-xs);
     background-size: cover;
     background-position: center;
 }
@@ -2247,7 +2242,7 @@ button.zenith-ctype__add {
     height: 30px;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
     color: var(--text-faint);
@@ -2290,7 +2285,7 @@ button.zenith-ctype__add {
 
 .zenith-poster--series:hover .zenith-poster__art.zenith-stack,
 .zenith-poster--series:focus-visible .zenith-poster__art.zenith-stack {
-    box-shadow: var(--zenith-stack-shadow), var(--zenith-shadow-lg);
+    box-shadow: var(--zenith-stack-shadow), var(--zenith-elev-2);
 }
 
 .zenith-poster__count {
@@ -2302,7 +2297,7 @@ button.zenith-ctype__add {
     align-items: center;
     gap: 3px;
     padding: 2px 7px 2px 6px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: rgba(0, 0, 0, 0.6);
     color: #fff;
     font-size: var(--zenith-fs-xs);
@@ -2367,7 +2362,7 @@ button.zenith-ctype__add {
 .zenith-cseries__parts {
     margin: 0 0 4px 20px;
     padding-left: 6px;
-    border-left: 1px solid var(--zenith-border);
+    border-left: 1px solid var(--zenith-line);
 }
 
 /* The way from an item's card into its series. */
@@ -2417,7 +2412,7 @@ button.zenith-ctype__add {
     flex: none;
     width: 40px;
     height: 54px;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background-size: cover;
     background-position: center;
 }
@@ -2545,7 +2540,7 @@ button.zenith-ctype__add {
     gap: 10px;
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-series__add-field {

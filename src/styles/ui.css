@@ -120,14 +120,49 @@
     }
 }
 
+/* ══════════════════════════════════════════════════════
+   Focus
+   ──────────────────────────────────────────────────────
+   One ring, on everything a keyboard can land on. There were twelve: an
+   outline in the accent, a shadow in the accent, the same at 45%, the theme's
+   accent instead of Zenith's, one pixel, two — and two dozen rules that took
+   Obsidian's ring away and put nothing back, so on those controls a keyboard
+   user could not see where they were.
+
+   An outline, not a shadow: it follows the corner, it is not lost under a
+   control's own shadow, and it is drawn in forced-colours mode, where a shadow
+   is not. With the weight of `:not(#_)`, so no module can take it off by
+   accident; a control that draws its focus another way says so with
+   `--zenith-focus-self: none` (a menu item, a row whose lit band is wider than
+   it), and one with a neighbour pressed against it draws it inside with
+   `--zenith-focus-offset: -2px`.
+
+   Obsidian's own ring is a shadow in `--background-modifier-border-focus`;
+   emptying that variable here takes it off without touching the shadow a
+   control has for its own reasons.
+
+   A field is not on this list: its focus is its border and halo
+   (`--zenith-field-ring`, fields.css), and a bare line of text shows its
+   caret. */
+:is(.zenith-root, .zenith-settings-wrapper, .zenith-dialog, .zenith-pop)
+    :is(
+        button,
+        a[href],
+        summary,
+        select,
+        input[type='checkbox'],
+        input[type='radio'],
+        input[type='range'],
+        [tabindex]:not([tabindex='-1'])
+    ):focus-visible:not(#_) {
+    --background-modifier-border-focus: transparent;
+    outline: var(--zenith-focus-self, var(--zenith-focus-ring));
+    outline-offset: var(--zenith-focus-offset, 2px);
+}
+
 .zenith-root button.zenith-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-.zenith-root button.zenith-btn:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--zenith-accent) 45%, transparent);
 }
 
 /* The primary action. One per surface — two of these on a card is a card with
@@ -147,13 +182,13 @@
 }
 
 .zenith-root button.zenith-btn--outline {
-    border-color: var(--zenith-border);
+    border-color: var(--zenith-line);
     color: var(--zenith-text-muted);
 }
 
 @media (hover: hover) {
     .zenith-root button.zenith-btn--outline:hover:not(:disabled) {
-        border-color: color-mix(in srgb, var(--zenith-accent) 50%, var(--zenith-border));
+        border-color: color-mix(in srgb, var(--zenith-accent) 50%, var(--zenith-line));
         background: var(--zenith-bg-hover);
         color: var(--zenith-text-normal);
     }
@@ -262,7 +297,7 @@
     flex: 1;
     min-width: 0;
     height: var(--meter-h);
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-text-faint) 28%, transparent);
     overflow: hidden;
 }
@@ -295,8 +330,10 @@
    The popover
    ──────────────────────────────────────────────────────
    Rendered through a portal onto document.body, which is outside every
-   `.zenith-root` — so none of the `--zenith-*` variables above resolve inside
-   it. Native theme variables with hex fallbacks, all the way down.
+   `.zenith-root` — so the `--zenith-*` variables declared on a root do not
+   resolve inside it. Colours are native theme variables with hex fallbacks;
+   the scales (motion, type, corners, height, layers) are declared on <body>
+   precisely so that a menu can use them.
 
    The portal is the point: a menu that lives in the DOM where it was opened is
    clipped by the first ancestor with `overflow: hidden`, and every widget card
@@ -304,14 +341,14 @@
    ══════════════════════════════════════════════════════ */
 .zenith-pop {
     position: fixed;
-    z-index: 200;
+    z-index: var(--zenith-z-menu);
     display: flex;
     flex-direction: column;
     padding: 4px;
     background: var(--background-secondary, #262626);
-    border: 1px solid var(--background-modifier-border, #454545);
-    border-radius: 10px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
+    box-shadow: var(--zenith-elev-2);
     color: var(--text-normal, #dcddde);
     font-family: var(--font-text);
     /* Grows out of the edge it hangs from, the way a menu does on every
@@ -382,7 +419,7 @@
     padding: 5px 10px;
     margin: 0;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--text-normal, #dcddde);
@@ -404,6 +441,17 @@
         background: var(--background-modifier-hover, #2f2f2f);
         color: var(--text-normal, #dcddde);
     }
+}
+
+/* In a menu the arrow keys move a highlight, as they do in every menu on
+   every system — a ring round the item as well would be a second cursor. The
+   one place the ring is deliberately not drawn. */
+.zenith-pop button.zenith-pop__item {
+    --zenith-focus-self: none;
+}
+.zenith-pop button.zenith-pop__item:focus-visible {
+    background: var(--background-modifier-hover, #2f2f2f);
+    color: var(--text-normal, #dcddde);
 }
 
 .zenith-pop button.zenith-pop__item.is-active {
@@ -509,7 +557,7 @@ body.is-mobile .zenith-phead__actions {
     height: 30px;
     padding: 0;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-md);
     background: transparent;
     box-shadow: none;
     color: var(--text-faint);
@@ -587,7 +635,7 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     flex: none;
     min-width: 0;
     padding-top: 4px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-wfoot__note {

@@ -6,11 +6,11 @@
 .zenith-media-banner {
     position: relative;
     margin: 6px 8px 10px;
-    border-radius: 10px;
+    border-radius: var(--zenith-radius-md);
     overflow: hidden;
     cursor: pointer;
     background: var(--background-secondary);
-    border: 1px solid var(--background-modifier-border);
+    border: 1px solid var(--zenith-frame);
     transition:
         box-shadow var(--zenith-dur-fast) var(--zenith-ease-standard),
         transform var(--zenith-dur-press) var(--zenith-ease-standard);
@@ -18,7 +18,7 @@
 }
 @media (hover: hover) {
     .zenith-media-banner:hover {
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+        box-shadow: var(--zenith-elev-2);
     }
 }
 .zenith-media-banner:active {
@@ -40,7 +40,7 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-sm);
     color: #fff;
     background: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(4px);
@@ -104,7 +104,7 @@
     content: '';
     flex: 1;
     height: 1px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 
 .zenith-media__heading > span {
@@ -305,6 +305,12 @@ button.zenith-media-tile__pick:focus-visible {
 
 .zenith-media-tile__pick:hover > .zenith-media-thumb {
     outline-color: color-mix(in srgb, var(--zenith-text-normal) 22%, transparent);
+}
+
+/* The picture's own frame is the ring: one around the button as well would be
+   two. */
+.zenith-media-tile__pick {
+    --zenith-focus-self: none;
 }
 
 .zenith-media-tile__pick:focus-visible > .zenith-media-thumb {

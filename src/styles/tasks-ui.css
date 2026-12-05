@@ -15,7 +15,7 @@
     width: 28px;
     height: 28px;
     margin: 0;
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-sm);
     cursor: pointer;
     transition:
         background var(--zenith-dur-fast) var(--zenith-ease-standard),
@@ -31,12 +31,6 @@
    to say "done". */
 .zenith-status__btn {
     --zenith-press: 0.88;
-}
-.zenith-status__btn:focus-visible {
-    outline: none;
-}
-.zenith-status__btn:focus-visible:not(#_) {
-    box-shadow: 0 0 0 2px var(--interactive-accent);
 }
 
 /* The ink circle (taskStatusUi.tsx). It says its status by shape and takes the
@@ -204,7 +198,7 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
     gap: 7px;
     font-size: var(--zenith-fs-md);
     color: var(--text-normal);
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     padding: 0;
     padding-inline-end: 4px;
     min-height: 26px;
@@ -332,7 +326,7 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
     gap: 4px;
     padding: 2px 0;
     padding-inline: 8px 4px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--background-modifier-hover);
     color: var(--text-normal);
     font-size: var(--zenith-fs-md);
@@ -363,8 +357,8 @@ body:not(.zenith-no-motion) .zenith-pop .zenith-status__orbit {
 
 .zenith-quick-add button.zenith-quick-add__suggestion {
     padding: 2px 10px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 999px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-pill);
     background: transparent;
     box-shadow: none;
     color: var(--text-accent);
@@ -391,7 +385,7 @@ button.zenith-subtask__action {
     border: none;
     background: transparent;
     color: var(--text-muted);
-    border-radius: 5px;
+    border-radius: var(--zenith-radius-sm);
     cursor: pointer;
     box-shadow: none;
 }
@@ -441,7 +435,7 @@ button.zenith-subtask__action {
     height: 13px;
     border-inline-start: 1.5px solid var(--zenith-tree-line);
     border-bottom: 1.5px solid var(--zenith-tree-line);
-    border-bottom-left-radius: 7px;
+    border-bottom-left-radius: var(--zenith-radius-sm);
 }
 /* Trunk continuation: from the elbow down to the sibling below. Removed on the
    last node so the branch ends in an "└". */
@@ -512,7 +506,7 @@ button.zenith-subtask__action {
     height: 24px;
     padding: 0;
     padding-inline: 9px 3px;
-    border-radius: 999px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--text-normal) 8%, transparent);
     color: var(--text-normal);
     font-size: var(--zenith-fs-md);
@@ -544,10 +538,6 @@ button.zenith-subtask__action {
         background: var(--background-modifier-hover);
         color: var(--text-normal);
     }
-}
-.zenith-tagchip button.zenith-tagchip__remove:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--interactive-accent);
 }
 
 /* ── The task, opened as a page (TaskEditorModal) ── */
@@ -608,7 +598,7 @@ button.zenith-subtask__action {
     margin: 0 -4px;
     padding: 2px 4px;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
     font: inherit;
@@ -646,7 +636,7 @@ button.zenith-subtask__action {
     flex-direction: column;
     gap: 10px;
     padding: 12px 14px;
-    border-radius: 10px;
+    border-radius: var(--zenith-radius-md);
     background: color-mix(in srgb, var(--text-normal) 4%, transparent);
     animation: zenith-fade-in var(--zenith-dur-fast) var(--zenith-ease-standard) both;
 }
@@ -658,7 +648,7 @@ button.zenith-subtask__action {
 /* Two choices side by side — hours or times, a week or in all — kept apart by a hairline. */
 .zenith-tsheet__choices + .zenith-tsheet__choices {
     padding-inline-start: 16px;
-    border-inline-start: 1px solid var(--zenith-border);
+    border-inline-start: 1px solid var(--zenith-line);
 }
 .zenith-dialog button.zenith-tsheet__choice {
     display: inline-flex;
@@ -766,7 +756,7 @@ button.zenith-subtask__action {
     min-height: 72px;
     padding: 12px 0 0;
     border: none;
-    border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
+    border-top: 1px solid var(--zenith-line);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
@@ -823,7 +813,7 @@ button.zenith-subtask__action {
 }
 .zenith-dialog input.zenith-tsheet__sub-input:focus {
     box-shadow: none;
-    border-bottom-color: var(--background-modifier-border);
+    border-bottom-color: var(--zenith-frame);
 }
 .zenith-dialog button.zenith-tsheet__sub-remove {
     display: inline-flex;
@@ -833,7 +823,7 @@ button.zenith-subtask__action {
     height: 26px;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: none;
     box-shadow: none;
     color: var(--text-faint);
@@ -961,7 +951,7 @@ button.zenith-icon-ghost {
     border: none;
     background: transparent;
     color: var(--text-muted);
-    border-radius: 7px;
+    border-radius: var(--zenith-radius-sm);
     cursor: pointer;
     box-shadow: none;
 }
@@ -978,10 +968,10 @@ button.zenith-add-row {
     align-self: flex-start;
     padding: 6px 12px;
     margin-top: 2px;
-    border: 1px dashed var(--background-modifier-border);
+    border: 1px dashed var(--zenith-frame);
     background: transparent;
     color: var(--text-muted);
-    border-radius: 8px;
+    border-radius: var(--zenith-radius-sm);
     cursor: pointer;
     font-size: var(--zenith-fs-lg);
     box-shadow: none;
@@ -1014,8 +1004,8 @@ button.zenith-add-row {
     align-items: center;
     gap: 8px;
     padding: 5px 8px;
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 8px;
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-sm);
     background: var(--background-primary);
 }
 
@@ -1110,7 +1100,7 @@ button.zenith-add-row {
     align-items: center;
     gap: 2px;
     padding: 2px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
 }
@@ -1119,7 +1109,7 @@ button.zenith-add-row {
     min-height: 26px;
     padding: 3px 10px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     font-size: var(--zenith-fs-sm);
@@ -1137,7 +1127,7 @@ button.zenith-add-row {
 }
 .zenith-dialog button.zenith-taskpick__filter.is-on {
     background: var(--zenith-bg-primary);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    box-shadow: var(--zenith-elev-1);
     color: var(--zenith-text-normal);
 }
 
@@ -1223,7 +1213,7 @@ button.zenith-add-row {
 }
 .zenith-taskpick__mark {
     padding: 0 1px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-2xs);
     background: color-mix(in srgb, var(--zenith-accent) 24%, transparent);
     color: inherit;
 }
@@ -1262,7 +1252,7 @@ button.zenith-add-row {
     height: auto;
     min-height: 28px;
     padding: 4px 10px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
     box-shadow: none;
@@ -1385,7 +1375,7 @@ button.zenith-add-row {
 }
 .zenith-trep__stack > span {
     min-width: 2px;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-2xs);
 }
 .zenith-trep__stack > .is-done {
     background: var(--text-normal);
@@ -1480,7 +1470,7 @@ button.zenith-add-row {
 .zenith-heatmap__cell {
     width: 11px;
     height: 11px;
-    border-radius: 3px;
+    border-radius: var(--zenith-radius-2xs);
     background: color-mix(in srgb, var(--text-faint) 14%, transparent);
 }
 .zenith-heatmap__cell--l1 {
@@ -1621,7 +1611,7 @@ button.zenith-add-row {
     inset-block: 0;
     inset-inline: -24px auto;
     width: 1px;
-    background: var(--zenith-border);
+    background: var(--zenith-line);
 }
 @container zenith-tw (max-width: 900px) {
     .zenith-tw__cols.is-two .zenith-tw__tags {
@@ -1669,7 +1659,7 @@ button.zenith-add-row {
        and the subtask count ran to the plate's very edge — the count's own
        plate, pressed, stood flush against it. */
     padding-inline-end: 8px;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
 }
 @media (hover: hover) {
     .zenith-tw__row:hover {
@@ -1790,7 +1780,7 @@ button.zenith-add-row {
     padding: 1px 4px;
     margin: 0 -4px;
     border: none;
-    border-radius: 4px;
+    border-radius: var(--zenith-radius-xs);
     background: none;
     box-shadow: none;
     font: inherit;
@@ -1843,7 +1833,7 @@ button.zenith-add-row {
 .zenith-tw__progress {
     position: relative;
     height: 2px;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
     overflow: hidden;
 }
@@ -1851,7 +1841,7 @@ button.zenith-add-row {
     position: absolute;
     inset-block: 0;
     inset-inline: 0 auto;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-text-normal);
     transition: width var(--zenith-dur-draw) var(--zenith-ease-settle);
 }
@@ -1954,7 +1944,7 @@ button.zenith-add-row {
 .zenith-subdlg__progress {
     position: relative;
     height: 2px;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
     overflow: hidden;
 }
@@ -1962,7 +1952,7 @@ button.zenith-add-row {
     position: absolute;
     inset-block: 0;
     inset-inline: 0 auto;
-    border-radius: 2px;
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-text-normal);
     transition: width var(--zenith-dur-draw) var(--zenith-ease-settle);
 }
@@ -1979,7 +1969,7 @@ button.zenith-add-row {
     align-items: center;
     gap: 10px;
     min-height: 40px;
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 /* A subtask of a subtask stands under its parent's title. */
 .zenith-subdlg__row {
@@ -2010,7 +2000,7 @@ button.zenith-add-row {
     height: 26px;
     padding: 0;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--zenith-radius-sm);
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-faint);

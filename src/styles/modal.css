@@ -29,7 +29,7 @@
     height: 100vh;
     /* `.zenith-root` scrolls view roots; the scrim must not. */
     overflow: hidden;
-    z-index: var(--layer-modal, 100);
+    z-index: var(--zenith-z-dialog);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -74,9 +74,9 @@
     width: 100%;
     max-height: min(88vh, 900px);
     background: var(--zenith-bg-primary);
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-lg);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--zenith-elev-3);
     overflow: hidden;
     /* Settles rather than stops: most of the way in the first third, the
        rest spent arriving. Rising a few pixels as it comes, as a sheet of
@@ -101,7 +101,7 @@
     gap: var(--zenith-space-md);
     flex-shrink: 0;
     padding: 16px 18px 12px;
-    border-bottom: 1px solid var(--zenith-border);
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-dialog__title {
@@ -175,7 +175,7 @@
     gap: var(--zenith-space-sm);
     flex-shrink: 0;
     padding: 12px 18px;
-    border-top: 1px solid var(--zenith-border);
+    border-top: 1px solid var(--zenith-line);
     background: var(--zenith-bg-secondary);
 }
 
@@ -221,7 +221,7 @@
 .zenith-dialog button.zenith-btn--ghost,
 .zenith-dialog a.zenith-btn--ghost {
     background: var(--zenith-bg-tertiary);
-    border-color: var(--zenith-border);
+    border-color: var(--zenith-line);
     color: var(--zenith-text-normal);
 }
 
@@ -301,10 +301,6 @@
     gap: 3px;
     outline: none;
     border-radius: var(--zenith-radius-xs);
-}
-
-.zenith-stars.is-interactive .zenith-stars__row:focus-visible {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--zenith-accent) 45%, transparent);
 }
 
 .zenith-stars__star {
@@ -465,7 +461,7 @@
 
 .zenith-dialog--inline .zenith-dialog__panel {
     max-height: none;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--zenith-elev-2);
     animation: none;
 }
 
@@ -473,7 +469,7 @@
    that shouts from the resting state makes every dialog feel dangerous. */
 .zenith-dialog button.zenith-btn--danger {
     background: transparent;
-    border-color: var(--zenith-border);
+    border-color: var(--zenith-line);
     color: var(--zenith-text-muted);
 }
 
@@ -531,12 +527,6 @@
     }
 }
 
-.zenith-dialog button.zenith-feedback__star:focus-visible,
-.zenith-dialog button.zenith-feedback__cat:focus-visible {
-    outline: 2px solid var(--zenith-accent);
-    outline-offset: 2px;
-}
-
 .zenith-dialog button.zenith-feedback__star.is-filled {
     color: #f59e0b;
 }
@@ -562,8 +552,8 @@
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    border: 1px solid var(--zenith-border);
-    border-radius: 999px;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-secondary);
     box-shadow: none;
     font-size: var(--zenith-fs-md);
@@ -615,7 +605,7 @@
     align-items: flex-start;
     gap: 10px;
     padding: 10px 12px;
-    border: 1px solid var(--zenith-border);
+    border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
     cursor: pointer;
@@ -650,7 +640,7 @@
     flex-direction: column;
     gap: 10px;
     padding: 12px;
-    border: 1px solid color-mix(in srgb, var(--zenith-warning, #f59e0b) 45%, var(--zenith-border));
+    border: 1px solid color-mix(in srgb, var(--zenith-warning, #f59e0b) 45%, var(--zenith-line));
     border-radius: var(--zenith-radius-sm);
     background: color-mix(in srgb, var(--zenith-warning, #f59e0b) 10%, transparent);
 }

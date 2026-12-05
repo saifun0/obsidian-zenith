@@ -35,7 +35,6 @@
        <body> by main.ts; without one, the theme's own. */
     --zenith-accent: var(--zenith-accent-user, var(--interactive-accent));
     --zenith-accent-hover: var(--zenith-accent-user-hover, var(--interactive-accent-hover));
-    --zenith-border: color-mix(in srgb, var(--background-modifier-border) 40%, transparent);
 
     /* ── Typography ─────────────────────────────── */
     --zenith-font: var(--font-text);
@@ -45,20 +44,6 @@
        is not in the bundle — so the prayer times were set in whatever serif
        the system had, next to dates set in this one. */
     --zenith-font-ink: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
-
-    /* ── Shadows ────────────────────────────────── */
-    --zenith-shadow-xs: 0 2px 8px rgba(0, 0, 0, 0.03);
-    --zenith-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.04);
-    --zenith-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
-    --zenith-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.06);
-    --zenith-shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.08);
-
-    /* ── Border Radius ──────────────────────────── */
-    --zenith-radius-xs: 4px;
-    --zenith-radius-sm: 6px;
-    --zenith-radius-md: 10px;
-    --zenith-radius-lg: 14px;
-    --zenith-radius-xl: 20px;
 
     /* ── Widget chrome ──────────────────────────── */
     /* Height of a widget card's header band. One number, because two things
@@ -201,6 +186,119 @@ body {
     --zenith-fs-lg: 0.875rem;
     --zenith-fs-xl: 0.9375rem;
     --zenith-fs-2xl: 1rem;
+}
+
+/* ── Corners ────────────────────────────────────
+   A corner follows the size of the thing, not the taste of the rule that
+   drew it. There were thirty-seven radii — 7px on one menu item, 8px on the
+   button beside it, 10px on the field under both — and no two neighbours
+   agreed.
+
+     2xs   2px   a mark: a heatmap cell, a tick, a bar in a chart
+     xs    4px   something small inside a row: a thumbnail, a chip, a focus
+                 outline drawn round text
+     sm    6px   a compact control or row, 28px and under: an icon button, a
+                 menu item, a list row
+     md   10px   a full-size control, 30px and up, and a panel inside a card:
+                 a button, a field, a menu
+     lg   14px   a card, a dialog
+     xl   20px   a sheet
+     pill        a bar, a track, a tag — anything whose ends are round; a
+                 circle is `50%`
+
+   Nested corners are concentric: the inner radius is the outer one less the
+   gap between them. A menu (md, 10px) with 4px of padding holds items of
+   6px — sm; a field (md) holds its 22px button at sm. Where a pair does not
+   land on a step, write it as `calc(outer − gap)` rather than a new number.
+
+   On <body>: a menu and a dialog are portalled outside every root, and the
+   menu used to write its 10px by hand for that reason. */
+body {
+    --zenith-radius-2xs: 2px;
+    --zenith-radius-xs: 4px;
+    --zenith-radius-sm: 6px;
+    --zenith-radius-md: 10px;
+    --zenith-radius-lg: 14px;
+    --zenith-radius-xl: 20px;
+    --zenith-radius-pill: 999px;
+}
+
+/* ── Height ─────────────────────────────────────
+   Three heights a surface can stand at, and a shadow is how far it has been
+   lifted — not a decoration a rule picks for itself. There were forty-three
+   shadows, and the menu stood higher than the dialog it was opened from.
+
+     1   resting on the page: a widget card, a poster, a raised segment
+     2   floating over it: a menu, a picker, a card being dragged
+     3   over everything: a dialog, a sheet, an image held up to look at
+
+   Per theme, because a shadow is a different thing on each paper. On a dark
+   one it has to be deep to be seen at all; on a light one the same depth is
+   a smudge, so it is softer and gets a hairline at its edge to say where the
+   surface stops. A ring drawn with `inset` or a zero blur is a border, not a
+   height, and is not on this scale. */
+body {
+    --zenith-elev-1: 0 1px 2px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08);
+    --zenith-elev-2: 0 2px 6px rgb(0 0 0 / 0.16), 0 12px 32px rgb(0 0 0 / 0.28);
+    --zenith-elev-3: 0 4px 12px rgb(0 0 0 / 0.2), 0 24px 64px rgb(0 0 0 / 0.45);
+}
+
+body.theme-light {
+    --zenith-elev-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 8px rgb(0 0 0 / 0.04);
+    --zenith-elev-2:
+        0 0 0 1px rgb(0 0 0 / 0.04), 0 2px 6px rgb(0 0 0 / 0.06), 0 12px 28px rgb(0 0 0 / 0.12);
+    --zenith-elev-3:
+        0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.08), 0 24px 56px rgb(0 0 0 / 0.18);
+}
+
+/* ── Lines ──────────────────────────────────────
+   Two, and each says what it is doing. There were the theme's border at full
+   strength, at 70%, 55%, 50%, 40% and 28%, chosen rule by rule — so a list in
+   one view was ruled twice as hard as the same list in the next.
+
+     line    a hairline: between rows, under a header, along an axis, and
+             the quiet edge of a widget card on the board — it separates,
+             and should almost not be there
+     frame   the edge of a box that has to be found: a field, a button with
+             an outline, a menu, a card on a plain page of settings
+
+   A rule drawn on one side of an element is always a line. On <body>, for
+   menus and dialogs. */
+body {
+    --zenith-line: color-mix(in srgb, var(--background-modifier-border) 40%, transparent);
+    --zenith-frame: var(--background-modifier-border);
+}
+
+/* ── Layers ─────────────────────────────────────
+   What stands over what, named. A number up to 4 orders the parts of one
+   component among themselves (a hovered cell over its neighbours, a badge
+   over a card) and stays a number; anything that has to clear other
+   components is one of these, in this order:
+
+     sticky    stays put while the page scrolls: the board's rail, the
+               arrange panel
+     drag      a widget being dragged, over everything on the page
+     float     opened over the page inside a view: a value picker, a note's
+               bubble, the arrange sheet on a phone
+     dialog    Obsidian's modal layer
+     menu      a menu, which can be opened from a dialog
+     overlay   an image held up to look at, over everything including menus */
+body {
+    --zenith-z-sticky: 10;
+    --zenith-z-drag: 20;
+    --zenith-z-float: 30;
+    --zenith-z-dialog: var(--layer-modal, 100);
+    --zenith-z-menu: 200;
+    --zenith-z-overlay: 300;
+}
+
+/* ── Focus ──────────────────────────────────────
+   The one ring a keyboard user follows (ui.css). The full accent, not a tint
+   of it: a ring at 45% is under the 3:1 a focus indicator needs against the
+   page on half the themes it will meet. */
+body {
+    --zenith-focus-color: var(--zenith-accent-user, var(--interactive-accent));
+    --zenith-focus-ring: 2px solid var(--zenith-focus-color);
 }
 
 body.zenith-no-motion {
