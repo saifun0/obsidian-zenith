@@ -35,7 +35,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
     size = 20,
     showValue = false,
     readOnly = false,
-    ariaLabel = 'Rating',
+    ariaLabel,
 }) => {
     const t = useTranslation();
     const [hover, setHover] = useState<number | null>(null);
@@ -73,11 +73,11 @@ export const StarRating: React.FC<StarRatingProps> = ({
                 className="zenith-stars__row"
                 role={interactive ? 'slider' : 'img'}
                 tabIndex={interactive ? 0 : undefined}
-                aria-label={ariaLabel}
+                aria-label={ariaLabel ?? t('a11y.rating')}
                 aria-valuemin={interactive ? 0 : undefined}
                 aria-valuemax={interactive ? MAX : undefined}
                 aria-valuenow={interactive ? value : undefined}
-                aria-valuetext={`${value} of ${MAX}`}
+                aria-valuetext={t('a11y.ratingValue', { value, max: MAX })}
                 onKeyDown={onKeyDown}
                 onMouseLeave={() => setHover(null)}
             >
@@ -101,17 +101,27 @@ export const StarRating: React.FC<StarRatingProps> = ({
                                 <>
                                     <span
                                         className="zenith-stars__hit zenith-stars__hit--left"
-                                        role="button"
-                                        aria-label={`Set rating to ${points - 1}`}
-                                        onMouseEnter={() => setHover(points - 1)}
-                                        onClick={() => set(points - 1)}
+                                        aria-hidden="true"
+                                        onPointerEnter={(e) => {
+                                            if (e.pointerType === 'mouse') setHover(points - 1);
+                                        }}
+                                        onClick={() => {
+                                            set(points - 1);
+                                            // A tap leaves no pointer to leave.
+                                            setHover(null);
+                                        }}
                                     />
                                     <span
                                         className="zenith-stars__hit zenith-stars__hit--right"
-                                        role="button"
-                                        aria-label={`Set rating to ${points}`}
-                                        onMouseEnter={() => setHover(points)}
-                                        onClick={() => set(points)}
+                                        aria-hidden="true"
+                                        onPointerEnter={(e) => {
+                                            if (e.pointerType === 'mouse') setHover(points);
+                                        }}
+                                        onClick={() => {
+                                            set(points);
+                                            // A tap leaves no pointer to leave.
+                                            setHover(null);
+                                        }}
                                     />
                                 </>
                             )}

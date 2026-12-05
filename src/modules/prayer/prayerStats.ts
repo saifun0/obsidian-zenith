@@ -59,7 +59,9 @@ export function readPrayerDay(entry: JournalEntry | undefined, date: string): Pr
     const extras: Partial<Record<ExtraPrayerId, boolean>> = {};
     for (const id of EXTRA_PRAYERS) {
         const raw = entry.texts[id] ?? entry.values[id];
-        if (parsePrayerStatus(raw) !== undefined) extras[id] = true;
+        // Performed, not merely written down: `witr: missed` and `duha: no`
+        // are answers too, and they used to count as prayed.
+        if (isPerformed(parsePrayerStatus(raw))) extras[id] = true;
     }
 
     return { date, statuses, extras, hasNote: true };

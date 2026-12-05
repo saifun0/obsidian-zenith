@@ -200,8 +200,21 @@ export class SettingsSyncService {
         // First run: take what the peers already know before announcing
         // ourselves, so a fresh device adopts the vault's settings rather than
         // publishing its defaults over them.
-        await this.pull();
-        await this.publish();
+        //
+        // Not awaited: it reads every peer's file, and the modules loading
+        // after this one — and with them Obsidian's startup — have no reason
+        // to wait for it. Settings that arrive are applied when they do, the
+        // same way a poll applies them.
+        void this.firstExchange();
+    }
+
+    private async firstExchange(): Promise<void> {
+        try {
+            await this.pull();
+            if (this.started) await this.publish();
+        } catch (err) {
+            console.error('Zenith: the first settings sync failed', err);
+        }
     }
 
     stop(): void {
@@ -404,7 +417,25 @@ export class SettingsSyncService {
      * previous document. That per-peer ancestor is what makes a deletion
      * distinguishable from an addition — see the note in `stateMerge`.
      */
-    async pull(): Promise<Omit<SyncOutcome, 'published'> | null> {
+    /**
+     * Read the peers and merge what they have.
+     *
+     * One at a time: the focus handler, the poll and the first exchange all
+     * call this, and two merges interleaved could each commit a base the
+     * other had not applied yet.
+     */
+    pull(): Promise<Omit<SyncOutcome, 'published'> | null> {
+        const next = this.pullChain.then(
+            () => this.pullOnce(),
+            () => this.pullOnce()
+        );
+        this.pullChain = next.catch(() => undefined);
+        return next;
+    }
+
+    private pullChain: Promise<unknown> = Promise.resolve();
+
+    private async pullOnce(): Promise<Omit<SyncOutcome, 'published'> | null> {
         if (!this.store) return null;
         const selfId = this.registry.id;
 

@@ -115,7 +115,11 @@ export function uniquePresetName(
     );
     if (!taken.has(base.toLocaleLowerCase())) return base;
     for (let n = 2; ; n++) {
-        const candidate = `${base} ${n}`.slice(0, MAX_PRESET_NAME);
+        // The base gives way to the suffix, not the other way round: cutting
+        // the joined name at the limit cut the number off a long name, gave
+        // back the same taken name every time, and never left this loop.
+        const suffix = ` ${n}`;
+        const candidate = `${base.slice(0, MAX_PRESET_NAME - suffix.length).trimEnd()}${suffix}`;
         if (!taken.has(candidate.toLocaleLowerCase())) return candidate;
     }
 }

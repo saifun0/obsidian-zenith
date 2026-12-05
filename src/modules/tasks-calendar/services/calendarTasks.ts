@@ -157,8 +157,11 @@ function entriesForTask(task: Task, opts: CalendarOptions): Array<{ date: string
         // A finished task shows on the day it was finished. Without a ✅ date —
         // the Tasks plugin only writes one if you ask it to — its due date is
         // the best guess at when that was.
-        const closedOn = task.doneDate ?? task.dueDate;
-        if (closedOn) push(closedOn, task.status === 'cancelled' ? 'cancelled' : 'done');
+        // A cancelled one, likewise, on the day of its ❌ — it used to look for
+        // a ✅ it never has, and with no due date it left the calendar.
+        const cancelled = task.status === 'cancelled';
+        const closedOn = (cancelled ? task.cancelledDate : task.doneDate) ?? task.dueDate;
+        if (closedOn) push(closedOn, cancelled ? 'cancelled' : 'done');
         return out;
     }
 

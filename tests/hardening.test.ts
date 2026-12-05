@@ -3,7 +3,7 @@ import { TFile, type App } from 'obsidian';
 import { sanitizeIconSvg } from '../src/core/icons/iconSvg';
 import { encode } from '../src/modules/sync/hlc';
 import { emptyState, mergeSharedState, type SharedState } from '../src/modules/sync/stateMerge';
-import { keysForMarker, MAX_ITERATIONS } from '../src/modules/sync/services/crypto/vaultCrypto';
+import { keysForMarker, MAX_ITERATIONS, MIN_ITERATIONS } from '../src/modules/sync/services/crypto/vaultCrypto';
 import {
     DEVICE_FEATURES,
     shareableValue,
@@ -60,6 +60,17 @@ describe('an encryption marker asking for an absurd amount of work', () => {
         const marker = { version: 1, iterations: MAX_ITERATIONS + 1, salt: 'AAAAAAAAAAAAAAAAAAAAAA==', check: 'x' };
         await expect(keysForMarker('pw', marker)).rejects.toThrow(/rounds of key stretching/);
         await expect(keysForMarker('pw', { ...marker, iterations: 1.5 })).rejects.toThrow();
+    });
+});
+
+describe('an encryption marker asking for too little work', () => {
+    it('is refused: a marker anyone can write must not pick a weak key', async () => {
+        const marker = { version: 1, iterations: 1, salt: 'AAAAAAAAAAAAAAAAAAAAAA==', check: 'x' };
+        await expect(keysForMarker('pw', marker)).rejects.toThrow(/rounds of key stretching/);
+        // A salt shorter than Zenith writes, likewise.
+        await expect(
+            keysForMarker('pw', { ...marker, iterations: MIN_ITERATIONS, salt: 'AAAA' })
+        ).rejects.toThrow(/salt/);
     });
 });
 

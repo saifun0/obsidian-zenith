@@ -212,7 +212,9 @@ export class TaskReminderService implements EventSource<TaskEvent> {
                           })
                         : translate(locale, 'tasks.remind.at', { time: event.time }),
                 at: event.at,
-                open: { path: task.filePath, line: task.lineNumber },
+                // The editor counts lines from 0, a task from 1: passed as it
+                // was, the notice opened the line under the task.
+                open: { path: task.filePath, line: task.lineNumber - 1 },
                 completable: true,
             },
             late

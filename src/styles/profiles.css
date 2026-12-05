@@ -90,3 +90,8 @@
     font-size: var(--font-ui-smaller);
     color: var(--zenith-text-muted);
 }
+
+/* Settings that run commands or reach the network: said, not counted. */
+.zenith-profile-preview__report p.zenith-profile-preview__warn {
+    font-weight: var(--font-semibold, 600);
+}

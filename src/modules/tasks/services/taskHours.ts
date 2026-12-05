@@ -119,10 +119,34 @@ export function readQuotaInput(
     return minutes ? { amount: minutes, weekly } : undefined;
 }
 
-/** The field's text for a target already set: the inverse of `readQuotaInput`. */
+/**
+ * The field's text for a target already set: the exact inverse of
+ * `readQuotaInput`, so opening a task and saving it changes nothing.
+ *
+ * Not `formatHours`, which is for reading: it groups thousands — `1,000`,
+ * which the field then read back as one hour — and rounds to a tenth, which
+ * turned 45 minutes into `0.8` and so into 48 on every save.
+ */
 export function quotaInputText(target: TaskQuota | undefined, locale = 'en'): string {
     if (!target) return '';
-    return target.count ? String(target.amount) : formatHours(target.amount, locale);
+    if (target.count) return String(target.amount);
+    return hoursFieldText(target.amount, locale);
+}
+
+/** Minutes as the hours field takes them back: `20`, `7.5` (`7,5`), or `1h05`. */
+export function hoursFieldText(minutes: number, locale = 'en'): string {
+    const whole = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    if (rest === 0) return String(whole);
+    // A tenth of an hour is six minutes: those read as a decimal, the way
+    // the field has always shown them.
+    if (rest % 6 === 0) {
+        return (minutes / 60).toLocaleString(locale, {
+            maximumFractionDigits: 1,
+            useGrouping: false,
+        });
+    }
+    return whole > 0 ? `${whole}h${String(rest).padStart(2, '0')}` : `${rest}m`;
 }
 
 /** What a count's field asks for: `3` more, `+2`, or with a minus, `-1` fewer. */

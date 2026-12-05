@@ -142,8 +142,11 @@ export class ContentWriter {
         if (input.coverImage) fm.push(`cover: ${this.yamlString(input.coverImage)}`);
         if (input.year && input.year > 0) fm.push(`year: ${Math.round(input.year)}`);
         if (input.creator?.trim()) fm.push(`creator: ${this.yamlString(input.creator)}`);
-        if (input.genres && input.genres.length > 0) {
-            fm.push(`genres: [${input.genres.map((g) => this.yamlString(g.trim())).filter(Boolean).join(', ')}]`);
+        // Blank genres dropped before quoting: quoted, "" is not empty, and
+        // `genres: [""]` was written for a list of nothing.
+        const genres = (input.genres ?? []).map((g) => g.trim()).filter(Boolean);
+        if (genres.length > 0) {
+            fm.push(`genres: [${genres.map((g) => this.yamlString(g)).join(', ')}]`);
         }
         if (input.progress != null && input.progress > 0) fm.push(`progress: ${Math.round(input.progress)}`);
         if (input.progressTotal != null && input.progressTotal > 0) {
@@ -211,10 +214,22 @@ export class ContentWriter {
     private sanitizeFileName(name: string): string {
         // Strip characters not allowed in vault file names, plus trailing dots
         // and spaces (illegal on Windows).
-        return name
+        // Also: control characters (illegal on Windows, invisible elsewhere),
+        // leading dots (a hidden file, which Obsidian does not list — the note
+        // was made and then nowhere to be seen), the names Windows reserves for
+        // devices, and a length past what a file system takes in one name.
+        let out = name
+            // eslint-disable-next-line no-control-regex
+            .replace(/[\u0000-\u001f\u007f]/g, '')
             .replace(/[\\/:*?"<>|#^[\]]/g, '')
-            .replace(/[.\s]+$/, '')
+            .replace(/^[.\s]+/, '')
             .trim();
+        // 120 UTF-16 units: well under the 255 bytes a name may take, a
+        // Cyrillic or CJK title included, with room for " 2" and ".md".
+        if (out.length > 120) out = out.slice(0, 120);
+        out = out.replace(/[.\s]+$/, '').trim();
+        if (/^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i.test(out)) out = `${out}_`;
+        return out;
     }
 
     private uniquePath(folder: string, baseName: string): string {

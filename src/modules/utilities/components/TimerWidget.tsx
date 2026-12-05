@@ -44,9 +44,11 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
     // By the second while it runs; a stopped timer has nothing to redraw. The
     // tick only asks for the redraw — the time is read as the card is drawn,
     // so a start shows its full length at once rather than a second later.
-    useNow(config.timerEndsAt ? 1000 : 60_000);
+    // By its STATE, not by whether an end is stored: the end stays stored once
+    // the timer has rung, and the card went on redrawing every second for good.
     const now = Date.now();
     const state = timerState(config, now);
+    useNow(state.kind === 'running' || state.kind === 'done' ? 1000 : 60_000);
 
     const counting = state.kind === 'running' || state.kind === 'held';
     const left = counting ? state.left : config.timerMinutes * 60;
@@ -164,6 +166,10 @@ export const TimerSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
     const [config, setConfig] = useWidgetConfig(instanceId, normalizeTimerSettings);
     // What is being typed, while it is: `4` on the way to `45` is not yet a length.
     const [draft, setDraft] = useState<string | null>(null);
+    // The length a running or held timer was started at is the length its
+    // bar is measured against; changed under it, the bar jumped.
+    const kind = timerState(config, Date.now()).kind;
+    const locked = kind === 'running' || kind === 'held';
 
     return (
         <div className="zenith-widget-settings__row">
@@ -176,6 +182,7 @@ export const TimerSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                 className="zenith-input zenith-input--sm zenith-utimer__minutes"
                 value={draft ?? String(config.timerMinutes)}
                 aria-label={t('utilities.timer.minutes')}
+                disabled={locked}
                 onChange={(e) => {
                     const digits = e.target.value.replace(/\D/g, '').slice(0, 3);
                     setDraft(digits);

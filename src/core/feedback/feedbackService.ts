@@ -174,7 +174,9 @@ export function buildFeedbackIssueLink(
         safeSlice(payload.message.split(/\r?\n/)[0]?.trim() ?? '', 64) || 'Zenith feedback';
     const title = `${prefix} ${firstLine}`;
     const base = `${GITHUB_NEW_ISSUE_URL}?title=${encodeURIComponent(title)}&body=`;
-    const body = formatFeedbackMarkdown(payload);
+    // An issue is public. The contact was given for a reply to a private
+    // message, not to be published beside it, so it never goes into one.
+    const body = formatFeedbackMarkdown({ ...payload, contact: undefined });
     const fullUrl = `${base}${encodeURIComponent(body)}`;
     if (fullUrl.length <= maxUrlLength) {
         return { url: fullUrl, truncated: false };

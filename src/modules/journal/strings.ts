@@ -25,6 +25,8 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
             'Days before today keep the goal they had — changing it does not rewrite the past.',
 
         'journal.quit.basis': '{kept} of {recorded} recorded days without {label}',
+        'journal.quit.kept': 'kept clear',
+        'journal.quit.slipped': 'slipped',
         'journal.goals.weekBasis.one': 'this week · {count} week kept in a row',
         'journal.goals.weekBasis.other': 'this week · {count} weeks kept in a row',
         'habits.rest': 'Rest day',
@@ -191,6 +193,8 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
             'Дни до сегодняшнего остаются при прежней цели — её смена не переписывает прошлое.',
 
         'journal.quit.basis': '{kept} из {recorded} записанных дней без «{label}»',
+        'journal.quit.kept': 'удержался',
+        'journal.quit.slipped': 'срыв',
         'journal.goals.weekBasis.one': 'эта неделя · {count} неделя подряд',
         'journal.goals.weekBasis.few': 'эта неделя · {count} недели подряд',
         'journal.goals.weekBasis.many': 'эта неделя · {count} недель подряд',

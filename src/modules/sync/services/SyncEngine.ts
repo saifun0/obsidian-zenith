@@ -403,7 +403,7 @@ export class SyncEngine {
         };
 
         if (localText === null || remoteText === null) {
-            return keepBoth('not decodable as text');
+            return keepBoth('not_text');
         }
 
         const options: MergeOptions = {
@@ -809,13 +809,16 @@ function pickNewer(item: SyncPlanItem): 'local' | 'remote' {
 }
 
 /**
- * Only Markdown is worth attempting a semantic merge on.
+ * Only Markdown and canvases are worth attempting a semantic merge on.
  *
- * The merger reasons about frontmatter and task lines; pointing it at a PDF
- * would produce something that looks like a merge and is not one.
+ * The Markdown merger reasons about frontmatter and task lines, the canvas
+ * one about node and edge ids; pointing either at a PDF would produce
+ * something that looks like a merge and is not one. Leaving `.canvas` out
+ * here made the canvas merger below unreachable.
  */
 export function isMergeableKey(key: string): boolean {
-    return key.toLowerCase().endsWith('.md');
+    const lower = key.toLowerCase();
+    return lower.endsWith('.md') || lower.endsWith('.canvas');
 }
 
 /**

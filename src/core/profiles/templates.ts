@@ -29,8 +29,21 @@ export interface ProfileTemplate {
  */
 export const TEMPLATE_UNTOUCHED: readonly string[] = ['sync', 'editor'];
 
-/** What every template keeps from outside its modules. */
-const BASICS: FeatureId[] = ['core.vaultScaffold', 'notify.center'];
+/**
+ * What every template keeps from outside its modules.
+ *
+ * The plugin's own housekeeping — telling the user about an update, asking
+ * once how it is going, the icons they pinned in the file list — is not part
+ * of what a focused template is focused on. Leaving it out switched all three
+ * off for anyone who picked one at first run.
+ */
+const BASICS: FeatureId[] = [
+    'core.vaultScaffold',
+    'core.folderIcons',
+    'core.updateCheck',
+    'core.feedbackPrompt',
+    'notify.center',
+];
 
 export const TEMPLATES: readonly ProfileTemplate[] = [
     {
@@ -221,7 +234,13 @@ export function getTemplate(id: string): ProfileTemplate | undefined {
 
 /** A template as a profile, ready for the same preview and apply as any other. */
 export function templateProfile(template: ProfileTemplate, name: string, today: string): Profile {
-    const scope = new Set([...template.modules, CORE_MODULE, NOTIFICATIONS_MODULE]);
+    // A template does not decide about the modules it leaves untouched, so it
+    // does not decide about their features either — not even "Everything".
+    const scope = new Set(
+        [...template.modules, CORE_MODULE, NOTIFICATIONS_MODULE].filter(
+            (id) => !TEMPLATE_UNTOUCHED.includes(id)
+        )
+    );
     const on = template.on === 'all' ? null : new Set<string>(template.on);
     const features: Record<string, boolean> = {};
     for (const def of FEATURES) {

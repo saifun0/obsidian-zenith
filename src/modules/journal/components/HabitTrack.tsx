@@ -24,6 +24,13 @@ export function valueLabel(row: HabitRow, cell: HabitCell, t: Translator): strin
     const value = coerceTrackerValue(tracker.kind, cell.value);
 
     if (cell.state === 'rest') return t('habits.rest');
+    // A habit being quit is "done" on a day it did NOT happen: read by the
+    // value, a kept day said "not done" and a slip said "done".
+    if (tracker.mode === 'quit') {
+        if (cell.state === 'done') return t('journal.quit.kept');
+        if (cell.state === 'miss') return t('journal.quit.slipped');
+        if (cell.state === 'empty') return t('journal.stats.noEntry');
+    }
     if (value === undefined) {
         return cell.state === 'empty' ? t('journal.stats.noEntry') : t('habits.notDone');
     }

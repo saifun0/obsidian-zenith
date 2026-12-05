@@ -46,6 +46,7 @@ export const TaskStats: FC<TaskStatsProps> = ({ tasks }) => {
     const [range, setRange] = useState<StatsRange>('year');
     const today = getTodayString();
     const stats = useMemo(() => computeTaskStats(tasks, today, range), [tasks, today, range]);
+    const closedInPeriod = range === 'all' ? stats.done : stats.completedInRange;
 
     const statuses = TASK_STATUSES.map((status) => ({
         status,
@@ -98,9 +99,12 @@ export const TaskStats: FC<TaskStatsProps> = ({ tasks }) => {
                 {withFigures(
                     t('tasks.stats.report.closed', {
                         period: t(`tasks.stats.report.period.${range}`),
-                        done: stats.done,
+                        // What was closed IN the period the sentence names —
+                        // the all-time count read as "this week" otherwise.
+                        done: closedInPeriod,
                         total: stats.total,
-                        progress: stats.progress,
+                        progress:
+                            stats.total > 0 ? Math.round((closedInPeriod / stats.total) * 100) : 0,
                     })
                 )}{' '}
                 <span className="zenith-trep__lead-rest">

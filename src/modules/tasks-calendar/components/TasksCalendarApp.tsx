@@ -339,7 +339,9 @@ export const TasksCalendarApp: FC = () => {
             }
           : undefined;
 
-    const openDay = journalOn
+    // The feature, not only the module: with daily notes switched off in the
+    // calendar, a click on a date still made one.
+    const openDay = journalOn && dailyNotesOn
         ? (date: string) => void openDailyNote(app, settings, date)
         : undefined;
 

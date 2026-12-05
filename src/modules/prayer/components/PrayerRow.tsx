@@ -46,8 +46,12 @@ export const PrayerRow: FC<PrayerRowProps> = ({
     // when there isn't one — so the row reads as a statement, not a form.
     const primaryLabel = status ? t(`prayer.status.${status}`) : t('prayer.mark');
 
+    // The two answers the primary button does not give. Once a prayer's time
+    // has passed — every prayer of a past day — the primary records "late",
+    // so "on time" has to be offered here, or a prayer prayed on time could
+    // never be recorded as such after the fact.
     const secondary: Array<{ value: PrayerStatus; icon: string }> = [
-        { value: 'late', icon: 'clock' },
+        tapStatus === 'late' ? { value: 'ontime', icon: 'check' } : { value: 'late', icon: 'clock' },
         { value: 'missed', icon: 'x' },
     ];
 

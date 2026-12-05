@@ -42,6 +42,13 @@ const DESC_CLAMP = 320;
 /** How long to sit on rapid progress clicks before writing to disk. */
 const PROGRESS_WRITE_DELAY = 600;
 
+/** What a progress write puts in the note. */
+interface PendingValues {
+    progress: ProgressValue;
+    status: ContentStatus;
+    dates: ContentDates & { readings?: string[] };
+}
+
 /**
  * ContentDetailModal — a rich detail view for one item: big poster, metadata,
  * synopsis, and editable rating / status / progress.
@@ -116,6 +123,20 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
         setShowFullDesc(false);
     }
 
+    /**
+     * The progress write still waiting, and WHOSE it is.
+     *
+     * The modal is reused between cards, so "the freshest values" and "the
+     * note to write them to" can belong to different items: switching cards
+     * inside the delay used to write the new card's progress, status and
+     * dates into the old card's note. The write carries its own path, and
+     * only takes fresher values while its item is still the one shown.
+     */
+    const pendingWrite = useRef<{ id: string; path: string; values: PendingValues } | null>(null);
+    if (shownId === item.id && pendingWrite.current?.id === item.id) {
+        pendingWrite.current.values = { progress, status, dates };
+    }
+
     const shows = (f: ContentFieldId) => type.fields.includes(f);
     const coverUrl = resolveCover(app, item.coverImage);
     const unit = type.progressUnit || DEFAULT_PROGRESS_UNIT;
@@ -147,9 +168,12 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
     };
 
     const flushProgress = useCallback(async () => {
-        const { progress: p, status: s, dates: d } = pending.current;
+        const write = pendingWrite.current;
+        pendingWrite.current = null;
+        if (!write) return;
+        const { progress: p, status: s, dates: d } = write.values;
         try {
-            await writer.current.patch(item.filePath, {
+            await writer.current.patch(write.path, {
                 progress: p.current > 0 ? p.current : undefined,
                 progressTotal: p.total && p.total > 0 ? p.total : undefined,
                 status: s,
@@ -161,7 +185,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
             console.error('Zenith: Failed to save progress:', err);
             new Notice(t('content.error.progress'));
         }
-    }, [item.filePath, t]);
+    }, [t]);
 
     const changeProgress = (next: ProgressValue) => {
         setProgress(next);
@@ -181,6 +205,16 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
             datePatch = patch;
         }
 
+        pendingWrite.current = {
+            id: item.id,
+            path: item.filePath,
+            values: {
+                progress: next,
+                status: nextStatus,
+                dates: { ...pending.current.dates, ...(datePatch ?? {}) },
+            },
+        };
+
         patchContentItem(item.id, {
             progressCurrent: next.current,
             progressTotal: next.total,
@@ -197,15 +231,17 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
         }, PROGRESS_WRITE_DELAY);
     };
 
-    // Never lose a pending progress write when the modal closes.
+    // Never lose a pending progress write when the modal closes, or moves
+    // on to another card: it is written now, to its own note.
     useEffect(
         () => () => {
             if (progressTimer.current) {
                 window.clearTimeout(progressTimer.current);
+                progressTimer.current = null;
                 void flushProgress();
             }
         },
-        [flushProgress]
+        [item.id, flushProgress]
     );
 
     const remove = async () => {

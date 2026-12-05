@@ -316,7 +316,12 @@ export class TaskWriter {
         const block = [
             line,
             ...(details ? buildDetailLines(details, '\t') : []),
-            ...subtasks.map((s) => `\t- [ ] ${s.trim()}`).filter((s) => s.trim()),
+            // Blank ones dropped BEFORE the checkbox is put on: after it,
+            // `\t- [ ] ` is never blank, and an empty subtask line was written.
+            ...subtasks
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .map((s) => `\t- [ ] ${s}`),
         ].join('\n');
 
         if (target) {
@@ -367,7 +372,11 @@ export class TaskWriter {
             const lines = data.split('\n');
             const idx = lines.map((l) => l.trimEnd()).lastIndexOf(added.line.trimEnd());
             if (idx < 0) return data;
-            const { end } = detailRange(lines, idx);
+            // The whole block it wrote — the details AND the subtasks. The
+            // detail range stops at the first checkbox, and undo left the
+            // subtasks behind, now children of whatever stood above.
+            const block = findBlock(lines, idx);
+            const end = block ? block.end + 1 : detailRange(lines, idx).end;
             lines.splice(idx, end - idx);
             ok = true;
             return lines.join('\n');

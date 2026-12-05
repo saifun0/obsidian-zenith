@@ -114,6 +114,25 @@ function clean(button: PanelButton): PanelButton {
     return out;
 }
 
+/**
+ * A new order of the views on show, written into the saved order of all of
+ * them. The panel lists only the modules that are on; saved as it was, the
+ * order lost every module switched off at the time — and the setting syncs, so
+ * every other device lost them too. Those keep their places; the shown ones
+ * take the slots shown ones held, in their new order.
+ */
+export function mergeOrder(saved: readonly string[] | undefined, next: readonly string[]): string[] {
+    const shown = new Set(next);
+    const queue = [...next];
+    const out: string[] = [];
+    for (const id of saved ?? []) {
+        const placed = shown.has(id) ? queue.shift() : id;
+        if (placed !== undefined && !out.includes(placed)) out.push(placed);
+    }
+    for (const id of queue) if (!out.includes(id)) out.push(id);
+    return out;
+}
+
 export const NavPanel: React.FC = () => {
     const t = useTranslation();
     const { app, plugin } = useApp();
@@ -180,7 +199,7 @@ export const NavPanel: React.FC = () => {
                     views={ordered}
                     hidden={hidden}
                     onButtons={(next) => updateSettings({ navigatorPanelButtons: next.map(clean) })}
-                    onOrder={(next) => updateSettings({ navigatorOrder: next })}
+                    onOrder={(next) => updateSettings({ navigatorOrder: mergeOrder(order, next) })}
                     onHidden={(next) => updateSettings({ navigatorHiddenActions: next })}
                 />
             ) : (

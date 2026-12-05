@@ -57,6 +57,15 @@ import {
  */
 const KEY_CACHE = new Map<string, Promise<VaultKeys>>();
 
+/**
+ * Forget every derived key — when sync is switched off or the plugin unloads.
+ * The cache is keyed on the password, so it held it for the whole session,
+ * past the point the module that needed it was gone.
+ */
+export function clearKeyCache(): void {
+    KEY_CACHE.clear();
+}
+
 export class CryptoRemote implements SyncRemote {
     readonly kind: RemoteKind;
     readonly id: string;

@@ -128,7 +128,9 @@ export const FEATURES = [
     }),
     feature('tasks.naturalInput', 'tasks'),
     // Off by default: any web page can open an `obsidian://` link.
-    feature('tasks.uriCapture', 'tasks', { default: false }),
+    // Lets a link from outside Obsidian write into the vault: the user's own
+    // decision, never one a template makes for them.
+    feature('tasks.uriCapture', 'tasks', { default: false, manual: true }),
     // Off by default, like prayer reminders: a plugin that starts interrupting
     // after an update has not been asked to.
     feature('tasks.reminders', 'tasks', { default: false }),

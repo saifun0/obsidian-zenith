@@ -1,46 +1,50 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ZENITH_ICON, registerZenithIcon } from '../src/core/brandIcon';
+import { ICON_SHAPES, ZENITH_ICON, registerZenithIcon } from '../src/core/brandIcon';
+import { LOGO_PATHS, LOGO_TILE } from '../src/core/brandPixels';
 import { mockAddedIcons } from './mocks/obsidian';
 
 /**
- * Zenith's mark is drawn three times: for the ribbon, as a line icon in the
- * docs, and on the logo's tile. They are one drawing, and this is what keeps
- * them one — a shape moved in one file and not the others fails here.
+ * Zenith's mark lives in four places: the ribbon (src/core/brandIcon.ts), the
+ * docs' one-colour icon (docs/images/icon.svg), the logo the README shows
+ * (docs/images/logo.svg) and the same logo drawn by the About page
+ * (src/core/brandPixels.ts). These keep the pairs equal — one changed and not
+ * its twin fails here.
  */
 
 const IMAGES = join(__dirname, '..', 'docs', 'images');
+const read = (name: string) => readFileSync(join(IMAGES, name), 'utf8');
 
-/** Every `d` of a path and every circle, as written. */
-function shapes(svg: string): string[] {
-    const paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map((m) => `path ${m[1]}`);
-    const circles = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)].map(
-        (m) => `circle ${m[1]} ${m[2]} ${m[3]}`
-    );
-    return [...paths, ...circles];
-}
+/** Every `d` in an SVG, as written. */
+const pathData = (svg: string): string[] => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
 
 describe("Zenith's own icon", () => {
     registerZenithIcon();
     const drawing = mockAddedIcons.get(ZENITH_ICON) ?? '';
 
     it('is registered with Obsidian under its id', () => {
-        expect(drawing).toContain('<path');
+        expect(drawing).toContain(ICON_SHAPES);
     });
 
-    it('is a ring, a point and a Z', () => {
-        expect(shapes(drawing)).toHaveLength(3);
+    it('is a ball over a stone with its lit facet', () => {
+        expect(drawing.match(/<circle /g)).toHaveLength(1);
+        expect(drawing.match(/<path /g)).toHaveLength(2);
+    });
+
+    it('is filled in the theme colour, with nothing for a stroke width to thicken', () => {
+        expect(drawing).toContain('fill="currentColor"');
+        expect(drawing).toContain('stroke="none"');
+        expect(drawing).not.toContain('stroke-width');
     });
 
     it('fits the box Obsidian gives a registered icon', () => {
         // Drawn on 24 units and scaled to 100.
         expect(drawing).toContain('scale(4.16667)');
         expect(24 * 4.16667).toBeCloseTo(100, 2);
-    });
-
-    it("leaves the stroke width to Obsidian's own setting", () => {
-        expect(drawing).not.toContain('stroke-width');
+        for (const n of ICON_SHAPES.match(/\d+(\.\d+)?/g) ?? []) {
+            expect(Number(n)).toBeLessThanOrEqual(24);
+        }
     });
 
     it('carries no aria-label, which Obsidian cannot take on an SVG', () => {
@@ -48,12 +52,30 @@ describe("Zenith's own icon", () => {
     });
 
     it('is the drawing in docs/images/icon.svg', () => {
-        const icon = readFileSync(join(IMAGES, 'icon.svg'), 'utf8');
-        expect(shapes(icon)).toEqual(shapes(drawing));
+        expect(read('icon.svg').replace(/\s+/g, '')).toContain(ICON_SHAPES.replace(/\s+/g, ''));
+    });
+});
+
+describe("Zenith's logo", () => {
+    it('is the same cells in the README and on the About page', () => {
+        const logo = read('logo.svg');
+        expect(logo).toContain(`fill="${LOGO_TILE}"`);
+        expect(pathData(logo)).toEqual(LOGO_PATHS.map(([, d]) => d));
+        expect(logo.match(/fill="(#[0-9a-f]{6})" d=/g)?.map((m) => m.slice(6, 13))).toEqual(
+            LOGO_PATHS.map(([fill]) => fill)
+        );
     });
 
-    it('is the drawing on the logo', () => {
-        const logo = shapes(readFileSync(join(IMAGES, 'logo.svg'), 'utf8'));
-        for (const shape of shapes(drawing)) expect(logo).toContain(shape);
+    it('is drawn in greys only, as the avatar is', () => {
+        for (const [fill] of LOGO_PATHS) expect(fill).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    });
+
+    it('stays inside its 32×32 tile', () => {
+        for (const [, d] of LOGO_PATHS) {
+            for (const m of d.matchAll(/M(\d+) (\d+)h(\d+)/g)) {
+                expect(Number(m[1]) + Number(m[3])).toBeLessThanOrEqual(32);
+                expect(Number(m[2])).toBeLessThan(32);
+            }
+        }
     });
 });

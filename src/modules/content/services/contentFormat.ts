@@ -7,6 +7,18 @@ import { parseReadingList } from './readings';
 import { scalarText } from '../../../core/scalarText';
 
 /**
+ * A frontmatter value as one line of text, whatever YAML made of it.
+ *
+ * Not `as string`: `creator: [Author A, Author B]` is a list, and calling
+ * `.trim()` on it threw — one such note took the whole library down with it.
+ * A list reads as its items joined; anything else that is not text, as none.
+ */
+function fmText(value: unknown): string {
+    if (Array.isArray(value)) return value.map(scalarText).map((v) => v.trim()).filter(Boolean).join(', ');
+    return scalarText(value).trim();
+}
+
+/**
  * Build a normalized {@link ContentItem} from a file's frontmatter + body.
  * Pure (no Obsidian), so it's unit-testable and reused by the parser.
  *
@@ -46,18 +58,18 @@ export function normalizeContentItem(
 
     return {
         id: filePath,
-        title: (fm.title as string) || basename,
+        title: fmText(fm.title) || basename,
         status,
         rating: Math.min(10, Math.max(0, Number(fm.rating) || 0)),
-        coverImage: (fm.cover as string) || undefined,
+        coverImage: fmText(fm.cover) || undefined,
         tags: toStringArray(fm.tags),
-        type: (fm.type as string) || 'other',
+        type: fmText(fm.type) || 'other',
         filePath,
         // Keep the full body as the description; cards clamp it in CSS, the detail
         // view shows it whole. A `description` frontmatter key overrides the body.
-        description: ((fm.description as string) || body).trim() || undefined,
+        description: (fmText(fm.description) || body).trim() || undefined,
         year: Number.isFinite(year) && year > 0 ? year : undefined,
-        creator: (fm.creator as string)?.trim() || undefined,
+        creator: fmText(fm.creator) || undefined,
         genres: genres.length > 0 ? genres : undefined,
         progress: scalarText(fm.progress).trim() || undefined,
         progressCurrent: progress?.current,

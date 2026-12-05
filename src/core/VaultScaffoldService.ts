@@ -1,6 +1,7 @@
 import { App, TFolder, getIconIds, normalizePath } from 'obsidian';
 import { toLocalIsoDate } from './dateUtils';
 import { useZenithStore } from '../store';
+import { DEFAULT_JOURNAL_FOLDER, DEFAULT_TASKS_FOLDER } from './constants';
 
 export interface VaultFolderSpec {
     name: string;
@@ -76,7 +77,7 @@ export class VaultScaffoldService {
         let archived = 0;
         let archiveDest: string | null = null;
         if (toMove.length > 0) {
-            archiveDest = `${ARCHIVE_ROOT}/Archived ${this.timestamp()}`;
+            archiveDest = this.freshArchivePath();
             await this.ensureFolder(archiveDest);
             for (const file of toMove) {
                 const target = normalizePath(`${archiveDest}/${file.name}`);
@@ -95,6 +96,16 @@ export class VaultScaffoldService {
             if (!this.app.vault.getAbstractFileByPath(name)) {
                 await this.ensureFolder(name);
                 created.push(name);
+            }
+        }
+
+        // The folders Zenith reads tasks and daily notes from sit one level
+        // down, and a vault set up for it should have them too — otherwise
+        // the first capture reports its own default folder as missing.
+        for (const path of [DEFAULT_TASKS_FOLDER, DEFAULT_JOURNAL_FOLDER]) {
+            if (!this.app.vault.getAbstractFileByPath(path)) {
+                await this.ensureFolder(path);
+                created.push(path);
             }
         }
 
@@ -141,6 +152,14 @@ export class VaultScaffoldService {
 
         if (iconed > 0) useZenithStore.getState().updateSettings({ folderIcons: next });
         return iconed;
+    }
+
+    /** An archive folder no earlier run has used — two runs in one minute included. */
+    private freshArchivePath(): string {
+        const base = `${ARCHIVE_ROOT}/Archived ${this.timestamp()}`;
+        let path = base;
+        for (let n = 2; this.app.vault.getAbstractFileByPath(path); n++) path = `${base} (${n})`;
+        return path;
     }
 
     private timestamp(): string {

@@ -67,9 +67,14 @@ function readLogValue(raw: string | undefined): LogValue | null {
     const signed = /^([+-])(\d+(?:[.,]\d+)?)$/.exec(v);
     if (signed) {
         const amount = Number(signed[2].replace(',', '.'));
+        // A number too long to be a number — `Infinity` written into a note.
+        if (!Number.isFinite(amount)) return null;
         return { op: 'add', amount: signed[1] === '-' ? -amount : amount };
     }
-    if (/^\d+(?:[.,]\d+)?$/.test(v)) return { op: 'set', amount: Number(v.replace(',', '.')) };
+    if (/^\d+(?:[.,]\d+)?$/.test(v)) {
+        const amount = Number(v.replace(',', '.'));
+        return Number.isFinite(amount) ? { op: 'set', amount } : null;
+    }
     return null;
 }
 

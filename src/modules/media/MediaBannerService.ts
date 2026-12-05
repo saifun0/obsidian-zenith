@@ -19,6 +19,7 @@ export class MediaBannerService {
     private disposers: Array<() => void> = [];
     /** The redraw that is waiting, if one is. */
     private timer: number | null = null;
+    private stopped = false;
 
     constructor(private readonly plugin: ZenithPlugin) {}
 
@@ -27,7 +28,11 @@ export class MediaBannerService {
     }
 
     start(): void {
+        this.stopped = false;
+        // `onLayoutReady` cannot be taken back: stopped before the layout was
+        // ready, the module still drew its banner once it was, and left it.
         this.app.workspace.onLayoutReady(() => {
+            if (this.stopped) return;
             this.attachObservers();
             this.render();
         });
@@ -48,6 +53,7 @@ export class MediaBannerService {
     }
 
     stop(): void {
+        this.stopped = true;
         // A redraw still waiting would put the banner back a moment after the
         // module was switched off, with nothing left to take it away again.
         if (this.timer !== null) window.clearTimeout(this.timer);
@@ -95,6 +101,12 @@ export class MediaBannerService {
     }
 
     private fillBanner(banner: HTMLElement, src: string | null): void {
+        // Every `layout-change` — switching a tab is one — redraws, and a
+        // banner built again from nothing flickered and restarted its GIF.
+        // One that already shows this picture is left alone.
+        const key = src ?? '';
+        if (banner.dataset.src === key && banner.childElementCount > 0) return;
+        banner.dataset.src = key;
         banner.empty();
         banner.onclick = () => openMediaPicker(this.plugin);
 
@@ -104,7 +116,13 @@ export class MediaBannerService {
             img.src = src;
             // A picture that cannot be shown — the file deleted, the link dead —
             // leaves the banner as it is when there is none: a way to choose one.
-            img.addEventListener('error', () => this.fillBanner(banner, null));
+            // Keyed still by the picture that failed, so the next redraw does
+            // not fetch it again: it stays the empty banner until the choice
+            // changes.
+            img.addEventListener('error', () => {
+                this.fillBanner(banner, null);
+                banner.dataset.src = key;
+            });
 
             const edit = banner.createDiv('zenith-media-banner__edit');
             setIcon(edit, 'image');

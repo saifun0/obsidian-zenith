@@ -10,6 +10,7 @@ import {
     type JournalTracker,
 } from '../../../core/journalConfig';
 import type { JournalEntry } from '../../../store/journalSlice';
+import { isJournalled } from '../services/journalStats';
 import { Dropdown } from '../../../components/ui/fields';
 
 /** One cell's look: its colour and how strongly it is drawn, or nothing recorded. */
@@ -43,6 +44,17 @@ export function pixelFor(
 ): Pixel {
     const raw = entry?.values[tracker.id];
     const value = coerceTrackerValue(tracker.kind, raw);
+    if (tracker.mode === 'quit') {
+        // A habit being quit is recorded on the days it slipped, so the
+        // record is the wrong way round for a pixel: a slip coloured in like
+        // an achievement, a clean day left blank. A journalled day without a
+        // slip is the success; a slip is marked as one.
+        if (!isJournalled(entry)) return { date, color: null, strength: 0 };
+        const slipped = value === true || (typeof value === 'number' && value > 0);
+        return slipped
+            ? { date, color: 'var(--text-error)', strength: 1 }
+            : { date, color: tracker.color, strength: 1 };
+    }
     if (value === undefined) return { date, color: null, strength: 0 };
     if (tracker.kind === 'scale') return { date, color: trackerColor(tracker, value), strength: 1 };
     return { date, color: tracker.color, strength: Math.max(0.25, trackerFill(tracker, raw)) };

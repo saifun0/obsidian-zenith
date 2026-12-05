@@ -64,6 +64,9 @@ export class PrayerReminderService implements EventSource<PrayerEvent> {
                         s.prayerIshaAngle,
                         s.prayerRounding,
                         s.prayerFallback,
+                        // Ramadan's isha is reckoned differently by some
+                        // methods, and the offset decides when Ramadan is.
+                        s.prayerHijriOffset,
                         JSON.stringify(s.prayerAdjustments),
                         JSON.stringify(prayerPlaceOf(s)),
                     ].join('|');
@@ -99,7 +102,10 @@ export class PrayerReminderService implements EventSource<PrayerEvent> {
         const last = to + before;
         // Counted in calendar days rather than in 24-hour steps, so a
         // daylight-saving night neither skips a day nor visits one twice.
-        for (let i = 0; i < MAX_DAYS; i++) {
+        // From the day before: an isha after midnight is yesterday's isha, kept
+        // on yesterday's date with a time past 24:00, and starting from today
+        // never found it.
+        for (let i = -1; i < MAX_DAYS; i++) {
             const date = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
             if (date.getTime() > last) break;
             // The same resolution every surface uses: a notice that fired at a

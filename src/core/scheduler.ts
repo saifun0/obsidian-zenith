@@ -38,6 +38,9 @@ export interface EventSource<E extends SourceEvent = SourceEvent> {
     deliver(event: E, late: boolean): void;
 }
 
+/** How far back the clock may step before the watermark follows it. */
+const CLOCK_BACK_MS = 60_000;
+
 /**
  * How late an event may be and still count as on time. A timer fires a
  * little late as a matter of course; one that fires after a sleep is late in
@@ -187,6 +190,14 @@ export class Scheduler {
     private run(): void {
         this.clear();
         const now = this.host.now();
+        // The clock was moved back past what was delivered. Waiting for it to
+        // reach the old watermark again skipped everything due meanwhile —
+        // an hour of reminders, for a clock put right by an hour. Their keys
+        // stop the ones already shown from showing twice.
+        if (now < this.watermark - CLOCK_BACK_MS) {
+            this.watermark = now;
+            this.persist();
+        }
         if (now > this.watermark) {
             const due: Array<[EventSource, SourceEvent]> = [];
             for (const source of this.sources.values()) {
@@ -213,8 +224,13 @@ export class Scheduler {
         this.clear();
         const now = this.host.now();
         let next = Infinity;
+        // From what was delivered, not from this instant: the clock moves on
+        // between `run` reading it and this, and an event that fell in those
+        // milliseconds — on a minute's boundary, where reminders sit — was
+        // looked for by neither, and waited for the next timer to be seen.
+        const from = Math.min(now, this.watermark) + 1;
         for (const source of this.sources.values()) {
-            for (const event of safeEvents(source, now + 1, now + LOOKAHEAD_MS)) {
+            for (const event of safeEvents(source, from, now + LOOKAHEAD_MS)) {
                 if (event.at < next) next = event.at;
             }
         }

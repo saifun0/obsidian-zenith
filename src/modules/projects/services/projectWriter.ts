@@ -105,9 +105,16 @@ export class ProjectWriter {
         const within = (name: string) => normalizePath(root ? `${root}/${name}` : name);
 
         const base = projectFileName(input.title, translateNow('projects.template.title'));
+        // Without regard to case: Windows and macOS file systems hold "Move"
+        // and "move" as one name, and creating the second failed there.
+        const existing = new Set(
+            (this.app.vault.getAllLoadedFiles?.() ?? []).map((f) => f.path.toLowerCase())
+        );
         const taken = (name: string) =>
             !!this.app.vault.getAbstractFileByPath(within(name)) ||
-            !!this.app.vault.getAbstractFileByPath(within(`${name}.md`));
+            !!this.app.vault.getAbstractFileByPath(within(`${name}.md`)) ||
+            existing.has(within(name).toLowerCase()) ||
+            existing.has(within(`${name}.md`).toLowerCase());
         let name = base;
         for (let n = 2; taken(name); n++) name = `${base} ${n}`;
 
@@ -140,7 +147,8 @@ export class ProjectWriter {
             // `ProjectParser`. They are not carried forward: leaving one
             // behind next to a `targetDate` we just set is how a note ends up
             // stating two deadlines and the parser picking one of them.
-            for (const stale of ['due', 'dueDate', 'target']) {
+            // Nor is `start`, read as the start date the same way.
+            for (const stale of ['due', 'dueDate', 'target', 'start']) {
                 if (stale in fm) delete fm[stale];
             }
         });

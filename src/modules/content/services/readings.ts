@@ -88,8 +88,12 @@ export function readingsForStatus(
     switch (next) {
         case 'in-progress':
             // Only a finished item can be re-read; a first reading is the
-            // started date, and needs no list.
-            if (!prev.finished || open) return null;
+            // started date, and needs no list. An item that already keeps a
+            // list has had its readings, whatever its dates say now: put back
+            // in the backlog, it lost `finished`, and asking for that dropped
+            // every reading after it on the floor.
+            if (open) return null;
+            if (!hasList && !prev.finished) return null;
             return [...readings, { start: today }].map(formatReading);
         case 'completed':
             if (!hasList || !open) return null;

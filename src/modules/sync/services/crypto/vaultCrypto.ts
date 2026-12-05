@@ -78,6 +78,15 @@ export const DEFAULT_ITERATIONS = 600_000;
 export const MAX_ITERATIONS = 30_000_000;
 
 /**
+ * The fewest rounds, and the shortest salt, a marker may ask for. Zenith has
+ * only ever written 600 000 rounds and 16 bytes; a marker asking for less was
+ * not written by it, and taken at its word it would have this device derive —
+ * and then encrypt every note under — a key anyone could brute-force. Whoever
+ * can write to the remote can write the marker.
+ */
+export const MIN_ITERATIONS = 100_000;
+
+/**
  * Where the salt lives on the remote.
  *
  * Deliberately readable, deliberately not secret: a salt is not a secret, and
@@ -447,7 +456,7 @@ export function markerAccepts(marker: CryptoMarker, keys: VaultKeys): boolean {
 /** Derive the keys a marker describes. Throws if the marker is unusable. */
 export async function keysForMarker(password: string, marker: CryptoMarker): Promise<VaultKeys> {
     const salt = fromBase64(marker.salt);
-    if (!salt || salt.length === 0) {
+    if (!salt || salt.length < SALT_BYTES) {
         throw new Error('The encryption marker on this remote is damaged — its salt is unreadable.');
     }
     if (marker.version > VERSION) {
@@ -455,7 +464,11 @@ export async function keysForMarker(password: string, marker: CryptoMarker): Pro
             'This remote was encrypted by a newer version of Zenith. Update before syncing with it.'
         );
     }
-    if (!Number.isInteger(marker.iterations) || marker.iterations > MAX_ITERATIONS) {
+    if (
+        !Number.isInteger(marker.iterations) ||
+        marker.iterations > MAX_ITERATIONS ||
+        marker.iterations < MIN_ITERATIONS
+    ) {
         throw new Error(
             `The encryption marker on this remote asks for ${marker.iterations} rounds of key stretching, which is not a value Zenith writes. Restore the marker from a backup.`
         );

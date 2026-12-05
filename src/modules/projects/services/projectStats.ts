@@ -14,7 +14,9 @@ export function computeProjectStats(
     targetDate?: string,
     now: number = Date.now()
 ): ProjectStats {
-    const totalTasks = tasks.length;
+    // A cancelled task is not work left to do: counted, it held a project
+    // short of 100% for ever — and overdue with it.
+    const totalTasks = tasks.filter((t) => t.status !== 'cancelled').length;
     const completedTasks = tasks.filter((t) => t.status === 'done').length;
     const inProgressTasks = tasks.filter((t) => t.status === 'in-progress').length;
     const progressPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;

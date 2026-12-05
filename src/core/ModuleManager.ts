@@ -40,6 +40,9 @@ export class ModuleManager {
     private queue: Promise<unknown> = Promise.resolve();
 
     /** Run `work` after everything already queued. */
+    /** Set by `unloadAll`: the plugin is going, and loads no more modules. */
+    private closed = false;
+
     private enqueue<T>(work: () => Promise<T>): Promise<T> {
         const next = this.queue.then(work, work);
         this.queue = next.catch(() => undefined);
@@ -137,6 +140,7 @@ export class ModuleManager {
     /** Load all modules marked active in settings. */
     async loadAll(activeModuleIds: string[]): Promise<void> {
         return this.enqueue(async () => {
+            if (this.closed) return;
             for (const id of activeModuleIds) {
                 await this.loadModule(id);
             }
@@ -150,6 +154,7 @@ export class ModuleManager {
      */
     async syncActive(activeModuleIds: string[]): Promise<void> {
         return this.enqueue(async () => {
+            if (this.closed) return;
             const desired = new Set(activeModuleIds);
             for (const id of Array.from(this.loadedIds)) {
                 if (!desired.has(id)) await this.unloadModule(id);
@@ -165,14 +170,23 @@ export class ModuleManager {
         return this.modules.get(id)?.getSettingsSchema?.();
     }
 
+    /**
+     * Unload everything, in the queue like every other change of the loaded
+     * set: run beside a `syncActive` still going, the two raced, and the sync
+     * could load a module after this had unloaded it — into a plugin that was
+     * gone. Once closed, nothing queued behind it loads anything.
+     */
     async unloadAll(): Promise<void> {
-        const ids = Array.from(this.loadedIds).reverse();
-        for (const id of ids) {
-            await this.unloadModule(id);
-        }
-        this.modules.clear();
-        this.loadedIds.clear();
-        this.loaded = false;
+        this.closed = true;
+        return this.enqueue(async () => {
+            const ids = Array.from(this.loadedIds).reverse();
+            for (const id of ids) {
+                await this.unloadModule(id);
+            }
+            this.modules.clear();
+            this.loadedIds.clear();
+            this.loaded = false;
+        });
     }
 
     get(id: string): IModule | undefined {

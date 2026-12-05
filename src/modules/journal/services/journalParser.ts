@@ -1,15 +1,20 @@
 import { App, TFile } from 'obsidian';
 import { VaultService, toStringArray, toIsoDate } from '../../../services/vaultService';
 import { stepFence, type FenceMarker } from '../../../services/markdownSections';
-import { NOTES_HEADINGS, RESERVED_TRACKER_IDS } from '../../../core/journalConfig';
+import { HIGHLIGHTS_HEADINGS, NOTES_HEADINGS, RESERVED_TRACKER_IDS } from '../../../core/journalConfig';
 import type { JournalEntry, TrackerValue } from '../../../store/journalSlice';
 import { buildDateMatcher, relativeNotePath } from './journalDates';
 
 /**
- * How much of the note body the day panel and widget preview. Enough for a few
- * lines; the rest is what opening the note is for.
+ * How much of the note body an entry keeps. Not a preview's length: the day
+ * panel finds the notes section in it and the Today card counts the
+ * highlights, and cut at 600 characters the body lost both whenever the tasks
+ * came first. What is SHOWN is cut where it is shown (`DAY_PREVIEW_CHARS`).
  */
-const PREVIEW_CHARS = 600;
+const BODY_CHARS = 20_000;
+
+/** A tracker's string value that means "yes". */
+const TRUE_WORDS: ReadonlySet<string> = new Set(['true', 'yes', 'y', 'on', 'да', '是']);
 
 /**
  * The part of a note that is the day's writing: everything under the notes
@@ -23,6 +28,11 @@ const PREVIEW_CHARS = 600;
  * written under one interface language still counts under another.
  */
 export function notesSection(body: string): string | null {
+    return sectionUnder(body, NOTES_HEADINGS);
+}
+
+/** The text under the first heading named one of `headings`, or null. */
+function sectionUnder(body: string, headings: readonly string[]): string | null {
     const lines = body.split(/\r?\n/);
     let level = 0;
     let start = -1;
@@ -44,7 +54,7 @@ export function notesSection(body: string): string | null {
                 .replace(/[:：.!?]+$/, '')
                 .trim()
                 .toLowerCase();
-            if (NOTES_HEADINGS.includes(text)) {
+            if (headings.includes(text)) {
                 level = heading[1].length;
                 start = i + 1;
             }
@@ -67,7 +77,13 @@ export function notesSection(body: string): string | null {
  * is stripped for the same reason.
  */
 export function countWords(body: string): number {
-    const withoutFrontmatter = (notesSection(body) ?? body).replace(
+    // The notes and the highlights: what was written, not the scaffolding.
+    // Neither heading there — a note made without the template — is all prose.
+    const notes = notesSection(body);
+    const highlights = sectionUnder(body, HIGHLIGHTS_HEADINGS);
+    const written =
+        notes === null && highlights === null ? body : `${highlights ?? ''}\n${notes ?? ''}`;
+    const withoutFrontmatter = written.replace(
         /^---\r?\n[\s\S]*?\r?\n---/,
         ''
     );
@@ -110,6 +126,18 @@ export function readTrackerValues(fm: Record<string, unknown>): Record<string, T
             if (raw) values[key] = true;
         } else if (typeof raw === 'number' && Number.isFinite(raw)) {
             values[key] = raw;
+        } else if (typeof raw === 'string') {
+            // Quoted by hand or by another plugin — `mood: "4"`, `sport: yes`
+            // in a YAML that keeps it a string — and dropped for it. A word
+            // that is a number or a yes is read as one; anything else stays
+            // text (see `readTextValues`), which is where `fajr: ontime` lives.
+            const text = raw.trim().toLowerCase();
+            if (/^-?\d+(?:[.,]\d+)?$/.test(text)) {
+                const n = Number(text.replace(',', '.'));
+                if (Number.isFinite(n)) values[key] = n;
+            } else if (TRUE_WORDS.has(text)) {
+                values[key] = true;
+            }
         }
     }
 
@@ -168,7 +196,13 @@ export class JournalParser {
             const chunk = await Promise.all(
                 files
                     .slice(i, i + BATCH)
-                    .map((file) => this.parseFile(file, folderPath, matcher))
+                    .map((file) =>
+                        // One unreadable note is one day missing, not the journal.
+                        this.parseFile(file, folderPath, matcher).catch((err) => {
+                            console.error(`Zenith: could not read the daily note "${file.path}"`, err);
+                            return null;
+                        })
+                    )
             );
             for (const entry of chunk) {
                 if (entry) entries.push(entry);
@@ -204,7 +238,7 @@ export class JournalParser {
             values: readTrackerValues(fm),
             texts: readTextValues(fm),
             tags: toStringArray(fm.tags),
-            body: body.slice(0, PREVIEW_CHARS),
+            body: body.slice(0, BODY_CHARS),
             words: countWords(body),
             mtime: file.stat.mtime,
         };

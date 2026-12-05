@@ -363,6 +363,15 @@ export const BundleCard: FC<BundleCardProps> = ({
 
     const onKeyDown = (e: React.KeyboardEvent) => {
         if (editing) return;
+        // An arrow, Home or End in a field of the widget on top is the
+        // field's: it moves the caret, and used to flip the bundle as well.
+        const el = e.target;
+        if (
+            el instanceof HTMLElement &&
+            (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
+        ) {
+            return;
+        }
         switch (e.key) {
             case 'ArrowRight':
                 e.preventDefault();

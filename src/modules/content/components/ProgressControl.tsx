@@ -38,9 +38,16 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
         onChange({ ...value, current: clamped });
     };
 
-    const setTotal = (raw: string) => {
-        const n = Number(raw);
+    // The total is a draft while it is typed, and applied once typing stops.
+    // Applied per keystroke, typing "320" over 88 passed through "3": the
+    // progress was clamped to 3, and 3 of 3 marked the item finished, dated.
+    const [totalDraft, setTotalDraft] = React.useState<string | null>(null);
+    const commitTotal = () => {
+        if (totalDraft === null) return;
+        setTotalDraft(null);
+        const n = Number(totalDraft);
         const next = Number.isFinite(n) && n > 0 ? Math.round(n) : undefined;
+        if (next === total) return;
         onChange({ current: next ? Math.min(value.current, next) : value.current, total: next });
     };
 
@@ -78,8 +85,17 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
                         className="zenith-progress-control__num"
                         aria-label={t('content.progress.total', { unit })}
                         placeholder="?"
-                        value={total ?? ''}
-                        onChange={(e) => setTotal(e.target.value)}
+                        value={totalDraft ?? total ?? ''}
+                        onChange={(e) => setTotalDraft(e.target.value)}
+                        onBlur={commitTotal}
+                        onKeyDown={(e) => {
+                            // Enter applies the total first; a form round it
+                            // would otherwise submit the value from before it.
+                            if (e.key === 'Enter' && totalDraft !== null) {
+                                e.preventDefault();
+                                commitTotal();
+                            }
+                        }}
                     />
                     <span className="zenith-progress-control__unit">{unit}</span>
                 </div>

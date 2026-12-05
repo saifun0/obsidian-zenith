@@ -1,5 +1,5 @@
 import { parseCanvas, serializeCanvas } from './canvasFormat';
-import type { CanvasData, CanvasEdge, CanvasNode } from './canvasFormat';
+import type { CanvasData, CanvasEdge, CanvasNode, PreservedEntry } from './canvasFormat';
 import type { MergeNote, MergeOptions, MergeOutcome } from './conflictResolve';
 
 /**
@@ -68,6 +68,33 @@ function mergeById<T extends { id: string }>(
     return merged;
 }
 
+/**
+ * What neither side's parser understood — another plugin's nodes, a newer
+ * Obsidian's — from both sides: local's where they stood, remote's that local
+ * does not have after everything else. Writing the merge without them deleted
+ * them from the file.
+ */
+function mergePreserved(
+    local: readonly PreservedEntry[],
+    remote: readonly PreservedEntry[],
+    keptCount: number
+): PreservedEntry[] {
+    const idOf = (value: unknown) =>
+        value && typeof value === 'object' && typeof (value as { id?: unknown }).id === 'string'
+            ? (value as { id: string }).id
+            : null;
+    const localIds = new Set(local.map((e) => idOf(e.value)).filter((id): id is string => !!id));
+    const localShapes = new Set(local.map((e) => JSON.stringify(e.value)));
+    const out = [...local];
+    let at = keptCount + local.length;
+    for (const entry of remote) {
+        const id = idOf(entry.value);
+        if (id ? localIds.has(id) : localShapes.has(JSON.stringify(entry.value))) continue;
+        out.push({ at: at++, value: entry.value });
+    }
+    return out;
+}
+
 function describeNode(node: CanvasNode): string {
     if (node.type === 'text') return node.text.trim().split(/\r?\n/)[0].slice(0, 60) || 'card';
     if (node.type === 'file') return node.file;
@@ -106,5 +133,9 @@ export function mergeCanvas(local: string, remote: string, opts: MergeOptions): 
     // `identical` means the two inputs agreed, and reporting it because the
     // merge happened to resolve local's way would tell the engine a different
     // thing than what occurred.
-    return { kind: 'merged', text: serializeCanvas({ nodes, edges }), notes };
+    const preserved = {
+        nodes: mergePreserved(mine.preserved?.nodes ?? [], theirs.preserved?.nodes ?? [], nodes.length),
+        edges: mergePreserved(mine.preserved?.edges ?? [], theirs.preserved?.edges ?? [], edges.length),
+    };
+    return { kind: 'merged', text: serializeCanvas({ nodes, edges, preserved }), notes };
 }

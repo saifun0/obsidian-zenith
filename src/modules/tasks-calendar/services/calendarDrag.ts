@@ -53,7 +53,10 @@ export function movedSlot(date: string, start: number, length: number): GridSlot
 /** A block's end dragged to `end` (unsnapped): at least a quarter hour long, and not past the day. */
 export function resizedSlot(date: string, start: number, end: number): GridSlot {
     const e = Math.max(start + SNAP_MINUTES, Math.min(snap(end), LAST_END));
-    return { date, start, end: e };
+    // A block that starts in the last quarter hour can only end at midnight,
+    // which no task line can say (`24:00` is refused on save). It ends a
+    // minute short of it instead.
+    return { date, start, end: Math.min(e, 24 * 60 - 1) };
 }
 
 export type DragMode = 'move' | 'resize' | 'place';

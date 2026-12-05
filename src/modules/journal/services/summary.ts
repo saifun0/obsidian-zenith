@@ -140,7 +140,12 @@ export function summarize(
             let bestRun = 0;
             for (const date of days) {
                 const state = dayState(tracker, byDate.get(date), date, today);
-                if (state === 'rest') continue;
+                // Days that say nothing are not counted against anyone: rest,
+                // the future, and — for a habit being quit, which is recorded
+                // on the days it slips — a day with no note at all. That last
+                // one used to count as a slip.
+                if (state === 'rest' || state === 'future') continue;
+                if (tracker.mode === 'quit' && state === 'empty') continue;
                 counted += 1;
                 if (state === 'done') {
                     kept += 1;

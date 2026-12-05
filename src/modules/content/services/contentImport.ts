@@ -59,7 +59,9 @@ export interface ImportTypeMap {
  * version on real data.
  */
 export function parseCsv(text: string): string[][] {
-    const src = text.replace(/\r\n?/g, '\n');
+    // A byte-order mark is not part of the first column's name: left on, the
+    // header read `\uFEFFDate`, and every column looked up by name went missing.
+    const src = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
     const rows: string[][] = [];
     let row: string[] = [];
     let field = '';
@@ -99,10 +101,17 @@ export function parseCsv(text: string): string[][] {
     return rows.filter((r) => r.some((f) => f.trim() !== ''));
 }
 
-/** `2020/01/05`, `2020-01-05` → `2020-01-05`. MAL's `0000-00-00` → undefined. */
+/**
+ * `2020/01/05`, `2020-01-05` → `2020-01-05`. MAL's `0000-00-00`, and its
+ * partial `2020-00-00` / `2020-05-00` (a year or a month known, no day), →
+ * undefined: a date that is not a day would be written as one.
+ */
 function isoDate(raw: string | undefined): string | undefined {
     const v = (raw ?? '').trim().replace(/\//g, '-');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith('0000')) return undefined;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!m) return undefined;
+    const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (y === 0 || mo < 1 || mo > 12 || d < 1 || d > new Date(y, mo, 0).getDate()) return undefined;
     return v;
 }
 
@@ -152,14 +161,13 @@ function xmlBlocks(text: string, tag: string): string[] {
 function xmlValue(block: string, tag: string): string | undefined {
     const raw = block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1];
     if (raw == null) return undefined;
-    const inner = raw.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/)?.[1] ?? raw;
-    return inner
-        .trim()
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
-        .replace(/&#0?39;/g, "'");
+    // CDATA is literal text, and is not unescaped at all. The rest is, in one
+    // pass: one replace after another turned `&amp;lt;` into `&lt;` and then
+    // into `<` — a title that said "&lt;" came out saying "<".
+    const cdata = raw.match(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/)?.[1];
+    if (cdata !== undefined) return cdata.trim();
+    const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'", '#039': "'" };
+    return raw.trim().replace(/&(amp|lt|gt|quot|apos|#0?39);/g, (all, name: string) => ENTITIES[name] ?? all);
 }
 
 function parseMal(text: string, types: ImportTypeMap): ImportResult {
@@ -271,10 +279,13 @@ function parseGoodreads(rows: string[][], typeId: string): ImportResult {
     return { format: 'goodreads', items, skipped };
 }
 
-function parseLetterboxd(rows: string[][], typeId: string): ImportResult {
+function parseLetterboxd(rows: string[][], typeId: string, watchlist: boolean): ImportResult {
     const at = columnIndex(rows[0]);
     const items: ImportedItem[] = [];
     let skipped = 0;
+    // A film logged twice in the diary is one film watched twice, not two
+    // films: by title and year, keeping the latest watch and its rating.
+    const byFilm = new Map<string, ImportedItem>();
 
     const col = {
         name: at('Name'),
@@ -291,19 +302,30 @@ function parseLetterboxd(rows: string[][], typeId: string): ImportResult {
             skipped++;
             continue;
         }
-        // Every Letterboxd export lists films you have seen; a watchlist export
-        // has no Date/Rating columns at all, which is how a backlog is spotted.
-        const seen = col.watched >= 0 || col.date >= 0 || col.rating >= 0;
-
-        items.push({
+        // `watchlist.csv` and `watched.csv` have the very same columns —
+        // Date, Name, Year, URI — so the columns cannot tell them apart; the
+        // file's name does. A watchlist is films not seen yet, and its Date is
+        // when one was added, not watched.
+        const seen = !watchlist && (col.watched >= 0 || col.date >= 0 || col.rating >= 0);
+        const entry: ImportedItem = {
             title,
             type: typeId,
             status: seen ? 'completed' : 'backlog',
             rating: fromFiveScale(row[col.rating]),
             tags: [],
             year: toInt(row[col.year]),
-            finished: isoDate(row[col.watched]) ?? isoDate(row[col.date]),
-        });
+            finished: seen ? (isoDate(row[col.watched]) ?? isoDate(row[col.date])) : undefined,
+        };
+
+        const key = `${title.toLowerCase()}\u0000${entry.year ?? ''}`;
+        const before = byFilm.get(key);
+        if (!before) {
+            byFilm.set(key, entry);
+            items.push(entry);
+        } else if ((entry.finished ?? '') >= (before.finished ?? '')) {
+            before.finished = entry.finished ?? before.finished;
+            if (entry.rating) before.rating = entry.rating;
+        }
     }
 
     return { format: 'letterboxd', items, skipped };
@@ -407,7 +429,12 @@ function parseAnixart(rows: string[][], typeId: string): ImportResult {
  *
  * Returns null when the text isn't a supported export.
  */
-export function parseImport(text: string, types: ImportTypeMap): ImportResult | null {
+export function parseImport(
+    text: string,
+    types: ImportTypeMap,
+    /** The file's name, where the format leaves something to it (Letterboxd's watchlist). */
+    fileName = ''
+): ImportResult | null {
     if (/<myanimelist[\s>]/i.test(text)) return parseMal(text, types);
 
     const rows = parseCsv(text);
@@ -415,7 +442,9 @@ export function parseImport(text: string, types: ImportTypeMap): ImportResult | 
 
     const header = rows[0].map((h) => h.trim().toLowerCase());
     if (header.includes('exclusive shelf')) return parseGoodreads(rows, types.book);
-    if (header.includes('letterboxd uri')) return parseLetterboxd(rows, types.movie);
+    if (header.includes('letterboxd uri')) {
+        return parseLetterboxd(rows, types.movie, /watchlist/i.test(fileName));
+    }
     if (header.includes('русское название') && header.includes('статус просмотра')) {
         return parseAnixart(rows, types.anime);
     }
@@ -467,9 +496,20 @@ const STAGE: Record<ContentStatus, number> = {
  */
 export function planImport(result: ImportResult, library: ContentItem[]): ImportPlan {
     const plan: ImportPlan = { create: [], update: [], same: 0 };
+    // Created entries, as a library of their own: a name the export gives
+    // twice is made once.
+    const created: ContentItem[] = [];
     for (const entry of result.items) {
-        const item = findSameItem(library, [entry.title, ...(entry.aliases ?? []), ...(entry.knownAs ?? [])]);
+        const names = [entry.title, ...(entry.aliases ?? []), ...(entry.knownAs ?? [])];
+        // Among items of the same type only: the film "Dune" is not the book
+        // "Dune", and matching across types updated one with the other.
+        const item = findSameItem(
+            library.filter((i) => i.type === entry.type),
+            names
+        );
         if (!item) {
+            if (findSameItem(created.filter((i) => i.type === entry.type), names)) continue;
+            created.push({ title: entry.title, aliases: entry.aliases, type: entry.type } as ContentItem);
             plan.create.push(entry);
             continue;
         }

@@ -216,6 +216,13 @@ export function weeklyCount(tracker: JournalTracker): number {
  */
 export const NOTES_HEADINGS: readonly string[] = ['notes', 'заметки', '笔记'] as const;
 
+/**
+ * The template's highlights heading, in every language — see `NOTES_HEADINGS`.
+ * What is written there is writing too: a day recorded only as its highlights
+ * counted as no words, and broke the streak.
+ */
+export const HIGHLIGHTS_HEADINGS: readonly string[] = ['highlights', 'главное за день', '亮点'] as const;
+
 export const DEFAULT_TRACKERS: readonly JournalTracker[] = [
     { id: 'mood', label: 'Mood', icon: 'smile', color: '#eab308', kind: 'scale' },
     { id: 'energy', label: 'Energy', icon: 'zap', color: '#84cc16', kind: 'scale' },

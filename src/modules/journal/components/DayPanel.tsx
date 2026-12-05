@@ -16,6 +16,10 @@ import { keptOn } from '../services/habitMonth';
 import { notesSection } from '../services/journalParser';
 import { TrackerControl } from './TrackerControl';
 import { dayTitle } from '../services/journalDates';
+import { TaskTitle } from '../../tasks/components/TaskTitle';
+
+/** How much of the day's writing the panel shows; the rest is the note's. */
+const DAY_PREVIEW_CHARS = 600;
 
 interface DayPanelProps {
     date: string;
@@ -37,6 +41,7 @@ interface DayPanelProps {
  * it on first use — so recording a mood for a day you never wrote about takes
  * one click rather than "create note, then rate".
  */
+
 export const DayPanel: FC<DayPanelProps> = ({
     date,
     today,
@@ -62,7 +67,11 @@ export const DayPanel: FC<DayPanelProps> = ({
           ? t.plural('journal.words', entry.words)
           : null;
     /** What was actually written, as opposed to what the template laid down. */
-    const prose = notesSection(entry?.body ?? '')?.trim() || '';
+    // The notes section, or — a note written without the template — the
+    // whole of it, as the word count reads it; the first few lines of either.
+    const body = entry?.body ?? '';
+    const section = notesSection(body);
+    const prose = (section ?? (/^#{1,6}\s/m.test(body) ? '' : body)).trim().slice(0, DAY_PREVIEW_CHARS);
 
     const changeStatus = async (task: Task, status: TaskStatus) => {
         const previous = task.status;
@@ -205,7 +214,10 @@ export const DayPanel: FC<DayPanelProps> = ({
                                             : ''
                                     }`}
                                 >
-                                    {task.title}
+                                    {/* Rendered as the task list renders it: as
+                                        raw text, `[[Website Redesign]]` showed
+                                        its brackets. */}
+                                    <TaskTitle title={task.title} sourcePath={task.filePath} />
                                 </span>
                             </li>
                         ))}

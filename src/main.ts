@@ -107,6 +107,25 @@ export default class ZenithPlugin extends Plugin {
      */
     readonly oauthPending = new PendingAuthStore();
 
+    /** Set when Obsidian unloads the plugin; late callbacks check it. */
+    private unloaded = false;
+
+    /**
+     * `workspace.onLayoutReady`, but not after the plugin has gone: a plugin
+     * switched off while Obsidian is still starting would otherwise run its
+     * startup work — and register things nobody will clean up — afterwards.
+     */
+    whenLayoutReady(fn: () => void): void {
+        this.app.workspace.onLayoutReady(() => {
+            if (!this.unloaded) fn();
+        });
+    }
+
+    /** Whether Obsidian has unloaded this instance. */
+    get isUnloaded(): boolean {
+        return this.unloaded;
+    }
+
     /** Disposers for store subscriptions — cleaned up on unload. */
     private disposers: Array<() => void> = [];
 
@@ -221,9 +240,6 @@ export default class ZenithPlugin extends Plugin {
         this.moduleManager.register(new SearchModule(this));
         this.moduleManager.register(new EditorModule(this));
 
-        // ── Icon packs ────────────────────────────────
-        await this.loadIconPacks();
-
         // Sync available modules with the store so UI can render them
         useZenithStore.getState().setAvailableModules(this.moduleManager.getAvailableManifests());
 
@@ -236,7 +252,7 @@ export default class ZenithPlugin extends Plugin {
         // so what was missed while Obsidian was closed is caught up for all of
         // them — including when the plugin is switched on mid-session and the
         // layout is ready already.
-        this.app.workspace.onLayoutReady(() => {
+        this.whenLayoutReady(() => {
             this.scheduler.start();
             // A config that started empty is offered a template, once. An
             // upgraded one never is — see the v10 migration.
@@ -247,6 +263,11 @@ export default class ZenithPlugin extends Plugin {
             this.disposers.push(scheduleUpdateCheck(this.manifest.id, this.manifest.version));
             // Five days in, ask once how Zenith is working out — see `core/feedback`.
             this.disposers.push(scheduleFeedbackPrompt(this));
+            // Icon packs are read from disk, one file at a time, and nothing
+            // needs them to draw the first frame: whatever shows an icon from
+            // a pack listens to the registry and redraws when they arrive.
+            // Awaiting them here used to hold up every module behind them.
+            void this.loadIconPacks();
         });
 
         // ── Settings Tab ─────────────────────────────
@@ -271,6 +292,7 @@ export default class ZenithPlugin extends Plugin {
         // ── Reactive vault ↔ store sync ──────────────
         this.dataService = new DataService(this);
         this.dataService.start();
+        this.register(() => this.dataService.stop());
 
         // ── File-explorer folder/file icons ──────────
         this.folderIconService = new FolderIconService(this);
@@ -418,6 +440,7 @@ export default class ZenithPlugin extends Plugin {
      * own the ordering because it is the one Obsidian waits for.
      */
     onunload(): void {
+        this.unloaded = true;
         // A dialog still on screen is drawn on `<body>`, out of every view's reach.
         closeOpenDialogs();
 
@@ -508,11 +531,12 @@ export default class ZenithPlugin extends Plugin {
         const paths = iconPackPaths(this);
         if (!paths) return;
         try {
-            this.iconPackReports = await loadIconPacks(
+            const reports = await loadIconPacks(
                 vaultModuleFs(this.app.vault.adapter),
                 paths.root,
                 iconRegistry
             );
+            if (!this.unloaded) this.iconPackReports = reports;
         } catch (err) {
             console.error('Zenith: failed to read icon packs', err);
             this.iconPackReports = [];

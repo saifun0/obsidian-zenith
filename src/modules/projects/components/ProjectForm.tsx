@@ -11,6 +11,7 @@ import { DateField } from '../../../components/ui/fields';
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '../projectsTypes';
 import { ProjectWriter, projectFileName, type ProjectInput } from '../services/projectWriter';
 import { ProjectCard } from './ProjectCard';
+import { useFeature } from '../../../core/useFeature';
 
 export interface ProjectFormProps {
     /** The project being edited, or nothing when one is being made. */
@@ -53,6 +54,7 @@ export const ProjectForm: FC<ProjectFormProps> = ({ project, initialTitle, onClo
     const [targetDate, setTargetDate] = useState(project?.targetDate ?? '');
     const [tags, setTags] = useState((project?.tags ?? []).join(', '));
     const [taskTags, setTaskTags] = useState((project?.taskTags ?? []).join(', '));
+    const linksOn = useFeature('projects.taskLinks');
     const [description, setDescription] = useState(project?.description ?? '');
     const [color, setColor] = useState(project?.color ?? '');
     const [icon, setIcon] = useState(project?.icon ?? '');
@@ -254,13 +256,18 @@ export const ProjectForm: FC<ProjectFormProps> = ({ project, initialTitle, onClo
                     <TextInput value={tags} onChange={setTags} />
                 </SettingRow>
 
-                <SettingRow
-                    label={t('projects.form.taskTags')}
-                    desc={t('projects.form.taskTags.desc')}
-                    layout="stack"
-                >
-                    <TextInput value={taskTags} onChange={setTaskTags} />
-                </SettingRow>
+                {/* Which tags bring tasks in is a question only while projects
+                    take tasks in at all: with the feature off, the field asked
+                    it of nothing. The value is kept either way. */}
+                {linksOn && (
+                    <SettingRow
+                        label={t('projects.form.taskTags')}
+                        desc={t('projects.form.taskTags.desc')}
+                        layout="stack"
+                    >
+                        <TextInput value={taskTags} onChange={setTaskTags} />
+                    </SettingRow>
+                )}
             </div>
 
             <div className="zenith-project-form__actions">

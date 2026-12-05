@@ -19,6 +19,7 @@ import { featureEnabled } from '../../../core/features';
 import { askSeriesName } from './seriesPrompt';
 import { shortUnit } from '../services/progress';
 import { STATUS_ORDER, statusLabel } from '../contentLabels';
+import { showMenuAt } from '../../../core/menuAt';
 
 const STATUS_ICON: Record<ContentStatus, string> = {
     backlog: 'inbox',
@@ -170,6 +171,6 @@ export function useContentMenu(
                 )
         );
 
-        menu.showAtMouseEvent(e.nativeEvent);
+        showMenuAt(menu, e);
     };
 }

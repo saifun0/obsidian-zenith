@@ -31,8 +31,15 @@ export class ContentParser {
         const items: ContentItem[] = [];
         const BATCH = 32;
         for (let i = 0; i < files.length; i += BATCH) {
+            // One note that cannot be read is one note missing, not the whole
+            // library: a single rejection used to fail every file with it.
             const chunk = await Promise.all(
-                files.slice(i, i + BATCH).map((file) => this.parseFile(file))
+                files.slice(i, i + BATCH).map((file) =>
+                    this.parseFile(file).catch((err) => {
+                        console.error(`Zenith: could not read "${file.path}" as content`, err);
+                        return null;
+                    })
+                )
             );
             for (const item of chunk) {
                 if (item) items.push(item);

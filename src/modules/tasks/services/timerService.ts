@@ -115,11 +115,21 @@ export class TimerService {
         if (!isWorthWriting(session, now)) return 0;
 
         const total = totalAfter(session, now);
+        const gained = total - session.baseMinutes;
         try {
-            const ok = await this.writeSpent(session.filePath, session.lineNumber, total);
+            // What this session ADDS, onto the line as it is now, and only if
+            // it is still this task's line. The total worked out at start was
+            // written over whatever had been added since, by hand or by the
+            // "+", and was written onto whatever line had taken its number.
+            const ok = await this.addSpent(session, gained);
             if (!ok) {
-                this.setSession(session);
-                new Notice(this.t('tasks.error.update'));
+                // The line is gone or is another task's: nothing written. Kept
+                // running, a timer that could never be stopped — so it stops,
+                // and says what was not recorded.
+                new Notice(
+                    this.t('tasks.timer.lost', { title: session.title, minutes: gained }),
+                    10_000
+                );
                 return 0;
             }
         } catch (err) {
@@ -132,7 +142,7 @@ export class TimerService {
             new Notice(this.t('tasks.error.update'));
             return 0;
         }
-        return total - session.baseMinutes;
+        return gained;
     }
 
     /** Read the `⏱` total currently on a line. */
@@ -146,15 +156,17 @@ export class TimerService {
      * Write the new total onto the line, leaving everything else as it is —
      * and, for a task that asks for hours a week, the week's line too.
      */
-    private async writeSpent(
-        filePath: string,
-        lineNumber: number,
-        minutes: number
-    ): Promise<boolean> {
+    private async addSpent(session: TimerSession, minutes: number): Promise<boolean> {
         const week = startOfWeek(
             getTodayString(),
             useZenithStore.getState().settings.journalWeekStart
         );
-        return new TaskWriter(this.app).setSpentInFile(filePath, lineNumber, minutes, week);
+        return new TaskWriter(this.app).addSpentInFile(
+            session.filePath,
+            session.lineNumber,
+            minutes,
+            session.title,
+            week
+        );
     }
 }

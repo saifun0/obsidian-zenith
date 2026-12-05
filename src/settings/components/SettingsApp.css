@@ -372,7 +372,13 @@ label.zenith-settings__item-name {
 }
 
 .zenith-settings__item-control {
-    flex: 0 0 auto;
+    /* May shrink to the card. As `flex: 0 0 auto` a row of chips grew to one
+       long line of every chip, and the card's `overflow: hidden` cut the end
+       off — five of the navigator's eleven buttons out of reach. Nothing
+       shrinks that fits: only a control wider than its row gives way. */
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
     display: flex;
     align-items: center;
     /* The place picker puts a search field and a Detect button in here side by
@@ -1109,14 +1115,13 @@ button.zenith-settings__icon-btn {
 /* ── Action & link cards ── */
 .zenith-about__links {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Two columns where the PANEL has room for two, one where it does not.
+       The breakpoint was the window's: a phone's settings pane at 390px was
+       still under it only once the sidebar was gone, and a narrow settings
+       window on a desktop never was. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 10px;
-}
-
-@media (max-width: 560px) {
-    .zenith-about__links {
-        grid-template-columns: 1fr;
-    }
+    min-width: 0;
 }
 
 .zenith-about__link-card:not(#_) {
@@ -1125,6 +1130,13 @@ button.zenith-settings__icon-btn {
     justify-content: flex-start;
     gap: 12px;
     width: 100%;
+    /* Padding inside the width, and free to be narrower than its words — a
+       button's own sizing kept it at the width of its text, past a phone's
+       edge. */
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
     height: auto;
     padding: 13px 14px;
     border: 1px solid var(--background-modifier-border);
@@ -1187,9 +1199,8 @@ button.zenith-settings__icon-btn {
     font-size: 0.78rem;
     color: var(--text-muted);
     line-height: 1.35;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    /* Wrapped, not cut: in Russian three of the four lines ended in "…". */
+    overflow-wrap: anywhere;
 }
 
 .zenith-about__link-trail {
@@ -1518,6 +1529,10 @@ button.zenith-settings__icon-btn {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+}
+
+.zenith-settings__item-control > .zenith-settings__chips {
+    justify-content: flex-end;
 }
 
 .zenith-settings__chip {

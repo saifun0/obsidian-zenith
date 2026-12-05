@@ -63,7 +63,10 @@ export const SubtaskEditorModal: FC<SubtaskEditorModalProps> = ({
     const attachmentsOn = useFeature('tasks.attachments');
     const timerOn = useFeature('tasks.timer');
     // Times are all there is while the timer is off: hours are the timer's.
-    const [quotaCount, setQuotaCount] = useState(subtask.target?.count ?? !timerOn);
+    // A target already set keeps its kind — see `TaskEditorModal`.
+    const [quotaCount, setQuotaCount] = useState(
+        subtask.target ? !!subtask.target.count : !timerOn
+    );
 
     const submit = async () => {
         const trimmed = title.trim();

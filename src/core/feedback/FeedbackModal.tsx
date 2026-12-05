@@ -138,10 +138,20 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
         }
     };
 
+    /**
+     * The submission as the form stands NOW. After a failed send the user may
+     * still edit — clear the contact, untick the diagnostics — and the
+     * fallbacks must carry that, not what was in the form when sending failed.
+     */
+    const currentPayload = () =>
+        buildFeedbackPayload({ rating, category, message, contact, includeDiagnostics }, diagnostics);
+
     const handleCopyFallback = async () => {
         if (!failedState) return;
+        const payload = currentPayload();
+        if (!payload) return;
         try {
-            await navigator.clipboard.writeText(formatFeedbackMarkdown(failedState.payload));
+            await navigator.clipboard.writeText(formatFeedbackMarkdown(payload));
             if (!mountedRef.current) return;
             setCopied(true);
             new Notice(t('feedback.fallback.copied'));
@@ -156,10 +166,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
     const handleOpenGithubFallback = async () => {
         if (!failedState) return;
-        const { url, truncated } = buildFeedbackIssueLink(failedState.payload);
+        const payload = currentPayload();
+        if (!payload) return;
+        const { url, truncated } = buildFeedbackIssueLink(payload);
         if (truncated) {
             try {
-                await navigator.clipboard.writeText(formatFeedbackMarkdown(failedState.payload));
+                await navigator.clipboard.writeText(formatFeedbackMarkdown(payload));
                 new Notice(t('feedback.fallback.githubCopied'));
             } catch {
                 // Still open the shortened issue link even if clipboard is unavailable.

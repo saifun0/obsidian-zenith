@@ -1,6 +1,8 @@
 import {
     LESSON_KINDS,
     cleanTime,
+    lessonTimes,
+    minutesOf,
     newLessonId,
     type LessonKind,
     type StudyBell,
@@ -23,7 +25,7 @@ import {
 export type ImportProblem =
     | { kind: 'not-json'; detail: string }
     | { kind: 'no-lessons' }
-    | { kind: 'lesson'; index: number; reason: 'no-day' | 'no-subject' | 'no-time' | 'bad-week' };
+    | { kind: 'lesson'; index: number; reason: 'no-day' | 'no-subject' | 'no-time' | 'bad-time' | 'bad-week' };
 
 export interface ImportResult {
     schedule: StudySchedule;
@@ -189,6 +191,9 @@ export function importSchedule(pasted: string): ImportResult {
         const end = cleanTime(pick(e, 'end', 'to')) ?? range?.end;
         const n = Number(pick(e, 'n', 'number', 'pair', 'no') ?? i + 1);
         if (!start || !end || !Number.isInteger(n) || n < 1) continue;
+        // A bell that ends before it starts is not a bell; its classes are
+        // then reported as having no time, rather than taken and hidden.
+        if (minutesOf(end) <= minutesOf(start)) continue;
         if (!bells.some((x) => x.n === n)) bells.push({ n, start, end });
     }
     bells.sort((a, b) => a.n - b.n);
@@ -224,7 +229,7 @@ export function importSchedule(pasted: string): ImportResult {
             continue;
         }
         const subgroup = Number(pick(e, 'subgroup', 'group', 'подгруппа'));
-        lessons.push({
+        const lesson: StudyLesson = {
             id: newLessonId(),
             day,
             n,
@@ -239,7 +244,15 @@ export function importSchedule(pasted: string): ImportResult {
             teacher: str(pick(e, 'teacher', 'lecturer', 'tutor', 'преподаватель')),
             subgroup: Number.isInteger(subgroup) && subgroup > 0 ? subgroup : undefined,
             note: str(pick(e, 'note', 'comment', 'примечание')),
-        });
+        };
+        // Times that end before they start pass every check above, and then
+        // `lessonTimes` has nothing to show: the class was imported, counted
+        // as fine, and hidden everywhere. Reported instead.
+        if (!lessonTimes(lesson, bells)) {
+            problems.push({ kind: 'lesson', index, reason: 'bad-time' });
+            continue;
+        }
+        lessons.push(lesson);
     }
     if (!lessons.length && !problems.length) problems.push({ kind: 'no-lessons' });
 

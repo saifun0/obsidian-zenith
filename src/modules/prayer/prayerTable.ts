@@ -84,6 +84,13 @@ const failures = new Map<string, { attempts: number; nextAt: number; timer: numb
 // reminder scheduler, a command. One counter serves them all.
 
 let revision = 0;
+/**
+ * Which load of the module a request belongs to. A fetch still on the wire
+ * when the module unloads answers into a module that is gone: without this it
+ * stored its year, and — failing — scheduled retries that went on for ever
+ * with the module switched off.
+ */
+let epoch = 0;
 const listeners = new Set<() => void>();
 
 export function subscribeTables(listener: () => void): () => void {
@@ -206,7 +213,9 @@ async function fetchAndStore(
     retry = true
 ): Promise<boolean> {
     states.set(key, 'loading');
+    const mine = epoch;
     const days = await provider.fetchYear(place, year, opts);
+    if (mine !== epoch) return false;
     if (!days) {
         states.set(key, 'error');
         if (retry) scheduleRetry(key, () => ensureYear(place, year, opts));
@@ -233,10 +242,12 @@ function ensureYear(place: GeoPoint, year: number, opts: PrayerApiOptions): void
     }
     if (waiting(key) && (held || diskChecked.has(key))) return;
 
-    const work = (async (): Promise<boolean> => {
+    const mine = epoch;
+    const work: Promise<boolean> = (async (): Promise<boolean> => {
         if (!held && store && !diskChecked.has(key)) {
             diskChecked.add(key);
             const loaded = parseStored(await store.read(fileOf(key)));
+            if (mine !== epoch) return false;
             if (loaded) {
                 memory.set(key, loaded);
                 states.set(key, 'ok');
@@ -247,7 +258,10 @@ function ensureYear(place: GeoPoint, year: number, opts: PrayerApiOptions): void
         diskChecked.add(key);
         if (waiting(key)) return memory.has(key);
         return fetchAndStore(key, place, year, opts);
-    })().finally(() => inFlight.delete(key));
+    })().finally(() => {
+        // Only its own entry: after a reload the key may be someone else's.
+        if (inFlight.get(key) === work) inFlight.delete(key);
+    });
     inFlight.set(key, work);
 }
 
@@ -346,7 +360,9 @@ async function pruneOld(now = new Date()): Promise<void> {
  * unloads, which also forgets everything held and stops every pending retry.
  */
 export function setTableStore(next: TableStore | null): Promise<void> {
+    epoch++;
     store = next;
+    inFlight.clear();
     for (const key of [...failures.keys()]) clearFailure(key);
     memory.clear();
     diskChecked.clear();

@@ -159,7 +159,7 @@ describe('countWords', () => {
         expect(countWords('---\ndate: 2026-07-28\nmood: 4\n---\n\nhello there\n')).toBe(2);
     });
 
-    it('counts only what was written under the notes heading', () => {
+    it('counts what was written under the notes and highlights, not the tasks', () => {
         const note = [
             '## Highlights',
             '- shipped the parser rewrite',
@@ -168,7 +168,14 @@ describe('countWords', () => {
             '## Notes',
             'three words here',
         ].join('\n');
-        expect(countWords(note)).toBe(3);
+        expect(countWords(note)).toBe(7);
+    });
+
+    it('keeps a day written only as its highlights, and not an empty template', () => {
+        // The streak hangs on the count: a day recorded as highlights alone
+        // used to count as no words and break it.
+        expect(countWords('## Highlights\n\n- Built something great today\n\n## Tasks\n\n## Notes\n\n')).toBe(4);
+        expect(countWords('## Highlights\n\n- \n\n## Tasks\n\n## Notes\n\n')).toBe(0);
     });
 
     it('recognises the heading in every language Zenith ships', () => {

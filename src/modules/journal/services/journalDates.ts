@@ -143,7 +143,10 @@ export function buildDateMatcher(format: string): (relativePath: string) => stri
         });
 
         if (year === null || month === null || day === null) return null;
-        if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+        if (month < 1 || month > 12 || day < 1) return null;
+        // The month's real length, leap years included: a note named for the
+        // 30th of February is not a day, and filed as one it went nowhere.
+        if (day > new Date(year, month, 0).getDate()) return null;
         return `${pad(year, 4)}-${pad(month)}-${pad(day)}`;
     };
 }

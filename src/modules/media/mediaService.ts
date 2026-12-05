@@ -1,5 +1,6 @@
 import { App, TFile } from 'obsidian';
 import { IMAGE_EXTENSIONS } from '../../core/constants';
+import { imageSrc } from '../../core/imageSource';
 
 const IMAGE_EXT_SET = new Set<string>(IMAGE_EXTENSIONS);
 
@@ -23,7 +24,10 @@ export function isRemoteRef(ref: string): boolean {
 export function resolveMediaSrc(app: App, ref: string): string | null {
     const r = ref.trim();
     if (!r) return null;
-    if (isRemoteRef(r)) return r;
+    // An address goes through the one gate every image does: `file:` and a
+    // `data:` that is not an image (`data:text/html`) are refused there, and
+    // were let straight through here.
+    if (isRemoteRef(r)) return imageSrc(r) || null;
     const file =
         app.vault.getAbstractFileByPath(r) ?? app.metadataCache.getFirstLinkpathDest(r, '');
     if (file instanceof TFile) return app.vault.getResourcePath(file);

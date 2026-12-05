@@ -71,6 +71,9 @@ export class WebdavRemote implements SyncRemote {
             if (res.status >= 400) {
                 return { ok: false, error: `The server answered ${res.status}.` };
             }
+            // A captive portal or a proxy answers 200 with a web page; that
+            // is not a WebDAV server, however friendly the status.
+            parsePropfind(res.text, this.basePath(), this.root);
             return { ok: true };
         } catch (err) {
             return { ok: false, error: describe(err) };
@@ -171,7 +174,11 @@ export class WebdavRemote implements SyncRemote {
             headers: { Depth: '0' },
             body: PROPFIND_BODY,
         });
-        if (res.status >= 400) return null;
+        // Only "not found" means there is no such file. A refusal or a server
+        // error is a failure to look, and reporting it as an absence would
+        // let the engine act on a file it never saw.
+        if (res.status === 404) return null;
+        if (res.status >= 400) throw new Error(`PROPFIND ${key} answered ${res.status}`);
 
         const entries = parsePropfind(res.text, this.basePath(), this.root);
         const found = entries.find((e) => !e.isFolder);
@@ -188,17 +195,25 @@ export class WebdavRemote implements SyncRemote {
      * error.
      */
     private async ensureParents(key: string): Promise<void> {
-        const parts = key.split('/').slice(0, -1);
+        // From the sync root down: the root itself may not exist yet on a
+        // fresh server, and a PUT under a missing folder is a 409.
+        const parts = [...this.root.split('/'), ...key.split('/').slice(0, -1)].filter(Boolean);
         let cursor = '';
         for (const part of parts) {
             cursor = cursor ? `${cursor}/${part}` : part;
-            const res = await this.dav('MKCOL', this.dirUrl(cursor));
-            if (res.status === 405 || res.status === 301) continue; // already exists
-            if (res.status >= 400 && res.status !== 409) {
+            // Each folder is asked for once per session, not once per file.
+            if (this.folders.has(cursor)) continue;
+            const res = await this.dav('MKCOL', `${this.base}/${encodePath(cursor)}/`);
+            if (res.status >= 400 && res.status !== 405 && res.status !== 409) {
                 throw new Error(`MKCOL ${cursor} answered ${res.status}`);
             }
+            // 201 made it; 405 (and the odd 301) mean it was there already.
+            if (res.status !== 409) this.folders.add(cursor);
         }
     }
+
+    /** Folders known to exist, so uploads do not re-create them. */
+    private readonly folders = new Set<string>();
 
     private dav(
         method: string,
@@ -222,7 +237,10 @@ export class WebdavRemote implements SyncRemote {
     /** Path component of the configured base URL, for resolving hrefs. */
     private basePath(): string {
         try {
-            return trimSlashes(new URL(this.base).pathname);
+            // Decoded, as the hrefs are before they are compared with it: a
+            // base like `/My Files` is `/My%20Files` as a URL, and comparing
+            // the two found nothing under it — an empty listing.
+            return trimSlashes(safeDecode(new URL(this.base).pathname));
         } catch {
             return '';
         }
@@ -276,6 +294,15 @@ interface ParsedEntry {
  */
 export function parsePropfind(xml: string, basePath: string, root: string): ParsedEntry[] {
     const doc = new DOMParser().parseFromString(xml, 'text/xml');
+    // A page that is not a multistatus — a captive portal's, a proxy's, a
+    // login form — must not read as an empty folder. An empty listing tells
+    // the engine every file is gone from the server.
+    if (
+        doc.getElementsByTagName('parsererror').length > 0 ||
+        doc.getElementsByTagNameNS(DAV_NS, 'multistatus').length === 0
+    ) {
+        throw new Error('The server did not answer as a WebDAV server.');
+    }
     const responses = Array.from(doc.getElementsByTagNameNS(DAV_NS, 'response'));
     const out: ParsedEntry[] = [];
 
@@ -333,15 +360,10 @@ export function hrefToKey(href: string, basePath: string, root: string): string 
         // Keep `href` as the path.
     }
 
-    let decoded: string;
-    try {
-        decoded = decodeURIComponent(path);
-    } catch {
-        decoded = path;
-    }
-    decoded = trimSlashes(decoded);
+    const decoded = trimSlashes(safeDecode(path));
 
-    const prefix = [basePath, root].filter(Boolean).join('/');
+    // Compared decoded on both sides, whichever way the base was handed in.
+    const prefix = [trimSlashes(safeDecode(basePath)), root].filter(Boolean).join('/');
     if (!prefix) return decoded;
     if (decoded === prefix) return '';
     if (!decoded.startsWith(`${prefix}/`)) return null;
@@ -356,6 +378,14 @@ function stripTrailingSlash(s: string): string {
 
 function trimSlashes(s: string): string {
     return s.replace(/^\/+|\/+$/g, '');
+}
+
+function safeDecode(s: string): string {
+    try {
+        return decodeURIComponent(s);
+    } catch {
+        return s;
+    }
 }
 
 /** Percent-encode each segment, leaving the separators alone. */

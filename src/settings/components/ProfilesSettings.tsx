@@ -21,6 +21,9 @@ import {
 import { TEMPLATES, templateProfile } from '../../core/profiles/templates';
 import { exportToVault, profileFiles, undoProfile } from '../../core/profiles/profileActions';
 import { DEFAULT_SETTINGS } from '../../store/settingsSlice';
+import { schemaCheck } from '../../core/profiles/profileLimits';
+import { appearanceSchema, generalSchema, notificationsSchema } from '../schema/coreSchemas';
+import { showMenuAt } from '../../core/menuAt';
 
 interface Previewing {
     profile: Profile;
@@ -62,7 +65,7 @@ class ProfileFileModal extends FuzzySuggestModal<TFile> {
  */
 export const ProfilesSettings: FC = () => {
     const t = useTranslation();
-    const { app } = useApp();
+    const { app, plugin } = useApp();
     const settings = useZenithStore((s) => s.settings);
     const updateSettings = useZenithStore((s) => s.updateSettings);
 
@@ -79,7 +82,14 @@ export const ProfilesSettings: FC = () => {
 
     /** Read a profile's text and preview it — or say why it could not be read. */
     const openText = (text: string) => {
-        const result = parseProfile(text, DEFAULT_SETTINGS);
+        // Held to what the settings page itself allows, not only to type.
+        const allowed = schemaCheck([
+            generalSchema,
+            appearanceSchema,
+            notificationsSchema,
+            ...plugin.moduleManager.getAll().map((m) => m.getSettingsSchema?.()),
+        ]);
+        const result = parseProfile(text, DEFAULT_SETTINGS, allowed);
         if (!result.ok) {
             new Notice(t(`profiles.import.error.${result.error}`));
             return;
@@ -132,7 +142,7 @@ export const ProfilesSettings: FC = () => {
         m.addItem((i) =>
             i.setTitle(t('common.delete')).setIcon('trash-2').onClick(() => setDeleting(p.id))
         );
-        m.showAtMouseEvent(e.nativeEvent);
+        showMenuAt(m, e);
     };
 
     return (

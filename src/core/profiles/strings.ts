@@ -53,6 +53,8 @@ export const PROFILE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'profiles.preview.undo': 'Whatever changes can be put back in Settings → Profiles.',
         'profiles.report.modules': 'Not installed, so left out: {list}',
         'profiles.report.skipped': 'Not understood by this version, so left out: {list}',
+        'profiles.report.sensitive':
+            'Check these before applying — they can run commands or load from the internet: {list}',
 
         'profiles.import': 'Import',
         'profiles.import.file': 'From a file',
@@ -141,6 +143,8 @@ export const PROFILE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'profiles.preview.undo': 'Всё изменённое можно вернуть в Настройки → Профили.',
         'profiles.report.modules': 'Не установлены, поэтому пропущены: {list}',
         'profiles.report.skipped': 'Эта версия их не знает, поэтому пропущены: {list}',
+        'profiles.report.sensitive':
+            'Проверьте перед применением — они могут запускать команды или загружать из интернета: {list}',
 
         'profiles.import': 'Импорт',
         'profiles.import.file': 'Из файла',

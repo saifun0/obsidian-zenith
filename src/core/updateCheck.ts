@@ -28,6 +28,9 @@ export interface LatestRelease {
     minAppVersion: string;
 }
 
+/** How long the manifest may take to arrive before the check gives up. */
+const REQUEST_TIMEOUT_MS = 15_000;
+
 export type ManualUpdateStatus =
     | { kind: 'up-to-date' }
     | { kind: 'available'; version: string }
@@ -36,15 +39,30 @@ export type ManualUpdateStatus =
 
 /** Start the check once the workspace is ready. Returns what cancels it. */
 export function scheduleUpdateCheck(pluginId: string, current: string): () => void {
-    const timer = window.setTimeout(() => void checkForUpdate(pluginId, current), DELAY_MS);
-    return () => window.clearTimeout(timer);
+    // Cancelled covers the request in flight too: an answer that came back
+    // after the plugin was unloaded still showed its notice.
+    let cancelled = false;
+    const timer = window.setTimeout(
+        () => void checkForUpdate(pluginId, current, () => cancelled),
+        DELAY_MS
+    );
+    return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+    };
 }
 
 /** Read the published manifest on demand — for the button on the About page. */
 export async function checkUpdateStatus(current: string): Promise<ManualUpdateStatus> {
     let latest: LatestRelease | null = null;
     try {
-        const res = await requestUrl({ url: MANIFEST_URL, throw: false });
+        // With a deadline: a request that never answers left the About
+        // page's button saying "Checking…" for good.
+        const res = await Promise.race([
+            requestUrl({ url: MANIFEST_URL, throw: false }),
+            new Promise<null>((resolve) => window.setTimeout(() => resolve(null), REQUEST_TIMEOUT_MS)),
+        ]);
+        if (!res) return { kind: 'unreachable' };
         if (res.status === 200) latest = parseLatest(res.json);
     } catch {
         return { kind: 'unreachable' };
@@ -61,9 +79,14 @@ export async function checkUpdateStatus(current: string): Promise<ManualUpdateSt
     return { kind: 'available', version: latest.version };
 }
 
-async function checkForUpdate(pluginId: string, current: string): Promise<void> {
+async function checkForUpdate(
+    pluginId: string,
+    current: string,
+    cancelled: () => boolean
+): Promise<void> {
     if (!isFeatureOn('core.updateCheck')) return;
     const status = await checkUpdateStatus(current);
+    if (cancelled()) return;
     if (status.kind === 'available') showNotice(pluginId, status.version);
 }
 
