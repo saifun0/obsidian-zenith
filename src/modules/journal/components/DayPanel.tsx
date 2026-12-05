@@ -102,6 +102,9 @@ export const DayPanel: FC<DayPanelProps> = ({
             <div className="zenith-jday__head">
                 <div className="zenith-jday__heading">
                     <div className="zenith-jday__title-row">
+                        {/* The date, and its arrows after it — as a page's title
+                            carries its own. */}
+                        <h2 className="zenith-jday__title">{dayTitle(date, locale)}</h2>
                         <button
                             type="button"
                             className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
@@ -111,7 +114,6 @@ export const DayPanel: FC<DayPanelProps> = ({
                         >
                             <ChevronLeft size={ICON.md} />
                         </button>
-                        <h2 className="zenith-jday__title">{dayTitle(date, locale)}</h2>
                         <button
                             type="button"
                             className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"

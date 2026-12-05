@@ -338,13 +338,12 @@ body.is-phone .zenith-journal {
     letter-spacing: var(--zenith-track-tight);
     color: var(--zenith-text-normal);
 }
-/* Indented to the title's first letter, past the ‹ in front of it, so the
-   date and what it says about itself read as one block. */
+/* Under the title's first letter, so the date and what it says about itself
+   read as one block. */
 .zenith-jday__sub {
     display: flex;
     align-items: center;
     gap: var(--zenith-space-8);
-    padding-left: var(--zenith-space-24);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
@@ -1535,10 +1534,6 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
    is still driven by a mouse, so the two are asked separately. */
 body.is-mobile .zenith-root button.zenith-jcal__day {
     height: 44px;
-}
-
-body.is-mobile .zenith-jday__sub {
-    padding-left: var(--zenith-space-32);
 }
 
 body.is-mobile .zenith-jday__tracker {
