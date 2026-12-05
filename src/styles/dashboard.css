@@ -3563,34 +3563,11 @@ button.zenith-cw__cta {
     position: relative;
 }
 
+/* The bump itself is `zenith-bump` (ui.css). Calm at rest on a pointer that
+   can hover, and never hidden from one that cannot — see the coarse block
+   below. */
 .zenith-cw button.zenith-cw__bump {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    /* Calm at rest on a pointer that can hover, and never hidden from one
-       that cannot — see the coarse block below. */
     opacity: 0;
-    transition:
-        opacity var(--zenith-transition-fast),
-        color var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
-}
-
-.zenith-cw button.zenith-cw__bump--spot {
-    width: 26px;
-    height: 26px;
 }
 
 .zenith-cw__item:hover .zenith-cw__bump,
@@ -3598,20 +3575,6 @@ button.zenith-cw__cta {
 .zenith-cw .zenith-cw__bump:focus-visible,
 .zenith-cw .zenith-cw__bump.is-open {
     opacity: 1;
-}
-
-.zenith-cw .zenith-cw__bump.is-open {
-    color: var(--zenith-accent);
-    border-color: var(--zenith-accent);
-    background: var(--zenith-bg-hover);
-}
-
-@media (hover: hover) {
-    .zenith-cw .zenith-cw__bump:hover {
-        color: var(--zenith-accent);
-        border-color: var(--zenith-accent);
-        background: var(--zenith-bg-hover);
-    }
 }
 
 .zenith-cw__item-icon {
@@ -3916,18 +3879,6 @@ button.zenith-cw__cta {
 @media (pointer: coarse) {
     .zenith-cw button.zenith-cw__bump {
         opacity: 1;
-        width: 28px;
-        height: 28px;
-    }
-
-    .zenith-cw button.zenith-cw__bump::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 44px;
-        height: 44px;
-        transform: translate(-50%, -50%);
     }
 
     /* A row is a target too — it opens the item. At 40px it is already close,

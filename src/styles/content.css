@@ -357,36 +357,13 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Parent + tag scoping, or Obsidian's own button rules put a box back on it. */
+/* The bump (`zenith-bump`, ui.css) waits for its row to be pointed at. */
 .zenith-resume button.zenith-resume__bump {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    flex-shrink: 0;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
     opacity: 0;
-    transition:
-        opacity var(--zenith-transition-fast),
-        background var(--zenith-transition-fast),
-        color var(--zenith-transition-fast);
 }
 .zenith-resume:hover button.zenith-resume__bump,
 .zenith-resume button.zenith-resume__bump:focus-visible {
     opacity: 1;
-}
-@media (hover: hover) {
-    .zenith-resume button.zenith-resume__bump:hover {
-        background: var(--zenith-accent);
-        color: #fff;
-    }
 }
 /* Coarse pointers have no hover — keep the action reachable. */
 @media (pointer: coarse) {
@@ -1683,33 +1660,10 @@ button.zenith-ctype__add {
     font-variant-numeric: tabular-nums;
 }
 
-.zenith-root button.zenith-crow__bump {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: 50%;
-    background: var(--zenith-bg-primary);
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-}
-
 /* Holds the bump's place in rows without one, so the hearts keep one column. */
 .zenith-crow__bump-slot {
     flex: none;
     width: 26px;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-crow__bump:hover {
-        border-color: var(--zenith-accent);
-        color: var(--zenith-accent);
-    }
 }
 
 /* On a phone the row keeps what it is and where it stands; the meter goes. */

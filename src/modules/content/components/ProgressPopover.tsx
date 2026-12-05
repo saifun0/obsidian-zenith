@@ -94,7 +94,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
             <button
                 {...pop.anchorProps}
                 type="button"
-                className={`zenith-cw__bump zenith-cw__bump--${variant} ${pop.open ? 'is-open' : ''}`}
+                className={`zenith-bump zenith-cw__bump zenith-cw__bump--${variant} ${pop.open ? 'is-open' : ''}`}
                 aria-label={t('content.progress.edit', { title })}
                 title={t('content.progress.edit', { title })}
                 onClick={pop.toggle}

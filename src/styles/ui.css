@@ -279,6 +279,114 @@
 }
 
 /* ══════════════════════════════════════════════════════
+   A finger's target
+   ──────────────────────────────────────────────────────
+   On a touch screen every `zenith-btn` grows with the target scale. These do
+   not, because they are drawn small on purpose — a card's ⋯, a task's tick in
+   a card, the weather's refresh beside the place name, a project's menu — and
+   a 36px circle for each would shout. Measured in the phone layout they were
+   17 to 30px. Each gets an invisible box the size of a small control centred
+   on it: where the finger lands, not how much ink there is.
+
+   Only controls with room around them are on this list. Two marks closer
+   together than the box (a tracker's steps, a habit's days) would steal each
+   other's taps; those are content, and are sized as content. */
+@media (pointer: coarse) {
+    .zenith-root
+        :is(
+            button.zenith-widget-card__more,
+            button.zenith-weather__refresh,
+            button.zenith-jw__open,
+            button.zenith-project-card__menu,
+            button.zenith-project-card__add,
+            .zenith-tw button.zenith-status__btn
+        ) {
+        position: relative;
+    }
+
+    .zenith-root
+        :is(
+            button.zenith-widget-card__more,
+            button.zenith-weather__refresh,
+            button.zenith-jw__open,
+            button.zenith-project-card__menu,
+            button.zenith-project-card__add,
+            .zenith-tw button.zenith-status__btn
+        )::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, var(--zenith-ctl-sm));
+        height: max(100%, var(--zenith-ctl-sm));
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* ══════════════════════════════════════════════════════
+   The bump
+   ──────────────────────────────────────────────────────
+   "+1": a step forward on something in progress — an episode, a chapter.
+   The same action sat in three places drawn three ways: a 24px ring on the
+   library card, a 26px ring on a filled plate in the library's rows, a bare
+   26px glyph that filled with the accent on the Continue shelf. It is one
+   control now; where it hides until its row is pointed at is the row's
+   business and stays with the module.
+
+   The drawn circle stays small and the target does not: on a finger an
+   invisible box the size of a control is centred on it. A 44px circle in a
+   40px row would be the loudest thing on the card, and the guidance is about
+   where a finger lands, not about how much ink there is. */
+.zenith-root button.zenith-bump {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    min-height: 0;
+    padding: 0;
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
+    background: transparent;
+    box-shadow: none;
+    color: var(--zenith-text-muted);
+    cursor: pointer;
+    transition:
+        opacity var(--zenith-transition-fast),
+        color var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast);
+}
+
+.zenith-root button.zenith-bump.is-open {
+    color: var(--zenith-accent);
+    border-color: var(--zenith-accent);
+    background: var(--zenith-bg-hover);
+}
+
+@media (hover: hover) {
+    .zenith-root button.zenith-bump:hover {
+        color: var(--zenith-accent);
+        border-color: var(--zenith-accent);
+        background: var(--zenith-bg-hover);
+    }
+}
+
+@media (pointer: coarse) {
+    .zenith-root button.zenith-bump::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--zenith-ctl-lg);
+        height: var(--zenith-ctl-lg);
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* ══════════════════════════════════════════════════════
    The meter
    ──────────────────────────────────────────────────────
    Fourteen track/fill pairs drew this same bar: the project card, the projects

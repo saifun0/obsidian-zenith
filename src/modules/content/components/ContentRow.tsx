@@ -159,7 +159,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
             {canBump ? (
                 <button
                     type="button"
-                    className="zenith-crow__bump"
+                    className="zenith-bump zenith-crow__bump"
                     aria-label={t('content.widget.bump', {
                         unit: type.progressUnit ?? '',
                         title: item.title,

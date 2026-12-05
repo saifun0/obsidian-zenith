@@ -139,7 +139,7 @@ export const ResumeRow: React.FC<ResumeRowProps> = ({
             {canBump && (
                 <button
                     type="button"
-                    className="zenith-resume__bump"
+                    className="zenith-bump zenith-resume__bump"
                     aria-label={t('content.widget.bump', {
                         unit: type.progressUnit ?? '',
                         title: item.title,
