@@ -71,13 +71,13 @@ describe('stopping a timer when the write fails', () => {
 
     afterEach(() => vi.useRealTimers());
 
-    it('puts the session back when the note is no longer there', async () => {
-        const before = activeTimer();
-
+    it('stops, saying what went unrecorded, when the note is no longer there', async () => {
+        // Put back, it was a timer nothing could stop: every stop failed the
+        // same way. The minutes are in the notice instead.
         const written = await new TimerService(fakeApp('missing')).stopRunning();
 
         expect(written).toBe(0);
-        expect(activeTimer()).toEqual(before);
+        expect(activeTimer()).toBeNull();
     });
 
     it('puts the session back when the vault throws', async () => {

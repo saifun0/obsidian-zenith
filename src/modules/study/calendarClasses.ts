@@ -31,7 +31,10 @@ export function calendarClasses(
         out.set(
             date,
             slots.map((slot) => ({
-                key: `${date}:${slot[0].start}`,
+                // Start AND end: two periods may start together and end apart
+                // (a lecture and a longer lab), and keyed by the start alone
+                // they were one React key twice.
+                key: `${date}:${slot[0].start}-${slot[0].end}`,
                 start: slot[0].start,
                 end: Math.max(...slot.map((l) => l.end)),
                 subject: [...new Set(slot.map((l) => l.lesson.subject))].join(' / '),

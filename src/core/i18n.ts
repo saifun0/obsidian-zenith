@@ -519,6 +519,8 @@ const EN: Dict = {
     'icons.menu.changeFile': 'Change file icon',
     'icons.menu.remove': 'Remove icon',
     'a11y.clearRating': 'Clear rating',
+    'a11y.rating': 'Rating',
+    'a11y.ratingValue': '{value} of {max}',
     'common.noData': 'No data',
 
     // ── Content types ───────────────────────────────
@@ -1067,6 +1069,8 @@ const EN: Dict = {
     'tasks.editor.saving': 'Saving…',
     'tasks.editor.creating': 'Creating…',
     'tasks.error.update': 'Zenith: could not update task in file.',
+    'tasks.error.moveIntoGoal': 'A task joins a goal from the goal itself — open the goal and add it as a step.',
+    'tasks.timer.lost': 'Zenith: the task "{title}" is no longer where it was — {minutes} min were not recorded.',
     'tasks.error.save': 'Zenith: could not save task change.',
     'tasks.error.delete': 'Zenith: could not delete task.',
     'tasks.delete.withSubtasks.one': 'Delete “{name}” and the {count} subtask under it? There is no undo.',
@@ -1550,6 +1554,7 @@ const EN: Dict = {
         'Both versions have different writing in them, so nothing was changed — open them and decide.',
     'inbox.unmergeable.not_markdown': 'Not a note this can reconcile.',
     'inbox.unmergeable.not_canvas': 'One of the two canvases would not open, so both were kept.',
+    'inbox.unmergeable.not_text': 'One of the two versions is not text, so both were kept.',
     'inbox.unmergeable.the original is gone':
         'The original is gone, so there is nothing to merge into.',
     'inbox.source.zenith': 'left by Zenith',
@@ -2403,6 +2408,8 @@ const RU: Dict = {
     'icons.menu.changeFile': 'Сменить иконку файла',
     'icons.menu.remove': 'Убрать иконку',
     'a11y.clearRating': 'Сбросить оценку',
+    'a11y.rating': 'Оценка',
+    'a11y.ratingValue': '{value} из {max}',
     'common.noData': 'Нет данных',
 
     // ── Типы контента ───────────────────────────────
@@ -2954,6 +2961,8 @@ const RU: Dict = {
     'tasks.editor.saving': 'Сохранение…',
     'tasks.editor.creating': 'Создание…',
     'tasks.error.update': 'Zenith: не удалось обновить задачу в файле.',
+    'tasks.error.moveIntoGoal': 'Задача становится частью цели из самой цели — откройте цель и добавьте её шагом.',
+    'tasks.timer.lost': 'Zenith: задачи «{title}» больше нет на прежнем месте — {minutes} мин не записаны.',
     'tasks.error.save': 'Zenith: не удалось сохранить изменение.',
     'tasks.error.delete': 'Zenith: не удалось удалить задачу.',
     'tasks.delete.withSubtasks.one': 'Удалить «{name}» и {count} подзадачу под ней? Отменить это нельзя.',
@@ -3442,6 +3451,7 @@ const RU: Dict = {
         'В версиях разный текст, поэтому ничего не изменено — откройте и решите сами.',
     'inbox.unmergeable.not_markdown': 'Это не заметка, свести нельзя.',
     'inbox.unmergeable.not_canvas': 'Один из двух холстов не открылся, поэтому сохранены оба.',
+    'inbox.unmergeable.not_text': 'Одна из двух версий — не текст, поэтому сохранены обе.',
     'inbox.unmergeable.the original is gone': 'Оригинала нет, сводить не с чем.',
     'inbox.source.zenith': 'оставлено Zenith',
     'inbox.source.remotely-save': 'оставлено Remotely Save',

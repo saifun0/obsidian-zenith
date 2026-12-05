@@ -129,7 +129,12 @@ describe('reading a profile', () => {
         expect(read.ok).toBe(true);
         if (!read.ok) return;
         expect(read.profile).toEqual(p);
-        expect(read.report).toEqual({ unknownSettings: [], rejectedSettings: [], unknownFeatures: [] });
+        expect(read.report).toEqual({
+            unknownSettings: [],
+            rejectedSettings: [],
+            unknownFeatures: [],
+            sensitiveSettings: [],
+        });
     });
 
     it('says why it cannot read one at all', () => {
@@ -293,7 +298,24 @@ describe('templates', () => {
     it('can switch everything on', () => {
         const all = templateProfile(TEMPLATES.find((t) => t.id === 'everything')!, 'A', TODAY);
         expect(Object.values(all.features).every(Boolean)).toBe(true);
-        expect(Object.keys(all.features)).toHaveLength(FEATURES.filter((f) => !f.manual).length);
+        // Every feature but the hand-only ones and those of the modules no
+        // template decides about (sync, editor).
+        expect(Object.keys(all.features)).toHaveLength(
+            FEATURES.filter((f) => !f.manual && !TEMPLATE_UNTOUCHED.includes(f.moduleId)).length
+        );
+    });
+
+    it('keep the plugin housekeeping on, and leave sync and the editor alone', () => {
+        for (const template of TEMPLATES) {
+            const profile = templateProfile(template, 'T', TODAY);
+            expect(profile.features['core.feedbackPrompt']).toBe(true);
+            expect(profile.features['core.updateCheck']).toBe(true);
+            expect(profile.features['core.folderIcons']).toBe(true);
+            expect(profile.features).not.toHaveProperty('tasks.uriCapture');
+            for (const f of FEATURES.filter((d) => TEMPLATE_UNTOUCHED.includes(d.moduleId))) {
+                expect(profile.features).not.toHaveProperty(f.id);
+            }
+        }
     });
 
     it('never decide a feature that is only switched on by hand', () => {

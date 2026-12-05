@@ -13,6 +13,7 @@ import {
     type NotificationRecord,
     type SnoozeChoice,
 } from './notificationState';
+import { showMenuAt } from '../menuAt';
 
 const SNOOZES: SnoozeChoice[] = ['10m', '1h', 'tomorrow'];
 
@@ -52,7 +53,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                     .onClick(() => center.snooze(record, choice))
             );
         }
-        menu.showAtMouseEvent(e.nativeEvent);
+        showMenuAt(menu, e);
     };
 
     const row = (record: NotificationRecord, isToday: boolean) => (

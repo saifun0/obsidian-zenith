@@ -121,3 +121,123 @@ describe('registry disposers do not clobber a newer registration under the same 
         disposeSecondN();
     });
 });
+
+describe('startup: nothing listens or reads before the workspace is ready', () => {
+    beforeEach(() => resetZenithStore());
+
+    function harness() {
+        let ready: (() => void) | null = null;
+        const on = vi.fn(() => ({}));
+        const plugin = {
+            app: {
+                workspace: { onLayoutReady: (cb: () => void) => (ready = cb) },
+                vault: { on, getAbstractFileByPath: () => null },
+                metadataCache: { on },
+            },
+            registerEvent: vi.fn(),
+        } as unknown as ZenithPlugin;
+        const service = new DataService(plugin);
+        const reloadAll = vi.spyOn(service, 'reloadAll').mockResolvedValue();
+        return { service, on, reloadAll, fireReady: () => ready?.() };
+    }
+
+    it('attaches the vault listeners and parses only once the layout is ready', () => {
+        // Obsidian announces every file already in the vault as "created"
+        // while it starts; listening then re-read each note one by one.
+        const { service, on, reloadAll, fireReady } = harness();
+        service.start();
+        expect(on).not.toHaveBeenCalled();
+        expect(reloadAll).not.toHaveBeenCalled();
+        fireReady();
+        expect(on).toHaveBeenCalledWith('create', expect.any(Function));
+        expect(reloadAll).toHaveBeenCalledTimes(1);
+    });
+
+    it('does nothing at layout-ready once it has been stopped', () => {
+        const { service, on, reloadAll, fireReady } = harness();
+        service.start();
+        service.stop();
+        fireReady();
+        expect(on).not.toHaveBeenCalled();
+        expect(reloadAll).not.toHaveBeenCalled();
+    });
+});
+
+describe('the projects spinner', () => {
+    beforeEach(() => resetZenithStore());
+
+    it('comes down when a vault change overtakes a full reload', async () => {
+        const service = new DataService({ app: {} } as unknown as ZenithPlugin);
+        useZenithStore.getState().updateSettings({
+            activeModuleIds: ['projects'],
+            projectsFolderPath: '20 Projects',
+        });
+        const slow = deferred<never[]>();
+        const quick = deferred<never[]>();
+        const runs = [slow, quick];
+        (service as unknown as { projectParser: unknown }).projectParser = {
+            parseProjects: () => (runs.shift() as typeof slow).promise,
+        };
+
+        const full = service.reloadProjects();
+        expect(useZenithStore.getState().projectsLoading).toBe(true);
+        const refresh = (service as unknown as { refreshProjects: () => Promise<void> }).refreshProjects();
+        slow.resolve([]);
+        await full;
+        quick.resolve([]);
+        await refresh;
+        expect(useZenithStore.getState().projectsLoading).toBe(false);
+    });
+});
+
+describe('an edit made while a full reload is reading', () => {
+    beforeEach(() => resetZenithStore());
+
+    it('is flushed after the reload, not thrown away by it', async () => {
+        const file = new TFile();
+        file.path = '10 Tasks/Inbox.md';
+        const service = new DataService({
+            app: { vault: { getAbstractFileByPath: () => file } },
+        } as unknown as ZenithPlugin);
+        useZenithStore.getState().updateSettings({
+            activeModuleIds: ['tasks'],
+            tasksFolderPath: '10 Tasks',
+        });
+        const reading = deferred<Task[]>();
+        const parseFile = vi.fn().mockResolvedValue([{ ...task('edited'), filePath: file.path }]);
+        (service as unknown as { taskParser: unknown }).taskParser = {
+            parseFolders: () => reading.promise,
+            parseFile,
+        };
+
+        const reload = service.reloadTasks();
+        // The edit lands while the reload is still reading.
+        (service as unknown as { onChange: (f: TFile) => void }).onChange(file);
+        // A flush that runs now must not apply: the reload would overwrite it.
+        await (service as unknown as { flushDirty: () => Promise<void> }).flushDirty();
+        expect(parseFile).not.toHaveBeenCalled();
+
+        reading.resolve([{ ...task('stale'), filePath: file.path }]);
+        await reload;
+        // The reload finished and handed the edit to a flush (immediate under test).
+        await (service as unknown as { flushChain: Promise<void> }).flushChain;
+        expect(parseFile).toHaveBeenCalledTimes(1);
+        expect(useZenithStore.getState().tasks.map((t) => t.title)).toEqual(['edited']);
+    });
+
+    it('a picture renamed is not read as a note', async () => {
+        const png = new TFile();
+        png.path = '10 Tasks/photo-2.png';
+        png.extension = 'png';
+        const service = new DataService({ app: {} } as unknown as ZenithPlugin);
+        useZenithStore.getState().updateSettings({
+            activeModuleIds: ['tasks'],
+            tasksFolderPath: '10 Tasks',
+        });
+        (service as unknown as { onChange: (f: TFile, old?: string) => void }).onChange(
+            png,
+            '10 Tasks/photo.png'
+        );
+        expect((service as unknown as { dirtyTasks: Set<string> }).dirtyTasks.size).toBe(0);
+    });
+});

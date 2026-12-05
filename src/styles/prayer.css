@@ -1145,8 +1145,9 @@
 .zenith-prayer button.zenith-prayer__primary.is-ontime:hover,
 .zenith-prayer button.zenith-prayer__primary.is-late:hover,
 .zenith-prayer button.zenith-prayer__primary.is-missed:hover {
+    /* Brighter, on its own colour. `background: inherit` took the row's —
+       transparent — and left white text on white, dark text on dark. */
     filter: brightness(1.08);
-    background: inherit;
 }
 
 .zenith-prayer button.zenith-prayer__pick {
@@ -1172,6 +1173,10 @@
 .zenith-prayer button.zenith-prayer__pick.is-active {
     border-color: transparent;
     color: #fff;
+}
+
+.zenith-prayer button.zenith-prayer__pick.is-ontime.is-active {
+    background: var(--zp-done);
 }
 
 .zenith-prayer button.zenith-prayer__pick.is-late.is-active {

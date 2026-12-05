@@ -14,6 +14,7 @@ interface ObsidianInternals {
         } | null;
     };
     hotkeyManager?: { printHotkeyForCommand?: (id: string) => string };
+    commands?: { commands?: Record<string, { name?: string } | undefined> };
 }
 
 /**
@@ -39,7 +40,10 @@ export const HotkeyField: FC<CustomFieldProps> = ({ plugin, t }) => {
     const setHotkey = () => {
         app.setting?.open?.();
         const tab = app.setting?.openTabById?.('hotkeys');
-        tab?.searchComponent?.setValue(`${plugin.manifest.name}: Search`);
+        // The command as Obsidian lists it — under its translated name. A
+        // hard-coded "Zenith: Search" matched nothing in Russian or Chinese.
+        const listed = app.commands?.commands?.[commandId]?.name;
+        tab?.searchComponent?.setValue(listed || plugin.manifest.name);
         tab?.renderHotkeyList?.();
     };
 

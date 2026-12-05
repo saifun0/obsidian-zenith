@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     AUTHOR_SITE_URL,
     FEEDBACK_ENDPOINT,
@@ -15,16 +15,21 @@ import {
     normalizeFeedbackPrompt,
     snoozeFeedbackPrompt,
 } from '../src/core/feedback/feedbackState';
+import { scheduleFeedbackPrompt } from '../src/core/feedback/feedbackPrompt';
 import {
+    buildFeedbackIssueLink,
     buildFeedbackIssueUrl,
     buildFeedbackPayload,
     formatDiagnosticsLine,
     formatFeedbackMarkdown,
     MAX_FEEDBACK_CONTACT,
     MAX_FEEDBACK_MESSAGE,
+    MAX_ISSUE_URL_LENGTH,
     submitFeedback,
     type FeedbackDiagnostics,
 } from '../src/core/feedback/feedbackService';
+import { resetZenithStore, useZenithStore } from '../src/store';
+import type ZenithPlugin from '../src/main';
 
 const SAMPLE_DIAG: FeedbackDiagnostics = {
     zenithVersion: '0.6.2',
@@ -111,6 +116,14 @@ describe('feedback prompt timing & state', () => {
 });
 
 describe('feedback payload & submission', () => {
+    beforeEach(() => {
+        vi.stubGlobal('window', globalThis);
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it('rejects empty messages and builds clean payloads with or without diagnostics', () => {
         expect(
             buildFeedbackPayload(
@@ -225,5 +238,138 @@ describe('feedback payload & submission', () => {
             ok: false,
             reason: 'offline',
         });
+
+        const rateLimited = vi.fn().mockResolvedValue({ status: 429 });
+        expect(await submitFeedback(payload, rateLimited)).toEqual({
+            ok: false,
+            reason: 'server',
+            status: 429,
+        });
+    });
+
+    it('bounds long UTF-8 and emoji fallback GitHub Issue URLs safely', () => {
+        // Cyrillic expands 6x under percent-encoding; 1500 chars would otherwise exceed 9 KB.
+        const longCyrillic = 'Отзыв о плагине с эмодзи 🚀 '.repeat(120);
+        const payload = buildFeedbackPayload(
+            {
+                rating: 5,
+                category: 'idea',
+                message: longCyrillic,
+                contact: '@user',
+                includeDiagnostics: true,
+            },
+            SAMPLE_DIAG,
+            new Date('2026-12-01T10:00:00.000Z')
+        )!;
+
+        const link = buildFeedbackIssueLink(payload);
+        expect(link.truncated).toBe(true);
+        expect(link.url.length).toBeLessThanOrEqual(MAX_ISSUE_URL_LENGTH);
+        expect(() => decodeURIComponent(link.url)).not.toThrow();
+        expect(decodeURIComponent(link.url)).toContain('truncated');
+
+        // Short payload stays intact.
+        const shortPayload = buildFeedbackPayload(
+            {
+                rating: 5,
+                category: 'general',
+                message: 'Short note',
+                contact: '',
+                includeDiagnostics: false,
+            },
+            SAMPLE_DIAG
+        )!;
+        expect(buildFeedbackIssueLink(shortPayload).truncated).toBe(false);
+    });
+
+    it('never splits UTF-16 surrogate pairs when capping message length', () => {
+        // Place a 2-unit emoji right across the MAX_FEEDBACK_MESSAGE boundary.
+        const edge = `${'a'.repeat(MAX_FEEDBACK_MESSAGE - 1)}🚀tail`;
+        const payload = buildFeedbackPayload(
+            {
+                rating: 0,
+                category: 'general',
+                message: edge,
+                contact: '',
+                includeDiagnostics: false,
+            },
+            SAMPLE_DIAG
+        )!;
+        expect(payload.message).toHaveLength(MAX_FEEDBACK_MESSAGE - 1);
+        expect(() => encodeURIComponent(payload.message)).not.toThrow();
+    });
+
+    it('times out stalled requests cleanly without unhandled rejections', async () => {
+        const payload = buildFeedbackPayload(
+            {
+                rating: 4,
+                category: 'general',
+                message: 'Testing timeout',
+                contact: '',
+                includeDiagnostics: false,
+            },
+            SAMPLE_DIAG
+        )!;
+
+        let rejectLater: ((err: Error) => void) | null = null;
+        const stalled = vi.fn(
+            () =>
+                new Promise<{ status: number }>((_resolve, reject) => {
+                    rejectLater = reject;
+                })
+        );
+
+        const result = await submitFeedback(payload, stalled, 25);
+        expect(result).toEqual({ ok: false, reason: 'timeout' });
+
+        // Trigger a late rejection from the abandoned request and flush microtasks.
+        rejectLater?.(new Error('late network failure'));
+        await Promise.resolve();
+    });
+});
+
+describe('scheduleFeedbackPrompt lifecycle', () => {
+    beforeEach(() => {
+        vi.stubGlobal('window', globalThis);
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        resetZenithStore();
+    });
+
+    it('seeds firstSeenAt immediately once first-run onboarding completes', () => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-12-01T12:00:00.000Z'));
+        resetZenithStore();
+        useZenithStore.getState().updateSettings({
+            profilesOnboarded: false,
+            feedbackPrompt: { ...DEFAULT_FEEDBACK_PROMPT },
+        });
+
+        const dispose = scheduleFeedbackPrompt({} as ZenithPlugin, 100);
+        vi.advanceTimersByTime(100);
+        expect(useZenithStore.getState().settings.feedbackPrompt.firstSeenAt).toBe(0);
+
+        useZenithStore.getState().updateSettings({ profilesOnboarded: true });
+        expect(useZenithStore.getState().settings.feedbackPrompt.firstSeenAt).toBe(
+            Date.parse('2026-12-01T12:00:00.000Z') + 100
+        );
+        dispose();
+    });
+
+    it('cancels pending checks when disposed before the startup delay elapses', () => {
+        vi.useFakeTimers();
+        resetZenithStore();
+        useZenithStore.getState().updateSettings({
+            profilesOnboarded: true,
+            feedbackPrompt: { ...DEFAULT_FEEDBACK_PROMPT },
+        });
+
+        const dispose = scheduleFeedbackPrompt({} as ZenithPlugin, 500);
+        dispose();
+        vi.advanceTimersByTime(1000);
+        expect(useZenithStore.getState().settings.feedbackPrompt.firstSeenAt).toBe(0);
     });
 });

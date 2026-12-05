@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Notice } from 'obsidian';
 import {
     ArrowUpRight,
@@ -31,6 +31,7 @@ import {
     formatDiagnosticsLine,
 } from '../../core/feedback/feedbackService';
 import { DynamicIcon } from '../../components/shared/DynamicIcon';
+import { LOGO_PATHS, LOGO_TILE } from '../../core/brandPixels';
 
 /** Zenith's 24-unit line mark — matches `core/brandIcon.ts`. */
 export const ZenithMark: React.FC<{ size?: number; className?: string }> = ({
@@ -55,59 +56,16 @@ export const ZenithMark: React.FC<{ size?: number; className?: string }> = ({
     </svg>
 );
 
-/** Dawn-sky emblem from `docs/images/logo.svg`, clipped by `.zenith-about__logo`. */
+/**
+ * Zenith's logo in pixels, lit like the author's avatar — the same picture as
+ * `docs/images/logo.svg`, its cells kept in core/brandPixels.ts.
+ */
 const ZenithLogoTile: React.FC = () => (
-    <svg viewBox="0 0 512 512" width="56" height="56" aria-hidden="true">
-        <defs>
-            <linearGradient id="zenith-about-sky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#090a1f" />
-                <stop offset=".3" stopColor="#17134a" />
-                <stop offset=".55" stopColor="#3d2377" />
-                <stop offset=".74" stopColor="#7e3a8d" />
-                <stop offset=".88" stopColor="#cf6079" />
-                <stop offset="1" stopColor="#ffb783" />
-            </linearGradient>
-            <radialGradient id="zenith-about-dawn" cx=".6" cy="1.02" r=".62">
-                <stop offset="0" stopColor="#ffd9a6" stopOpacity=".95" />
-                <stop offset=".3" stopColor="#ff9a72" stopOpacity=".5" />
-                <stop offset=".65" stopColor="#b9539a" stopOpacity=".14" />
-                <stop offset="1" stopColor="#5a2f9a" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="zenith-about-glow" cx=".5" cy=".5" r=".5">
-                <stop offset="0" stopColor="#fff" stopOpacity=".9" />
-                <stop offset=".25" stopColor="#e9e3ff" stopOpacity=".42" />
-                <stop offset="1" stopColor="#cfc4ff" stopOpacity="0" />
-            </radialGradient>
-        </defs>
-        <rect width="512" height="512" fill="url(#zenith-about-sky)" />
-        <rect width="512" height="512" fill="url(#zenith-about-dawn)" />
-        <g fill="#fff">
-            <circle cx="74" cy="92" r="3" opacity=".7" />
-            <circle cx="132" cy="48" r="2.2" opacity=".55" />
-            <circle cx="402" cy="70" r="2.6" opacity=".65" />
-            <circle cx="452" cy="148" r="2" opacity=".5" />
-            <circle cx="58" cy="206" r="2" opacity=".45" />
-            <circle cx="346" cy="38" r="1.8" opacity=".5" />
-        </g>
-        <path
-            d="M0 438c70-26 132-30 196-12s118 22 174 4 96-22 142-10v92H0z"
-            fill="#3a2167"
-            opacity=".9"
-        />
-        <path d="M0 468c84-24 150-20 222-4s132 14 290-16v64H0z" fill="#190f38" />
-        <g
-            transform="translate(88 82) scale(14)"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-        >
-            <circle cx="12" cy="2.2" r="4.4" fill="url(#zenith-about-glow)" stroke="none" />
-            <g stroke="#fff" strokeWidth="2.1">
-                <path d="M8.74 2.54A10 10 0 1 0 15.26 2.54" />
-                <path d="M8.5 8.5h7l-7 7h7" />
-            </g>
-            <circle cx="12" cy="2.2" r="1.4" fill="#fff" stroke="none" />
-        </g>
+    <svg viewBox="0 0 32 32" width="56" height="56" shapeRendering="crispEdges" aria-hidden="true">
+        <rect width="32" height="32" fill={LOGO_TILE} />
+        {LOGO_PATHS.map(([fill, d]) => (
+            <path key={fill} fill={fill} d={d} />
+        ))}
     </svg>
 );
 
@@ -132,15 +90,32 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
     const [checking, setChecking] = useState(false);
     const [updateState, setUpdateState] = useState<ManualUpdateStatus | null>(null);
     const [copiedDiag, setCopiedDiag] = useState(false);
+    const mountedRef = useRef(true);
+    const copiedTimerRef = useRef<number | null>(null);
+
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+            if (copiedTimerRef.current !== null) {
+                window.clearTimeout(copiedTimerRef.current);
+                copiedTimerRef.current = null;
+            }
+        };
+    }, []);
 
     const m = plugin.manifest;
-    const activeSet = new Set(activeModuleIds);
-    const activeCount = availableModules.filter((mod) => activeSet.has(mod.id)).length;
+    const activeSet = useMemo(() => new Set(activeModuleIds), [activeModuleIds]);
+    const activeCount = useMemo(
+        () => availableModules.filter((mod) => activeSet.has(mod.id)).length,
+        [availableModules, activeSet]
+    );
 
     const handleCheckUpdates = async () => {
         if (checking) return;
         setChecking(true);
         const status = await checkUpdateStatus(m.version);
+        if (!mountedRef.current) return;
         setChecking(false);
         setUpdateState(status);
     };
@@ -149,9 +124,13 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
         const line = formatDiagnosticsLine(collectFeedbackDiagnostics(plugin));
         try {
             await navigator.clipboard.writeText(line);
+            if (!mountedRef.current) return;
             setCopiedDiag(true);
             new Notice(t('settings.about.copiedDiag'));
-            window.setTimeout(() => setCopiedDiag(false), 2000);
+            if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
+            copiedTimerRef.current = window.setTimeout(() => {
+                if (mountedRef.current) setCopiedDiag(false);
+            }, 2000);
         } catch {
             new Notice(line);
         }
@@ -172,9 +151,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     type="button"
                     className="zenith-settings__inline-btn zenith-settings__inline-btn--cta"
                     onClick={() =>
-                        window.open(
-                            `obsidian://show-plugin?id=${encodeURIComponent(m.id)}`
-                        )
+                        window.open(`obsidian://show-plugin?id=${encodeURIComponent(m.id)}`)
                     }
                 >
                     <ArrowUpRight size={13} />
@@ -238,8 +215,12 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                             <span className="zenith-about__version-badge">v{m.version}</span>
                         </div>
                         <div className="zenith-about__byline">
-                            <span>{t('settings.about.byAuthor', { author: m.author || 'Saifun' })}</span>
-                            <span className="zenith-about__dot" aria-hidden="true">·</span>
+                            <span>
+                                {t('settings.about.byAuthor', { author: m.author || 'Saifun' })}
+                            </span>
+                            <span className="zenith-about__dot" aria-hidden="true">
+                                ·
+                            </span>
                             <a
                                 href={AUTHOR_SITE_URL}
                                 target="_blank"
@@ -424,11 +405,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     {copiedDiag ? <Check size={13} /> : <Copy size={13} />}
                     {t('settings.about.copyDiag')}
                 </button>
-                <button
-                    type="button"
-                    className="zenith-settings__inline-btn"
-                    onClick={onOpenDebug}
-                >
+                <button type="button" className="zenith-settings__inline-btn" onClick={onOpenDebug}>
                     <Bug size={13} />
                     {t('settings.about.debug')}
                 </button>

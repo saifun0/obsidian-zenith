@@ -64,9 +64,10 @@ export const FileSyncPanel: React.FC = () => {
         <SyncSection title={t('sync.files.title')}>
             {/* The OAuth backends need a connection before anything else can
                 be true of them, so the authorization step comes first and the
-                rest of the panel waits for it. */}
+                rest of the panel waits for it. Keyed by provider: switched
+                mid-sign-in, the panel kept the other provider's state. */}
             {filesEnabled && (remoteKind === 'dropbox' || remoteKind === 'onedrive') && (
-                <RemoteAuthPanel provider={remoteKind} />
+                <RemoteAuthPanel key={remoteKind} provider={remoteKind} />
             )}
 
             {!filesEnabled ? (

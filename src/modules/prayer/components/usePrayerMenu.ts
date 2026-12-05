@@ -6,6 +6,7 @@ import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { PRAYER_STATUSES, type PrayerId, type PrayerStatus } from '../prayerConfig';
 import { setPrayerStatus } from '../prayerActions';
+import { showMenuAt } from '../../../core/menuAt';
 
 /** Icon per status, in the same vocabulary Obsidian's own menus use. */
 const STATUS_ICON: Record<PrayerStatus, string> = {
@@ -65,7 +66,7 @@ export function usePrayerMenu(date: string): (
                 );
             }
 
-            menu.showAtMouseEvent(e.nativeEvent);
+            showMenuAt(menu, e);
         },
         [app, settings, date, t]
     );

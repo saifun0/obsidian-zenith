@@ -1,5 +1,7 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, type FC, type ReactNode } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useRef, useState, type FC, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Scope } from 'obsidian';
+import { AppContext } from '../../context/AppContext';
 
 /** Kept clear of the viewport edges by this much, on every side. */
 const EDGE = 8;
@@ -87,15 +89,25 @@ export const Popover: FC<PopoverProps> = ({
     // which re-runs whenever a caller hands in a fresh `onClose` — every render
     // for most of them — and would keep moving an outer menu back on top.
     const token = useRef({});
+    const keymap = useContext(AppContext)?.app.keymap;
+    /** Whether the keyboard was in the menu, last we heard — read once it has gone. */
+    const hadFocus = useRef(false);
 
     useEffect(() => {
         if (!open) return;
         const mine = token.current;
         openStack.push(mine);
+        // Obsidian hears a key before the page does, and gives it to the top
+        // of its own stack: Escape in an open dropdown closed the whole
+        // settings window under it, before the menu's own listener ran. An
+        // empty scope on top says "this is the top now" — as `Modal` does.
+        const scope = keymap ? new Scope() : null;
+        if (scope) keymap?.pushScope(scope);
         return () => {
             openStack.splice(openStack.indexOf(mine), 1);
+            if (scope) keymap?.popScope(scope);
         };
-    }, [open]);
+    }, [open, keymap]);
 
     useLayoutEffect(() => {
         if (!open || !anchor) return;
@@ -217,10 +229,22 @@ export const Popover: FC<PopoverProps> = ({
     // Give the keyboard back what it was using. Only when the focus is inside
     // the menu: a scroll or a click elsewhere closed this too, and yanking the
     // caret out of whatever the user moved to would be its own bug.
+    //
+    // Known from `focusin`, not asked once closed: by then the menu has been
+    // unmounted, `menuRef` is empty and the focus is on the body, so the
+    // question always answered no and the focus was never given back.
     useEffect(() => {
-        if (open) return;
-        const active = anchor?.ownerDocument.activeElement;
-        if (active && menuRef.current?.contains(active)) anchor?.focus();
+        if (!open || !anchor) return;
+        const doc = anchor.ownerDocument;
+        hadFocus.current = false;
+        const onFocusIn = (e: FocusEvent) => {
+            hadFocus.current = !!menuRef.current?.contains(e.target as Node);
+        };
+        doc.addEventListener('focusin', onFocusIn);
+        return () => {
+            doc.removeEventListener('focusin', onFocusIn);
+            if (hadFocus.current && anchor.isConnected) anchor.focus({ preventScroll: true });
+        };
     }, [open, anchor]);
 
     if (!open || !anchor) return null;

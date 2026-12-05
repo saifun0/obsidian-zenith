@@ -87,7 +87,13 @@ export class TaskParser {
         const BATCH = 32;
         for (let i = 0; i < files.length; i += BATCH) {
             const chunk = await Promise.all(
-                files.slice(i, i + BATCH).map((file) => this.parseFile(file))
+                // One unreadable note costs its own tasks, not everyone's.
+                files.slice(i, i + BATCH).map((file) =>
+                    this.parseFile(file).catch((err) => {
+                        console.error(`Zenith: could not read tasks in "${file.path}"`, err);
+                        return [];
+                    })
+                )
             );
             for (const tasks of chunk) allTasks.push(...tasks);
         }

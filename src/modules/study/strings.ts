@@ -107,6 +107,7 @@ export const STUDY_STRINGS: { en: Record<string, string>; ru: Record<string, str
         'study.problem.no-day': 'Class {n}: no day — skipped.',
         'study.problem.no-subject': 'Class {n}: no subject — skipped.',
         'study.problem.no-time': 'Class {n}: no bell or times — skipped.',
+        'study.problem.bad-time': 'Class {n}: ends before it starts — skipped.',
         'study.problem.bad-week': 'Class {n}: unknown week — skipped.',
 
         'study.editorTitle': 'Edit the timetable',
@@ -322,6 +323,7 @@ export const STUDY_STRINGS: { en: Record<string, string>; ru: Record<string, str
         'study.problem.no-day': 'Пара {n}: не указан день — пропущена.',
         'study.problem.no-subject': 'Пара {n}: не указан предмет — пропущена.',
         'study.problem.no-time': 'Пара {n}: нет ни номера пары, ни времени — пропущена.',
+        'study.problem.bad-time': 'Пара {n}: заканчивается раньше, чем начинается, — пропущена.',
         'study.problem.bad-week': 'Пара {n}: непонятная неделя — пропущена.',
 
         'study.editorTitle': 'Изменить расписание',

@@ -266,6 +266,8 @@ export const hasDetails = (details: TaskDetails): boolean =>
 const CHECKBOX_LINE = /^\s*[-*+]\s*\[.\]/;
 
 const indentOf = (line: string): string => line.match(/^[\t ]*/)?.[0] ?? '';
+/** How deep a line sits, a tab counted as four columns — as Obsidian draws it. */
+const depthOf = (line: string): number => indentOf(line).replace(/\t/g, '    ').length;
 
 /**
  * Where a task's detail block sits in a file, as a `[start, end)` line range.
@@ -277,12 +279,15 @@ const indentOf = (line: string): string => line.match(/^[\t ]*/)?.[0] ?? '';
  */
 export function detailRange(lines: string[], lineIdx: number): { start: number; end: number } {
     const start = lineIdx + 1;
-    const own = indentOf(lines[lineIdx] ?? '').length;
+    // By width, not by characters: one tab is one character and four columns,
+    // so a tab-indented note under a two-space task read as not belonging to
+    // it, and four spaces under a tab-indented one read as belonging.
+    const own = depthOf(lines[lineIdx] ?? '');
     let end = start;
     while (end < lines.length) {
         const line = lines[end];
         if (line === undefined || CHECKBOX_LINE.test(line) || !line.trim()) break;
-        if (indentOf(line).length <= own) break;
+        if (depthOf(line) <= own) break;
         end++;
     }
     return { start, end };

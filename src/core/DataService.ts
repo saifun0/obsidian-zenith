@@ -6,9 +6,19 @@ import { JournalParser } from '../modules/journal/services/journalParser';
 import { ProjectParser } from '../modules/projects/services/projectParser';
 import { buildDateMatcher } from '../modules/journal/services/journalDates';
 import type { ZenithSettings } from '../store/settingsSlice';
+import type { Task } from '../store/taskSlice';
+import type { ContentItem } from '../store/contentSlice';
+import type { JournalEntry } from '../store/journalSlice';
 import type ZenithPlugin from '../main';
 
 type Debounced = ReturnType<typeof debounce>;
+
+/** The collections kept in the store, each with its own reloads and dirty paths. */
+type Collection = 'tasks' | 'content' | 'journal' | 'projects';
+
+function isMarkdownPath(path: string): boolean {
+    return path.toLowerCase().endsWith('.md');
+}
 
 /**
  * Whether anything that's switched on cares about daily notes.
@@ -67,6 +77,23 @@ export class DataService {
      */
     private readonly generation = { tasks: 0, content: 0, journal: 0, projects: 0 };
 
+    /**
+     * Full reloads of each collection still running.
+     *
+     * While one is, a one-file flush of the same collection waits: its result
+     * would be overwritten by the reload's — which may have read that file
+     * before the edit — so the path stays dirty and is flushed once the reload
+     * is done. Clearing the dirty set when a reload FINISHED used to throw
+     * such an edit away.
+     */
+    private readonly busy = { tasks: 0, content: 0, journal: 0, projects: 0 };
+
+    /** Flushes run one after another, never interleaved. */
+    private flushChain: Promise<void> = Promise.resolve();
+
+    /** Set once the plugin unloads; a late layout-ready callback then does nothing. */
+    private stopped = false;
+
     constructor(private readonly plugin: ZenithPlugin) {
         this.taskParser = new TaskParser(plugin.app);
         this.contentParser = new ContentParser(plugin.app);
@@ -77,8 +104,38 @@ export class DataService {
         this.flushDebounced = debounce(() => void this.flushDirty(), 150, false);
     }
 
-    /** Register vault listeners and do the initial parse. */
+    /**
+     * Register vault listeners and do the initial parse — both once the
+     * workspace is ready, never during Obsidian's own startup.
+     *
+     * A plugin's `onload` runs while Obsidian is still building its file
+     * tree: `getAbstractFileByPath` answers null for folders that are sitting
+     * right there, and `vault.on('create')` fires once for EVERY file already
+     * in the vault. Listening that early used to re-read each note one by one
+     * — with a store update and a redraw of every open view per note — on top
+     * of the full parse that follows anyway. That burst was most of what made
+     * Zenith slow to start.
+     *
+     * Nothing is lost by waiting: the full parse reads what is there when it
+     * starts, and the listeners are attached before it does. `onLayoutReady`
+     * fires at once when the layout is already up — a module switched on by
+     * hand, or the plugin re-enabled mid-session.
+     */
     start(): void {
+        this.plugin.app.workspace.onLayoutReady(() => {
+            if (this.stopped) return;
+            this.listen();
+            void this.reloadAll();
+        });
+    }
+
+    /** Stop reacting. Listeners themselves go with the plugin (`registerEvent`). */
+    stop(): void {
+        this.stopped = true;
+        this.flushDebounced.cancel();
+    }
+
+    private listen(): void {
         const { vault, metadataCache } = this.plugin.app;
 
         // registerEvent ties the listener to the plugin lifecycle (auto-removed
@@ -99,19 +156,6 @@ export class DataService {
         // blank row behind (its cached line no longer existed in the file).
         // `changed` fires after the re-index, so text and cache agree.
         this.plugin.registerEvent(metadataCache.on('changed', (f) => this.onChange(f)));
-
-        // The first parse waits for the workspace.
-        //
-        // A plugin's `onload` runs before Obsidian has finished indexing the
-        // vault, so `getAbstractFileByPath` answers null for folders that are
-        // sitting right there — and the parse then reports a perfectly good
-        // journal folder as missing and reads nothing out of it. Waiting costs
-        // nothing: `onLayoutReady` fires immediately when the layout is already
-        // up, which is the case whenever a module is switched on by hand.
-        //
-        // The listeners above are registered straight away regardless, so a
-        // change arriving during startup is still noticed.
-        this.plugin.app.workspace.onLayoutReady(() => void this.reloadAll());
     }
 
     /** Force a full reload of every collection (used by Refresh buttons). */
@@ -120,20 +164,44 @@ export class DataService {
         await this.reloadProjects();
     }
 
-    async reloadTasks(): Promise<void> {
-        const store = useZenithStore.getState();
-        const run = ++this.generation.tasks;
-        store.setTasksLoading(true);
+    /**
+     * Run one full reload of a collection: the bookkeeping every collection
+     * shares. `parse` reads; `apply` puts the result in the store, and is only
+     * called when this run is still the latest.
+     */
+    private async fullReload<T>(
+        kind: Collection,
+        setLoading: (loading: boolean) => void,
+        parse: () => Promise<T>,
+        apply: (result: T) => void,
+        label: string
+    ): Promise<void> {
+        const run = ++this.generation[kind];
+        // What was dirty before this read began is read by it.
+        this.dirtySet(kind).clear();
+        this.busy[kind]++;
+        setLoading(true);
         try {
-            const tasks = await this.taskParser.parseFolders(this.taskFolders());
-            if (run !== this.generation.tasks) return;
-            useZenithStore.getState().setTasks(tasks);
-            this.dirtyTasks.clear();
+            const result = await parse();
+            if (run === this.generation[kind]) apply(result);
         } catch (err) {
-            console.error('Zenith: Failed to parse tasks:', err);
+            console.error(`Zenith: Failed to parse ${label}:`, err);
         } finally {
-            if (run === this.generation.tasks) useZenithStore.getState().setTasksLoading(false);
+            this.busy[kind]--;
+            if (run === this.generation[kind]) setLoading(false);
+            // Edits that arrived while this was reading.
+            if (this.busy[kind] === 0 && this.dirtySet(kind).size > 0) this.flushDebounced();
         }
+    }
+
+    async reloadTasks(): Promise<void> {
+        await this.fullReload(
+            'tasks',
+            (on) => useZenithStore.getState().setTasksLoading(on),
+            () => this.taskParser.parseFolders(this.taskFolders()),
+            (tasks) => useZenithStore.getState().setTasks(tasks),
+            'tasks'
+        );
     }
 
     async reloadProjects(): Promise<void> {
@@ -142,26 +210,30 @@ export class DataService {
         if (!activeModuleIds.includes('projects') || !projectsFolderPath?.trim()) {
             // Also outdates a reload still running from before the switch.
             this.generation.projects++;
+            this.dirtyProjects.clear();
             store.setProjects([]);
             store.setProjectsLoading(false);
             return;
         }
-        const run = ++this.generation.projects;
-        store.setProjectsLoading(true);
-        try {
-            const allTasks = store.tasks;
-            const projects = await this.projectParser.parseProjects(projectsFolderPath, allTasks);
-            if (run !== this.generation.projects) return;
-            useZenithStore.getState().setProjects(projects);
-            this.dirtyProjects.clear();
-        } catch (err) {
-            console.error('Zenith: Failed to parse projects:', err);
-        } finally {
-            if (run === this.generation.projects) useZenithStore.getState().setProjectsLoading(false);
-        }
+        await this.fullReload(
+            'projects',
+            (on) => useZenithStore.getState().setProjectsLoading(on),
+            () =>
+                this.projectParser.parseProjects(projectsFolderPath, useZenithStore.getState().tasks),
+            (projects) => useZenithStore.getState().setProjects(projects),
+            'projects'
+        );
     }
 
-    /** The projects, read again without the loading flag: for a change in the vault. */
+    /**
+     * The projects, read again without the loading flag: for a change in the
+     * vault.
+     *
+     * It still takes a generation, so a full reload it overtakes does not
+     * overwrite it — and it is what clears the loading flag in that case: the
+     * reload it outdated no longer may, and the spinner used to stay up for
+     * good.
+     */
     private async refreshProjects(): Promise<void> {
         const { projectsFolderPath, activeModuleIds } = useZenithStore.getState().settings;
         if (!activeModuleIds.includes('projects') || !projectsFolderPath?.trim()) return;
@@ -174,6 +246,10 @@ export class DataService {
             if (run === this.generation.projects) useZenithStore.getState().setProjects(projects);
         } catch (err) {
             console.error('Zenith: Failed to parse projects:', err);
+        } finally {
+            if (run === this.generation.projects) {
+                useZenithStore.getState().setProjectsLoading(false);
+            }
         }
     }
 
@@ -188,18 +264,13 @@ export class DataService {
             this.dirtyJournal.clear();
             return;
         }
-        const run = ++this.generation.journal;
-        store.setJournalLoading(true);
-        try {
-            const entries = await this.journalParser.parseJournal(journalFolderPath, journalDateFormat);
-            if (run !== this.generation.journal) return;
-            useZenithStore.getState().setJournalEntries(entries);
-            this.dirtyJournal.clear();
-        } catch (err) {
-            console.error('Zenith: Failed to parse the journal:', err);
-        } finally {
-            if (run === this.generation.journal) useZenithStore.getState().setJournalLoading(false);
-        }
+        await this.fullReload(
+            'journal',
+            (on) => useZenithStore.getState().setJournalLoading(on),
+            () => this.journalParser.parseJournal(journalFolderPath, journalDateFormat),
+            (entries) => useZenithStore.getState().setJournalEntries(entries),
+            'the journal'
+        );
     }
 
     /**
@@ -226,17 +297,25 @@ export class DataService {
             this.dirtyContent.clear();
             return;
         }
-        const run = ++this.generation.content;
-        store.setContentLoading(true);
-        try {
-            const items = await this.contentParser.parseContent(contentFolderPath);
-            if (run !== this.generation.content) return;
-            useZenithStore.getState().setContentItems(items);
-            this.dirtyContent.clear();
-        } catch (err) {
-            console.error('Zenith: Failed to parse content:', err);
-        } finally {
-            if (run === this.generation.content) useZenithStore.getState().setContentLoading(false);
+        await this.fullReload(
+            'content',
+            (on) => useZenithStore.getState().setContentLoading(on),
+            () => this.contentParser.parseContent(contentFolderPath),
+            (items) => useZenithStore.getState().setContentItems(items),
+            'content'
+        );
+    }
+
+    private dirtySet(kind: Collection): Set<string> {
+        switch (kind) {
+            case 'tasks':
+                return this.dirtyTasks;
+            case 'content':
+                return this.dirtyContent;
+            case 'journal':
+                return this.dirtyJournal;
+            case 'projects':
+                return this.dirtyProjects;
         }
     }
 
@@ -245,18 +324,25 @@ export class DataService {
      * flush; a rename counts as touching both paths.
      */
     private onChange(file: TAbstractFile, oldPath?: string): void {
+        if (this.stopped) return;
         // Only Markdown files carry tasks/content; ignore other assets. On
-        // delete/rename the TFile may no longer resolve, so also test oldPath.
-        const isMd = file instanceof TFile ? file.extension === 'md' : true;
+        // delete the TFile may no longer resolve, so it is judged by its name;
+        // a rename is a note if either end of it is one — a picture renamed
+        // is not, and used to be read as though it were text.
+        const isMd =
+            file instanceof TFile
+                ? file.extension === 'md' || (!!oldPath && isMarkdownPath(oldPath))
+                : !!oldPath || isMarkdownPath(file.path);
         const settings = useZenithStore.getState().settings;
         const { contentFolderPath, journalFolderPath, projectsFolderPath, activeModuleIds } = settings;
         const projectsWatched = activeModuleIds.includes('projects') && !!projectsFolderPath?.trim();
         const contentWatched = activeModuleIds.includes('content') && !!contentFolderPath.trim();
-        if (!isMd && !oldPath) {
+        if (!isMd) {
             // Not a note, so no task and no item — but a picture or an
             // attachment in a project's folder is one of the files its card
             // counts.
-            if (projectsWatched && this.isInFolder(file.path, projectsFolderPath)) {
+            const paths = [file.path, oldPath].filter((p): p is string => !!p);
+            if (projectsWatched && paths.some((p) => this.isInFolder(p, projectsFolderPath))) {
                 this.dirtyProjects.add(file.path);
                 this.flushDebounced();
             }
@@ -291,50 +377,93 @@ export class DataService {
         if (scheduled) this.flushDebounced();
     }
 
+    /** Flush, after any flush already running. */
+    private flushDirty(): Promise<void> {
+        this.flushChain = this.flushChain.then(
+            () => this.flushOnce(),
+            () => this.flushOnce()
+        );
+        return this.flushChain;
+    }
+
+    /** The paths dirty in a collection, taken — unless a full reload of it is running. */
+    private take(kind: Collection): string[] {
+        if (this.busy[kind] > 0) return [];
+        const set = this.dirtySet(kind);
+        const paths = [...set];
+        set.clear();
+        return paths;
+    }
+
+    /** The note at `path`, if there still is one. */
+    private markdownAt(path: string): TFile | null {
+        const file = this.plugin.app.vault.getAbstractFileByPath(path);
+        return file instanceof TFile && file.extension === 'md' ? file : null;
+    }
+
     /**
      * Re-read every file marked dirty and swap its items into the store.
      *
      * A path that no longer resolves to a Markdown file was deleted or renamed
-     * away, so its items are simply dropped. Note this never touches the
-     * `…Loading` flags: those drive skeleton placeholders, and flashing them for
-     * a one-file edit is what used to make open modals blink.
+     * away, so its items are simply dropped. Each collection is changed in the
+     * store ONCE per flush, however many files went into it — a sync bringing
+     * in a hundred notes is one redraw, not a hundred. Note this never touches
+     * the `…Loading` flags: those drive skeleton placeholders, and flashing
+     * them for a one-file edit is what used to make open modals blink.
      */
-    private async flushDirty(): Promise<void> {
-        const taskPaths = [...this.dirtyTasks];
-        const contentPaths = [...this.dirtyContent];
-        const journalPaths = [...this.dirtyJournal];
-        const projectPaths = [...this.dirtyProjects];
-        this.dirtyTasks.clear();
-        this.dirtyContent.clear();
-        this.dirtyJournal.clear();
-        this.dirtyProjects.clear();
+    private async flushOnce(): Promise<void> {
+        if (this.stopped) return;
+        const taskPaths = this.take('tasks');
+        const contentPaths = this.take('content');
+        const journalPaths = this.take('journal');
+        const projectsBusy = this.busy.projects > 0;
+        const projectPaths = this.take('projects');
 
-        for (const path of taskPaths) {
-            try {
-                const file = this.plugin.app.vault.getAbstractFileByPath(path);
-                const tasks = file instanceof TFile ? await this.taskParser.parseFile(file) : [];
-                useZenithStore.getState().replaceTasksForFile(path, tasks);
-            } catch (err) {
-                console.error(`Zenith: Failed to parse tasks in "${path}":`, err);
+        if (taskPaths.length > 0) {
+            const fresh: Task[] = [];
+            for (const path of taskPaths) {
+                try {
+                    const file = this.markdownAt(path);
+                    if (file) fresh.push(...(await this.taskParser.parseFile(file)));
+                } catch (err) {
+                    console.error(`Zenith: Failed to parse tasks in "${path}":`, err);
+                }
             }
+            const gone = new Set(taskPaths);
+            useZenithStore.setState((s) => ({
+                tasks: [...s.tasks.filter((t) => !gone.has(t.filePath)), ...fresh],
+            }));
         }
 
-        for (const path of contentPaths) {
-            try {
-                const file = this.plugin.app.vault.getAbstractFileByPath(path);
-                const item = file instanceof TFile ? await this.contentParser.parseFile(file) : null;
-                useZenithStore.getState().replaceItemForFile(path, item);
-            } catch (err) {
-                console.error(`Zenith: Failed to parse content in "${path}":`, err);
+        if (contentPaths.length > 0) {
+            const fresh: ContentItem[] = [];
+            for (const path of contentPaths) {
+                try {
+                    const file = this.markdownAt(path);
+                    const item = file ? await this.contentParser.parseFile(file) : null;
+                    if (item) fresh.push(item);
+                } catch (err) {
+                    console.error(`Zenith: Failed to parse content in "${path}":`, err);
+                }
             }
+            const gone = new Set(contentPaths);
+            useZenithStore.setState((s) => ({
+                contentItems: [...s.contentItems.filter((i) => !gone.has(i.filePath)), ...fresh],
+            }));
         }
 
         // The projects are read again whole, not file by file: whether a note
         // is a project, or the material of one, depends on what stands around
         // it (`placeProjects`), and a project's tasks on every task there is.
-        // Quietly — see above about the loading flags.
+        // Quietly — see above about the loading flags. A full reload of them
+        // running now read the tasks before this flush changed them, so it is
+        // marked to be refreshed once it is done.
         if (taskPaths.length > 0 || projectPaths.length > 0) {
-            await this.refreshProjects();
+            if (projectsBusy) {
+                for (const path of taskPaths) this.dirtyProjects.add(path);
+            } else {
+                await this.refreshProjects();
+            }
         }
 
         if (journalPaths.length > 0) {
@@ -343,18 +472,25 @@ export class DataService {
             // built from the filename pattern, and the pattern can't change
             // mid-flush.
             const matcher = buildDateMatcher(journalDateFormat);
+            const fresh: JournalEntry[] = [];
             for (const path of journalPaths) {
                 try {
-                    const file = this.plugin.app.vault.getAbstractFileByPath(path);
-                    const entry =
-                        file instanceof TFile
-                            ? await this.journalParser.parseFile(file, journalFolderPath, matcher)
-                            : null;
-                    useZenithStore.getState().replaceJournalEntryForFile(path, entry);
+                    const file = this.markdownAt(path);
+                    const entry = file
+                        ? await this.journalParser.parseFile(file, journalFolderPath, matcher)
+                        : null;
+                    if (entry) fresh.push(entry);
                 } catch (err) {
                     console.error(`Zenith: Failed to parse the daily note "${path}":`, err);
                 }
             }
+            const gone = new Set(journalPaths);
+            useZenithStore.setState((s) => ({
+                journalEntries: [
+                    ...s.journalEntries.filter((e) => !gone.has(e.filePath)),
+                    ...fresh,
+                ],
+            }));
         }
     }
 

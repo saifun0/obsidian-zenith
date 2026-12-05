@@ -144,6 +144,11 @@ export const Modal: React.FC<ModalProps> = ({
                 return;
             }
             if (e.key === 'Escape') {
+                // Taken already by a control inside — a search field clearing
+                // its query, a menu closing. Its stopPropagation does not
+                // always reach this far (a React handler stops React's copy of
+                // the event), and the field emptied and the dialog shut at once.
+                if (e.defaultPrevented) return;
                 e.stopPropagation();
                 onCloseRef.current();
                 return;

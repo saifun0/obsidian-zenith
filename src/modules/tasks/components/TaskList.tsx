@@ -17,6 +17,8 @@ import { compareTasks, type TaskQuery } from '../services/taskFilter';
 import type { DropPosition } from '../services/taskMove';
 import { TaskGroup } from './TaskGroup';
 import { useSortableRows, type SortableRow } from './useSortableRows';
+import { useZenithStore } from '../../../store';
+import { isGoal } from '../services/goalTree';
 
 // ── Props ────────────────────────────────────────────
 
@@ -178,6 +180,12 @@ export const TaskList: FC<TaskListProps> = ({
     );
 
     const byId = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
+    const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
+    /** Notes that hold goals — where a task's place is its place in a tree. */
+    const goalFiles = useMemo(
+        () => new Set(tasks.filter((t) => isGoal(t, goalTag)).map((t) => t.filePath)),
+        [tasks, goalTag]
+    );
     // A task in its moment of closing is not something to drag.
     const rows: SortableRow[] = useMemo(
         () =>
@@ -266,6 +274,18 @@ export const TaskList: FC<TaskListProps> = ({
         // bucket is only a rendering of the task's date and status.
         if (source.zone !== target.zone && targetGroup?.bucket) {
             await rebucket(task, targetGroup.bucket);
+            return;
+        }
+        // Dropped next to a goal or one of its steps in another note, a task
+        // was moved into the goals' note — and so, silently, became part of
+        // the goal tree. The tree is built on purpose, in the goal's own
+        // editor; a list reorder does not change what a task belongs to.
+        if (
+            target.filePath !== task.filePath &&
+            goalFiles.has(target.filePath) &&
+            !isGoal(task, goalTag)
+        ) {
+            new Notice(t('tasks.error.moveIntoGoal'));
             return;
         }
         await relocate(task, target, position);

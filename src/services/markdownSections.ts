@@ -62,7 +62,16 @@ export function insertUnderHeading(
     let end = lines.length;
     let fence: FenceMarker | null = null;
 
-    for (let i = 0; i < lines.length; i++) {
+    // The frontmatter is YAML, where `# Tasks` is a comment, not a heading:
+    // matching it put the new task inside the YAML and broke the note's
+    // properties.
+    let from = 0;
+    if (lines[0]?.replace(/\r$/, '').trim() === '---') {
+        const close = lines.findIndex((l, i) => i > 0 && /^(---|\.\.\.)$/.test(l.replace(/\r$/, '').trim()));
+        if (close > 0) from = close + 1;
+    }
+
+    for (let i = from; i < lines.length; i++) {
         const stepped = stepFence(fence, lines[i]);
         fence = stepped.active;
         if (stepped.inFence) continue;

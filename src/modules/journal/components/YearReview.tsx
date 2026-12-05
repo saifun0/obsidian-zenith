@@ -211,7 +211,9 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
                 </button>
             </div>
 
-            {figures.length === 0 && moodMonths.length === 0 && (
+            {/* Twelve months of no mood is no mood: the list always has twelve
+                entries, and the year with nothing in it drew an empty box. */}
+            {figures.length === 0 && !moodMonths.some((m) => m !== null) && (
                 <p className="zenith-yreview__empty">{t('review.empty')}</p>
             )}
 

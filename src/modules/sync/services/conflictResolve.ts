@@ -86,8 +86,31 @@ export function splitDoc(text: string): Doc {
     const end = lines.findIndex((line, i) => i > 0 && line.trim() === '---');
     if (end === -1) return { front: [], hasFront: false, body: lines };
 
-    const front = lines.slice(1, end).map(toFrontLine);
-    return { front, hasFront: true, body: lines.slice(end + 1) };
+    return { front: groupFront(lines.slice(1, end)), hasFront: true, body: lines.slice(end + 1) };
+}
+
+/**
+ * The frontmatter's lines, each key with the lines that continue it.
+ *
+ * `aliases:` followed by `  - Second Name` is ONE value, and has to travel as
+ * one: compared line by line, the list items had no key, and from the side
+ * that did not have the key first they were simply dropped — the key arrived
+ * with an empty list.
+ */
+function groupFront(lines: string[]): FrontLine[] {
+    const out: FrontLine[] = [];
+    for (const raw of lines) {
+        const line = toFrontLine(raw);
+        const last = out[out.length - 1];
+        const continues = !line.key && /^(\s|-)/.test(raw) && raw.trim() !== '';
+        if (continues && last?.key) {
+            last.raw += `\n${raw}`;
+            last.value += `\n${raw.trim()}`;
+            continue;
+        }
+        out.push(line);
+    }
+    return out;
 }
 
 function toFrontLine(raw: string): FrontLine {
@@ -182,8 +205,16 @@ function indexTasks(body: string[]): TaskIndex {
 export function mergeMarkdown(local: string, remote: string, opts: MergeOptions): MergeOutcome {
     if (local === remote) return { kind: 'identical' };
 
-    const l = splitDoc(local);
-    const r = splitDoc(remote);
+    // Windows writes CRLF, the phone LF: the same note, line for line, read as
+    // different prose and refused. Merged in LF and written back the way this
+    // device writes it.
+    const eol = local.includes('\r\n') ? '\r\n' : '\n';
+    const localLf = local.replace(/\r\n/g, '\n');
+    const remoteLf = remote.replace(/\r\n/g, '\n');
+    if (localLf === remoteLf) return { kind: 'identical' };
+
+    const l = splitDoc(localLf);
+    const r = splitDoc(remoteLf);
     const notes: MergeNote[] = [];
 
     const front = mergeFrontmatter(l, r, opts, notes);
@@ -196,7 +227,7 @@ export function mergeMarkdown(local: string, remote: string, opts: MergeOptions)
         body: body.lines,
     };
 
-    const text = joinDoc(merged);
+    const text = joinDoc(merged).replace(/\n/g, eol);
     if (text === local && text === remote) return { kind: 'identical' };
     return { kind: 'merged', text, notes };
 }

@@ -388,6 +388,9 @@ export const NumberInput: React.FC<{
 }> = ({ value, min, max, step, unit, disabled, onChange }) => {
     const ids = useFieldIds();
     const unitId = ids && unit ? `${ids.id}-unit` : undefined;
+    // What is typed, while it is being typed — an empty box included, which
+    // the setting itself cannot hold.
+    const [draft, setDraft] = React.useState<string | null>(null);
 
     return (
         <div className={`zenith-settings__num${disabled ? ' is-disabled' : ''}`}>
@@ -399,15 +402,20 @@ export const NumberInput: React.FC<{
                 // answer without it — so it is announced with the field rather
                 // than left as decoration beside it.
                 aria-describedby={[ids?.describedBy, unitId].filter(Boolean).join(' ') || undefined}
-                value={value}
+                value={draft ?? value}
                 min={min}
                 max={max}
                 step={step}
                 disabled={disabled}
+                onBlur={() => setDraft(null)}
                 onChange={(e) => {
+                    setDraft(e.target.value);
+                    // An emptied box is someone still typing, not a request for
+                    // zero — `Number("")` is 0, and that is what was saved.
+                    if (e.target.value.trim() === '') return;
                     const next = Number(e.target.value);
-                    // An empty or half-typed box parses to NaN; keep the last good
-                    // value rather than writing NaN into settings.
+                    // A half-typed box parses to NaN; keep the last good value
+                    // rather than writing NaN into settings.
                     if (Number.isFinite(next)) onChange(next);
                 }}
             />

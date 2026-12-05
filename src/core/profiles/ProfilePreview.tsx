@@ -70,6 +70,10 @@ export const ProfilePreview: FC<ProfilePreviewProps> = ({
         ...(report?.unknownFeatures ?? []),
     ];
 
+    const sensitive = (report?.sensitiveSettings ?? []).filter((key) =>
+        diff.settingsChanged.includes(key)
+    );
+
     const apply = () => {
         if (applyProfile(profile, mode, template, name)) {
             new Notice(t('profiles.applied', { name }));
@@ -128,13 +132,18 @@ export const ProfilePreview: FC<ProfilePreviewProps> = ({
                     </>
                 )}
 
-                {(missingModules.length > 0 || skipped.length > 0) && (
+                {(missingModules.length > 0 || skipped.length > 0 || sensitive.length > 0) && (
                     <div className="zenith-profile-preview__report">
                         {missingModules.length > 0 && (
                             <p>{t('profiles.report.modules', { list: missingModules.join(', ') })}</p>
                         )}
                         {skipped.length > 0 && (
                             <p>{t('profiles.report.skipped', { list: skipped.join(', ') })}</p>
+                        )}
+                        {sensitive.length > 0 && (
+                            <p className="zenith-profile-preview__warn">
+                                {t('profiles.report.sensitive', { list: sensitive.join(', ') })}
+                            </p>
                         )}
                     </div>
                 )}

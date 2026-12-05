@@ -63,6 +63,8 @@ export class FileSyncAuto {
     private eventRefs: EventRef[] = [];
     private disposers: Array<() => void> = [];
     private started = false;
+    /** Which `start` a deferred registration belongs to; a `stop` outdates it. */
+    private session = 0;
 
     /** Epoch ms of the last automatic attempt, successful or not. */
     private lastRunAt = 0;
@@ -97,17 +99,25 @@ export class FileSyncAuto {
         // Registered one by one rather than over a list of event names: each
         // of these is a separate overload with its own callback signature, and
         // a loop would have to widen them to something neither side means.
-        const { vault } = this.plugin.app;
+        //
+        // Only once the workspace is ready: before that Obsidian announces
+        // every file already in the vault as created, and each of those
+        // announcements would count as an edit waiting to be synced.
+        const { vault, workspace } = this.plugin.app;
         const touched = () => {
             if (this.muted) return;
             this.onVaultChange();
         };
-        this.eventRefs.push(
-            vault.on('create', touched),
-            vault.on('modify', touched),
-            vault.on('delete', touched),
-            vault.on('rename', touched)
-        );
+        const session = ++this.session;
+        workspace.onLayoutReady(() => {
+            if (!this.started || session !== this.session) return;
+            this.eventRefs.push(
+                vault.on('create', touched),
+                vault.on('modify', touched),
+                vault.on('delete', touched),
+                vault.on('rename', touched)
+            );
+        });
 
         // Focus is when a device is most likely to be behind: the user has
         // just come back to it, probably from the other one.
@@ -135,6 +145,7 @@ export class FileSyncAuto {
         }
         for (const ref of this.eventRefs) this.plugin.app.vault.offref(ref);
         this.eventRefs = [];
+        this.session++;
         this.disposers.forEach((d) => d());
         this.disposers = [];
         this.started = false;

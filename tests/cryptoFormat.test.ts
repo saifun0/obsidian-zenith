@@ -4,6 +4,7 @@ import {
     encryptPath,
     keysForMarker,
     newMarker,
+    MIN_ITERATIONS,
 } from '../src/modules/sync/services/crypto/vaultCrypto';
 
 /**
@@ -153,7 +154,7 @@ describe('the format the README describes', () => {
     });
 
     it('checks the password with the value in the marker, as described', async () => {
-        const { marker } = await newMarker(PASSWORD, 1000);
+        const { marker } = await newMarker(PASSWORD, MIN_ITERATIONS);
         const keys = await keysForMarker(PASSWORD, marker);
         expect(btoa(String.fromCharCode(...keys.check))).toBe(marker.check);
     });

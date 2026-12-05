@@ -1,30 +1,33 @@
 import { addIcon } from 'obsidian';
 
 /**
- * Zenith's own mark: the sun's ring, the point at the top of it, and a Z.
+ * Zenith's own mark: a ball at the zenith over a cut stone of obsidian.
  *
  * It is what the ribbon shows. Until it was drawn the ribbon borrowed Lucide's
  * `brain`, which says nothing about a dashboard and which other plugins use.
- * The same drawing is the logo in the README (docs/images/logo.svg), there on
- * a tile and in white.
+ * The logo (docs/images/logo.svg, the About page) is the same mark in pixels,
+ * graphite and silver on a dark tile.
  */
 export const ZENITH_ICON = 'zenith';
 
 /**
- * Drawn on Lucide's 24-unit grid, in its manner: lines, round ends, no fills
- * but the point.
+ * The logo cut down to what holds at ribbon size: no pixels and no greys, which
+ * blur to mush at 18 px, but the two shapes solid, and the stone's lit facet —
+ * top left, where the logo's light falls — in full colour against the rest of
+ * the stone at half. Lines alone (the stone's outline and a facet's edge) read
+ * as a scribble at that size; a lone dot read as a notification badge.
  *
- * Obsidian wraps a registered icon in a `0 0 100 100` box, so the drawing is
- * scaled up to it rather than redrawn — and the stroke width is left unsaid,
- * so that it is the one Obsidian gives every icon (`--icon-stroke`, which the
- * user can change) and comes out as heavy as its neighbours in the ribbon.
+ * In `currentColor`, so it is the theme's colour like the icons beside it, and
+ * with no stroke, so Obsidian's icon stroke width has nothing to thicken.
+ * Drawn on a 24-unit grid; Obsidian wraps a registered icon in a `0 0 100 100`
+ * box, so the drawing is scaled up to it.
  */
-const DRAWING =
-    '<g transform="scale(4.16667)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M8.74 2.54A10 10 0 1 0 15.26 2.54"/>' +
-    '<circle cx="12" cy="2.2" r="1.4" fill="currentColor" stroke="none"/>' +
-    '<path d="M8.5 8.5h7l-7 7h7"/>' +
-    '</g>';
+export const ICON_SHAPES =
+    '<circle cx="12" cy="3.6" r="2.6"/>' +
+    '<path fill-opacity=".5" d="M12 8.4 20.4 14.2 18.3 20.2 12 23.4 5.7 20.2 3.6 14.2Z"/>' +
+    '<path d="M12 8.4 3.6 14.2 11.4 16.2Z"/>';
+
+const DRAWING = `<g transform="scale(4.16667)" fill="currentColor" stroke="none">${ICON_SHAPES}</g>`;
 
 /** Make the mark known to Obsidian. Safe to call again: the last drawing wins. */
 export function registerZenithIcon(): void {

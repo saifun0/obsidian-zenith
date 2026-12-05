@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { Layers } from 'lucide-react';
 import { useZenithStore } from '../../../store';
+import type { ZenithSettings } from '../../../store/settingsSlice';
 import { useApp } from '../../../context/AppContext';
 import { moduleHasSettings, openZenithSettings } from '../../../settings/openSettings';
 import { useTranslation } from '../../../core/i18n';
@@ -70,6 +71,11 @@ import { useFeature } from '../../../core/useFeature';
  * Arrow keys nudge the focused widget one cell — the keyboard equivalent of
  * dragging, so arranging doesn't require a pointer at all.
  */
+/** Where the keyboard is typing — its keys are the field's, not the board's. */
+const isTypingTarget = (el: EventTarget | null) =>
+    el instanceof HTMLElement &&
+    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
 const ARROW_DELTA: Record<string, [number, number]> = {
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],
@@ -216,6 +222,60 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     const inBundles = useMemo(() => bundledWidgetIds(bundles), [bundles]);
 
     /**
+     * What the board keeps for widgets that are switched off right now.
+     *
+     * Turning a module or a feature off takes its widgets out of the registry,
+     * and everything below is worked out from the registry — so every write
+     * from here used to save a board without them: their places, the bundles
+     * they were in, their `#2` copies, gone for good the moment the board was
+     * open while they were off. They are parked instead: not drawn, not in the
+     * way, written back with every save, and found where they were when the
+     * widget comes back.
+     */
+    const registeredIds = useMemo(() => new Set(registered.map((d) => d.id)), [registered]);
+    const parkedBundles = useMemo(() => {
+        if (!Array.isArray(savedBundles)) return [];
+        const live = new Set(bundles.map((b) => b.id));
+        return savedBundles.filter(
+            (b: WidgetBundle) =>
+                !!b &&
+                typeof b.id === 'string' &&
+                !live.has(b.id) &&
+                Array.isArray(b.members) &&
+                b.members.some((m) => typeof m === 'string' && !registeredIds.has(widgetIdOf(m)))
+        );
+    }, [savedBundles, bundles, registeredIds]);
+    const parkedLayout = useMemo(() => {
+        const parkedIds = new Set(parkedBundles.map((b) => b.id));
+        return savedLayout.filter((item) =>
+            isBundleId(item.id) ? parkedIds.has(item.id) : !registeredIds.has(widgetIdOf(item.id))
+        );
+    }, [savedLayout, parkedBundles, registeredIds]);
+    const withParked = useCallback(
+        (next: WidgetLayoutItem[]) => {
+            const ids = new Set(next.map((i) => i.id));
+            return [...next, ...parkedLayout.filter((i) => !ids.has(i.id))];
+        },
+        [parkedLayout]
+    );
+    /** `updateSettings`, with the parked board written back alongside. */
+    const save = useCallback(
+        (patch: Partial<ZenithSettings>) => {
+            const next = { ...patch };
+            if (patch.dashboardLayout) next.dashboardLayout = withParked(patch.dashboardLayout);
+            if (patch.dashboardBundles) {
+                const ids = new Set(patch.dashboardBundles.map((b) => b.id));
+                next.dashboardBundles = [
+                    ...patch.dashboardBundles,
+                    ...parkedBundles.filter((b) => !ids.has(b.id)),
+                ];
+            }
+            updateSettings(next);
+        },
+        [updateSettings, withParked, parkedBundles]
+    );
+
+    /**
      * Copies beyond the first, wherever they are standing.
      *
      * They come from the saved board rather than from the registry, because
@@ -331,21 +391,29 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
 
     // Bundles that lost members below the minimum released their leftovers —
     // put them back on the grid instead of leaving them nowhere.
+    // Written only when it changes something: a bundle waiting on a switched-
+    // off member stays saved as it is (see `parkedBundles`), and rewriting it
+    // on every pass would never stop.
     useEffect(() => {
         if (released.length === 0) return;
-        updateSettings({
-            dashboardBundles: bundles,
-            hiddenWidgetIds: hiddenWidgetIds.filter((id) => !released.includes(id)),
-        });
-    }, [released, bundles, hiddenWidgetIds, updateSettings]);
+        const patch: Partial<ZenithSettings> = {};
+        const unhidden = hiddenWidgetIds.filter((id) => !released.includes(id));
+        if (unhidden.length !== hiddenWidgetIds.length) patch.hiddenWidgetIds = unhidden;
+        if (JSON.stringify([...bundles, ...parkedBundles]) !== JSON.stringify(savedBundles)) {
+            patch.dashboardBundles = bundles;
+        }
+        if (Object.keys(patch).length > 0) save(patch);
+    }, [released, bundles, parkedBundles, savedBundles, hiddenWidgetIds, save]);
 
     // Persist the repaired layout so settings and reality stay in sync. Guarded
     // by an equality check so this can't loop.
     useEffect(() => {
-        if (!layoutsEqual(layout, savedLayout)) {
-            updateSettings({ dashboardLayout: layout });
+        // Compared with the parked widgets put back, as `save` writes them —
+        // without them the two never matched, and this would write for ever.
+        if (!layoutsEqual(withParked(layout), savedLayout)) {
+            save({ dashboardLayout: layout });
         }
-    }, [layout, savedLayout, updateSettings]);
+    }, [layout, savedLayout, save, withParked]);
 
     useEffect(() => {
         if (!freshId) return;
@@ -370,17 +438,17 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     const colWidth = width > 0 ? (width - (cfg.columns - 1) * cfg.gap) / cfg.columns : 0;
 
     const commitBundles = useCallback(
-        (next: WidgetBundle[]) => updateSettings({ dashboardBundles: next }),
-        [updateSettings]
+        (next: WidgetBundle[]) => save({ dashboardBundles: next }),
+        [save]
     );
 
     const commitLayout = useCallback(
-        (next: WidgetLayoutItem[]) => updateSettings({ dashboardLayout: next }),
-        [updateSettings]
+        (next: WidgetLayoutItem[]) => save({ dashboardLayout: next }),
+        [save]
     );
     const commitStackOrder = useCallback(
-        (ids: string[]) => updateSettings({ dashboardStackOrder: ids }),
-        [updateSettings]
+        (ids: string[]) => save({ dashboardStackOrder: ids }),
+        [save]
     );
     const enterEditing = useCallback(() => onEditingChange(true), [onEditingChange]);
 
@@ -395,7 +463,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             // it: a hidden bundle would keep owning its members, and they'd be
             // gone from both the grid and the add panel with no way back.
             if (isBundleId(id)) {
-                updateSettings({
+                save({
                     dashboardBundles: bundles.filter((b) => b.id !== id),
                     dashboardLayout: removeItem(layout, id, cfg.columns),
                     hiddenWidgetIds: [
@@ -411,20 +479,20 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             // it instead would leave a bucket behind for whichever copy was
             // next given the same number to inherit.
             if (isCopyId(id)) {
-                updateSettings({
+                save({
                     dashboardLayout: removeItem(layout, id, cfg.columns),
                     widgetConfig: withoutWidgetConfig(widgetConfig, id),
                 });
                 return;
             }
-            updateSettings({
+            save({
                 hiddenWidgetIds: hiddenWidgetIds.includes(id)
                     ? hiddenWidgetIds
                     : [...hiddenWidgetIds, id],
                 dashboardLayout: removeItem(layout, id, cfg.columns),
             });
         },
-        [bundles, hiddenWidgetIds, layout, updateSettings, cfg.columns, widgetConfig]
+        [bundles, hiddenWidgetIds, layout, save, cfg.columns, widgetConfig]
     );
 
     const addWidget = useCallback(
@@ -439,13 +507,13 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                     ? newCopyId(id, [...layout.map((i) => i.id), ...inBundles])
                     : id;
             const size = presetsFor(target)?.defaultSize ?? presetsFor(id)?.defaultSize ?? 'sm';
-            updateSettings({
+            save({
                 hiddenWidgetIds: hiddenWidgetIds.filter((h) => h !== target),
                 dashboardLayout: addItem(layout, target, size, cfg.columns),
             });
             setFreshId(target);
         },
-        [hiddenWidgetIds, layout, inBundles, defsById, presetsFor, updateSettings, cfg.columns]
+        [hiddenWidgetIds, layout, inBundles, defsById, presetsFor, save, cfg.columns]
     );
 
     // ── Bundle operations ────────────────────────────
@@ -466,19 +534,22 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 : layout;
             const nextLayout = addItem(withSurvivor, widgetId, size, cfg.columns);
 
-            updateSettings({
+            save({
                 dashboardBundles: result.bundles,
                 dashboardLayout: nextLayout,
                 hiddenWidgetIds: hiddenWidgetIds.filter((h) => h !== widgetId),
             });
         },
-        [bundles, layout, sizesById, cfg.columns, hiddenWidgetIds, updateSettings]
+        [bundles, layout, sizesById, cfg.columns, hiddenWidgetIds, save]
     );
 
     const handleItemKey = useCallback(
         (e: React.KeyboardEvent, item: WidgetLayoutItem) => {
             const delta = ARROW_DELTA[e.key];
             if (!delta) return;
+            // Only the card itself moves the card: an arrow in a field on it
+            // moves the caret, and used to move the whole card as well.
+            if (isTypingTarget(e.target)) return;
             e.preventDefault();
             commitLayout(moveItem(layout, item.id, item.x + delta[0], item.y + delta[1], cfg.columns));
         },
@@ -541,7 +612,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         (sourceId: string, targetId: string) => {
             const existing = bundles.find((b) => b.id === targetId);
             if (existing) {
-                updateSettings({
+                save({
                     dashboardBundles: addMember(bundles, existing.id, sourceId),
                     dashboardLayout: removeItem(layout, sourceId, cfg.columns),
                 });
@@ -556,12 +627,12 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 activeId: sourceId,
             };
             const withoutSource = removeItem(layout, sourceId, cfg.columns);
-            updateSettings({
+            save({
                 dashboardBundles: [...bundles, bundle],
                 dashboardLayout: withoutSource.map((i) => (i.id === targetId ? { ...i, id } : i)),
             });
         },
-        [bundles, layout, cfg.columns, updateSettings]
+        [bundles, layout, cfg.columns, save]
     );
 
     useEffect(() => {
@@ -1007,7 +1078,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                 config={cfg}
                                 stacked={stacked}
                                 onChange={(next) =>
-                                    updateSettings(
+                                    save(
                                         // A new column count invalidates every saved x, so
                                         // re-lay the grid in reading order rather than
                                         // letting compaction push widgets downwards.

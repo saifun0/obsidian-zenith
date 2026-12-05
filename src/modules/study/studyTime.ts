@@ -1,4 +1,4 @@
-import { addDays, isoToDate, isoWeek, startOfWeek } from '../../core/calendarDates';
+import { addDays, isoToDate, startOfWeek } from '../../core/calendarDates';
 import { daysBetweenIso } from '../../core/dateUtils';
 import { lessonTimes, type StudyLesson, type StudySchedule } from './studyModel';
 
@@ -28,8 +28,13 @@ export interface StudyOptions {
 export function weekOfCycle(date: string, opts: Pick<StudyOptions, 'twoWeeks' | 'anchor'>): 1 | 2 {
     if (!opts.twoWeeks) return 1;
     const monday = startOfWeek(date, 'mon');
-    if (!opts.anchor) return isoWeek(monday).week % 2 === 1 ? 1 : 2;
-    const weeks = Math.round(daysBetweenIso(startOfWeek(opts.anchor, 'mon'), monday) / 7);
+    // With no anchor of its own, a fixed one: the Monday of ISO week 1 of
+    // 2026. The ISO week's parity was used, and it does not alternate across a
+    // 53-week year — week 53 and the next week 1 are both odd, so the same
+    // week came twice (2026-12-28, 2027-01-04). This anchor agrees with that
+    // parity all through 2026 and keeps alternating after it.
+    const anchor = opts.anchor || '2025-12-29';
+    const weeks = Math.round(daysBetweenIso(startOfWeek(anchor, 'mon'), monday) / 7);
     return ((weeks % 2) + 2) % 2 === 0 ? 1 : 2;
 }
 
@@ -120,7 +125,10 @@ export function dayState(lessons: readonly DayLesson[], now: number): DayState {
     if (!lessons.length) return { kind: 'free' };
     const current = lessons.find((l) => l.start <= now && now < l.end);
     if (current) {
-        const next = lessons.find((l) => l.start >= current.end);
+        // What starts after now — not only after this one ends: a class that
+        // overlaps it, starting later and ending later, was never "next",
+        // and never "current" either, so it was not on the card at all.
+        const next = lessons.find((l) => l !== current && l.start > now);
         return {
             kind: 'during',
             current,
@@ -218,8 +226,19 @@ export function dayLine(lessons: readonly DayLesson[], now: number | null): DayL
     // the next period's start. Periods that overlap leave none.
     let edge = from;
     for (const slot of slots) {
-        if (slot.start > edge) parts.push(part([], edge, slot.start));
-        parts.push(part(slot.lessons, slot.start, slot.end));
+        const last = parts[parts.length - 1];
+        if (last && last.lessons.length > 0 && slot.start < edge) {
+            // Overlapping periods are one stretch of the line: drawn apart,
+            // the later one lay on top of the earlier.
+            parts[parts.length - 1] = part(
+                [...last.lessons, ...slot.lessons],
+                last.start,
+                Math.max(last.end, slot.end)
+            );
+        } else {
+            if (slot.start > edge) parts.push(part([], edge, slot.start));
+            parts.push(part(slot.lessons, slot.start, slot.end));
+        }
         edge = Math.max(edge, slot.end);
     }
 

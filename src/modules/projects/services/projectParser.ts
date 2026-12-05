@@ -148,9 +148,15 @@ export class ProjectParser {
             const chunk = await Promise.all(
                 places
                     .slice(i, i + BATCH)
-                    .map(({ file, place }) => this.parseFile(file, allTasks, place))
+                    .map(({ file, place }) =>
+                        // One unreadable note is one project missing, not all of them.
+                        this.parseFile(file, allTasks, place).catch((err) => {
+                            console.error(`Zenith: could not read the project "${file.path}"`, err);
+                            return null;
+                        })
+                    )
             );
-            projects.push(...chunk);
+            for (const project of chunk) if (project) projects.push(project);
         }
         return projects;
     }

@@ -100,11 +100,18 @@ const DANGEROUS_VALUE = /javascript:|vbscript:|data:text\/html|expression\s*\(|@
  * another attribute.
  */
 function hasOutsideUrl(value: string): boolean {
+    // A CSS escape can spell `url` without the letters (`\75rl(`), and the
+    // image functions fetch just as `url()` does. Neither belongs in a logo.
+    if (value.includes('\\')) return true;
+    if (/image-set\s*\(|(?:^|[^-\w])image\s*\(|cross-fade\s*\(|src\s*\(/i.test(value)) return true;
     for (const m of value.matchAll(/url\s*\(\s*['"]?\s*([^'")\s]*)/gi)) {
         if (!m[1].startsWith('#')) return true;
     }
     return false;
 }
+
+/** The only namespaces an icon may declare. */
+const ALLOWED_NAMESPACES = new Set(['http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xlink']);
 
 interface Attr {
     name: string;
@@ -158,6 +165,13 @@ function readTag(src: string, start: number): { tag: Tag; end: number } | null {
         const attrStart = i;
         while (i < src.length && !isSpace(src[i]) && src[i] !== '=' && src[i] !== '>' && src[i] !== '/') i++;
         const attrName = src.slice(attrStart, i).toLowerCase();
+        if (!attrName) {
+            // A character no attribute can start with — a stray `/` in
+            // `<svg / >`, a lone `=`. Stepped over: standing still here
+            // looped for ever, and froze Obsidian with it.
+            i++;
+            continue;
+        }
 
         while (i < src.length && isSpace(src[i])) i++;
         if (src[i] !== '=') {
@@ -240,6 +254,8 @@ export function sanitizeIconSvg(
     const skipStack: string[] = [];
     let sawSvgRoot = false;
     let depth = 0;
+    /** Nested `<svg>` elements open: their tags are dropped, their artwork kept. */
+    let nestedSvg = 0;
     let i = 0;
 
     while (i < src.length) {
@@ -289,6 +305,12 @@ export function sanitizeIconSvg(
                 continue;
             }
             if (!element) continue;
+            if (bare === 'svg' && nestedSvg > 0) {
+                // The close of an inner `<svg>` whose open tag was dropped.
+                nestedSvg--;
+                continue;
+            }
+            if (depth <= 0) continue; // a close with nothing open
             depth--;
             out.push(`</${element}>`);
             continue;
@@ -307,7 +329,14 @@ export function sanitizeIconSvg(
         }
 
         if (bare === 'svg') {
-            if (depth > 0) continue; // a nested <svg> is not an icon's business
+            if (depth > 0) {
+                // A nested <svg> is not an icon's business. Its tags go, and
+                // its close with them — emitting that close used to end the
+                // OUTER one early and leave the markup unbalanced.
+                if (tag.kind === 'open') nestedSvg++;
+                continue;
+            }
+            if (sawSvgRoot) continue; // a second root: only the first is the icon
             sawSvgRoot = true;
         } else if (!sawSvgRoot) {
             // Content before the root element is not part of the icon.
@@ -328,14 +357,16 @@ export function sanitizeIconSvg(
                 continue;
             }
             if (name === 'style') {
-                // `url()` in a style attribute is the same beacon by another route.
-                if (/url\s*\(/i.test(attr.value)) continue;
+                // `url()` in a style attribute is the same beacon by another
+                // route — and so is anything `hasOutsideUrl` refuses.
+                if (/url\s*\(/i.test(attr.value) || hasOutsideUrl(attr.value)) continue;
                 parts.push(`style="${escapeAttr(attr.value)}"`);
                 continue;
             }
             const attrName = ALLOWED_ATTRS.get(name);
             if (!attrName) continue;
             if (hasOutsideUrl(attr.value)) continue;
+            if (name.startsWith('xmlns') && !ALLOWED_NAMESPACES.has(attr.value.trim())) continue;
 
             if (name === 'id') {
                 parts.push(`id="${escapeAttr(prefixId(prefix, attr.value))}"`);

@@ -1,4 +1,5 @@
 import type { ZenithSettings } from '../../store/settingsSlice';
+import { SENSITIVE_SETTINGS } from './profileLimits';
 import { allFeatures, featurePatch, getFeature, ownFeatureValue } from '../features';
 
 /**
@@ -310,6 +311,12 @@ export interface ImportReport {
     rejectedSettings: string[];
     /** Features this build does not have. */
     unknownFeatures: string[];
+    /**
+     * Accepted settings that reach outside the vault or run commands (see
+     * `SENSITIVE_SETTINGS`): named in the preview so applying them is a
+     * decision, not a line in a count.
+     */
+    sensitiveSettings: string[];
 }
 
 export type ParseResult =
@@ -413,7 +420,12 @@ function sameType(value: unknown, fallback: unknown): boolean {
  * a profile from a newer build is still usable for everything this one
  * understands.
  */
-export function parseProfile(text: string, defaults: ZenithSettings): ParseResult {
+export function parseProfile(
+    text: string,
+    defaults: ZenithSettings,
+    /** What the settings page would allow a value to be — see `schemaCheck`. */
+    allowed: (key: string, value: unknown) => boolean = () => true
+): ParseResult {
     let raw: unknown;
     try {
         raw = JSON.parse(text);
@@ -423,7 +435,12 @@ export function parseProfile(text: string, defaults: ZenithSettings): ParseResul
     if (!isRecord(raw) || raw.zenith !== PROFILE_FORMAT) return { ok: false, error: 'format' };
     if (raw.version !== PROFILE_VERSION) return { ok: false, error: 'version' };
 
-    const report: ImportReport = { unknownSettings: [], rejectedSettings: [], unknownFeatures: [] };
+    const report: ImportReport = {
+        unknownSettings: [],
+        rejectedSettings: [],
+        unknownFeatures: [],
+        sensitiveSettings: [],
+    };
 
     const settings: Record<string, unknown> = {};
     if (isRecord(raw.settings)) {
@@ -435,11 +452,18 @@ export function parseProfile(text: string, defaults: ZenithSettings): ParseResul
             }
             const shape = SHAPES[key as SettingsKey];
             const fits = shape ? shape(value) : sameType(value, defaults[key as SettingsKey]);
-            if (policy === 'no' || policy === 'feature' || !fits) {
+            if (policy === 'no' || policy === 'feature' || !fits || !allowed(key, value)) {
                 report.rejectedSettings.push(key);
                 continue;
             }
             settings[key] = value;
+            // Named only when it says something other than this build's default.
+            if (
+                SENSITIVE_SETTINGS.includes(key) &&
+                JSON.stringify(value) !== JSON.stringify(defaults[key as SettingsKey])
+            ) {
+                report.sensitiveSettings.push(key);
+            }
         }
     }
 

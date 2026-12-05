@@ -72,7 +72,13 @@ export const LessonForm: FC<{
     const t = useTranslation();
     const weekStyle = useZenithStore((s) => s.settings.studyWeekNames);
     const id = useId();
-    const custom = lesson.n === undefined || !bells.some((b) => b.n === lesson.n) || !!lesson.start;
+    // A time of its own when it has either end of one: an `end` alone used to
+    // read as the bell, and the form hid the very time that was in force.
+    const custom =
+        lesson.n === undefined ||
+        !bells.some((b) => b.n === lesson.n) ||
+        !!lesson.start ||
+        !!lesson.end;
     const timeValue = custom ? CUSTOM : String(lesson.n);
 
     const field = (key: string, label: string, control: React.ReactNode, wide = false) => (
@@ -139,6 +145,10 @@ export const LessonForm: FC<{
                     onChange={(v) =>
                         v === CUSTOM
                             ? onChange({
+                                  // Off the bell entirely: a kept `n` held the
+                                  // class on that bell's row of the grid,
+                                  // wherever its own time put it.
+                                  n: undefined,
                                   start:
                                       lesson.start ??
                                       bells.find((b) => b.n === lesson.n)?.start ??

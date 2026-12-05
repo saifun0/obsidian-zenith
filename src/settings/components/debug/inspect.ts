@@ -18,7 +18,8 @@
  * generous is deliberate: a masked field that did not need masking costs a
  * click on the reveal switch, and the opposite costs a vault.
  */
-export const SECRET_KEY = /token|password|secret|refresh|credential|passphrase|apikey|api_key/i;
+export const SECRET_KEY =
+    /token|password|secret|refresh|credential|passphrase|apikey|api_key|accesskey|access_key/i;
 
 /**
  * Replace secret values with a placeholder.

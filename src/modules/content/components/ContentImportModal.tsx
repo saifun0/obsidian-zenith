@@ -101,7 +101,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
         setSeries(null);
         setFileName(file.name);
         try {
-            const parsed = parseImport(await file.text(), typeMap);
+            const parsed = parseImport(await file.text(), typeMap, file.name);
             if (!parsed) {
                 setError(t('content.import.unrecognised'));
                 return;

@@ -152,7 +152,7 @@ export class OneDriveRemote implements SyncRemote {
             if (seen.has(dir)) continue;
             seen.add(dir);
 
-            let url = `${GRAPH}${this.childrenPath(dir)}?$top=200&$select=name,size,file,folder,fileSystemInfo,eTag`;
+            let url = `${GRAPH}${this.childrenPath(dir)}?$top=200&$select=name,size,file,folder,fileSystemInfo,lastModifiedDateTime,eTag`;
             for (;;) {
                 const res = await this.graphUrl('GET', url);
                 // A folder that is not there yet simply has nothing in it.
@@ -237,8 +237,13 @@ export class OneDriveRemote implements SyncRemote {
         // stamped afterwards. It is not fatal if this fails — the previous-sync
         // record compares each side against its own past — so a rejection here
         // does not abort the file that just uploaded successfully.
-        await this.stampMtime(key, mtimeCli);
-        return parseItem(safeJson(res.text));
+        //
+        // The stamp is itself a change to the item, and gives it a new eTag.
+        // What the PATCH answers is therefore what the server now holds; the
+        // PUT's answer is out of date the moment the stamp lands, and keeping
+        // it made every uploaded file look changed remotely at the next run.
+        const stamped = await this.stampMtime(key, mtimeCli);
+        return stamped ?? parseItem(safeJson(res.text));
     }
 
     /**
@@ -281,14 +286,17 @@ export class OneDriveRemote implements SyncRemote {
         return last;
     }
 
-    private async stampMtime(key: string, mtimeCli: number): Promise<void> {
+    /** Set the item's edit time; the item as it stands afterwards, or null. */
+    private async stampMtime(key: string, mtimeCli: number): Promise<GraphItem | null> {
         try {
-            await this.graph('PATCH', this.itemPath(key), {
+            const res = await this.graph('PATCH', this.itemPath(key), {
                 fileSystemInfo: { lastModifiedDateTime: new Date(mtimeCli).toISOString() },
             });
+            return res.status < 300 ? parseItem(safeJson(res.text)) : null;
         } catch {
             // See the note at the call site: losing the stamp costs fidelity,
             // not correctness.
+            return null;
         }
     }
 

@@ -342,14 +342,25 @@ describe('the day', () => {
         expect(at(11, 41)?.now).toBeNull();
     });
 
-    it('draws no break where two classes overlap', () => {
+    it('draws two overlapping classes as one stretch, with no break', () => {
         const overlapping = [
             { lesson: SCHEDULE.lessons[0], start: 9 * 60, end: 10 * 60 + 30 },
             { lesson: SCHEDULE.lessons[4], start: 10 * 60, end: 11 * 60 },
         ];
         const line = dayLine(overlapping, null);
-        expect(line?.parts.map((p) => p.lessons.length)).toEqual([1, 1]);
+        // Drawn as two, the later lay on top of the earlier.
+        expect(line?.parts.map((p) => p.lessons.length)).toEqual([2]);
+        expect(line?.parts[0]).toMatchObject({ start: 9 * 60, end: 11 * 60 });
         expect(line).toMatchObject({ from: 9 * 60, to: 11 * 60 });
+    });
+
+    it('names a class that starts during the current one as next', () => {
+        const overlapping = [
+            { lesson: SCHEDULE.lessons[0], start: 9 * 60, end: 10 * 60 + 30 },
+            { lesson: SCHEDULE.lessons[4], start: 10 * 60, end: 11 * 60 },
+        ];
+        const state = dayState(overlapping, 9 * 60 + 30);
+        expect(state.kind === 'during' && state.next?.start).toBe(10 * 60);
     });
 
     it('finds the next day with lessons, and the next class of a subject', () => {
@@ -427,9 +438,9 @@ describe('classes on the calendar', () => {
         const days = ['2026-09-24', '2026-09-25', '2026-09-26'];
         const map = calendarClasses(SCHEDULE, days, OPTS);
         expect(map.get('2026-09-24')).toEqual([
-            { key: '2026-09-24:510', start: 510, end: 600, subject: 'Maths', room: '305' },
+            { key: '2026-09-24:510-600', start: 510, end: 600, subject: 'Maths', room: '305' },
             {
-                key: '2026-09-24:610',
+                key: '2026-09-24:610-700',
                 start: 610,
                 end: 700,
                 subject: 'Physics / Chemistry',

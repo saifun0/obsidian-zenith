@@ -46,9 +46,50 @@ export function wallClockMs(iso: string): number {
  * there's no series to anchor to.
  */
 export function locationNowMs(data: WeatherData, now: Date): number {
+    // The location's own zone, when the forecast named it: exact, half-hour
+    // zones (India, Nepal) included.
+    const zoned = wallClockIn(data.timezone, now);
+    if (Number.isFinite(zoned)) return zoned;
+
     const anchor = wallClockMs(data.hourly[0]?.time ?? '');
     if (!Number.isFinite(anchor)) return now.getTime();
-    return anchor + now.getMinutes() * MS_PER_MINUTE + now.getSeconds() * 1000;
+    // Counted from the hour the series was fetched in, not from the device's
+    // current minute: added to a cached `hourly[0]`, the minutes ran back to
+    // :00 at every hour and the clock stood still offline.
+    const fetchedHour = new Date(data.fetchedAt);
+    fetchedHour.setMinutes(0, 0, 0);
+    const since = now.getTime() - fetchedHour.getTime();
+    return Number.isFinite(since) && since >= 0
+        ? anchor + since
+        : anchor + now.getMinutes() * MS_PER_MINUTE + now.getSeconds() * 1000;
+}
+
+/** `now` on the wall clock of an IANA zone, read as a device-local instant; NaN if unknown. */
+function wallClockIn(timeZone: string | undefined, now: Date): number {
+    if (!timeZone) return NaN;
+    try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            hourCycle: 'h23',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+        }).formatToParts(now);
+        const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+        return new Date(
+            get('year'),
+            get('month') - 1,
+            get('day'),
+            get('hour'),
+            get('minute'),
+            get('second')
+        ).getTime();
+    } catch {
+        return NaN; // not a zone this runtime knows
+    }
 }
 
 /** `2025-06-15T05:05` → `05:05`. Empty when there's no time to show. */

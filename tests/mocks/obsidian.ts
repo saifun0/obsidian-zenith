@@ -136,7 +136,15 @@ export function getLanguage(): string {
 }
 
 export function debounce<T extends (...args: never[]) => unknown>(fn: T): T {
-    return fn;
+    // Immediate, but with the real one's handles, so code that cancels or
+    // runs a pending call works under test too.
+    const wrapped = ((...args: never[]) => fn(...args)) as unknown as T & {
+        cancel: () => void;
+        run: () => void;
+    };
+    wrapped.cancel = () => undefined;
+    wrapped.run = () => undefined;
+    return wrapped;
 }
 
 /** Network is disabled in tests; modules that reach the network inject a fetcher. */

@@ -1,6 +1,6 @@
 import { beforeAll, describe, it, expect } from 'vitest';
 import { base32Decode, base32Encode } from '../src/modules/sync/services/crypto/base32';
-import {
+import { MIN_ITERATIONS,
     CONTENT_OVERHEAD,
     decryptContent,
     decryptPath,
@@ -232,13 +232,14 @@ describe('the marker file', () => {
         expect(new TextDecoder().decode(serializeMarker(marker))).toContain('encrypted');
     });
 
+    // At the fewest rounds a marker may ask for: fewer is refused on reading.
     it('accepts the password it was made with', async () => {
-        const { marker } = await newMarker('hunter2', ROUNDS);
+        const { marker } = await newMarker('hunter2', MIN_ITERATIONS);
         expect(markerAccepts(marker, await keysForMarker('hunter2', marker))).toBe(true);
     });
 
     it('rejects any other password', async () => {
-        const { marker } = await newMarker('hunter2', ROUNDS);
+        const { marker } = await newMarker('hunter2', MIN_ITERATIONS);
         expect(markerAccepts(marker, await keysForMarker('hunter3', marker))).toBe(false);
         expect(markerAccepts(marker, await keysForMarker('', marker))).toBe(false);
     });

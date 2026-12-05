@@ -22,6 +22,7 @@ import { DashboardGrid } from './DashboardGrid';
 import type { ArrangeTab } from './ArrangePanel';
 import { panelFitsBeside } from '../grid/panelRoom';
 import { backgroundClasses, backgroundStyle } from '../dashboardBackground';
+import { showMenuAt } from '../../../core/menuAt';
 
 // ── Helpers ──────────────────────────────────────────
 
@@ -225,7 +226,7 @@ export const DashboardApp: React.FC = () => {
                     })
             );
 
-            menu.showAtMouseEvent(e.nativeEvent);
+            showMenuAt(menu, e);
         },
         [
             app,

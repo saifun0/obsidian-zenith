@@ -132,8 +132,10 @@ export class SecretVault {
         for (const key of SECRET_KEYS) {
             const inFile = settings[key];
             if (!isBlank(inFile)) {
-                this.write(key, inFile);
-                migrated = true;
+                // Moved only when the store took it. A locked keychain that
+                // refused the write used to be reported as a move anyway,
+                // and the next save then blanked the only copy there was.
+                if (this.write(key, inFile)) migrated = true;
                 continue;
             }
             const stored = this.read(key);
@@ -147,8 +149,9 @@ export class SecretVault {
         if (!this.backend) return settings;
         const out = { ...settings };
         for (const key of SECRET_KEYS) {
-            this.write(key, settings[key]);
-            Object.assign(out, { [key]: BLANK[key] });
+            // Left in the file when the store would not keep it: a credential
+            // in `data.json` is a worse place for it, but not a lost one.
+            if (this.write(key, settings[key])) Object.assign(out, { [key]: BLANK[key] });
         }
         return out;
     }
@@ -171,15 +174,18 @@ export class SecretVault {
         }
     }
 
-    private write(key: SecretKey, value: unknown): void {
+    /** Keep a value in the store; whether the store now holds it. */
+    private write(key: SecretKey, value: unknown): boolean {
         const text = encode(value);
-        if (this.known.get(key) === text) return;
+        if (this.known.get(key) === text) return true;
         try {
             // An empty value is how a secret is forgotten: the store has no delete.
             this.backend?.setSecret(idFor(this.scope, key), text);
             this.known.set(key, text);
+            return true;
         } catch (err) {
             console.error(`Zenith: could not keep ${key} in Obsidian's secret storage`, err);
+            return false;
         }
     }
 }

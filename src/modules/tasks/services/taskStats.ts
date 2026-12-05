@@ -89,6 +89,10 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
 
     const tagCounts = new Map<string, number>();
     const completionsByDay = new Map<string, number>();
+    // Every completion, whatever the range: a streak and a year's heatmap are
+    // not about the last week, and cutting them to it shortened a 15-day
+    // streak to 8 and emptied 51 weeks of the map.
+    const allCompletionsByDay = new Map<string, number>();
     let overdue = 0;
     let dueToday = 0;
     let offsetSum = 0;
@@ -109,6 +113,7 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
         }
 
         if (t.status === 'done' && t.doneDate) {
+            allCompletionsByDay.set(t.doneDate, (allCompletionsByDay.get(t.doneDate) ?? 0) + 1);
             if (!start || t.doneDate >= start) {
                 completedInRange++;
                 completionsByDay.set(t.doneDate, (completionsByDay.get(t.doneDate) ?? 0) + 1);
@@ -142,9 +147,9 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
         byTag,
         completedInRange,
         activeDays: completionsByDay.size,
-        streak: computeStreak(completionsByDay, today),
+        streak: computeStreak(allCompletionsByDay, today),
         avgOffsetDays: offsetN > 0 ? Math.round((offsetSum / offsetN) * 10) / 10 : null,
-        heatmap: buildHeatmap(completionsByDay, today),
+        heatmap: buildHeatmap(allCompletionsByDay, today),
     };
 }
 

@@ -1,4 +1,4 @@
-import React, { type FC } from 'react';
+import React, { useEffect, useState, type FC } from 'react';
 import { ArrowDown, ArrowUp, CornerUpRight, Layers } from 'lucide-react';
 import { useTranslation } from '../../../core/i18n';
 import { SIZE_LABEL, type WidgetSize } from '../grid/gridTypes';
@@ -35,6 +35,13 @@ export const BundleInspector: FC<BundleInspectorProps> = ({
     onReorder,
 }) => {
     const t = useTranslation();
+    // The name as typed, saved when typing stops. Saved per keystroke it was
+    // trimmed per keystroke too, and a space could never be typed between words.
+    const [name, setName] = useState(bundle.name ?? '');
+    useEffect(() => setName(bundle.name ?? ''), [bundle.id, bundle.name]);
+    const commit = () => {
+        if (name.trim() !== (bundle.name ?? '')) onRename(name);
+    };
 
     return (
         <div className="zenith-bundle-inspector">
@@ -45,9 +52,13 @@ export const BundleInspector: FC<BundleInspectorProps> = ({
                 </span>
                 <input
                     className="zenith-input zenith-input--sm zenith-bundle-inspector__name"
-                    value={bundle.name ?? ''}
+                    value={name}
                     placeholder={t('dashboard.bundle.namePlaceholder')}
-                    onChange={(e) => onRename(e.target.value)}
+                    onChange={(e) => setName(e.target.value)}
+                    onBlur={commit}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') commit();
+                    }}
                     aria-label={t('dashboard.bundle.name')}
                 />
             </div>

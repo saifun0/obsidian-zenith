@@ -1,6 +1,6 @@
 import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
-import { EMPTY_SHA256, sha256Hex, signRequest } from './sigv4';
+import { EMPTY_SHA256, sha256Hex, signRequest, uriEncode } from './sigv4';
 import type { ConnectionResult, S3Config, SyncRemote } from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
 
@@ -132,7 +132,10 @@ export class S3Remote implements SyncRemote {
 
         const headers = lowerKeys(res.headers);
         const size = Number(headers['content-length']);
-        const stored = Number(headers[MTIME_META]);
+        // An absent or empty header is no time at all — `Number('')` is 0,
+        // which read as an edit made in 1970.
+        const storedRaw = headers[MTIME_META]?.trim();
+        const stored = storedRaw ? Number(storedRaw) : NaN;
         const svr = Date.parse(headers['last-modified'] ?? '');
         const mtimeSvr = Number.isFinite(svr) ? svr : Date.now();
 
@@ -142,7 +145,7 @@ export class S3Remote implements SyncRemote {
             // The metadata header is the only place the user's own edit time
             // survives a round trip through S3; without it the store time is
             // the honest answer, even though it is not the same question.
-            mtimeCli: Number.isFinite(stored) ? stored : mtimeSvr,
+            mtimeCli: Number.isFinite(stored) && stored > 0 ? stored : mtimeSvr,
             mtimeSvr,
             etag: (headers.etag ?? '').replace(/^(W\/)?"|"$/g, '') || undefined,
         };
@@ -208,7 +211,10 @@ export class S3Remote implements SyncRemote {
         extraHeaders: Record<string, string> = {}
     ) {
         const { origin, host, basePath } = this.address();
-        const fullPath = [basePath, path].filter(Boolean).join('/');
+        // An endpoint may carry a path of its own (`https://host/s3`); the
+        // server signs the whole path, so the signature has to as well.
+        const endpointPath = trimSlashes(new URL(origin).pathname);
+        const fullPath = [endpointPath, basePath, path].filter(Boolean).join('/');
 
         const payloadHash = body ? await sha256Hex(body) : EMPTY_SHA256;
         const signed = await signRequest({
@@ -228,7 +234,7 @@ export class S3Remote implements SyncRemote {
         const qs = Object.keys(query).length
             ? `?${Object.keys(query)
                   .sort()
-                  .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`)
+                  .map((k) => `${uriEncode(k)}=${uriEncode(query[k])}`)
                   .join('&')}`
             : '';
 
@@ -237,7 +243,11 @@ export class S3Remote implements SyncRemote {
         // retry resends the same signed request, which SigV4 accepts for
         // fifteen minutes — far longer than any backoff here waits.
         return this.http({
-            url: `${origin}/${encodePath(fullPath)}${qs}`,
+            // The path is sent exactly as it was signed. `encodeURIComponent`
+            // leaves `!'()*` as they are while the signature encodes them, and
+            // a server that checks the path as received refused every note
+            // with an apostrophe or brackets in its name.
+            url: `${new URL(origin).origin}/${uriEncode(fullPath, false)}${qs}`,
             method,
             headers: signed.headers,
             body,
@@ -302,8 +312,9 @@ export function parseListObjects(xml: string): ListPage {
         const parsed = modified ? Date.parse(modified) : NaN;
 
         objects.push({
-            // `encoding-type=url` was requested, so keys arrive percent-encoded.
-            key: safeDecode(unescapeXml(key)),
+            // `encoding-type=url` was requested, so keys arrive form-encoded:
+            // a space is `+` there (a real plus is `%2B`).
+            key: decodeKey(unescapeXml(key)),
             size: Number.isFinite(size) ? size : 0,
             mtimeSvr: Number.isFinite(parsed) ? parsed : 0,
             etag: (tag(block, 'ETag') ?? '').replace(/^(?:&quot;|")|(?:&quot;|")$/g, '') || undefined,
@@ -318,6 +329,9 @@ export function parseListObjects(xml: string): ListPage {
 
     return {
         objects,
+        // AWS sends the token as base64, which plain decoding leaves alone;
+        // some compatible servers percent-encode it. Never `+` → space here:
+        // a plus in a base64 token is a plus.
         nextToken: truncated && nextToken ? safeDecode(unescapeXml(nextToken)) : undefined,
     };
 }
@@ -347,6 +361,21 @@ function safeDecode(input: string): string {
     try {
         return decodeURIComponent(input);
     } catch {
+        return input;
+    }
+}
+
+/**
+ * A key from a listing asked for with `encoding-type=url`.
+ *
+ * S3 encodes it the way a form is: `Daily+Notes/My+Note.md` is
+ * `Daily Notes/My Note.md`. Decoding it as a plain URL kept the pluses — the
+ * note then looked deleted on the server, and was sent to the trash here.
+ */
+export function decodeKey(input: string): string {
+    try {
+        return decodeURIComponent(input.replace(/\+/g, '%20'));
+    } catch {
         // Malformed encoding from the wire must not abort the whole listing.
         return input;
     }
@@ -370,14 +399,6 @@ export function describeS3Error(body: string, status: number): string {
 
 function trimSlashes(s: string): string {
     return (s ?? '').replace(/^\/+|\/+$/g, '');
-}
-
-function encodePath(path: string): string {
-    return path
-        .split('/')
-        .filter(Boolean)
-        .map((segment) => encodeURIComponent(segment))
-        .join('/');
 }
 
 /**

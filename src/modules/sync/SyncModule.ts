@@ -16,6 +16,7 @@ import type { SettingsSchema } from '../../settings/schema/types';
 import { syncTranslations } from './i18n';
 import type { TranslationTable } from '../../core/i18n';
 import { translateNow } from '../../core/i18n';
+import { clearKeyCache } from './services/crypto/cryptoRemote';
 
 /**
  * SyncModule — keeps Zenith's settings consistent across devices.
@@ -104,6 +105,23 @@ export class SyncModule extends BaseModule {
                         s.settings.syncRemoteUrl,
                         s.settings.syncS3Endpoint,
                         s.settings.syncEncryptionEnabled,
+                        // Everything else `isConfigured` reads, and every
+                        // credential: a password or a key typed in is just as
+                        // much the step from unusable to usable, and the engine
+                        // went on with the old one (or with none) until a
+                        // reload. Tokens by their presence only — they are
+                        // renewed in the middle of a sync, which must not
+                        // restart it.
+                        s.settings.syncRemoteUser,
+                        s.settings.syncRemotePassword,
+                        s.settings.syncS3Bucket,
+                        s.settings.syncS3AccessKey,
+                        s.settings.syncS3Secret,
+                        s.settings.syncEncryptionPassword,
+                        s.settings.syncDropboxClientId,
+                        s.settings.syncOnedriveClientId,
+                        !!s.settings.syncDropboxTokens?.accessToken,
+                        !!s.settings.syncOnedriveTokens?.accessToken,
                     ].join('|'),
                 () => {
                     this.files?.refresh();
@@ -202,6 +220,7 @@ export class SyncModule extends BaseModule {
         this.plugin.settingsSync = null;
         this.plugin.fileSync = null;
         this.plugin.fileSyncAuto = null;
+        clearKeyCache();
         return Promise.resolve();
     }
 
@@ -255,7 +274,10 @@ export class SyncModule extends BaseModule {
         const pending = this.plugin.oauthPending;
 
         if (params.error) {
-            pending.cancel();
+            // Only an answer to the request this device made: without the
+            // check, any `obsidian://` link carrying `error=` cancelled a
+            // sign-in in progress and showed whatever text it brought.
+            if (!pending.take(params.state ?? '')) return;
             new Notice(
                 translateNow('notice.dropboxDenied', {
                     error: params.error_description || params.error,

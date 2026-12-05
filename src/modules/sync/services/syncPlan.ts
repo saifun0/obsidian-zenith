@@ -453,7 +453,14 @@ export function sameLocal(
 ): boolean {
     if (!entity || !prev) return false;
     if (entity.size !== prev.size) return false;
-    return Math.abs(entity.mtimeCli - prev.mtime) <= toleranceMs;
+    const gap = Math.abs(entity.mtimeCli - prev.mtime);
+    if (gap === 0) return true;
+    // Both times are this device's own, so the tolerance is only for a
+    // filesystem that keeps whole seconds and rounded what was recorded.
+    // Where the times carry milliseconds, any gap is an edit: ticking a box
+    // keeps the size, and a second later used to read as "unchanged".
+    const coarse = entity.mtimeCli % 1000 === 0 || prev.mtime % 1000 === 0;
+    return coarse && gap <= toleranceMs;
 }
 
 /**

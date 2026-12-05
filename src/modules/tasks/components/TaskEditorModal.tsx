@@ -139,7 +139,11 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     // off: hours are the timer's.
     const [hoursText, setHoursText] = useState(quotaInputText(editTask?.target, t.locale));
     const [hoursWeekly, setHoursWeekly] = useState(editTask?.target?.weekly ?? true);
-    const [quotaCount, setQuotaCount] = useState(editTask?.target?.count ?? !timerOn);
+    // A target already set keeps its kind: an hours one opened while the
+    // timer is off is still hours, not turned into so many times on save.
+    const [quotaCount, setQuotaCount] = useState(
+        editTask?.target ? !!editTask.target.count : !timerOn
+    );
     const quota = readQuotaInput(hoursText, quotaCount, hoursWeekly);
     const [notes, setNotes] = useState(editTask?.description ?? '');
     const [subtasks, setSubtasks] = useState<string[]>([]);

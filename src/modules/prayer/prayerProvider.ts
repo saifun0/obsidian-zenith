@@ -173,10 +173,15 @@ export function unwrapDay(timings: Record<string, unknown>): DayMinutes | null {
             continue;
         }
         // One day, at most once: the service prints a 24-hour clock, so a time
-        // that went backwards did it by crossing midnight exactly once.
-        const value = minutes < previous ? minutes + 1440 : minutes;
+        // that went backwards by MORE THAN HALF A DAY did it by crossing
+        // midnight. One that went back by less did not cross anything — far
+        // enough north, the night's midpoint comes before an isha reckoned by
+        // the sun's angle, and pushing it a day on put it 24 hours out.
+        const day = Number.isFinite(previous) ? Math.floor(previous / 1440) * 1440 : 0;
+        let value = minutes + day;
+        if (value < previous - 720) value += 1440;
         out[id] = value;
-        previous = value;
+        previous = Math.max(previous, value);
         known += 1;
     }
 

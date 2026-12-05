@@ -17,6 +17,7 @@ import { TaskEditorModal } from './TaskEditorModal';
 import { TaskQuickLine, type TaskDraft } from './TaskQuickLine';
 import { GoalTree } from './GoalTree';
 import { listedTasks, openGoals } from '../services/goalTree';
+import { showMenuAt } from '../../../core/menuAt';
 
 // ── View state ───────────────────────────────────────
 
@@ -348,7 +349,7 @@ export const TasksApp: FC = () => {
                 .setDisabled(tasksLoading)
                 .onClick(() => void reload())
         );
-        menu.showAtMouseEvent(e.nativeEvent);
+        showMenuAt(menu, e);
     };
 
     // ── The keyboard, while focus is in this view ────

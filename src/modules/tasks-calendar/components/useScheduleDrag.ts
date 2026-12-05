@@ -103,6 +103,8 @@ export function useScheduleDrag(opts: {
     const { app } = useApp();
     const [ghost, setGhost] = useState<ScheduleDrag['ghost']>(null);
     const session = useRef<Session | null>(null);
+    /** Ends the drag under way, taking its window listeners with it. */
+    const endDrag = useRef<(() => void) | null>(null);
     const swallowUntil = useRef(0);
     const keys = useRef<{
         task: Task;
@@ -131,14 +133,22 @@ export function useScheduleDrag(opts: {
                     return;
                 }
             }
-            const ok = await new TaskWriter(app).updateTaskInFile(
-                task.filePath,
-                task.lineNumber,
-                change.patch,
-                task.title
-            );
-            if (!ok) new Notice(t('calendar.drag.failed'));
-            setGhost(null);
+            // The ghost goes whatever the write does: a write that threw left
+            // it standing on the grid where the block was dropped.
+            try {
+                const ok = await new TaskWriter(app).updateTaskInFile(
+                    task.filePath,
+                    task.lineNumber,
+                    change.patch,
+                    task.title
+                );
+                if (!ok) new Notice(t('calendar.drag.failed'));
+            } catch (err) {
+                console.error('Zenith: failed to move a task on the calendar:', err);
+                new Notice(t('calendar.drag.failed'));
+            } finally {
+                setGhost(null);
+            }
         },
         [app, t]
     );
@@ -147,6 +157,9 @@ export function useScheduleDrag(opts: {
         (e: React.PointerEvent, s: Omit<Session, 'x0' | 'y0' | 'moved' | 'slot'>) => {
             // Mouse and pen drag; a finger scrolls. Only the primary button.
             if (!enabled || e.pointerType === 'touch' || e.button !== 0) return;
+            // A drag whose release was never seen (let go outside the window)
+            // is ended before another begins, rather than left listening.
+            endDrag.current?.();
             session.current = { ...s, x0: e.clientX, y0: e.clientY, moved: false, slot: null };
             const win = (e.currentTarget as HTMLElement).ownerDocument.defaultView ?? window;
 
@@ -170,6 +183,7 @@ export function useScheduleDrag(opts: {
                 setGhost({ taskId: cur.task.id, slot: cur.slot });
             };
             const stop = (commitIt: boolean) => {
+                endDrag.current = null;
                 win.removeEventListener('pointermove', move);
                 win.removeEventListener('pointerup', up);
                 win.removeEventListener('pointercancel', cancel);
@@ -192,6 +206,7 @@ export function useScheduleDrag(opts: {
             win.addEventListener('pointerup', up);
             win.addEventListener('pointercancel', cancel);
             win.addEventListener('keydown', escape, true);
+            endDrag.current = () => stop(false);
         },
         [enabled, slotAt, commit]
     );
@@ -298,6 +313,10 @@ export function useScheduleDrag(opts: {
         },
         [enabled, allDayByDate, app, t, defaultSlot, commit]
     );
+
+    // A drag under way when the view goes (a tab closed mid-drag) is dropped,
+    // and its four window listeners with it — they outlived the view.
+    useEffect(() => () => endDrag.current?.(), []);
 
     // A pending keyboard move is written, not lost, when the view goes away.
     useEffect(
