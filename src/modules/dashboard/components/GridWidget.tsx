@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { MoreHorizontal, RotateCcw, Settings2, SlidersHorizontal, Trash2, X } from 'lucide-react';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
-import { SIZE_LABEL, type WidgetSize } from '../grid/gridTypes';
+import type { WidgetSize } from '../grid/gridTypes';
 import { widgetLabel } from '../widgets';
 import type { DashboardWidgetDefinition } from '../widgets';
 import { useTranslation } from '../../../core/i18n';
@@ -465,7 +465,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                             onClick={() => onResize(s)}
                                             aria-pressed={s === size}
                                         >
-                                            {SIZE_LABEL[s]}
+                                            {t(`dashboard.widget.size.${s}`)}
                                         </button>
                                     ))}
                                 </span>

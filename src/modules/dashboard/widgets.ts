@@ -90,12 +90,22 @@ export interface DashboardWidgetDefinition {
     /** Lucide icon name (kebab-case), shown in the header. */
     icon?: string;
     /**
-     * Size presets this widget supports, smallest first. The user picks one of
-     * these on the dashboard. Omit to derive sensible presets from `span`.
+     * The widths this widget comes in: `sm` is half the board, `md` all of it.
+     * The user picks one on the card's back. Offer only a width the widget has
+     * something to fill with — a card that shows at full width what it shows
+     * at half, with the rest empty, is the thing stage 11 took out. Omit for
+     * both. (`lg` is a size a board saved before; it is read as `md`.)
      */
     sizes?: readonly WidgetSize[];
-    /** Preset used when the widget is first placed. Defaults to `sizes[0]`. */
+    /** Width used when the widget is first placed. Defaults to `sizes[0]`. */
     defaultSize?: WidgetSize;
+    /**
+     * How tall the card is, in rows of the board, at either width. For a
+     * widget that follows its content (`autoHeight`) it is the most it may
+     * grow to; for any other it is the height. Defaults to 2. The widget's,
+     * not the user's: a height is a shape the widget has to be drawn for.
+     */
+    rows?: number;
     /** Sort order (ascending). Defaults to 100. */
     order?: number;
     /**
@@ -147,14 +157,24 @@ export interface DashboardWidgetDefinition {
     component?: ComponentType<DashboardWidgetProps>;
 }
 
-/** Resolve the size presets for a widget: its own, or small and medium. */
+/** The card's height when a widget does not say, in rows. */
+export const DEFAULT_ROWS = 2;
+
+/** `lg` was a third size; it is read as the full width it also had. */
+const asWidth = (size: WidgetSize): WidgetSize => (size === 'lg' ? 'md' : size);
+
+/** A widget's widths, the one it starts at, and its height in rows. */
 export function widgetSizes(def: DashboardWidgetDefinition): {
     sizes: readonly WidgetSize[];
     defaultSize: WidgetSize;
+    rows: number;
 } {
-    const sizes = def.sizes?.length ? def.sizes : (['sm', 'md'] as const);
-    const defaultSize = def.defaultSize && sizes.includes(def.defaultSize) ? def.defaultSize : sizes[0];
-    return { sizes, defaultSize };
+    const own = def.sizes?.length ? [...new Set(def.sizes.map(asWidth))] : [];
+    const sizes: readonly WidgetSize[] = own.length ? own : ['sm', 'md'];
+    const wanted = def.defaultSize ? asWidth(def.defaultSize) : sizes[0];
+    const defaultSize = sizes.includes(wanted) ? wanted : sizes[0];
+    const rows = Math.max(1, Math.round(def.rows ?? DEFAULT_ROWS));
+    return { sizes, defaultSize, rows };
 }
 
 type Listener = () => void;

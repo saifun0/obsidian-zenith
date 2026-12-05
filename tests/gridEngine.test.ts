@@ -18,7 +18,7 @@ import {
     layoutsEqual,
     type WidgetSizeInfo,
 } from '../src/modules/dashboard/grid/gridEngine';
-import { sizeDims, type WidgetLayoutItem } from '../src/modules/dashboard/grid/gridTypes';
+import { dimsOf, sizeDims, type WidgetLayoutItem } from '../src/modules/dashboard/grid/gridTypes';
 
 /** Shorthand for building layout items. */
 const item = (id: string, x: number, y: number, size: 'sm' | 'md' | 'lg' = 'sm'): WidgetLayoutItem =>
@@ -115,11 +115,11 @@ describe('moveItem', () => {
 
     it('drops a small widget below a full-width one', () => {
         // The dashboard's default shape: two small cards over a wide one.
-        const layout = [item('clock', 0, 0), item('weather', 2, 0), item('tasks', 0, 2, 'lg')];
+        const layout = [item('clock', 0, 0), item('weather', 2, 0), { ...item('tasks', 0, 2, 'md'), h: 4 }];
         const next = moveItem(layout, 'clock', 0, 6);
         const clock = next.find((i) => i.id === 'clock')!;
         const tasks = next.find((i) => i.id === 'tasks')!;
-        expect(clock.y).toBeGreaterThanOrEqual(tasks.y + sizeDims('lg').h);
+        expect(clock.y).toBeGreaterThanOrEqual(tasks.y + dimsOf(tasks).h);
     });
 
     it('caps how far down a widget can go, so the grid cannot grow forever', () => {
@@ -291,9 +291,9 @@ describe('default dashboard layout', () => {
         // Registration order mirrors the modules' `order`: clock, weather, tasks, content.
         const available: WidgetSizeInfo[] = [
             { id: 'dashboard.clock', sizes: ['sm', 'md'], defaultSize: 'sm' },
-            { id: 'weather.forecast', sizes: ['sm', 'md', 'lg'], defaultSize: 'sm' },
-            { id: 'tasks.overview', sizes: ['md', 'lg'], defaultSize: 'lg' },
-            { id: 'content.overview', sizes: ['md', 'lg'], defaultSize: 'md' },
+            { id: 'weather.forecast', sizes: ['sm', 'md'], defaultSize: 'sm' },
+            { id: 'tasks.overview', sizes: ['sm', 'md'], defaultSize: 'md', rows: 4 },
+            { id: 'content.overview', sizes: ['sm', 'md'], defaultSize: 'md', rows: 4 },
         ];
         const layout = reconcileLayout([], available);
 
@@ -312,8 +312,8 @@ describe('default dashboard layout', () => {
                 const b = layout[j];
                 expect(
                     collides(
-                        { x: a.x, y: a.y, ...sizeDims(a.size) },
-                        { x: b.x, y: b.y, ...sizeDims(b.size) }
+                        { x: a.x, y: a.y, ...dimsOf(a) },
+                        { x: b.x, y: b.y, ...dimsOf(b) }
                     )
                 ).toBe(false);
             }

@@ -58,13 +58,11 @@ export function shouldStack(width: number): boolean {
 }
 
 /**
- * A preset's dimensions at a given column count.
- *
- * Presets are proportional rather than absolute: `sm` is half the grid, `md` the
- * full width, `lg` full width and twice as tall. Storing them as fixed column
- * counts would mean a "full width" widget covering two thirds of a 6-column
- * grid, and overflowing a 2-column one. Half rounds *down* so two `sm` widgets
- * always still fit side by side (on 5 columns, 3 + 3 would not).
+ * A size's dimensions at a given column count: `sm` half the grid, `md` all of
+ * it (and `lg`, which a board saved before, the same). Two rows tall: the
+ * height a card actually has is its widget's (`rows`), which `reconcileLayout`
+ * writes onto the item. Half rounds *down* so two `sm` widgets always fit side
+ * by side.
  */
 export function sizeDims(size: WidgetSize, columns: number = GRID_COLS): GridDims {
     const cols = Math.max(1, Math.round(columns));
@@ -72,9 +70,6 @@ export function sizeDims(size: WidgetSize, columns: number = GRID_COLS): GridDim
     switch (size) {
         case 'sm':
             return { w: half, h: 2 };
-        case 'lg':
-            return { w: cols, h: 4 };
-        case 'md':
         default:
             return { w: cols, h: 2 };
     }
@@ -87,16 +82,11 @@ export function sizeDims(size: WidgetSize, columns: number = GRID_COLS): GridDim
  */
 export const MAX_ROWS = 12;
 
-/** All presets, smallest first. */
-export const WIDGET_SIZES: readonly WidgetSize[] = ['sm', 'md', 'lg'];
+/** Both widths, narrowest first. */
+export const WIDGET_SIZES: readonly WidgetSize[] = ['sm', 'md'];
 
-/**
- * One-letter shorthand for a preset, as the size buttons show it.
- *
- * Shared rather than per-component so nothing falls back to `size.toUpperCase()`
- * — "SM MD LG" reads as three unfamiliar words where "S M L" reads as a scale.
- */
-export const SIZE_LABEL: Record<WidgetSize, string> = { sm: 'S', md: 'M', lg: 'L' };
+/** A width as a share of the board, for the debug gallery's captions. */
+export const SIZE_LABEL: Record<WidgetSize, string> = { sm: '½', md: '1', lg: '1' };
 
 export interface WidgetLayoutItem {
     /** Widget id, matching a registered `DashboardWidgetDefinition`. */
@@ -107,11 +97,10 @@ export interface WidgetLayoutItem {
     y: number;
     size: WidgetSize;
     /**
-     * The rows a card is drawn at, where that is not its size's: set by
-     * `fitLayout` on the layout as it is drawn, for a card that follows its
-     * content. Never chosen and never saved — a board from before stage 11
-     * may still carry a width, a height and a hold, and `reconcileLayout`
-     * drops all three.
+     * Height in rows. Never chosen: `reconcileLayout` writes the widget's own
+     * (`rows`), and `fitLayout` lowers it on the layout as it is drawn for a
+     * card that follows its content. A board from before stage 11 may carry a
+     * width, a height and a hold set by hand; reading it drops all three.
      */
     h?: number;
 }

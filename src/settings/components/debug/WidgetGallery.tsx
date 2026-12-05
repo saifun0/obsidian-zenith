@@ -106,7 +106,7 @@ const Specimen: FC<SpecimenProps> = ({ def, size, cfg, pane, phone, scale }) => 
     const [needed, setNeeded] = useState<number | null>(null);
     const onNeeded = useCallback((_id: string, px: number) => setNeeded(px), []);
 
-    const dims = sizeDims(size, cfg.columns);
+    const dims = { w: sizeDims(size, cfg.columns).w, h: widgetSizes(def).rows };
     const column = (pane - (cfg.columns - 1) * cfg.gap) / cfg.columns;
     const width = phone ? pane : Math.round(dims.w * column + (dims.w - 1) * cfg.gap);
     const ceiling = pxHeight(dims.h, cfg.rowHeight, cfg.gap);

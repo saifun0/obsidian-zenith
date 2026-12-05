@@ -44,8 +44,9 @@ export class WeatherModule extends BaseModule {
                 titleKey: 'widget.weather',
                 icon: 'cloud-sun',
                 description: 'Current conditions, hourly and multi-day forecast.',
-                sizes: ['sm', 'md', 'lg'],
+                sizes: ['sm', 'md'],
                 defaultSize: 'sm',
+                rows: 2,
                 order: 20,
                 component: WeatherWidget,
             })

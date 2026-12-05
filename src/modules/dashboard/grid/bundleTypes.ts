@@ -62,18 +62,19 @@ export function newBundleId(existing: WidgetBundle[]): string {
  */
 export function bundleSizes(
     members: string[],
-    sizesById: Map<string, { sizes: readonly WidgetSize[]; defaultSize: WidgetSize }>
-): { sizes: readonly WidgetSize[]; defaultSize: WidgetSize } {
-    const all: WidgetSize[] = ['sm', 'md', 'lg'];
-    const supported = members
-        .map((id) => sizesById.get(id)?.sizes)
-        .filter((s): s is readonly WidgetSize[] => !!s);
+    sizesById: Map<string, { sizes: readonly WidgetSize[]; defaultSize: WidgetSize; rows?: number }>
+): { sizes: readonly WidgetSize[]; defaultSize: WidgetSize; rows?: number } {
+    const all: WidgetSize[] = ['sm', 'md'];
+    const infos = members.map((id) => sizesById.get(id)).filter((i) => !!i);
+    const supported = infos.map((i) => i.sizes);
+    // As tall as its tallest member: a bundle has one cell for all of them.
+    const rows = Math.max(0, ...infos.map((i) => i.rows ?? 0)) || undefined;
 
-    if (supported.length === 0) return { sizes: all, defaultSize: 'md' };
+    if (supported.length === 0) return { sizes: all, defaultSize: 'md', rows };
 
     const shared = all.filter((size) => supported.every((list) => list.includes(size)));
     const sizes = shared.length > 0 ? shared : all;
-    return { sizes, defaultSize: sizes.includes('md') ? 'md' : sizes[0] };
+    return { sizes, defaultSize: sizes.includes('md') ? 'md' : sizes[0], rows };
 }
 
 /**

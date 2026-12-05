@@ -16,6 +16,7 @@ import {
     reconcileLayout,
     type WidgetSizeInfo,
 } from '../src/modules/dashboard/grid/gridEngine';
+import { widgetSizes } from '../src/modules/dashboard/widgets';
 import type { WidgetLayoutItem } from '../src/modules/dashboard/grid/gridTypes';
 
 const item = (id: string, x: number, y: number, size: 'sm' | 'md' | 'lg' = 'sm'): WidgetLayoutItem => ({
@@ -29,13 +30,13 @@ describe('sizeDims', () => {
     it('keeps today’s dimensions on the default 4 columns', () => {
         expect(sizeDims('sm', 4)).toEqual({ w: 2, h: 2 });
         expect(sizeDims('md', 4)).toEqual({ w: 4, h: 2 });
-        expect(sizeDims('lg', 4)).toEqual({ w: 4, h: 4 });
+        // `lg`, which a board saved before, is the full width it also was.
+        expect(sizeDims('lg', 4)).toEqual({ w: 4, h: 2 });
     });
 
     it('scales with the column count instead of staying absolute', () => {
         expect(sizeDims('md', 6)).toEqual({ w: 6, h: 2 });
         expect(sizeDims('md', 2)).toEqual({ w: 2, h: 2 });
-        expect(sizeDims('lg', 6)).toEqual({ w: 6, h: 4 });
     });
 
     it('rounds "half" down so two small widgets always fit side by side', () => {
@@ -142,5 +143,35 @@ describe('a board saved before stage 11', () => {
         const [a] = reconcileLayout(saved, sizes, [], 4);
         expect(a).toEqual({ id: 'a', x: 0, y: 0, size: 'sm' });
         expect(dimsOf(a, 4)).toEqual(sizeDims('sm', 4));
+    });
+
+    it('reads L as the full width, at the widget’s own height', () => {
+        const info: WidgetSizeInfo[] = [{ id: 'a', sizes: ['sm', 'md'], defaultSize: 'sm', rows: 4 }];
+        const [a] = reconcileLayout([item('a', 0, 0, 'lg')], info, [], 4);
+        expect(a.size).toBe('md');
+        expect(dimsOf(a, 4)).toEqual({ w: 4, h: 4 });
+    });
+
+    it('puts a width the widget no longer offers back to its own', () => {
+        const half: WidgetSizeInfo[] = [{ id: 'a', sizes: ['sm'], defaultSize: 'sm' }];
+        expect(reconcileLayout([item('a', 0, 0, 'lg')], half, [], 4)[0].size).toBe('sm');
+        expect(reconcileLayout([item('a', 0, 0, 'md')], half, [], 4)[0].size).toBe('sm');
+    });
+});
+
+describe('widgetSizes', () => {
+    it('offers half and full, starting where the widget says, two rows tall', () => {
+        expect(widgetSizes({ id: 'x' })).toEqual({ sizes: ['sm', 'md'], defaultSize: 'sm', rows: 2 });
+        expect(widgetSizes({ id: 'x', sizes: ['sm'], rows: 3 })).toEqual({
+            sizes: ['sm'],
+            defaultSize: 'sm',
+            rows: 3,
+        });
+    });
+
+    it('reads an L in a definition as full width', () => {
+        const s = widgetSizes({ id: 'x', sizes: ['sm', 'md', 'lg'], defaultSize: 'lg' });
+        expect(s.sizes).toEqual(['sm', 'md']);
+        expect(s.defaultSize).toBe('md');
     });
 });

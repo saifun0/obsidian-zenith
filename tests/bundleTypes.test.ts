@@ -54,7 +54,7 @@ describe('bundleSizes', () => {
         const map = sizes({ clock: ['sm'], tasks: ['lg'] });
         // Forbidding the pairing outright would make exactly the combination
         // someone wants — a small widget beside a big one — impossible.
-        expect(bundleSizes(['clock', 'tasks'], map).sizes).toEqual(['sm', 'md', 'lg']);
+        expect(bundleSizes(['clock', 'tasks'], map).sizes).toEqual(['sm', 'md']);
     });
 
     it('prefers md as the default when it survives the intersection', () => {

@@ -49,7 +49,11 @@ describe('rowsFor', () => {
 
 describe('fitLayout', () => {
     // A tall list above a card: the case on the board that started this.
-    const board = [item('tasks', 0, 0, 'lg'), item('text', 0, 4, 'sm'), item('clock', 2, 4, 'sm')];
+    const board = [
+        item('tasks', 0, 0, 'md', { h: 4 }),
+        item('text', 0, 4, 'sm'),
+        item('clock', 2, 4, 'sm'),
+    ];
 
     it('draws a measured card at the rows its content needs', () => {
         const drawn = fit(board, { tasks: 240 });

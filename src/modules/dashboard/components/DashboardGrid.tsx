@@ -373,7 +373,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             // already on rather than from the registry.
             ...[...copyIds]
                 .filter((id) => !inBundles.has(id))
-                .map((id) => {
+                .map((id): WidgetSizeInfo | null => {
                     const def = defsById.get(id);
                     return def ? { id, ...widgetSizes(def) } : null;
                 })
@@ -503,10 +503,16 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 defsById.get(id)?.multiple && onBoard
                     ? newCopyId(id, [...layout.map((i) => i.id), ...inBundles])
                     : id;
-            const size = presetsFor(target)?.defaultSize ?? presetsFor(id)?.defaultSize ?? 'sm';
+            const info = presetsFor(target) ?? presetsFor(id);
             save({
                 hiddenWidgetIds: hiddenWidgetIds.filter((h) => h !== target),
-                dashboardLayout: addItem(layout, target, size, cfg.columns),
+                dashboardLayout: addItem(
+                    layout,
+                    target,
+                    info?.defaultSize ?? 'sm',
+                    cfg.columns,
+                    info?.rows
+                ),
             });
             setFreshId(target);
         },
@@ -520,7 +526,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         (bundleId: string, widgetId: string) => {
             if (!bundles.some((b) => b.id === bundleId)) return;
             const result = removeMember(bundles, bundleId, widgetId);
-            const size = sizesById.get(widgetId)?.defaultSize ?? 'sm';
+            const info = sizesById.get(widgetId);
 
             // Once one member is left the bundle dissolves, and the survivor
             // takes over the cell — so nothing appears to move. The extracted
@@ -529,7 +535,13 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             const withSurvivor = survivor
                 ? layout.map((i) => (i.id === bundleId ? { ...i, id: survivor } : i))
                 : layout;
-            const nextLayout = addItem(withSurvivor, widgetId, size, cfg.columns);
+            const nextLayout = addItem(
+                withSurvivor,
+                widgetId,
+                info?.defaultSize ?? 'sm',
+                cfg.columns,
+                info?.rows
+            );
 
             save({
                 dashboardBundles: result.bundles,

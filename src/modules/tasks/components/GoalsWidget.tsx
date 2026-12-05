@@ -14,7 +14,8 @@ import { QuotaTally } from './QuotaTally';
 import { projectSteps } from '../../projects/services/projectGoals';
 
 /** How many goals each preset shows; the rest are a tap away, in the tree. */
-const SHOWN = { sm: 2, md: 3, lg: 5 } as const;
+/** Goals on the card at most; the card is as tall as they need, up to its rows. */
+const SHOWN = 5;
 
 /**
  * The goals on the dashboard: each open one by name, with a line for how far
@@ -22,7 +23,7 @@ const SHOWN = { sm: 2, md: 3, lg: 5 } as const;
  * be put in from here, the way they can in the tree. A tap on a goal opens
  * the tree. The card is what keeps the goals in sight from day to day.
  */
-export const GoalsWidget: FC<DashboardWidgetProps> = ({ size = 'md' }) => {
+export const GoalsWidget: FC<DashboardWidgetProps> = () => {
     const { plugin } = useApp();
     const t = useTranslation();
     const tasks = useZenithStore((s) => s.tasks);
@@ -44,7 +45,7 @@ export const GoalsWidget: FC<DashboardWidgetProps> = ({ size = 'md' }) => {
 
     if (goals.length === 0) return <WidgetEmpty>{t('tasks.goals.empty')}</WidgetEmpty>;
 
-    const shown = goals.slice(0, SHOWN[size]);
+    const shown = goals.slice(0, SHOWN);
     const hidden = goals.length - shown.length;
 
     return (

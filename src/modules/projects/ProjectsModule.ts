@@ -59,8 +59,9 @@ export class ProjectsModule extends BaseModule {
                 titleKey: 'widget.projects',
                 description: 'Overview of your active projects and task progress.',
                 icon: 'folder-kanban',
-                sizes: ['sm', 'md', 'lg'],
+                sizes: ['sm', 'md'],
                 defaultSize: 'md',
+                rows: 4,
                 order: 35,
                 // Two projects in a cell four rows tall is mostly an empty cell.
                 autoHeight: true,

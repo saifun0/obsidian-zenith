@@ -169,16 +169,22 @@ export function resizeItem(
     return placeAll(order, cols);
 }
 
-/** Append a widget at the first free spot. No-op if it's already placed. */
+/**
+ * Append a widget at the first free spot. No-op if it's already placed.
+ * `rows` is the widget's height; absent, the size's.
+ */
 export function addItem(
     items: WidgetLayoutItem[],
     id: string,
     size: WidgetSize,
-    cols: number = GRID_COLS
+    cols: number = GRID_COLS,
+    rows?: number
 ): WidgetLayoutItem[] {
     if (items.some((i) => i.id === id)) return items;
-    const spot = findFreeSpot(items, sizeDims(size, cols), cols);
-    return compact([...items, { id, size, ...spot }], cols);
+    const dims = sizeDims(size, cols);
+    const h = rows ?? dims.h;
+    const spot = findFreeSpot(items, { w: dims.w, h }, cols);
+    return compact([...items, { id, size, ...spot, ...(rows ? { h } : {}) }], cols);
 }
 
 /** The fewest rows a card of `px` height fits in. Never less than one. */
@@ -241,9 +247,18 @@ export function removeItem(
 
 export interface WidgetSizeInfo {
     id: string;
-    /** Presets this widget supports, in the order they should be offered. */
+    /** Widths this widget comes in, in the order they should be offered. */
     sizes: readonly WidgetSize[];
     defaultSize: WidgetSize;
+    /** Its height in rows. Absent: the size's. */
+    rows?: number;
+}
+
+/** A saved size as one the widget offers: `lg` was full width too. */
+function offeredSize(size: WidgetSize, info: WidgetSizeInfo): WidgetSize {
+    if (info.sizes.includes(size)) return size;
+    if (size === 'lg' && info.sizes.includes('md')) return 'md';
+    return info.defaultSize;
 }
 
 /**
@@ -270,16 +285,21 @@ export function reconcileLayout(
         const info = byId.get(item.id);
         if (!info || hidden.has(item.id) || seen.has(item.id)) continue;
         seen.add(item.id);
-        const size = info.sizes.includes(item.size) ? item.size : info.defaultSize;
         // A width, a height or a hold a board saved before they went: the
-        // card is its size now, and nothing else.
-        kept.push({ id: item.id, x: item.x, y: item.y, size });
+        // card is its size now, at its widget's height, and nothing else.
+        kept.push({
+            id: item.id,
+            x: item.x,
+            y: item.y,
+            size: offeredSize(item.size, info),
+            ...(info.rows ? { h: info.rows } : {}),
+        });
     }
 
     let layout = compact(kept, cols);
     for (const info of available) {
         if (seen.has(info.id) || hidden.has(info.id)) continue;
-        layout = addItem(layout, info.id, info.defaultSize, cols);
+        layout = addItem(layout, info.id, info.defaultSize, cols, info.rows);
     }
     return layout;
 }

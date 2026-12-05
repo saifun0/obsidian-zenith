@@ -68,8 +68,9 @@ export class ContentModule extends BaseModule {
                 icon: 'library',
                 // Small is real now: the card leads with one item and a
                 // meter, which is a composition a half-width cell can hold.
-                sizes: ['sm', 'md', 'lg'],
+                sizes: ['sm', 'md'],
                 defaultSize: 'md',
+                rows: 4,
                 autoHeight: true,
                 order: 40,
                 component: ContentWidget,
@@ -81,8 +82,9 @@ export class ContentModule extends BaseModule {
                 titleKey: 'widget.challenge',
                 description: "This year's goals, and whether the pace keeps up.",
                 icon: 'target',
-                sizes: ['sm', 'md'],
+                sizes: ['sm'],
                 defaultSize: 'sm',
+                rows: 2,
                 autoHeight: true,
                 order: 41,
                 component: ChallengeWidget,

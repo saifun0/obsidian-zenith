@@ -168,7 +168,9 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({ widgets, placed, onAdd
                                         <span className="zenith-add-sheet__meta">
                                             {w.description ??
                                                 t('dashboard.widgets.startsAt', {
-                                                    size: w.defaultSize.toUpperCase(),
+                                                    size: t(
+                                                        `dashboard.widget.size.${w.defaultSize}`
+                                                    ).toLocaleLowerCase(t.locale),
                                                 })}
                                         </span>
                                     </span>

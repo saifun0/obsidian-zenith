@@ -755,12 +755,14 @@ const EN: Dict = {
     'dashboard.widgets.noneRegistered': 'No dashboard widgets are registered.',
     'dashboard.widgets.enableModules': 'Enable more modules in Zenith settings to get some.',
     'dashboard.widgets.noMatch': 'Nothing matches “{query}”.',
-    'dashboard.widgets.startsAt': 'Starts at {size}',
+    'dashboard.widgets.startsAt': 'Starts at {size} width',
     'dashboard.widget.removeFromDashboard': 'Remove from dashboard',
     'dashboard.widget.arrangeHint': '{name} — arrow keys to move',
     'dashboard.widget.settings': '{name} settings',
     'dashboard.widget.settingsDone': 'Back to the widget',
-    'dashboard.widget.preset': 'Size',
+    'dashboard.widget.preset': 'Width',
+    'dashboard.widget.size.sm': 'Half',
+    'dashboard.widget.size.md': 'Full',
 
     // Navigation launcher
     'nav.dashboard': 'Dashboard',
@@ -2608,12 +2610,14 @@ const RU: Dict = {
     'dashboard.widgets.noneRegistered': 'Ни одного виджета не зарегистрировано.',
     'dashboard.widgets.enableModules': 'Включите модули в настройках Zenith, чтобы они появились.',
     'dashboard.widgets.noMatch': 'Ничего не найдено по запросу «{query}».',
-    'dashboard.widgets.startsAt': 'Размер по умолчанию: {size}',
+    'dashboard.widgets.startsAt': 'Ширина по умолчанию: {size}',
     'dashboard.widget.removeFromDashboard': 'Убрать с дашборда',
     'dashboard.widget.arrangeHint': '{name} — двигайте стрелками',
     'dashboard.widget.settings': 'Настройки: {name}',
     'dashboard.widget.settingsDone': 'Вернуться к виджету',
-    'dashboard.widget.preset': 'Размер',
+    'dashboard.widget.preset': 'Ширина',
+    'dashboard.widget.size.sm': 'Половина',
+    'dashboard.widget.size.md': 'Целиком',
 
     // Навигация
     'nav.dashboard': 'Дашборд',
