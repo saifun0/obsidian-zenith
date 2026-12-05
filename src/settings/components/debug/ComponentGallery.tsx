@@ -27,6 +27,7 @@ import {
     Toggle,
 } from '../../controls';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Every control Zenith draws, in every state it can be in, on one page.
  *
@@ -324,7 +325,7 @@ export const ComponentGallery: React.FC = () => {
                     <div className="zenith-settings__menu">
                         <div className="zenith-settings__menu-item">
                             <div className="zenith-settings__menu-icon">
-                                <Sparkles size={18} />
+                                <Sparkles size={ICON.lg} />
                             </div>
                             <div className="zenith-settings__menu-text">
                                 <div className="zenith-settings__menu-title">A row</div>
@@ -391,7 +392,7 @@ export const ComponentGallery: React.FC = () => {
                         tabs={[
                             { id: 'first', label: 'First', count: 3 },
                             { id: 'second', label: 'Second', color: '#22c55e' },
-                            { id: 'third', label: 'Third', icon: <Sparkles size={14} /> },
+                            { id: 'third', label: 'Third', icon: <Sparkles size={ICON.sm} /> },
                         ]}
                     />
                 </Demo>
@@ -418,14 +419,18 @@ export const ComponentGallery: React.FC = () => {
                         {['sparkles', 'workflow', 'moon-star', 'cloud-sun', 'check-square'].map(
                             (name) => (
                                 <span key={name} className="zenith-debug__icon" title={name}>
-                                    <DynamicIcon name={name} size={18} />
+                                    <DynamicIcon name={name} size={ICON.lg} />
                                 </span>
                             )
                         )}
                         {/* The fallback path: a name nothing resolves. A blank
                             square here is the bug, not the demo. */}
                         <span className="zenith-debug__icon" title="not-a-real-icon">
-                            <DynamicIcon name="not-a-real-icon" fallback={Sparkles} size={18} />
+                            <DynamicIcon
+                                name="not-a-real-icon"
+                                fallback={Sparkles}
+                                size={ICON.lg}
+                            />
                         </span>
                     </div>
                 </Demo>

@@ -12,6 +12,7 @@ import { entriesByDate, journalStats } from '../services/journalStats';
 import { recentHabits } from '../services/habitMonth';
 import { HabitGlance } from './HabitGlance';
 
+import { ICON } from '../../../components/shared/iconSize';
 const WINDOW_DAYS = 30;
 
 /** A tracker's row: as tall as it likes to be, and as short as it can go. */
@@ -105,7 +106,7 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
         >
             {rows.length === 0 ? (
                 <p className="zenith-wempty">
-                    <NotebookPen size={14} />
+                    <NotebookPen size={ICON.sm} />
                     {t('journal.noTrackers')}
                 </p>
             ) : (
@@ -134,7 +135,7 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
                 that says "streak 11" twice has one of them too many. */}
             <div className="zenith-jw__meta zenith-wsink">
                 <span className="zenith-jw__meta-fact">
-                    <CheckCircle2 size={11} />
+                    <CheckCircle2 size={ICON.xs} />
                     <span>
                         {t('journal.widget.coverage', {
                             count: stats.inRange,
@@ -144,7 +145,7 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
                 </span>
                 {!showMetrics && (
                     <span className="zenith-jw__meta-fact">
-                        <Flame size={11} />
+                        <Flame size={ICON.xs} />
                         <span>
                             {t('journal.stats.streakShort')} {stats.currentStreak}
                         </span>
@@ -156,7 +157,7 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
                     aria-label={t('journal.widget.openJournal')}
                     title={t('journal.widget.openJournal')}
                 >
-                    <CalendarDays size={14} />
+                    <CalendarDays size={ICON.sm} />
                 </button>
             </div>
         </div>

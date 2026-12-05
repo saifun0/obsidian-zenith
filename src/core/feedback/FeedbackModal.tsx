@@ -35,16 +35,17 @@ import {
     type FeedbackSendResult,
 } from './feedbackService';
 
+import { ICON } from '../../components/shared/iconSize';
 interface FeedbackModalProps {
     initialCategory?: FeedbackCategory;
     onClose: () => void;
 }
 
 const CATEGORY_ICONS: Record<FeedbackCategory, React.ReactNode> = {
-    general: <MessageSquare size={14} />,
-    praise: <Heart size={14} />,
-    idea: <Lightbulb size={14} />,
-    bug: <Bug size={14} />,
+    general: <MessageSquare size={ICON.sm} />,
+    praise: <Heart size={ICON.sm} />,
+    idea: <Lightbulb size={ICON.sm} />,
+    bug: <Bug size={ICON.sm} />,
 };
 
 /** Open the feedback dialog from anywhere in the plugin. */
@@ -226,7 +227,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                         className="zenith-btn zenith-btn--primary"
                         disabled={!canSend}
                     >
-                        <Send size={14} />
+                        <Send size={ICON.sm} />
                         {sending ? t('feedback.sending') : t('feedback.send')}
                     </button>
                 </>
@@ -257,7 +258,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                                     onMouseEnter={() => setHoverRating(star)}
                                     onClick={() => setRating(rating === star ? 0 : star)}
                                 >
-                                    <Star size={22} />
+                                    <Star size={ICON.lg} />
                                 </button>
                             );
                         })}
@@ -370,7 +371,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                                 className="zenith-btn zenith-btn--ghost"
                                 onClick={() => void handleOpenGithubFallback()}
                             >
-                                <ExternalLink size={13} />
+                                <ExternalLink size={ICON.sm} />
                                 {t('feedback.fallback.github')}
                             </button>
                             <button
@@ -378,7 +379,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                                 className="zenith-btn zenith-btn--ghost"
                                 onClick={() => void handleCopyFallback()}
                             >
-                                {copied ? <Check size={13} /> : <Copy size={13} />}
+                                {copied ? <Check size={ICON.sm} /> : <Copy size={ICON.sm} />}
                                 {t('feedback.fallback.copy')}
                             </button>
                         </div>

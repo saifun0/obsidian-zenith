@@ -35,6 +35,7 @@ import { featureOnlySchema } from '../schema/featureGroup';
 import { CORE_MODULE, featureEnabled } from '../../core/features';
 import { moduleHasSettings, takeSettingsPage } from '../openSettings';
 
+import { ICON } from '../../components/shared/iconSize';
 const CORE_FEATURES = featureOnlySchema(CORE_MODULE);
 
 type Category =
@@ -85,13 +86,13 @@ export const SettingsApp: React.FC = () => {
     // ── Root menu ───────────────────────────────────────────────────────────
 
     const MENU: Array<{ id: Category; icon: React.ReactNode; titleKey: string; descKey: string }> = [
-        { id: 'general', icon: <Settings size={18} />, titleKey: 'settings.general', descKey: 'settings.general.desc' },
-        { id: 'appearance', icon: <Palette size={18} />, titleKey: 'settings.appearance', descKey: 'settings.appearance.desc' },
-        { id: 'notifications', icon: <Bell size={18} />, titleKey: 'settings.notifications', descKey: 'settings.notifications.desc' },
-        { id: 'profiles', icon: <Layers size={18} />, titleKey: 'settings.profiles', descKey: 'settings.profiles.desc' },
-        { id: 'vault', icon: <FolderTree size={18} />, titleKey: 'settings.vault', descKey: 'settings.vault.desc' },
-        { id: 'modules', icon: <LayoutGrid size={18} />, titleKey: 'settings.modules', descKey: 'settings.modules.desc' },
-        { id: 'about', icon: <Info size={18} />, titleKey: 'settings.about', descKey: 'settings.about.desc' },
+        { id: 'general', icon: <Settings size={ICON.lg} />, titleKey: 'settings.general', descKey: 'settings.general.desc' },
+        { id: 'appearance', icon: <Palette size={ICON.lg} />, titleKey: 'settings.appearance', descKey: 'settings.appearance.desc' },
+        { id: 'notifications', icon: <Bell size={ICON.lg} />, titleKey: 'settings.notifications', descKey: 'settings.notifications.desc' },
+        { id: 'profiles', icon: <Layers size={ICON.lg} />, titleKey: 'settings.profiles', descKey: 'settings.profiles.desc' },
+        { id: 'vault', icon: <FolderTree size={ICON.lg} />, titleKey: 'settings.vault', descKey: 'settings.vault.desc' },
+        { id: 'modules', icon: <LayoutGrid size={ICON.lg} />, titleKey: 'settings.modules', descKey: 'settings.modules.desc' },
+        { id: 'about', icon: <Info size={ICON.lg} />, titleKey: 'settings.about', descKey: 'settings.about.desc' },
     ];
 
     const menuRow = (
@@ -107,7 +108,7 @@ export const SettingsApp: React.FC = () => {
                 <div className="zenith-settings__menu-title">{title}</div>
                 <div className="zenith-settings__menu-desc">{desc}</div>
             </div>
-            <ChevronRight size={18} className="zenith-settings__menu-chevron" />
+            <ChevronRight size={ICON.lg} className="zenith-settings__menu-chevron" />
         </div>
     );
 
@@ -142,7 +143,7 @@ export const SettingsApp: React.FC = () => {
                     )}
                     {menuRow(
                         'feedback',
-                        <MessageSquarePlus size={18} />,
+                        <MessageSquarePlus size={ICON.lg} />,
                         t('settings.about.feedback'),
                         t('settings.about.feedback.desc'),
                         () => openFeedbackModal(plugin)
@@ -163,7 +164,7 @@ export const SettingsApp: React.FC = () => {
                             {modules.map((m) =>
                                 menuRow(
                                     m.id,
-                                    <DynamicIcon name={m.icon ?? ''} fallback={LayoutGrid} size={18} />,
+                                    <DynamicIcon name={m.icon ?? ''} fallback={LayoutGrid} size={ICON.lg} />,
                                     m.name,
                                     m.description,
                                     () => setActiveModuleId(m.id)
@@ -235,7 +236,7 @@ export const SettingsApp: React.FC = () => {
                         {iconEntries.map(([path, iconId]) => (
                             <div key={path} className="zenith-settings__widget-row">
                                 <span className="zenith-settings__icon-row-left">
-                                    <ObsidianIcon name={iconId} size={16} />
+                                    <ObsidianIcon name={iconId} size={ICON.md} />
                                     <span className="zenith-settings__icon-row-path" title={path}>
                                         {path}
                                     </span>
@@ -250,14 +251,14 @@ export const SettingsApp: React.FC = () => {
                                             )
                                         }
                                     >
-                                        <Pencil size={14} />
+                                        <Pencil size={ICON.sm} />
                                     </button>
                                     <button
                                         className="zenith-settings__icon-btn"
                                         aria-label={t('a11y.removeIcon')}
                                         onClick={() => plugin.folderIconService.removeIcon(path)}
                                     >
-                                        <X size={14} />
+                                        <X size={ICON.sm} />
                                     </button>
                                 </div>
                             </div>
@@ -361,7 +362,7 @@ export const SettingsApp: React.FC = () => {
             >
                 {activeModuleId ? (
                     <button className="zenith-settings__back-btn" onClick={() => setActiveModuleId(null)}>
-                        <ArrowLeft size={16} />
+                        <ArrowLeft size={ICON.md} />
                         <span className="zenith-settings__back-text">
                             {availableModules.find((m) => m.id === activeModuleId)?.name ?? t('settings.modules')}
                         </span>
@@ -375,12 +376,12 @@ export const SettingsApp: React.FC = () => {
                             setActiveCategory(activeCategory === 'debug' ? 'about' : null)
                         }
                     >
-                        <ArrowLeft size={16} />
+                        <ArrowLeft size={ICON.md} />
                         <span className="zenith-settings__back-text">{t(CATEGORY_TITLE[activeCategory])}</span>
                     </button>
                 ) : (
                     <h2 className="zenith-settings__title">
-                        <ZenithMark size={20} className="zenith-settings__title-icon" />
+                        <ZenithMark size={ICON.lg} className="zenith-settings__title-icon" />
                         {t('settings.title')}
                     </h2>
                 )}

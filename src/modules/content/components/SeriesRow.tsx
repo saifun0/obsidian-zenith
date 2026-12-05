@@ -8,6 +8,7 @@ import { resolveCover } from '../services/coverUrl';
 import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
 import { cssUrl } from '../../../core/imageSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A series' face: the cover of its first part that has one (or its type's
  * mark), with the edges of the parts behind it showing.
@@ -98,7 +99,7 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
                     <SeriesArt parts={parts} typeOf={typeOf} className="zenith-crow__art" iconSize={15}>
                         {selectionMode && (
                             <span className={`zenith-poster__check ${all ? 'is-on' : ''}`} aria-hidden="true">
-                                {all && <Check size={12} strokeWidth={3} />}
+                                {all && <Check size={ICON.xs} strokeWidth={3} />}
                             </span>
                         )}
                     </SeriesArt>
@@ -114,7 +115,7 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
                     aria-label={t.plural('content.series.parts', parts.length)}
                     onClick={onToggle}
                 >
-                    <ChevronRight size={15} />
+                    <ChevronRight size={ICON.md} />
                 </button>
             </div>
             {expanded && <div className="zenith-cseries__parts">{parts.map(renderPart)}</div>}

@@ -26,6 +26,7 @@ import { useZenithStore } from '../../../store';
 import { linkTaskToLine } from '../services/taskLink';
 import { plainTitle } from '../services/titleLinks';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface SubtaskTreeProps {
     filePath: string;
     /** Line number of the parent (task or subtask) these subtasks belong to. */
@@ -365,7 +366,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
             onMouseEnter={hover?.onMouseEnter}
             onMouseLeave={hover?.onMouseLeave}
         >
-            <TaskStatusControl status={sub.status} onChange={onStatus} size={14} />
+            <TaskStatusControl status={sub.status} onChange={onStatus} size={ICON.sm} />
             <span
                 className="zenith-subtask__title"
                 role="button"
@@ -395,7 +396,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
             )}
             {sub.attachments && sub.attachments.length > 0 && (
                 <span className="zenith-subtask__time" title={t('tasks.editor.attachments')}>
-                    <Paperclip size={11} />
+                    <Paperclip size={ICON.xs} />
                     {sub.attachments.length}
                 </span>
             )}
@@ -405,7 +406,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
                     lineNumber={sub.lineNumber}
                     title={sub.title}
                     timerMinutes={sub.timerMinutes}
-                    size={12}
+                    size={ICON.xs}
                 />
             )}
             {dragOn && reorderable && (
@@ -416,7 +417,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
                     title={t('tasks.reorderHint')}
                     {...handleProps(key)}
                 >
-                    <GripVertical size={12} />
+                    <GripVertical size={ICON.xs} />
                 </button>
             )}
         </div>

@@ -13,6 +13,7 @@ import {
 } from '../services/reviewPeriods';
 import { reviewPath, reviewRange } from '../services/reviewNotes';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Periodic Notes keeps weekly, monthly and yearly notes of its own. */
 export const PERIODIC_NOTES_ID = 'periodic-notes';
 
@@ -42,7 +43,7 @@ export const ReviewNotesSettings: FC = () => {
             </div>
             {isPluginEnabled(app, PERIODIC_NOTES_ID) && (
                 <div className="zenith-settings__hint zenith-settings__hint--warn">
-                    <AlertTriangle size={13} />
+                    <AlertTriangle size={ICON.sm} />
                     {t('settings.reviews.periodicNotes')}
                 </div>
             )}

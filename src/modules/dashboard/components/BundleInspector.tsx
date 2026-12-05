@@ -4,6 +4,7 @@ import { useTranslation } from '../../../core/i18n';
 import { SIZE_LABEL, type WidgetSize } from '../grid/gridTypes';
 import type { WidgetBundle } from '../grid/bundleTypes';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface BundleInspectorProps {
     bundle: WidgetBundle;
     /** Display name and supported presets per member, in rail order. */
@@ -46,7 +47,7 @@ export const BundleInspector: FC<BundleInspectorProps> = ({
     return (
         <div className="zenith-bundle-inspector">
             <div className="zenith-bundle-inspector__head">
-                <Layers size={13} />
+                <Layers size={ICON.sm} />
                 <span className="zenith-bundle-inspector__label">
                     {t.plural('dashboard.bundle.count', bundle.members.length)}
                 </span>
@@ -76,7 +77,7 @@ export const BundleInspector: FC<BundleInspectorProps> = ({
                         aria-label={t('dashboard.bundle.moveUp')}
                         title={t('dashboard.bundle.moveUp')}
                     >
-                        <ArrowUp size={12} />
+                        <ArrowUp size={ICON.xs} />
                     </button>
                     <button
                         className="zenith-bundle__row-btn"
@@ -85,7 +86,7 @@ export const BundleInspector: FC<BundleInspectorProps> = ({
                         aria-label={t('dashboard.bundle.moveDown')}
                         title={t('dashboard.bundle.moveDown')}
                     >
-                        <ArrowDown size={12} />
+                        <ArrowDown size={ICON.xs} />
                     </button>
                     <button
                         className="zenith-bundle__row-btn"
@@ -93,7 +94,7 @@ export const BundleInspector: FC<BundleInspectorProps> = ({
                         aria-label={t('dashboard.bundle.extract')}
                         title={t('dashboard.bundle.extract')}
                     >
-                        <CornerUpRight size={12} />
+                        <CornerUpRight size={ICON.xs} />
                     </button>
                 </div>
             ))}

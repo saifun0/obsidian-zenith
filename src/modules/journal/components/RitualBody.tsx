@@ -23,6 +23,7 @@ import {
 } from '../services/rituals';
 import { TaskTitle } from '../../tasks/components/TaskTitle';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A ritual, as one scrolling page of short sections rather than a wizard:
  * every step is visible, any of them can be skipped by simply not touching
@@ -122,7 +123,7 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
         >
             <TaskStatusControl
                 status={task.status}
-                size={16}
+                size={ICON.md}
                 onChange={(status) => void setStatus(task, status)}
             />
             <span className="zenith-ritual__title">
@@ -179,7 +180,7 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                 aria-label={t('ritual.focus.pick')}
                 onClick={() => void setFocus(task)}
             >
-                <Star size={15} fill={on ? 'currentColor' : 'none'} />
+                <Star size={ICON.md} fill={on ? 'currentColor' : 'none'} />
             </button>
         );
     };
@@ -217,7 +218,7 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                                 {lists.done.map((task) => (
                                     <li key={task.id} className="zenith-ritual__task">
                                         <span className="zenith-ritual__mark" aria-hidden="true">
-                                            <StatusBox status="done" size={16} />
+                                            <StatusBox status="done" size={ICON.md} />
                                         </span>
                                         <span className="zenith-ritual__title">
                                             <TaskTitle title={task.title} sourcePath={task.filePath} />

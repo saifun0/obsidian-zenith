@@ -7,6 +7,7 @@ import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
 import { SettingRow, Toggle } from '../../../settings/controls';
 import { goalsFor, withGoal } from '../services/challenge';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Settings → Content → the year's challenge: a number per type, for this year
  * only. Empty or zero is no goal.
@@ -35,7 +36,7 @@ export const ChallengeField: FC = () => {
                 {types.map((type) => (
                     <label key={type.id} className="zenith-ctype__field">
                         <span>
-                            <ObsidianIcon name={type.icon} size={12} /> {type.label}
+                            <ObsidianIcon name={type.icon} size={ICON.xs} /> {type.label}
                         </span>
                         <input
                             type="number"

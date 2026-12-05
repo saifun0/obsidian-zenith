@@ -32,6 +32,7 @@ import {
 } from '../textSource';
 import { Markdown } from './Markdown';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A note's text, kept current.
  *
@@ -125,7 +126,7 @@ const NoteText: FC<{ path: string; className: string; onRenamed: (path: string) 
     if (body === undefined) return null;
     if (body === null) {
         return (
-            <WidgetEmpty settings icon={<FileX size={14} />}>
+            <WidgetEmpty settings icon={<FileX size={ICON.sm} />}>
                 {t('utilities.text.missing')}
             </WidgetEmpty>
         );
@@ -147,7 +148,7 @@ const NoteText: FC<{ path: string; className: string; onRenamed: (path: string) 
                 title={path}
                 onClick={() => void app.workspace.openLinkText(path, '', false)}
             >
-                <FileText size={12} />
+                <FileText size={ICON.xs} />
                 <span>{noteName(path)}</span>
             </button>
         </div>
@@ -242,7 +243,7 @@ export const TextSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         aria-label={t('utilities.pick.note')}
                         title={t('utilities.pick.note')}
                     >
-                        <FolderOpen size={13} />
+                        <FolderOpen size={ICON.sm} />
                     </button>
                 </div>
             ) : (

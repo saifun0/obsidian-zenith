@@ -10,6 +10,7 @@ import type { SyncStatus } from '../services/settingsSync';
 import type { DevicePlatform, JournalEntry } from '../syncTypes';
 import { detectPlatform } from '../services/deviceRegistry';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * What sync is doing, in terms of devices rather than of files.
  *
@@ -196,7 +197,7 @@ export const SyncApp: React.FC = () => {
                             {expanded
                                 ? t('sync.history.less')
                                 : t('sync.history.all', { count: String(groups.length) })}
-                            <ChevronDown size={13} className={expanded ? 'is-open' : undefined} />
+                            <ChevronDown size={ICON.sm} className={expanded ? 'is-open' : undefined} />
                         </button>
                     ) : undefined
                 }
@@ -249,7 +250,7 @@ const HistoryRow: React.FC<{
                     onClick={() => void onUndo(group.latest)}
                     title={t('sync.undo')}
                 >
-                    <Undo2 size={13} />
+                    <Undo2 size={ICON.sm} />
                 </button>
             )}
         </li>

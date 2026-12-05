@@ -22,6 +22,7 @@ import {
     type OwnEvent,
 } from '../services/countdowns';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface CountdownConfig extends Record<string, unknown> {
     tasks: boolean;
     /** The tag that puts a dated task on this card. */
@@ -286,7 +287,7 @@ export const CountdownSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                                 setConfig({ events: config.events.filter((_, j) => j !== i) })
                             }
                         >
-                            <X size={12} />
+                            <X size={ICON.xs} />
                         </button>
                     </div>
                 ))}
@@ -302,7 +303,7 @@ export const CountdownSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         })
                     }
                 >
-                    <Plus size={12} />
+                    <Plus size={ICON.xs} />
                     {t('countdown.event.add')}
                 </button>
             </div>

@@ -6,6 +6,7 @@ import { useTranslation } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
 import { JournalWriter, journalConfig } from '../services/journalWriter';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The day's question, in the check-in block: shown, and written into the note
  * only when asked — a click on the arrow puts it under the day's notes heading
@@ -46,7 +47,7 @@ export const DailyPrompt: FC<{ date: string }> = ({ date }) => {
 
     return (
         <div className="zenith-dblock__prompt">
-            <MessageCircleQuestion size={14} />
+            <MessageCircleQuestion size={ICON.sm} />
             <span className="zenith-dblock__prompt-text">{prompt}</span>
             <button
                 type="button"
@@ -55,7 +56,7 @@ export const DailyPrompt: FC<{ date: string }> = ({ date }) => {
                 aria-label={t('journal.prompt.insert')}
                 onClick={() => void insert()}
             >
-                <CornerDownLeft size={14} />
+                <CornerDownLeft size={ICON.sm} />
             </button>
         </div>
     );

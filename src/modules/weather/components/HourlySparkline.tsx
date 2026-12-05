@@ -7,6 +7,7 @@ import { clockLabel, formatDuration, skyStops, wallClockMs, windowOffset } from 
 import type { DailyForecast, HourlyForecast } from '../weatherTypes';
 import { absTempColor } from './colors';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Hours the sparkline covers. */
 const SPARK_HOURS = 12;
 /** Precipitation probability under which an hour counts as dry. */
@@ -374,7 +375,7 @@ export const HourlySparkline: React.FC<Props> = React.memo(({ hourly, daily, uni
                         style={{ left: `${offsetPct(m.offset)}%` }}
                         title={`${t(`weather.${m.kind}`)} ${clockLabel(m.time)}`}
                     >
-                        {m.kind === 'sunrise' ? <Sunrise size={11} /> : <Sunset size={11} />}
+                        {m.kind === 'sunrise' ? <Sunrise size={ICON.xs} /> : <Sunset size={ICON.xs} />}
                     </span>
                 ))}
 
@@ -402,7 +403,7 @@ export const HourlySparkline: React.FC<Props> = React.memo(({ hourly, daily, uni
                             geo.peakRain > last / 2 ? ' is-left' : ''
                         }`}
                     >
-                        <Droplets size={10} /> {pts[geo.peakRain].precipProb}%
+                        <Droplets size={ICON.xs} /> {pts[geo.peakRain].precipProb}%
                     </span>
                 )}
             </div>
@@ -442,11 +443,11 @@ export const SunLine: React.FC<{ today: DailyForecast | undefined; t: Translator
         return (
             <div className="zenith-weather__sunline">
                 <span className="zenith-weather__sunline-item">
-                    <Sunrise size={12} />
+                    <Sunrise size={ICON.xs} />
                     {clockLabel(today.sunrise)}
                 </span>
                 <span className="zenith-weather__sunline-item">
-                    <Sunset size={12} />
+                    <Sunset size={ICON.xs} />
                     {clockLabel(today.sunset)}
                 </span>
                 <span className="zenith-weather__sunline-len">

@@ -7,6 +7,7 @@ import { valueLabel } from './HabitTrack';
 import { summarizeTracker } from './trackerSummary';
 import { trackerWindow } from './trackerWindow';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface HabitGlanceProps {
     /** One row per tracker over the window, oldest day first. */
     rows: HabitRow[];
@@ -81,7 +82,7 @@ export const HabitGlance: FC<HabitGlanceProps> = ({ rows, stats, today, animate 
                         aria-label={details.join(', ')}
                     >
                         <span className="zenith-jhab__icon" aria-hidden="true">
-                            <DynamicIcon name={row.tracker.icon} size={14} />
+                            <DynamicIcon name={row.tracker.icon} size={ICON.sm} />
                         </span>
                         <span className="zenith-jhab__name">{row.tracker.label}</span>
                         <span className="zenith-jhab__days" aria-hidden="true">

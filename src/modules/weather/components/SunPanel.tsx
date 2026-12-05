@@ -6,6 +6,7 @@ import { litOnRight, moonPhase, nextNamedPhase, terminatorRatio } from '../moon'
 import type { WeatherData } from '../weatherTypes';
 import { Metric } from './MetricGrid';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Sky geometry, in viewBox units.
  *
@@ -334,7 +335,7 @@ const SkyStage: React.FC<{ data: WeatherData; nowMs: number; t: Translator }> = 
 
             <div className="zenith-weather__sky-foot">
                 <span className="zenith-weather__sky-end">
-                    <Sunrise size={15} />
+                    <Sunrise size={ICON.md} />
                     <span>
                         <b>{clockLabel(today.sunrise)}</b>
                         <small>{t('weather.sunrise')}</small>
@@ -354,7 +355,7 @@ const SkyStage: React.FC<{ data: WeatherData; nowMs: number; t: Translator }> = 
                         <b>{clockLabel(today.sunset)}</b>
                         <small>{t('weather.sunset')}</small>
                     </span>
-                    <Sunset size={15} />
+                    <Sunset size={ICON.md} />
                 </span>
             </div>
         </div>
@@ -512,7 +513,7 @@ const MoonCard: React.FC<{ latitude: number; t: Translator; at?: Date }> = ({
                 title={t('weather.moon.note')}
                 aria-label={t('weather.moon.note')}
             >
-                <Info size={13} />
+                <Info size={ICON.sm} />
             </span>
         </div>
     );
@@ -537,7 +538,7 @@ export const SunPanel: React.FC<{ data: WeatherData; nowMs: number; t: Translato
                 {today && (
                     <div className="zenith-weather__sunfacts">
                         <Metric
-                            icon={<Sun size={13} />}
+                            icon={<Sun size={ICON.sm} />}
                             label={t('weather.dayLength')}
                             value={formatDuration(
                                 today.daylightSec,
@@ -547,7 +548,7 @@ export const SunPanel: React.FC<{ data: WeatherData; nowMs: number; t: Translato
                         />
                         {/* Sunshine is always ≤ daylight; the gap is the cloud. */}
                         <Metric
-                            icon={<Timer size={13} />}
+                            icon={<Timer size={ICON.sm} />}
                             label={t('weather.sunshine')}
                             value={formatDuration(
                                 today.sunshineSec,
@@ -562,14 +563,14 @@ export const SunPanel: React.FC<{ data: WeatherData; nowMs: number; t: Translato
                         />
                         {noon !== null && (
                             <Metric
-                                icon={<Clock4 size={13} />}
+                                icon={<Clock4 size={ICON.sm} />}
                                 label={t('weather.solarNoon')}
                                 value={clockFromMs(noon)}
                             />
                         )}
                         {tomorrow && (
                             <Metric
-                                icon={<Sunrise size={13} />}
+                                icon={<Sunrise size={ICON.sm} />}
                                 label={t('weather.tomorrow')}
                                 value={
                                     sameLength

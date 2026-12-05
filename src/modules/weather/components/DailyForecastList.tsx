@@ -9,6 +9,7 @@ import { precipitation, temperature, unitSystem, uvBand, wind as windOf } from '
 import type { DailyForecast } from '../weatherTypes';
 import { tempColor } from './colors';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Precipitation probability under which a day reads as dry. */
 const WET_THRESHOLD = 10;
 /** Below this the UV index isn't worth a line. */
@@ -65,7 +66,7 @@ export const DailyForecastList: React.FC<Props> = React.memo(({ daily, unit, t, 
                             <span className="zenith-weather__day-pop">
                                 {d.precipProb >= WET_THRESHOLD ? (
                                     <>
-                                        <Droplets size={10} />
+                                        <Droplets size={ICON.xs} />
                                         {d.precipProb}%
                                     </>
                                 ) : null}
@@ -73,7 +74,7 @@ export const DailyForecastList: React.FC<Props> = React.memo(({ daily, unit, t, 
                             <DynamicIcon
                                 name={look.icon}
                                 fallback={Cloud}
-                                size={18}
+                                size={ICON.lg}
                                 className="zenith-weather__day-icon"
                             />
                             <span className="zenith-weather__day-lo">
@@ -102,19 +103,19 @@ export const DailyForecastList: React.FC<Props> = React.memo(({ daily, unit, t, 
                             <div className="zenith-weather__day-extra">
                                 {d.precipMm > 0 && (
                                     <span>
-                                        <Droplets size={10} />
+                                        <Droplets size={ICON.xs} />
                                         {rain.value} {rain.unit}
                                     </span>
                                 )}
                                 {d.windGustMaxKmh > 0 && (
                                     <span>
-                                        <Wind size={10} />
+                                        <Wind size={ICON.xs} />
                                         {gust.value} {gust.unit}
                                     </span>
                                 )}
                                 {d.uvIndexMax >= UV_WORTH_SHOWING && (
                                     <span className={`is-uv-${uvBand(d.uvIndexMax)}`}>
-                                        <Sun size={10} />
+                                        <Sun size={ICON.xs} />
                                         {t('weather.uv')} {Math.round(d.uvIndexMax)}
                                     </span>
                                 )}

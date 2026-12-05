@@ -47,7 +47,7 @@ describe('Arabic RTL layout', () => {
         expect(styles).toContain('.zenith-today__day {');
         expect(styles).toContain('transform: scaleX(-1);');
         expect(styles).toContain('text-align: right;');
-        expect(todayWidget).toContain('<ChevronRight size={15} className="zenith-today__go"');
+        expect(todayWidget).toContain('<ChevronRight size={ICON.md} className="zenith-today__go"');
         expect(ritualModal).toContain('this.containerEl.querySelector<HTMLElement>(');
         expect(ritualModal).toContain("addClass('zenith-ritual-modal__close')");
         expect(styles).toContain('.modal.zenith-ritual-modal-window .zenith-ritual-modal__close');

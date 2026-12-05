@@ -26,6 +26,7 @@ import { applyOrder, FALLBACK_BUTTON_ICON, type PanelButton } from '../panel';
 import { CommandPickerModal } from '../CommandPickerModal';
 import { useReorder } from './useReorder';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The side panel: command buttons on top, Zenith's views below.
  *
@@ -216,7 +217,7 @@ export const NavPanel: React.FC = () => {
                                         item.hotkey ? `${item.label} (${item.hotkey})` : item.label
                                     }
                                 >
-                                    <ObsidianIcon name={item.icon} size={16} />
+                                    <ObsidianIcon name={item.icon} size={ICON.md} />
                                     <span className="zenith-panel__tile-label">{item.label}</span>
                                 </button>
                             ))}
@@ -242,7 +243,7 @@ export const NavPanel: React.FC = () => {
                                         openView(def, true);
                                     }}
                                 >
-                                    <DynamicIcon name={def.icon} size={16} fallback={Compass} />
+                                    <DynamicIcon name={def.icon} size={ICON.md} fallback={Compass} />
                                     <span className="zenith-panel__row-label">{label}</span>
                                 </button>
                             );
@@ -333,7 +334,7 @@ const PanelEditor: React.FC<EditorProps> = ({
                                 aria-label={t('navigator.panel.move')}
                                 {...buttonDrag.handleProps(command)}
                             >
-                                <ObsidianIcon name="grip-vertical" size={14} />
+                                <ObsidianIcon name="grip-vertical" size={ICON.sm} />
                             </span>
                             <button
                                 type="button"
@@ -343,7 +344,7 @@ const PanelEditor: React.FC<EditorProps> = ({
                                     pickIcon(plugin, item.icon, (icon) => patch(command, { icon }))
                                 }
                             >
-                                <ObsidianIcon name={item.icon} size={16} />
+                                <ObsidianIcon name={item.icon} size={ICON.md} />
                             </button>
                             <span className="zenith-panel__edit-text">
                                 <input
@@ -366,14 +367,14 @@ const PanelEditor: React.FC<EditorProps> = ({
                                     onButtons(buttons.filter((b) => b.command !== command))
                                 }
                             >
-                                <ObsidianIcon name="x" size={14} />
+                                <ObsidianIcon name="x" size={ICON.sm} />
                             </button>
                         </div>
                     );
                 })}
             </div>
             <button type="button" className="zenith-panel__add" onClick={addCommand}>
-                <ObsidianIcon name="plus" size={14} />
+                <ObsidianIcon name="plus" size={ICON.sm} />
                 <span>{t('navigator.panel.add')}</span>
             </button>
 
@@ -396,10 +397,10 @@ const PanelEditor: React.FC<EditorProps> = ({
                                 aria-label={t('navigator.panel.move')}
                                 {...viewDrag.handleProps(id)}
                             >
-                                <ObsidianIcon name="grip-vertical" size={14} />
+                                <ObsidianIcon name="grip-vertical" size={ICON.sm} />
                             </span>
                             <span className="zenith-panel__icon-static">
-                                <DynamicIcon name={def.icon} size={16} fallback={Compass} />
+                                <DynamicIcon name={def.icon} size={ICON.md} fallback={Compass} />
                             </span>
                             <span className="zenith-panel__edit-text">
                                 <span className="zenith-panel__row-label">
@@ -415,7 +416,7 @@ const PanelEditor: React.FC<EditorProps> = ({
                                 aria-pressed={!isHidden}
                                 onClick={() => toggleHidden(id)}
                             >
-                                <ObsidianIcon name={isHidden ? 'eye-off' : 'eye'} size={14} />
+                                <ObsidianIcon name={isHidden ? 'eye-off' : 'eye'} size={ICON.sm} />
                             </button>
                         </div>
                     );

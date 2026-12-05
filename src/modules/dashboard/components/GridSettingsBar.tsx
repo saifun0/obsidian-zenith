@@ -10,6 +10,7 @@ import {
 } from '../grid/gridTypes';
 import { useTranslation } from '../../../core/i18n';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface GridSettingsBarProps {
     config: GridConfig;
     /** The narrow one-column layout — column count has no effect there. */
@@ -91,7 +92,7 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
 
             <div className="zenith-gridbar__controls">
                 <Stepper
-                    icon={<Columns3 size={13} />}
+                    icon={<Columns3 size={ICON.sm} />}
                     label={t('dashboard.grid.columns')}
                     value={stacked ? '1' : config.columns}
                     limits={GRID_LIMITS.columns}
@@ -101,7 +102,7 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
                     onStep={(columns) => set({ columns })}
                 />
                 <Stepper
-                    icon={<Rows3 size={13} />}
+                    icon={<Rows3 size={ICON.sm} />}
                     label={t('dashboard.grid.rowHeight')}
                     value={`${config.rowHeight}px`}
                     limits={GRID_LIMITS.rowHeight}
@@ -110,7 +111,7 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
                     onStep={(rowHeight) => set({ rowHeight })}
                 />
                 <Stepper
-                    icon={<MoveHorizontal size={13} />}
+                    icon={<MoveHorizontal size={ICON.sm} />}
                     label={t('dashboard.grid.gap')}
                     value={`${config.gap}px`}
                     limits={GRID_LIMITS.gap}
@@ -121,7 +122,7 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
                 {/* Walks a fixed list of widths ending in "Full", so the index —
                     not the pixel value — is what the ±  buttons move. */}
                 <Stepper
-                    icon={<Maximize2 size={13} />}
+                    icon={<Maximize2 size={ICON.sm} />}
                     label={t('dashboard.grid.canvas')}
                     value={config.maxWidth === 0 ? t('dashboard.grid.full') : `${config.maxWidth}px`}
                     limits={[0, CANVAS_WIDTHS.length - 1, 1]}
@@ -145,7 +146,7 @@ export const GridSettingsBar: FC<GridSettingsBarProps> = ({ config, stacked, onC
                 disabled={isDefault}
                 title={t('dashboard.grid.resetHint')}
             >
-                <RotateCcw size={13} /> {t('dashboard.grid.reset')}
+                <RotateCcw size={ICON.sm} /> {t('dashboard.grid.reset')}
             </button>
         </div>
     );

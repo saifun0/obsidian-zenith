@@ -1,6 +1,7 @@
 import React, { type FC, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+import { ICON } from './iconSize';
 interface PageHeadProps {
     /**
      * What the page is of — a month, a day, a shelf — not the view's name: the
@@ -88,6 +89,6 @@ export const PageHeadButton: FC<PageHeadButtonProps> = ({
         disabled={disabled}
         onClick={onClick}
     >
-        <Icon size={16} />
+        <Icon size={ICON.md} />
     </button>
 );

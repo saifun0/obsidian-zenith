@@ -9,6 +9,7 @@ import { clockLabel } from '../sun';
 import type { HourlyForecast } from '../weatherTypes';
 import { useHorizontalWheelRef } from './useHorizontalWheel';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Precipitation probability under which an hour reads as dry. */
 const WET_THRESHOLD = 10;
 
@@ -70,7 +71,7 @@ export const HourlyStrip: React.FC<Props> = React.memo(({ hourly, unit, t, detai
                         <DynamicIcon
                             name={look.icon}
                             fallback={Cloud}
-                            size={20}
+                            size={ICON.lg}
                             className="zenith-weather__hour-icon"
                         />
                         <span className="zenith-weather__hour-pop">
@@ -87,7 +88,7 @@ export const HourlyStrip: React.FC<Props> = React.memo(({ hourly, unit, t, detai
                                     {h.precipMm > 0 ? `${rain.value}` : ''}
                                 </span>
                                 <span className="zenith-weather__hour-wind">
-                                    <Wind size={9} />
+                                    <Wind size={ICON.xs} />
                                     {gust.value}
                                 </span>
                             </>

@@ -7,6 +7,7 @@ import { useTranslation } from '../../core/i18n';
 import { iconRegistry } from '../../core/icons';
 import { iconLabel, iconPickerView } from '../../core/iconPickerView';
 
+import { ICON } from './iconSize';
 /** A row of icons to choose from. The one in use is marked. */
 const Grid: FC<{ ids: readonly string[]; current?: string; onChoose: (id: string) => void }> = ({
     ids,
@@ -24,7 +25,7 @@ const Grid: FC<{ ids: readonly string[]; current?: string; onChoose: (id: string
                 aria-pressed={id === current}
                 onClick={() => onChoose(id)}
             >
-                <DynamicIcon name={id} size={20} />
+                <DynamicIcon name={id} size={ICON.lg} />
             </button>
         ))}
     </div>

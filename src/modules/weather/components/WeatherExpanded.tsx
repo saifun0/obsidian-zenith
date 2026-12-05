@@ -15,6 +15,7 @@ import { AirPanel } from './AirPanel';
 import { HourlyStrip } from './HourlyStrip';
 import { DailyForecastList } from './DailyForecastList';
 
+import { ICON } from '../../../components/shared/iconSize';
 type TabId = 'now' | 'hourly' | 'daily' | 'sun' | 'air';
 
 interface Props {
@@ -62,11 +63,13 @@ export const WeatherExpanded: React.FC<Props> = ({
     const nowMs = locationNowMs(data, now);
 
     const tabs = [
-        { id: 'now', label: t('weather.tab.now'), icon: <Gauge size={13} /> },
-        { id: 'hourly', label: t('weather.tab.hourly'), icon: <Clock size={13} /> },
-        { id: 'daily', label: t('weather.tab.daily'), icon: <CalendarDays size={13} /> },
-        { id: 'sun', label: t('weather.tab.sun'), icon: <Sun size={13} /> },
-        ...(showAir ? [{ id: 'air', label: t('weather.tab.air'), icon: <Wind size={13} /> }] : []),
+        { id: 'now', label: t('weather.tab.now'), icon: <Gauge size={ICON.sm} /> },
+        { id: 'hourly', label: t('weather.tab.hourly'), icon: <Clock size={ICON.sm} /> },
+        { id: 'daily', label: t('weather.tab.daily'), icon: <CalendarDays size={ICON.sm} /> },
+        { id: 'sun', label: t('weather.tab.sun'), icon: <Sun size={ICON.sm} /> },
+        ...(showAir
+            ? [{ id: 'air', label: t('weather.tab.air'), icon: <Wind size={ICON.sm} /> }]
+            : []),
     ];
 
     const header = (
@@ -83,7 +86,7 @@ export const WeatherExpanded: React.FC<Props> = ({
                 </span>
                 <span className="zenith-weather__condition">{t(look.labelKey)}</span>
                 <span className="zenith-weather__location">
-                    <MapPin size={13} />
+                    <MapPin size={ICON.sm} />
                     <span>{data.location}</span>
                     <button
                         className="zenith-weather__refresh"
@@ -91,7 +94,7 @@ export const WeatherExpanded: React.FC<Props> = ({
                         aria-label={t('weather.refresh')}
                         title={t('weather.refresh')}
                     >
-                        <RotateCw size={13} className={loading ? 'zenith-spin' : ''} />
+                        <RotateCw size={ICON.sm} className={loading ? 'zenith-spin' : ''} />
                     </button>
                 </span>
             </div>

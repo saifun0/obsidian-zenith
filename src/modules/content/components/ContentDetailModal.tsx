@@ -28,6 +28,7 @@ import { ItemHeart } from './FavoriteHeart';
 import { STATUS_ORDER, statusLabel } from '../contentLabels';
 import { cssUrl } from '../../../core/imageSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ContentDetailModalProps {
     item: ContentItem;
     type: ContentTypeConfig;
@@ -295,12 +296,12 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
 
             <div className="zenith-content-modal__body">
                 <span className="zenith-content-modal__type" style={{ color: type.color }}>
-                    <ObsidianIcon name={type.icon} size={13} />
+                    <ObsidianIcon name={type.icon} size={ICON.sm} />
                     {type.label}
                 </span>
                 <div className="zenith-content-modal__title-row">
                     <h2 className="zenith-content-modal__title">{item.title}</h2>
-                    <ItemHeart item={item} size={18} />
+                    <ItemHeart item={item} size={ICON.lg} />
                 </div>
                 {item.aliases && item.aliases.length > 0 && (
                     <p className="zenith-content-modal__aliases">{item.aliases.join(' · ')}</p>
@@ -312,7 +313,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                         className="zenith-content-modal__series"
                         onClick={() => onOpenSeries(series.key)}
                     >
-                        <Layers size={13} />
+                        <Layers size={ICON.sm} />
                         <span className="zenith-content-modal__series-name">{item.series}</span>
                         {series.total > 1 && (
                             <span className="zenith-text--muted">
@@ -394,13 +395,13 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                     <div className="zenith-content-modal__dates">
                         {dates.started && (
                             <span className="zenith-content-modal__date">
-                                <CalendarClock size={13} />
+                                <CalendarClock size={ICON.sm} />
                                 {t('content.detail.started', { date: dates.started })}
                             </span>
                         )}
                         {dates.finished && (
                             <span className="zenith-content-modal__date">
-                                <CalendarCheck size={13} />
+                                <CalendarCheck size={ICON.sm} />
                                 {t('content.detail.finished', { date: dates.finished })}
                             </span>
                         )}
@@ -474,7 +475,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                             onClose();
                         }}
                     >
-                        <FileText size={15} /> {t('common.openNote')}
+                        <FileText size={ICON.md} /> {t('common.openNote')}
                     </button>
                     {onOpenSeries && (
                         <button
@@ -483,7 +484,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                             aria-label={t('content.series.putIn')}
                             title={t('content.series.putIn')}
                         >
-                            <Layers size={15} />
+                            <Layers size={ICON.md} />
                         </button>
                     )}
                     {/* Destructive, so it sits apart from the row and is named by
@@ -496,7 +497,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                         aria-label={t('content.detail.delete')}
                         title={t('content.detail.delete')}
                     >
-                        <Trash2 size={15} />
+                        <Trash2 size={ICON.md} />
                     </button>
                 </div>
             </div>

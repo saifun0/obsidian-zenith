@@ -19,6 +19,7 @@ import {
 } from '../services/yearReview';
 import { availableSections, summaryLabels } from './SummaryBlock';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** An SVG string as PNG bytes, through a canvas — nothing leaves the device. */
 async function svgToPng(svg: string): Promise<ArrayBuffer> {
     const width = Number(/width="(\d+)"/.exec(svg)?.[1] ?? 1080);
@@ -197,7 +198,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
                     onClick={() => setYear(year - 1)}
                     aria-label={t('review.year.prev')}
                 >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={ICON.md} />
                 </button>
                 <span className="zenith-yreview__year">{year}</span>
                 <button
@@ -207,7 +208,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
                     disabled={!reviewAvailable(year + 1, today)}
                     aria-label={t('review.year.next')}
                 >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={ICON.md} />
                 </button>
             </div>
 
@@ -303,7 +304,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
                         disabled={saving || !figures.some((f) => picture.includes(f.section))}
                         onClick={() => void savePicture()}
                     >
-                        <ImageDown size={14} />
+                        <ImageDown size={ICON.sm} />
                         {t('review.year.saveImage')}
                     </button>
                 </div>

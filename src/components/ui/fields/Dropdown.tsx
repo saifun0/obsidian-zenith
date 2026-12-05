@@ -4,6 +4,7 @@ import { Popover, usePopover } from '../../shared/Popover';
 import { DynamicIcon } from '../../shared/DynamicIcon';
 import { isCoarsePointer, revealIn } from './pointer';
 
+import { ICON } from '../../shared/iconSize';
 export interface DropdownOption {
     value: string;
     label: string;
@@ -214,11 +215,11 @@ export const Dropdown: FC<DropdownProps> = ({
                 onClick={pop.toggle}
                 onKeyDown={onFieldKey}
             >
-                {selected?.icon && <DynamicIcon name={selected.icon} size={14} />}
+                {selected?.icon && <DynamicIcon name={selected.icon} size={ICON.sm} />}
                 <span className={`zenith-select__value${selected ? '' : ' is-placeholder'}`}>
                     {selected?.label ?? placeholder ?? ''}
                 </span>
-                <ChevronDown size={14} className="zenith-select__chevron" aria-hidden="true" />
+                <ChevronDown size={ICON.sm} className="zenith-select__chevron" aria-hidden="true" />
             </button>
 
             <Popover
@@ -246,9 +247,9 @@ export const Dropdown: FC<DropdownProps> = ({
                                 onClick={() => choose(o)}
                                 onKeyDown={(e) => onRowKey(e, i)}
                             >
-                                {o.icon && <DynamicIcon name={o.icon} size={14} />}
+                                {o.icon && <DynamicIcon name={o.icon} size={ICON.sm} />}
                                 <span className="zenith-select__label">{o.label}</span>
-                                {on && <Check size={14} className="zenith-select__tick" />}
+                                {on && <Check size={ICON.sm} className="zenith-select__tick" />}
                             </button>
                         );
                     })}

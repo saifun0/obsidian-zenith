@@ -6,6 +6,7 @@ import { useZenithStore } from '../../../store';
 import { PRAYERS, TIME_ICONS } from '../prayerConfig';
 import type { PrayerTimeId } from '../prayerTimes';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Everything that can be nudged: the five, plus sunrise (it closes fajr). */
 const ADJUSTABLE: readonly PrayerTimeId[] = ['fajr', 'sunrise', ...PRAYERS.slice(1)] as const;
 
@@ -52,7 +53,7 @@ export const PrayerAdjustField: React.FC = () => {
                     return (
                         <div key={id} className="zenith-prayer-adjust__row">
                             <span className="zenith-prayer-adjust__name">
-                                <DynamicIcon name={TIME_ICONS[id]} size={13} />
+                                <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
                                 {t(`prayer.${id}`)}
                             </span>
                             <span className="zenith-prayer-adjust__stepper">
@@ -91,7 +92,7 @@ export const PrayerAdjustField: React.FC = () => {
                     className="zenith-settings__inline-btn"
                     onClick={() => updateSettings({ prayerAdjustments: {} })}
                 >
-                    <RotateCcw size={13} />
+                    <RotateCcw size={ICON.sm} />
                     {t('settings.reset')}
                 </button>
             )}

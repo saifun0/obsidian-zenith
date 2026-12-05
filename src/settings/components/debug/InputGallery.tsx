@@ -30,6 +30,7 @@ import { FolderInput } from '../../controls/FolderInput';
 import { vaultImageField } from '../../controls/VaultImageField';
 import { Demo, Section } from './ComponentGallery';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Every field Zenith draws, on one page.
  *
@@ -354,7 +355,7 @@ const TagField: React.FC = () => {
                                 onClick={() => setTags(tags.filter((x) => x !== tag))}
                                 aria-label={t('common.remove')}
                             >
-                                <X size={11} />
+                                <X size={ICON.xs} />
                             </button>
                         </span>
                     ))}
@@ -398,7 +399,7 @@ const ImportPick: React.FC = () => {
                     className="zenith-btn zenith-btn--ghost zenith-import__pick"
                     onClick={() => input.current?.click()}
                 >
-                    <FileUp size={15} />
+                    <FileUp size={ICON.md} />
                     {fileName || t('content.import.choose')}
                 </button>
                 <label className="zenith-import__option">
@@ -661,7 +662,7 @@ const ProgressStepper: React.FC = () => {
                     disabled={current <= 0}
                     onClick={() => step(-1)}
                 >
-                    <Minus size={14} />
+                    <Minus size={ICON.sm} />
                 </button>
                 <span className="zenith-cwp__value">
                     <input
@@ -685,7 +686,7 @@ const ProgressStepper: React.FC = () => {
                     disabled={current >= total}
                     onClick={() => step(1)}
                 >
-                    <Plus size={14} />
+                    <Plus size={ICON.sm} />
                 </button>
             </div>
         </PopScope>
@@ -761,7 +762,7 @@ const InlineFields: React.FC = () => {
                 <RootScope>
                     <div className="zenith-bundle-inspector">
                         <div className="zenith-bundle-inspector__head">
-                            <Layers size={13} />
+                            <Layers size={ICON.sm} />
                             <span className="zenith-bundle-inspector__label">
                                 {t.plural('dashboard.bundle.count', 3)}
                             </span>

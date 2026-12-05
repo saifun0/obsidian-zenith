@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { translateNow } from '../../core/i18n';
 import { AppContext } from '../../context/AppContext';
 
+import { ICON } from './iconSize';
 interface ModalProps {
     /** Accessible name; rendered as the header title unless `header` is given. */
     title?: string;
@@ -267,7 +268,7 @@ export const Modal: React.FC<ModalProps> = ({
                             onClick={requestClose}
                             aria-label={translateNow('a11y.close')}
                         >
-                            <X size={18} />
+                            <X size={ICON.lg} />
                         </button>
                     ) : (
                         <div className="zenith-dialog__header">
@@ -278,7 +279,7 @@ export const Modal: React.FC<ModalProps> = ({
                                 onClick={requestClose}
                                 aria-label={translateNow('a11y.close')}
                             >
-                                <X size={18} />
+                                <X size={ICON.lg} />
                             </button>
                         </div>
                     )}

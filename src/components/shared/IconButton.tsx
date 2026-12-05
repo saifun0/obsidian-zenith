@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { ICON } from './iconSize';
 
 interface IconButtonProps {
     icon: LucideIcon;
@@ -12,8 +13,9 @@ interface IconButtonProps {
 }
 
 const SIZES = {
-    sm: { button: 28, icon: 16 },
-    md: { button: 34, icon: 20 },
+    sm: { button: 28, icon: ICON.md },
+    md: { button: 34, icon: ICON.lg },
+    // An icon this large is an illustration rather than a step of the scale.
     lg: { button: 40, icon: 24 },
 } as const;
 

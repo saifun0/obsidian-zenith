@@ -458,3 +458,24 @@ describe('named layers', () => {
             expect(bodyTokens).toContain(`--zenith-z-${n}`);
     });
 });
+
+/**
+ * Icons on four sizes (`components/shared/iconSize.ts`). There were seventeen,
+ * chosen one icon at a time. A literal from 24 up is an illustration — an
+ * empty state, a big mark — and is sized to its place.
+ */
+describe('four icon sizes', () => {
+    it('sizes every icon from the scale, not by hand', () => {
+        const rogue = scripts()
+            .filter(({ file }) => file.endsWith('.tsx'))
+            .flatMap(({ file, text }) =>
+                [...text.matchAll(/\bsize=\{([^{}]*)\}/g)]
+                    .filter((m) =>
+                        [...m[1].matchAll(/\b\d+\b/g)].some((d) => parseInt(d[0], 10) < 24)
+                    )
+                    .filter((m) => !/^\s*[\w.]+\s*[-+]\s*\d+\s*$/.test(m[1])) // derived: `size - 2`
+                    .map((m) => `${file}: size={${m[1]}}  → ICON.{xs,sm,md,lg}`)
+            );
+        expect(rogue).toEqual([]);
+    });
+});

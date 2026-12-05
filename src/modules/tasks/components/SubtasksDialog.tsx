@@ -17,6 +17,7 @@ import { TaskStatusControl } from './taskStatusUi';
 import { plainTitle } from '../services/titleLinks';
 import { TaskTitle } from './TaskTitle';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface SubtasksDialogProps {
     /** The task whose subtasks these are — read from the store, so the list is live. */
     taskId: string;
@@ -141,7 +142,7 @@ export const SubtasksDialog: FC<SubtasksDialogProps> = ({ taskId, onClose }) => 
                     >
                         <TaskStatusControl
                             status={sub.status}
-                            size={16}
+                            size={ICON.md}
                             onChange={(status) => void setStatus(sub, status)}
                         />
                         {renaming?.line === sub.lineNumber ? (
@@ -182,7 +183,7 @@ export const SubtasksDialog: FC<SubtasksDialogProps> = ({ taskId, onClose }) => 
                                     title={t('tasks.subtasks.rename', { name: sub.title })}
                                     onClick={() => retitle(sub.lineNumber, sub.title)}
                                 >
-                                    <Pencil size={13} />
+                                    <Pencil size={ICON.sm} />
                                 </button>
                             </>
                         )}
@@ -217,7 +218,7 @@ export const SubtasksDialog: FC<SubtasksDialogProps> = ({ taskId, onClose }) => 
                 title={t('tasks.subtasks.openInList')}
                 onClick={openInList}
             >
-                <ArrowUpRight size={18} />
+                <ArrowUpRight size={ICON.lg} />
             </button>
         </>
     );

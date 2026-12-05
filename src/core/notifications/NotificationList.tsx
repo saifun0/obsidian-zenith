@@ -15,6 +15,7 @@ import {
 } from './notificationState';
 import { showMenuAt } from '../menuAt';
 
+import { ICON } from '../../components/shared/iconSize';
 const SNOOZES: SnoozeChoice[] = ['10m', '1h', 'tomorrow'];
 
 /**
@@ -108,7 +109,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                         title={t('notify.open')}
                         onClick={() => void center.open(record)}
                     >
-                        <ExternalLink size={14} />
+                        <ExternalLink size={ICON.sm} />
                     </button>
                 )}
                 {center.canComplete(record) && (
@@ -119,7 +120,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                         title={t('notify.complete')}
                         onClick={() => void center.complete(record)}
                     >
-                        <Check size={14} />
+                        <Check size={ICON.sm} />
                     </button>
                 )}
                 <button
@@ -129,7 +130,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                     title={t('notify.snooze')}
                     onClick={(e) => snooze(record, e)}
                 >
-                    <Clock size={14} />
+                    <Clock size={ICON.sm} />
                 </button>
                 <button
                     type="button"
@@ -138,7 +139,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                     title={t('notify.dismiss')}
                     onClick={() => center.dismiss(record)}
                 >
-                    <X size={14} />
+                    <X size={ICON.sm} />
                 </button>
             </div>
         </li>

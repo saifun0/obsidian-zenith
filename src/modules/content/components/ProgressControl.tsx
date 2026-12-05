@@ -3,6 +3,7 @@ import { Minus, Plus, Check } from 'lucide-react';
 import { progressPercent, type ProgressValue } from '../services/progress';
 import { useTranslation } from '../../../core/i18n';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ProgressControlProps {
     value: ProgressValue;
     onChange: (next: ProgressValue) => void;
@@ -61,7 +62,7 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
                     disabled={value.current <= 0}
                     onClick={() => setCurrent(value.current - 1)}
                 >
-                    <Minus size={14} />
+                    <Minus size={ICON.sm} />
                 </button>
 
                 <div className="zenith-input zenith-progress-control__inputs">
@@ -107,7 +108,7 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
                     disabled={!!total && value.current >= total}
                     onClick={() => setCurrent(value.current + 1)}
                 >
-                    <Plus size={14} />
+                    <Plus size={ICON.sm} />
                 </button>
 
                 {!compact && !!total && value.current < total && (
@@ -116,7 +117,7 @@ export const ProgressControl: React.FC<ProgressControlProps> = ({
                         className="zenith-progress-control__finish"
                         onClick={() => setCurrent(total)}
                     >
-                        <Check size={13} /> {t('content.progress.finished')}
+                        <Check size={ICON.sm} /> {t('content.progress.finished')}
                     </button>
                 )}
             </div>

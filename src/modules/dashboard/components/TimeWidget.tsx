@@ -12,6 +12,7 @@ import {
 } from '../../journal/services/journalWriter';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
 
+import { ICON } from '../../../components/shared/iconSize';
 // ── Helpers ──────────────────────────────────────────
 
 function padTwo(n: number): string {
@@ -264,14 +265,14 @@ const MiniCalendar: React.FC<{ todayStr: string }> = React.memo(({ todayStr }) =
                         onClick={() => shift(-1)}
                         aria-label={t('clock.prevMonth')}
                     >
-                        <ChevronLeft size={15} />
+                        <ChevronLeft size={ICON.md} />
                     </button>
                     <button
                         className="zenith-cal__nav"
                         onClick={() => shift(1)}
                         aria-label={t('clock.nextMonth')}
                     >
-                        <ChevronRight size={15} />
+                        <ChevronRight size={ICON.md} />
                     </button>
                 </span>
             </div>

@@ -17,6 +17,7 @@ import {
 import { ImageLightbox } from './ImageLightbox';
 import { StatusBox } from './taskStatusUi';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Optional handler provided by the enclosing task/editor view so clicking a
  * linked task or subtask chip opens its editor directly (without introducing a
@@ -66,7 +67,7 @@ const Thumb: FC<{ attachment: TaskAttachment; onOpen: (src: string) => void }> =
     if (!src || failed) {
         return (
             <span className="zenith-attachments__missing" title={attachment.target}>
-                <ImageOff size={13} />
+                <ImageOff size={ICON.sm} />
             </span>
         );
     }
@@ -178,14 +179,14 @@ export const TaskAttachments: FC<{ attachments: TaskAttachment[] }> = ({ attachm
             >
                 {attachment.kind === 'task' ? (
                     linked ? (
-                        <StatusBox status={linked.status} size={12} />
+                        <StatusBox status={linked.status} size={ICON.xs} />
                     ) : (
-                        <CheckSquare size={12} />
+                        <CheckSquare size={ICON.xs} />
                     )
                 ) : attachment.kind === 'link' ? (
-                    <Link2 size={12} />
+                    <Link2 size={ICON.xs} />
                 ) : (
-                    <FileText size={12} />
+                    <FileText size={ICON.xs} />
                 )}
                 <span className="zenith-attachments__label">{label}</span>
             </button>
@@ -226,7 +227,7 @@ export const TaskAttachments: FC<{ attachments: TaskAttachment[] }> = ({ attachm
                         });
                     }}
                 >
-                    {anchor && <StatusBox status={anchor.status} size={11} />}
+                    {anchor && <StatusBox status={anchor.status} size={ICON.xs} />}
                     <span className="zenith-attachments__label">{node.label}</span>
                 </button>
             );

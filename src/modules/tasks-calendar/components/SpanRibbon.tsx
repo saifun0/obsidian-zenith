@@ -5,6 +5,7 @@ import type { SpanSegment } from '../services/calendarTasks';
 import { spanColor } from '../services/spanColor';
 import { noteName } from './TaskChip';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface SpanRibbonProps {
     segment: SpanSegment;
     t: Translator;
@@ -70,7 +71,7 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
             <span className="zenith-tcal__ribbon-title">{span.task.title}</span>
             {!clippedEnd && (
                 <span className="zenith-tcal__ribbon-due" aria-label={t('calendar.kind.due')}>
-                    <CalendarDays size={11} />
+                    <CalendarDays size={ICON.xs} />
                 </span>
             )}
         </button>

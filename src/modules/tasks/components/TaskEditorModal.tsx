@@ -32,6 +32,7 @@ import { STATUS_I18N, StatusBox } from './taskStatusUi';
 import { SubtaskTree, flattenSubtasks } from './SubtaskList';
 import { useSortableRows } from './useSortableRows';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface TaskEditorModalProps {
     /** When provided, edits this task; otherwise creates a new one. */
     editTask?: Task;
@@ -453,7 +454,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                             choice(
                                 s === status,
                                 <>
-                                    <StatusBox status={s} size={14} />
+                                    <StatusBox status={s} size={ICON.sm} />
                                     {t(STATUS_I18N[s])}
                                 </>,
                                 () => {
@@ -764,7 +765,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                 aria-expanded={panel === p.id}
                                 onClick={() => toggle(p.id)}
                             >
-                                {p.id === 'status' && <StatusBox status={status} size={14} />}
+                                {p.id === 'status' && <StatusBox status={status} size={ICON.sm} />}
                                 {p.set ? p.text : `+ ${p.text}`}
                             </button>
                         </React.Fragment>
@@ -792,7 +793,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                 aria-label={t('tasks.editor.removeTag', { name: tag })}
                                 title={t('tasks.editor.removeTag', { name: tag })}
                             >
-                                <X size={11} />
+                                <X size={ICON.xs} />
                             </button>
                         </span>
                     ))}
@@ -870,14 +871,14 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                     className="zenith-tsheet__add"
                                     onClick={() => setAddSubSignal((n) => n + 1)}
                                 >
-                                    <Plus size={13} /> {t('tasks.subtask.add')}
+                                    <Plus size={ICON.sm} /> {t('tasks.subtask.add')}
                                 </button>
                             </div>
                         ) : (
                             <>
                                 {subtasks.map((s, i) => (
                                     <div key={i} className="zenith-tsheet__sub">
-                                        <StatusBox status="todo" size={14} />
+                                        <StatusBox status="todo" size={ICON.sm} />
                                         <input
                                             className="zenith-tsheet__sub-input"
                                             placeholder={t('tasks.subtask.placeholder')}
@@ -903,7 +904,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                             }
                                             aria-label={t('common.remove')}
                                         >
-                                            <Trash2 size={13} />
+                                            <Trash2 size={ICON.sm} />
                                         </button>
                                     </div>
                                 ))}
@@ -912,7 +913,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                                     className="zenith-tsheet__add"
                                     onClick={() => setSubtasks([...subtasks, ''])}
                                 >
-                                    <Plus size={13} /> {t('tasks.subtask.add')}
+                                    <Plus size={ICON.sm} /> {t('tasks.subtask.add')}
                                 </button>
                             </>
                         )}

@@ -13,6 +13,7 @@ import { HabitValuePicker, type PickerAnchor } from './HabitValuePicker';
 import { playHabitEntrance, playStreakGrowth } from './habitEntrance';
 import { GooeyDefs } from './GooeyDefs';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface HabitMonthProps {
     byDate: Map<string, JournalEntry>;
     trackers: JournalTracker[];
@@ -384,7 +385,7 @@ export const HabitMonth: FC<HabitMonthProps> = ({
                                 title={rowTitle(row, t)}
                             >
                                 <span className="zenith-hmon__label-icon">
-                                    <DynamicIcon name={row.tracker.icon} size={14} />
+                                    <DynamicIcon name={row.tracker.icon} size={ICON.sm} />
                                 </span>
                                 <span className="zenith-hmon__label-text">{row.tracker.label}</span>
                                 <span className="zenith-hmon__label-rate">{rowFigure(row)}</span>

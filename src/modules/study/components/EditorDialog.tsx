@@ -22,6 +22,7 @@ import { dayName, useStudyNow, useStudyOptions, useStudySchedule, weekName } fro
 import { LessonForm, Segmented, Switch } from './LessonForm';
 import { RoomPill, lessonMeta } from './parts';
 
+import { ICON } from '../../../components/shared/iconSize';
 type Tab = 'lessons' | 'bells';
 
 const sortKey = (l: StudyLesson, bells: readonly StudyBell[]) =>
@@ -129,13 +130,13 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
             <span className="zenith-study-editor__warnings">
                 {clashes.length > 0 && (
                     <span>
-                        <AlertTriangle size={13} />
+                        <AlertTriangle size={ICON.sm} />
                         {t.plural('study.conflicts', clashes.length)}
                     </span>
                 )}
                 {untimed > 0 && (
                     <span>
-                        <AlertTriangle size={13} />
+                        <AlertTriangle size={ICON.sm} />
                         {t.plural('study.untimed', untimed)}
                     </span>
                 )}
@@ -265,7 +266,7 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                                         </span>
                                     )}
                                     <ChevronDown
-                                        size={14}
+                                        size={ICON.sm}
                                         className="zenith-study-editor__chevron"
                                     />
                                 </button>
@@ -286,7 +287,7 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                                                     className="zenith-btn zenith-btn--ghost"
                                                     onClick={() => duplicateToOther(l)}
                                                 >
-                                                    <Copy size={13} />
+                                                    <Copy size={ICON.sm} />
                                                     {t('study.duplicateToOther')}
                                                 </button>
                                             )}
@@ -295,7 +296,7 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                                                 className="zenith-btn zenith-btn--ghost is-danger"
                                                 onClick={() => removeLesson(l.id)}
                                             >
-                                                <Trash2 size={13} />
+                                                <Trash2 size={ICON.sm} />
                                                 {t('study.deleteLesson')}
                                             </button>
                                         </div>
@@ -305,7 +306,7 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                         );
                     })}
                     <button type="button" className="zenith-study-editor__add" onClick={addLesson}>
-                        <Plus size={14} />
+                        <Plus size={ICON.sm} />
                         {t('study.addLesson')}
                     </button>
                 </div>
@@ -403,18 +404,18 @@ const BellsEditor: FC<{ bells: StudyBell[]; onChange: (bells: StudyBell[]) => vo
                         aria-label={t('study.deleteLesson')}
                         title={t('study.deleteLesson')}
                     >
-                        <Trash2 size={13} />
+                        <Trash2 size={ICON.sm} />
                     </button>
                 </div>
             ))}
             <button type="button" className="zenith-study-editor__add" onClick={add}>
-                <Plus size={14} />
+                <Plus size={ICON.sm} />
                 {t('study.addBell')}
             </button>
 
             <div className="zenith-study-bells__gen">
                 <span className="zenith-study-bells__gen-title">
-                    <Wand2 size={14} />
+                    <Wand2 size={ICON.sm} />
                     {t('study.generate')}
                 </span>
                 <label>

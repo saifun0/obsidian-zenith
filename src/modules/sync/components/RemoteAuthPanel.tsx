@@ -13,6 +13,7 @@ import { challengeFor, generateVerifier, type DeviceCodeStart } from '../service
 import { DropboxRemote } from '../services/remotes/dropboxRemote';
 import { OneDriveRemote } from '../services/remotes/onedriveRemote';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Connecting a device to Dropbox or OneDrive.
  *
@@ -273,14 +274,14 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
         return (
             <div className="zenith-sync__auth">
                 <p className="zenith-sync__hint">
-                    <Check size={14} /> {t('auth.connected')}
+                    <Check size={ICON.sm} /> {t('auth.connected')}
                 </p>
                 <button
                     type="button"
                     className="zenith-sync__btn is-dangerGhost"
                     onClick={disconnect}
                 >
-                    <LogOut size={13} />
+                    <LogOut size={ICON.sm} />
                     {t('auth.disconnect')}
                 </button>
             </div>
@@ -291,7 +292,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
         <div className="zenith-sync__auth">
             {error && (
                 <p className="zenith-sync__error">
-                    <AlertTriangle size={14} />
+                    <AlertTriangle size={ICON.sm} />
                     <span>{error}</span>
                 </p>
             )}
@@ -382,7 +383,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
                     }
                     disabled={busy}
                 >
-                    <ExternalLink size={13} />
+                    <ExternalLink size={ICON.sm} />
                     {t('auth.connect')}
                 </button>
             )}
@@ -394,7 +395,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
 const AuthLink: React.FC<{ url: string | null; label: string }> = ({ url, label }) =>
     url ? (
         <a className="zenith-sync__authLink" href={url} target="_blank" rel="noopener noreferrer">
-            <ExternalLink size={13} />
+            <ExternalLink size={ICON.sm} />
             {label}
         </a>
     ) : null;

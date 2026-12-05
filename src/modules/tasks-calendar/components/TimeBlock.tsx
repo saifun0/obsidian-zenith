@@ -7,6 +7,7 @@ import { noteName } from './TaskChip';
 import type { ScheduleDrag } from './useScheduleDrag';
 import { plainTitle } from '../../tasks/services/titleLinks';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Below this many minutes a block has no room for a second line. */
 const COMPACT_MINUTES = 45;
 /** …and below this, not even for the title beside the time. */
@@ -104,7 +105,7 @@ export const TimeBlock: FC<TimeBlockProps> = ({
             <span className="zenith-tcal__event-head">
                 <span className="zenith-tcal__event-time">{label}</span>
                 <span className="zenith-tcal__event-icon">
-                    <KindIcon kind={kind} size={11} />
+                    <KindIcon kind={kind} size={ICON.xs} />
                 </span>
             </span>
             <span className="zenith-tcal__event-title">{plainTitle(task.title)}</span>

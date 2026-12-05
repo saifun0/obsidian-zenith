@@ -25,6 +25,7 @@ import { nextOccurrence } from '../studyTime';
 import { dayName, useStudyOptions, useStudySchedule, weekName } from '../useStudy';
 import { kindLabel } from './parts';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * One class, opened from the timetable: everything about it, when it is
  * next, and the three things to do with it — note what is due for it,
@@ -116,10 +117,10 @@ export const LessonDialog: FC<{
                 aria-label={t('study.lesson.delete')}
                 title={t('study.lesson.delete')}
             >
-                <Trash2 size={15} />
+                <Trash2 size={ICON.md} />
             </button>
             <button className="zenith-btn zenith-btn--ghost" onClick={() => onEdit(lesson.id)}>
-                <Pencil size={14} />
+                <Pencil size={ICON.sm} />
                 {t('study.lesson.edit')}
             </button>
             {homeworkOn && (
@@ -127,7 +128,7 @@ export const LessonDialog: FC<{
                     className="zenith-btn zenith-btn--primary"
                     onClick={() => void addHomework()}
                 >
-                    <ListPlus size={14} />
+                    <ListPlus size={ICON.sm} />
                     {t('study.lesson.homework')}
                 </button>
             )}
@@ -149,7 +150,7 @@ export const LessonDialog: FC<{
             title={lesson.subject}
         >
             {row(
-                <CalendarClock size={15} />,
+                <CalendarClock size={ICON.md} />,
                 <>
                     {dayName(lesson.day, t.locale)}
                     {times && ` · ${timeOf(times.start)}–${timeOf(times.end)}`}
@@ -158,12 +159,12 @@ export const LessonDialog: FC<{
                         ` · ${lesson.week ? weekName(t, lesson.week, settings.studyWeekNames) : t('study.week.every')}`}
                 </>
             )}
-            {lesson.room && row(<MapPin size={15} />, <b>{lesson.room}</b>)}
-            {lesson.teacher && row(<User size={15} />, lesson.teacher)}
+            {lesson.room && row(<MapPin size={ICON.md} />, <b>{lesson.room}</b>)}
+            {lesson.teacher && row(<User size={ICON.md} />, lesson.teacher)}
             {lesson.subgroup
-                ? row(<Users size={15} />, t('study.subgroup', { n: lesson.subgroup }))
+                ? row(<Users size={ICON.md} />, t('study.subgroup', { n: lesson.subgroup }))
                 : null}
-            {lesson.note && row(<StickyNote size={15} />, lesson.note)}
+            {lesson.note && row(<StickyNote size={ICON.md} />, lesson.note)}
             <p className="zenith-study-lesson__next">
                 {next
                     ? t('study.lesson.next', { date: fmt(next) })

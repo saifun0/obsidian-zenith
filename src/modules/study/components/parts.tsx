@@ -7,6 +7,7 @@ import { dayLine, type DayLesson } from '../studyTime';
 import { aiPrompt } from '../studyPrompt';
 import { clearStudyPreview } from '../previewClock';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** A kind of class, in words. */
 export function kindLabel(t: Translator, kind: StudyLesson['kind']): string {
     // Not `study.kind.other`: a key ending in `.other` reads as a plural form.
@@ -39,7 +40,7 @@ export function lessonMeta(
 export const RoomPill: FC<{ room?: string; strong?: boolean }> = ({ room, strong }) =>
     room ? (
         <span className={`zenith-study-room${strong ? ' is-strong' : ''}`}>
-            <MapPin size={strong ? 13 : 11} />
+            <MapPin size={strong ? ICON.sm : ICON.xs} />
             {room}
         </span>
     ) : null;
@@ -176,16 +177,16 @@ export const StudySetup: FC<{
     const t = useTranslation();
     return (
         <div className={`zenith-study-setup${compact ? ' is-compact' : ''}`}>
-            <GraduationCap size={compact ? 22 : 30} className="zenith-study-setup__icon" />
+            <GraduationCap size={compact ? ICON.lg : 30} className="zenith-study-setup__icon" />
             <b>{t('study.empty.title')}</b>
             <p>{t('study.empty.body')}</p>
             <div className="zenith-study-setup__actions">
                 <button type="button" className="mod-cta" onClick={onImport}>
-                    <ClipboardPaste size={14} />
+                    <ClipboardPaste size={ICON.sm} />
                     {t('study.import')}
                 </button>
                 <button type="button" onClick={onEdit}>
-                    <PencilLine size={14} />
+                    <PencilLine size={ICON.sm} />
                     {t('settings.studyEdit')}
                 </button>
                 <button
@@ -193,7 +194,7 @@ export const StudySetup: FC<{
                     className="zenith-study-setup__prompt"
                     onClick={() => void copyPrompt(t)}
                 >
-                    <Copy size={14} />
+                    <Copy size={ICON.sm} />
                     {t('study.copyPrompt')}
                 </button>
             </div>
@@ -217,9 +218,9 @@ export const PreviewBadge: FC<{ now: number }> = ({ now }) => {
             title={`${t('study.preview.badge')} · ${t('study.preview.reset')}`}
             aria-label={`${t('study.preview.badge')} ${time}. ${t('study.preview.reset')}`}
         >
-            <Clock size={11} aria-hidden />
+            <Clock size={ICON.xs} aria-hidden />
             {time}
-            <X size={11} aria-hidden />
+            <X size={ICON.xs} aria-hidden />
         </button>
     );
 };

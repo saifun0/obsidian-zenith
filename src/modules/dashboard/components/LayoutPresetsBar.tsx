@@ -16,6 +16,7 @@ import {
     type LayoutSnapshot,
 } from '../dashboardPresets';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Saved arrangements, while arranging.
  *
@@ -103,7 +104,7 @@ export const LayoutPresetsBar: FC = () => {
     return (
         <div className="zenith-presets">
             <div className="zenith-presets__title">
-                <LayoutTemplate size={13} />
+                <LayoutTemplate size={ICON.sm} />
                 {t('dashboard.presets')}
             </div>
 
@@ -125,7 +126,7 @@ export const LayoutPresetsBar: FC = () => {
                                 onClick={() => apply(preset.id)}
                                 title={t('dashboard.presets.applyHint', { name: preset.name })}
                             >
-                                {isActive && <Check size={12} />}
+                                {isActive && <Check size={ICON.xs} />}
                                 <span className="zenith-presets__name">{preset.name}</span>
                                 {/* Only the applied one can be out of date — the
                                     others describe a desk that isn't on screen. */}
@@ -145,7 +146,7 @@ export const LayoutPresetsBar: FC = () => {
                                     aria-label={t('dashboard.presets.update')}
                                     title={t('dashboard.presets.update')}
                                 >
-                                    <Save size={12} />
+                                    <Save size={ICON.xs} />
                                 </button>
                             )}
                             <button
@@ -155,7 +156,7 @@ export const LayoutPresetsBar: FC = () => {
                                 aria-label={t('dashboard.presets.rename')}
                                 title={t('dashboard.presets.rename')}
                             >
-                                <Pencil size={12} />
+                                <Pencil size={ICON.xs} />
                             </button>
                             <button
                                 type="button"
@@ -164,7 +165,7 @@ export const LayoutPresetsBar: FC = () => {
                                 aria-label={t('dashboard.presets.delete')}
                                 title={t('dashboard.presets.delete')}
                             >
-                                <Trash2 size={12} />
+                                <Trash2 size={ICON.xs} />
                             </button>
                         </div>
                     );
@@ -182,7 +183,7 @@ export const LayoutPresetsBar: FC = () => {
                         : t('dashboard.presets.saveHint')
                 }
             >
-                <Plus size={13} /> {t('dashboard.presets.save')}
+                <Plus size={ICON.sm} /> {t('dashboard.presets.save')}
             </button>
         </div>
     );

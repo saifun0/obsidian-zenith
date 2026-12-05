@@ -4,6 +4,7 @@ import type { Translator } from '../../../core/i18n';
 import { europeanAqiBand, usAqiBand, type AqiBand } from '../weatherFormat';
 import type { AirQuality, PollenCounts } from '../weatherTypes';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Where the European AQI scale tops out for the purposes of the meter. */
 const EU_AQI_MAX = 120;
 
@@ -112,7 +113,7 @@ export const AirPanel: React.FC<{ air: AirQuality | undefined; t: Translator }> 
                 {pollen && (
                     <div className="zenith-weather__pollen">
                         <span className="zenith-weather__section-title">
-                            <Flower2 size={13} /> {t('weather.pollen')}
+                            <Flower2 size={ICON.sm} /> {t('weather.pollen')}
                         </span>
                         <div className="zenith-weather__pollen-grid">
                             {SPECIES.map((key) => {
@@ -133,7 +134,7 @@ export const AirPanel: React.FC<{ air: AirQuality | undefined; t: Translator }> 
                 )}
 
                 <p className="zenith-weather__note">
-                    <Wind size={11} /> {t('weather.air.source')}
+                    <Wind size={ICON.xs} /> {t('weather.air.source')}
                 </p>
             </div>
         );

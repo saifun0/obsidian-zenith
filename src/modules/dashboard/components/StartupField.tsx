@@ -4,6 +4,7 @@ import type { CustomFieldProps } from '../../../settings/schema/types';
 import { FeatureRow } from '../../../settings/schema/FeatureRow';
 import { isPluginEnabled } from '../../../core/otherPlugins';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** The Homepage plugin — it opens a page of its choosing at startup too. */
 export const HOMEPAGE_PLUGIN_ID = 'homepage';
 
@@ -17,7 +18,7 @@ export const StartupField: FC<CustomFieldProps> = ({ app, t }) => {
         return <FeatureRow id="dashboard.openOnStartup" />;
     return (
         <div className="zenith-settings__hint">
-            <Info size={13} />
+            <Info size={ICON.sm} />
             {t('dashboard.startup.homepage')}
         </div>
     );

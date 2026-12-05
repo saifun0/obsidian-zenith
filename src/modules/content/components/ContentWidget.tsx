@@ -22,6 +22,7 @@ import { Meter } from '../../../components/shared';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { ROOM_MEDIUM, ROOM_WIDE, useCardRoom } from '../../dashboard/cardRoom';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * ContentWidget — the dashboard face of the library.
  *
@@ -351,7 +352,7 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
                         </span>
                         {counts.avgRating > 0 && (
                             <span className="zenith-cw__avg" title={t('content.stats.avgRating')}>
-                                <Star size={10} fill="#f59e0b" stroke="#f59e0b" />
+                                <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
                                 {counts.avgRating.toFixed(1)}
                             </span>
                         )}
@@ -492,7 +493,7 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
                         className="zenith-wfoot__note is-warn"
                         title={t('content.stats.stalledHint')}
                     >
-                        <Moon size={11} />
+                        <Moon size={ICON.xs} />
                         {t('content.widget.stalled', { count: String(counts.stalled) })}
                     </span>
                 )}
@@ -505,7 +506,7 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
                     {shown.hidden > 0
                         ? t('common.more', { count: shown.hidden })
                         : t('content.widget.openLibrary')}
-                    <ArrowRight size={13} />
+                    <ArrowRight size={ICON.sm} />
                 </button>
             </div>
         </div>
@@ -523,7 +524,7 @@ const Art: React.FC<{ facts: RowFacts; alt: string; className: string }> = ({
     if (!facts.cover) {
         return (
             <span className={`${className} is-blank`} style={{ color: facts.type.color }}>
-                <ObsidianIcon name={facts.type.icon} size={16} />
+                <ObsidianIcon name={facts.type.icon} size={ICON.md} />
             </span>
         );
     }
@@ -591,7 +592,7 @@ const Spotlight: React.FC<RowProps> = ({ item, facts, cheering, onOpen, onBump }
                     </button>
                     {item.rating > 0 && (
                         <span className="zenith-cw__item-rating">
-                            <Star size={11} fill="#f59e0b" stroke="#f59e0b" />
+                            <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
                             {item.rating}
                         </span>
                     )}
@@ -693,7 +694,7 @@ const Row = React.forwardRef<HTMLLIElement, RowProps & { at: number }>(function 
 
             {item.rating > 0 && (
                 <span className="zenith-cw__item-rating">
-                    <Star size={11} fill="#f59e0b" stroke="#f59e0b" />
+                    <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
                     {item.rating}
                 </span>
             )}

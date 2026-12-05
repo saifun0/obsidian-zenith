@@ -4,6 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../../core/i18n';
 import { CustomIcon, useIconSources } from '../../components/shared/CustomIcon';
 
+import { ICON } from '../../components/shared/iconSize';
 /** How many sample glyphs to show per pack before trailing off. */
 const PREVIEW = 8;
 
@@ -54,7 +55,7 @@ export const IconPacksSettings: React.FC = () => {
                         disabled={reloading}
                         onClick={() => void reload()}
                     >
-                        <RotateCw size={13} className={reloading ? 'zenith-spin' : ''} />
+                        <RotateCw size={ICON.sm} className={reloading ? 'zenith-spin' : ''} />
                         {t('common.refresh')}
                     </button>
                 </div>
@@ -86,7 +87,7 @@ export const IconPacksSettings: React.FC = () => {
                                                 className="zenith-iconpack__glyph"
                                                 title={icon.name}
                                             >
-                                                <CustomIcon svg={icon.svg} size={18} />
+                                                <CustomIcon svg={icon.svg} size={ICON.lg} />
                                             </span>
                                         ))}
                                         {source.icons.length > PREVIEW && (
@@ -101,7 +102,7 @@ export const IconPacksSettings: React.FC = () => {
                                     <ul className="zenith-iconpack__skipped">
                                         {report.skipped.map((skip) => (
                                             <li key={skip.file}>
-                                                <AlertTriangle size={12} />
+                                                <AlertTriangle size={ICON.xs} />
                                                 <code>{skip.file}</code>
                                                 <span>{skip.reason}</span>
                                             </li>

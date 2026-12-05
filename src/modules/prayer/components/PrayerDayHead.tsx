@@ -8,6 +8,7 @@ import { useCountdownText } from './useCountdownText';
 import { PrayerTimeline } from './PrayerTimeline';
 import type { TimesSource } from '../usePrayer';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface PrayerDayHeadProps {
     dateLabel: string;
     /** Hijri date, already rendered — null where the conversion has no answer. */
@@ -71,7 +72,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                     onClick={() => onShiftDay(-1)}
                     aria-label={t('prayer.prevDay')}
                 >
-                    <ChevronLeft size={14} />
+                    <ChevronLeft size={ICON.sm} />
                 </button>
                 <h1 className="zenith-prayer__date">{dateLabel}</h1>
                 <button
@@ -80,7 +81,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                     onClick={() => onShiftDay(1)}
                     aria-label={t('prayer.nextDay')}
                 >
-                    <ChevronRight size={14} />
+                    <ChevronRight size={ICON.sm} />
                 </button>
 
                 {/* Nothing to return to while you're already there. */}
@@ -95,7 +96,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                 )}
 
                 <button type="button" className="zenith-prayer__note-btn" onClick={onOpenNote}>
-                    <PenLine size={13} />
+                    <PenLine size={ICON.sm} />
                     <span>{isToday ? t('prayer.openNote') : t('prayer.openDayNote')}</span>
                 </button>
             </div>
@@ -103,7 +104,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
             <p className="zenith-prayer__meta">
                 {hijriLabel && <span>{hijriLabel}</span>}
                 <span className="zenith-prayer__place">
-                    <MapPin size={11} />
+                    <MapPin size={ICON.xs} />
                     {placeLabel}
                 </span>
                 <span>{methodLabel}</span>
@@ -114,7 +115,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                             source.pending ? 'prayer.table.pendingHint' : 'prayer.api.fallback'
                         )}
                     >
-                        {source.pending ? <CloudDownload size={11} /> : <CloudOff size={11} />}
+                        {source.pending ? <CloudDownload size={ICON.xs} /> : <CloudOff size={ICON.xs} />}
                         {t(
                             source.origin === 'missing'
                                 ? source.pending

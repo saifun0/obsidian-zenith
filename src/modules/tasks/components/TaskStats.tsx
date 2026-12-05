@@ -8,6 +8,7 @@ import { intlLocale, useTranslation, type Translator } from '../../../core/i18n'
 import { useFeature } from '../../../core/useFeature';
 import { withFigures } from './inkFigures';
 
+import { ICON } from '../../../components/shared/iconSize';
 const RANGES: StatsRange[] = ['week', 'month', 'year', 'all'];
 
 /** Tags listed; the rest are one "other" line. */
@@ -142,7 +143,7 @@ export const TaskStats: FC<TaskStatsProps> = ({ tasks }) => {
                     <div className="zenith-trep__legend">
                         {statuses.map(({ status, count }) => (
                             <span key={status} className="zenith-trep__legend-item">
-                                <StatusBox status={status} size={12} />
+                                <StatusBox status={status} size={ICON.xs} />
                                 {t(STATUS_I18N[status])}
                                 <em className="zenith-ink-figure">{count}</em>
                             </span>

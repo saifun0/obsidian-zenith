@@ -19,6 +19,7 @@ import { GoalTree } from './GoalTree';
 import { listedTasks, openGoals } from '../services/goalTree';
 import { showMenuAt } from '../../../core/menuAt';
 
+import { ICON } from '../../../components/shared/iconSize';
 // ── View state ───────────────────────────────────────
 
 export interface TaskFilterState {
@@ -428,7 +429,7 @@ export const TasksApp: FC = () => {
                                 aria-pressed={searchOpen}
                                 onClick={() => (searchOpen ? closeSearch() : openSearch())}
                             >
-                                <Search size={16} />
+                                <Search size={ICON.md} />
                             </button>
                             <button
                                 type="button"
@@ -437,7 +438,7 @@ export const TasksApp: FC = () => {
                                 title={t('tasks.view.menu')}
                                 onClick={openMenu}
                             >
-                                <MoreHorizontal size={17} />
+                                <MoreHorizontal size={ICON.lg} />
                             </button>
                         </div>
                     </div>
@@ -465,7 +466,7 @@ export const TasksApp: FC = () => {
                             </React.Fragment>
                         ))}
                         {tasksLoading && (
-                            <RotateCw size={12} className="zenith-spin zenith-tasks-tally__busy" />
+                            <RotateCw size={ICON.xs} className="zenith-spin zenith-tasks-tally__busy" />
                         )}
                     </nav>
 
@@ -530,7 +531,7 @@ export const TasksApp: FC = () => {
                         )}
                         {tasksLoading && tasks.length === 0 ? (
                             <div className="zenith-tasks-loading">
-                                <RotateCw size={16} className="zenith-spin" />
+                                <RotateCw size={ICON.md} className="zenith-spin" />
                                 <span>{t('tasks.loading')}</span>
                             </div>
                         ) : (

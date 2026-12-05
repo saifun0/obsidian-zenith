@@ -14,6 +14,7 @@ import {
     resolveMediaSrc,
 } from '../mediaService';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A picture, shown small. One that cannot be shown — a file since deleted, a
  * link that answers with something else — says so with a glyph, and tells
@@ -24,7 +25,7 @@ const Thumb: FC<{ src: string | null; onState?: (ok: boolean) => void }> = ({ sr
     if (!src || broken) {
         return (
             <span className="zenith-media-thumb is-broken">
-                <ImageOff size={18} aria-hidden="true" />
+                <ImageOff size={ICON.lg} aria-hidden="true" />
             </span>
         );
     }
@@ -73,7 +74,7 @@ const Tile: FC<{
                 <Thumb src={src} />
                 {selected && (
                     <span className="zenith-media-tile__check" aria-hidden="true">
-                        <Check size={12} strokeWidth={3} />
+                        <Check size={ICON.xs} strokeWidth={3} />
                     </span>
                 )}
                 <span className="zenith-media-tile__name">{name}</span>
@@ -86,7 +87,7 @@ const Tile: FC<{
                 aria-label={`${keep}: ${name}`}
                 aria-pressed={saved}
             >
-                <Bookmark size={13} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                <Bookmark size={ICON.sm} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
             </button>
         </div>
     );

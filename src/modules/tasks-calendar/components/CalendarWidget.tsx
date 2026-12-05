@@ -17,6 +17,7 @@ import { spanColor } from '../services/spanColor';
 import { kindKey } from './kindUi';
 import { noteName } from './TaskChip';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Days the axis can be set to. Anything else falls back to a week. */
 const HORIZONS = [7, 14] as const;
 
@@ -281,7 +282,7 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
 
             {settings.calendarShowOverdue && overdue.length > 0 && (
                 <div className="zenith-tcalw__overdue">
-                    <AlertTriangle size={12} />
+                    <AlertTriangle size={ICON.xs} />
                     <span className="zenith-tcalw__overdue-count">
                         {t('calendar.widget.overdue', { count: overdue.length })}
                     </span>
@@ -309,7 +310,7 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
 
                 {rows.length === 0 && overdue.length === 0 && (
                     <div className="zenith-tcalw__empty">
-                        <CircleCheck size={13} />
+                        <CircleCheck size={ICON.sm} />
                         <span>{t('calendar.widget.clearWeek')}</span>
                     </div>
                 )}
@@ -394,7 +395,7 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
                 {hidden > 0 && (
                     <div className="zenith-tcalw__more">
                         {t('calendar.widget.moreOpen', { count: hidden })}
-                        <ChevronRight size={11} />
+                        <ChevronRight size={ICON.xs} />
                     </div>
                 )}
             </div>

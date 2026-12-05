@@ -15,6 +15,7 @@ import {
 import { duration } from '../useStudy';
 import { RoomPill, kindLabel, lessonMeta } from './parts';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** "Tomorrow from 08:30 · 3 classes", "Monday from 10:10 · 2 classes". */
 export function nextDayLine(
     next: { date: string; lessons: DayLesson[] } | null,
@@ -118,7 +119,7 @@ export const NowCard: FC<{
             <div className="zenith-study-now is-quiet">
                 <span className="zenith-study-now__kicker">{t('study.holiday')}</span>
                 <span className="zenith-study-now__title">
-                    <Palmtree size={18} />
+                    <Palmtree size={ICON.lg} />
                     {term === 'before'
                         ? t('study.termBefore', {
                               date: isoToDate(opts.termStart).toLocaleDateString(
@@ -141,7 +142,7 @@ export const NowCard: FC<{
             <div className="zenith-study-now is-quiet">
                 <span className="zenith-study-now__kicker">{t('study.today')}</span>
                 <span className="zenith-study-now__title">
-                    {state.kind === 'free' ? <Coffee size={18} /> : <Moon size={18} />}
+                    {state.kind === 'free' ? <Coffee size={ICON.lg} /> : <Moon size={ICON.lg} />}
                     {t(state.kind === 'free' ? 'study.free' : 'study.dayDone')}
                 </span>
                 <span className="zenith-study-now__sub">{nextDayLine(upcoming, today, t)}</span>

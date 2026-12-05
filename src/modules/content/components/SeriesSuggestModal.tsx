@@ -9,6 +9,7 @@ import { findSeries, type SeriesProposal } from '../services/series';
 import { renameSeries, setItemsSeries } from '../services/contentActions';
 import { useLibraryItems } from '../useContentTypes';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface SeriesSuggestModalProps {
     onClose: () => void;
 }
@@ -75,7 +76,7 @@ export const SeriesSuggestModal: React.FC<SeriesSuggestModalProps> = ({ onClose 
                 disabled={chosen.length === 0 || busy}
                 onClick={() => void run()}
             >
-                {busy ? <Loader2 size={14} className="zenith-spin" /> : <Layers size={14} />}
+                {busy ? <Loader2 size={ICON.sm} className="zenith-spin" /> : <Layers size={ICON.sm} />}
                 {t('content.series.findRun', { count: chosen.length })}
             </button>
         </>
@@ -119,7 +120,7 @@ export const SeriesSuggestModal: React.FC<SeriesSuggestModalProps> = ({ onClose 
                                             onClick={() => update(i, { open: !c.open })}
                                         >
                                             {t.plural('content.series.parts', count)}
-                                            <ChevronRight size={13} />
+                                            <ChevronRight size={ICON.sm} />
                                         </button>
                                     </div>
                                     {c.open && (

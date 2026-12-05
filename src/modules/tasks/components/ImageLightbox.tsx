@@ -7,6 +7,7 @@ import { useTranslation } from '../../../core/i18n';
 import { DialogInlineContext } from '../../../components/shared/Modal';
 import type { TaskAttachment } from '../services/taskDetails';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * One attachment, full size.
  *
@@ -97,7 +98,7 @@ export const ImageLightbox: FC<ImageLightboxProps> = ({ attachment, src, onClose
                     title={t(isUrl ? 'tasks.image.openLink' : 'tasks.image.openInVault')}
                     aria-label={t(isUrl ? 'tasks.image.openLink' : 'tasks.image.openInVault')}
                 >
-                    {isUrl ? <ExternalLink size={16} /> : <FileSymlink size={16} />}
+                    {isUrl ? <ExternalLink size={ICON.md} /> : <FileSymlink size={ICON.md} />}
                 </button>
                 <button
                     type="button"
@@ -106,7 +107,7 @@ export const ImageLightbox: FC<ImageLightboxProps> = ({ attachment, src, onClose
                     title={t('common.close')}
                     aria-label={t('common.close')}
                 >
-                    <X size={16} />
+                    <X size={ICON.md} />
                 </button>
             </div>
         </div>

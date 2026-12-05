@@ -37,6 +37,7 @@ import { SeriesModal } from './SeriesModal';
 import { askSeriesName } from './seriesPrompt';
 import { Dropdown, SearchField } from '../../../components/ui/fields';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ContentGalleryProps {
     /** The items to show — those of switched-off types already left out. */
     items: ContentItem[];
@@ -262,7 +263,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                 id: 'all',
                 label: t('common.all'),
                 count: items.length,
-                icon: <LayoutGrid size={13} />,
+                icon: <LayoutGrid size={ICON.sm} />,
                 color: undefined as string | undefined,
             },
         ];
@@ -278,7 +279,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     // Each type already carries an icon and a colour for its
                     // cards; reusing them here makes the filter row scannable by
                     // shape and hue instead of by reading every label.
-                    icon: <ObsidianIcon name={t.icon} size={13} />,
+                    icon: <ObsidianIcon name={t.icon} size={ICON.sm} />,
                     color: t.color,
                 });
             }
@@ -572,7 +573,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                         title={t(desc ? 'content.sortAscending' : 'content.sortDescending')}
                         onClick={() => setDesc((d) => !d)}
                     >
-                        {desc ? <ArrowDownNarrowWide size={15} /> : <ArrowUpNarrowWide size={15} />}
+                        {desc ? <ArrowDownNarrowWide size={ICON.md} /> : <ArrowUpNarrowWide size={ICON.md} />}
                     </button>
                     <button
                         type="button"
@@ -582,7 +583,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                         title={t('content.favorite.filter')}
                         onClick={() => setFavoritesOnly((on) => !on)}
                     >
-                        <Heart size={15} fill={favoritesOnly ? 'currentColor' : 'none'} />
+                        <Heart size={ICON.md} fill={favoritesOnly ? 'currentColor' : 'none'} />
                     </button>
                     <button
                         type="button"
@@ -591,7 +592,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                         title={t(layout === 'list' ? 'content.layout.grid' : 'content.layout.list')}
                         onClick={() => setLayout((l) => (l === 'list' ? 'grid' : 'list'))}
                     >
-                        {layout === 'list' ? <LayoutGrid size={15} /> : <List size={15} />}
+                        {layout === 'list' ? <LayoutGrid size={ICON.md} /> : <List size={ICON.md} />}
                     </button>
                     {multiSelectOn && (
                         <button
@@ -602,7 +603,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                             title={t('content.bulk.select')}
                             onClick={toggleSelectMode}
                         >
-                            <CheckSquare size={15} />
+                            <CheckSquare size={ICON.md} />
                         </button>
                     )}
                 </div>
@@ -620,11 +621,11 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                             title={t('common.clear')}
                             onClick={() => setGenreFilter(null)}
                         >
-                            <Tag size={11} /> {genreFilter} <X size={11} />
+                            <Tag size={ICON.xs} /> {genreFilter} <X size={ICON.xs} />
                         </button>
                     )}
                     <button type="button" className="zenith-content-gallery__clear" onClick={clearFilters}>
-                        <X size={12} /> {t('common.clearFilters')}
+                        <X size={ICON.xs} /> {t('common.clearFilters')}
                     </button>
                 </div>
             )}
@@ -665,7 +666,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                             disabled={picked.size === 0 || bulkBusy}
                             onClick={() => void bulkSeries()}
                         >
-                            <Layers size={13} /> {t('content.series.putIn')}
+                            <Layers size={ICON.sm} /> {t('content.series.putIn')}
                         </button>
                     )}
                     <button
@@ -674,7 +675,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                         disabled={picked.size === 0 || bulkBusy}
                         onClick={() => void bulkDelete()}
                     >
-                        <Trash2 size={13} /> {t('common.delete')}
+                        <Trash2 size={ICON.sm} /> {t('common.delete')}
                     </button>
                 </div>
             )}
@@ -711,7 +712,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                     </p>
                     {filtersActive ? (
                         <button type="button" className="zenith-content-gallery__clear" onClick={clearFilters}>
-                            <X size={12} /> {t('common.clearFilters')}
+                            <X size={ICON.xs} /> {t('common.clearFilters')}
                         </button>
                     ) : (
                         <p className="zenith-pempty__hint">{t('content.emptyHint')}</p>
@@ -732,7 +733,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                                     aria-expanded={isOpen}
                                     onClick={() => toggleSection(status)}
                                 >
-                                    <ChevronRight size={14} className="zenith-csection__chevron" />
+                                    <ChevronRight size={ICON.sm} className="zenith-csection__chevron" />
                                     <span
                                         className="zenith-csection__dot"
                                         style={{ background: STATUS_COLOR[status] }}

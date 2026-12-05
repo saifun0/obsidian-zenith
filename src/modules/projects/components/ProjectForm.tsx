@@ -13,6 +13,7 @@ import { ProjectWriter, projectFileName, type ProjectInput } from '../services/p
 import { ProjectCard } from './ProjectCard';
 import { useFeature } from '../../../core/useFeature';
 
+import { ICON } from '../../../components/shared/iconSize';
 export interface ProjectFormProps {
     /** The project being edited, or nothing when one is being made. */
     project?: Project;
@@ -328,7 +329,7 @@ const IconField: FC<{ value: string; onChange: (v: string) => void }> = ({ value
                 className="zenith-settings__inline-btn"
                 onClick={() => pickIcon(plugin, value || undefined, onChange)}
             >
-                {value ? <DynamicIcon name={value} size={15} /> : null}
+                {value ? <DynamicIcon name={value} size={ICON.md} /> : null}
                 <span>{value || t('projects.form.icon.none')}</span>
             </button>
             {value && (

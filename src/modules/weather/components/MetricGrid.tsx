@@ -28,6 +28,7 @@ import {
 } from '../weatherFormat';
 import type { WeatherData } from '../weatherTypes';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** How far back to look for a pressure trend. Three hours is the standard window. */
 const TREND_HOURS = 3;
 
@@ -81,22 +82,22 @@ export const MetricGrid: React.FC<{ data: WeatherData; unit: WeatherUnit; t: Tra
         return (
             <div className="zenith-weather__metrics">
                 <Metric
-                    icon={<Thermometer size={13} />}
+                    icon={<Thermometer size={ICON.sm} />}
                     label={t('weather.feelsLike')}
                     value={`${temperature(data.feelsLikeC, unit)}°`}
                 />
                 <Metric
-                    icon={<Droplets size={13} />}
+                    icon={<Droplets size={ICON.sm} />}
                     label={t('weather.humidity')}
                     value={`${Math.round(data.humidity)}%`}
                 />
                 <Metric
-                    icon={<Waves size={13} />}
+                    icon={<Waves size={ICON.sm} />}
                     label={t('weather.dewPoint')}
                     value={`${temperaturePrecise(data.dewPointC, unit)}°`}
                 />
                 <Metric
-                    icon={<Wind size={13} />}
+                    icon={<Wind size={ICON.sm} />}
                     label={t('weather.wind')}
                     value={`${w.value} ${w.unit}`}
                     hint={
@@ -108,36 +109,36 @@ export const MetricGrid: React.FC<{ data: WeatherData; unit: WeatherUnit; t: Tra
                     }
                 />
                 <Metric
-                    icon={<Gauge size={13} />}
+                    icon={<Gauge size={ICON.sm} />}
                     label={t('weather.pressure')}
                     value={`${p.value} ${p.unit}`}
                     hint={
                         <span title={t(`weather.pressure.${trend}`)}>
-                            <TrendIcon size={11} />
+                            <TrendIcon size={ICON.xs} />
                         </span>
                     }
                 />
                 <Metric
-                    icon={<Cloud size={13} />}
+                    icon={<Cloud size={ICON.sm} />}
                     label={t('weather.cloudCover')}
                     value={`${Math.round(data.cloudCover)}%`}
                 />
                 <Metric
-                    icon={<Eye size={13} />}
+                    icon={<Eye size={ICON.sm} />}
                     label={t('weather.visibility')}
                     // Open-Meteo saturates at 24 km, so say "at least" rather
                     // than presenting a ceiling as a measurement.
                     value={`${vis.capped ? '≥ ' : ''}${vis.value} ${vis.unit}`}
                 />
                 <Metric
-                    icon={<Sun size={13} />}
+                    icon={<Sun size={ICON.sm} />}
                     label={t('weather.uv')}
                     value={String(uv)}
                     hint={t(`weather.uv.${uvBand(data.uvIndex)}`)}
                     tone={`is-uv-${uvBand(data.uvIndex)}`}
                 />
                 <Metric
-                    icon={<Droplets size={13} />}
+                    icon={<Droplets size={ICON.sm} />}
                     label={t('weather.precipNow')}
                     value={`${rain.value} ${rain.unit}`}
                 />

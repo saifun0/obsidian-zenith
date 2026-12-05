@@ -6,6 +6,7 @@ import { useZenithStore } from '../../../store';
 import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
 import { challengeProgress, type ChallengeProgress } from '../services/challenge';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** The goals set for this year, with how each is going. Empty when none is set. */
 export function useChallenge(): ChallengeProgress[] {
     const items = useZenithStore((s) => s.contentItems);
@@ -59,7 +60,7 @@ export const ChallengeBars: FC<{ progress: ChallengeProgress[]; compact?: boolea
                         }
                     >
                         <span className="zenith-challenge__head">
-                            <ObsidianIcon name={type.icon} size={13} />
+                            <ObsidianIcon name={type.icon} size={ICON.sm} />
                             <span className="zenith-challenge__label">
                                 {t('content.challenge.label', { type: type.label, year: p.year })}
                             </span>

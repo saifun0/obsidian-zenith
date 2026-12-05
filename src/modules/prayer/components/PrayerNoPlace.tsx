@@ -4,6 +4,7 @@ import { useZenithStore } from '../../../store';
 import { resolveLocale, useTranslation } from '../../../core/i18n';
 import { devicePosition, reverseGeocode } from '../../../services/geocode';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * What the widget shows before it knows where you are.
  *
@@ -34,7 +35,7 @@ export const PrayerNoPlace: React.FC = () => {
 
     return (
         <div className="zenith-prayer__empty">
-            <MapPin size={20} />
+            <MapPin size={ICON.lg} />
             <p className="zenith-prayer__empty-title">{t('prayer.noPlace')}</p>
             <p className="zenith-prayer__empty-hint">{t('prayer.noPlaceHint')}</p>
             <button
@@ -43,7 +44,7 @@ export const PrayerNoPlace: React.FC = () => {
                 onClick={() => void detect()}
                 disabled={status === 'locating'}
             >
-                <Crosshair size={14} />
+                <Crosshair size={ICON.sm} />
                 {status === 'locating' ? t('prayer.locating') : t('prayer.useDevice')}
             </button>
             {status === 'denied' && (

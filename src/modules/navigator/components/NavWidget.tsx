@@ -13,6 +13,7 @@ import {
 } from '../navigation';
 import { applyOrder } from '../panel';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * View types with at least one open leaf.
  *
@@ -77,7 +78,7 @@ export const NavWidget: React.FC = () => {
     if (visible.length === 0) {
         return (
             <p className="zenith-wempty" title={t('nav.emptyHint')}>
-                <Compass size={14} />
+                <Compass size={ICON.sm} />
                 {t('nav.empty')}
             </p>
         );
@@ -108,7 +109,7 @@ export const NavWidget: React.FC = () => {
                         aria-label={label}
                     >
                         <span className="zenith-launcher__icon">
-                            <DynamicIcon name={def.icon} size={16} fallback={Compass} />
+                            <DynamicIcon name={def.icon} size={ICON.md} fallback={Compass} />
                         </span>
                         {isOpen && <i className="zenith-launcher__dot" aria-hidden="true" />}
                         {!iconsOnly && (

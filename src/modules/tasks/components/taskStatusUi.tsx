@@ -5,6 +5,7 @@ import { useTranslation } from '../../../core/i18n';
 import { useLongPress } from '../../../core/useLongPress';
 import { Popover, usePopover } from '../../../components/shared';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A colour per status, for the places that chart statuses side by side.
  *
@@ -210,7 +211,7 @@ export const TaskStatusControl: FC<StatusControlProps> = ({
                             pop.close();
                         }}
                     >
-                        <StatusBox status={s} size={16} />
+                        <StatusBox status={s} size={ICON.md} />
                         <span>{t(STATUS_I18N[s])}</span>
                     </button>
                 ))}

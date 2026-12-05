@@ -4,6 +4,7 @@ import { useTranslation } from '../../../core/i18n';
 import type { FileSyncService, FileSyncStatus } from '../services/fileSync';
 import { syncBarState, type SyncBarIcon } from '../statusBarState';
 
+import { ICON } from '../../../components/shared/iconSize';
 const ICONS: Record<SyncBarIcon, LucideIcon> = {
     cloud: Cloud,
     offline: CloudOff,
@@ -76,7 +77,7 @@ export const SyncStatusBar: React.FC<{ service: FileSyncService }> = ({ service 
             aria-label={state.tooltip}
             data-tooltip-position="top"
         >
-            <Icon size={14} className={state.spinning ? 'is-spinning' : undefined} />
+            <Icon size={ICON.sm} className={state.spinning ? 'is-spinning' : undefined} />
             {state.text && <span className="zenith-syncbar__text">{state.text}</span>}
         </span>
     );

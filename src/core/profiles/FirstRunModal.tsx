@@ -10,6 +10,7 @@ import { DynamicIcon } from '../../components/shared/DynamicIcon';
 import { applyProfile } from './profileActions';
 import { TEMPLATES, templateProfile } from './templates';
 
+import { ICON } from '../../components/shared/iconSize';
 /**
  * The first thing a fresh install shows: pick how you will use Zenith.
  *
@@ -82,7 +83,7 @@ const FirstRun: FC<{ onDone: () => void }> = ({ onDone }) => {
                         className="zenith-first-run__card"
                         onClick={() => pick(tpl.id)}
                     >
-                        <DynamicIcon name={tpl.icon} size={20} />
+                        <DynamicIcon name={tpl.icon} size={ICON.lg} />
                         <span className="zenith-first-run__name">
                             {t(`profiles.template.${tpl.id}`)}
                         </span>

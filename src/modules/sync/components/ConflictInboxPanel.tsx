@@ -7,6 +7,7 @@ import { vaultModuleFs } from '../../../core/moduleFs';
 import { ConflictInbox, type InboxEntry } from '../services/conflictInbox';
 import { openFileAtLine } from '../../../core/openInVault';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Conflict copies lying around the vault, whoever left them.
  *
@@ -76,19 +77,19 @@ export const ConflictInboxPanel: React.FC = () => {
 
             {note && (
                 <p className="zenith-sync__hint">
-                    <Check size={14} /> {note}
+                    <Check size={ICON.sm} /> {note}
                 </p>
             )}
 
             {entries.length === 0 ? (
                 <p className="zenith-sync__hint">
-                    <Check size={14} /> {t('inbox.empty')}
+                    <Check size={ICON.sm} /> {t('inbox.empty')}
                 </p>
             ) : (
                 <ul className="zenith-sync__list">
                     {entries.map((entry) => (
                         <li key={entry.path} className="zenith-sync__inboxRow">
-                            <FileWarning size={14} className="zenith-sync__inboxIcon" />
+                            <FileWarning size={ICON.sm} className="zenith-sync__inboxIcon" />
                             <div className="zenith-sync__inboxText">
                                 {/* A button, not a bare anchor: it opens a file in the
                                     vault rather than going to a URL, and an
@@ -118,7 +119,7 @@ export const ConflictInboxPanel: React.FC = () => {
                                         className="zenith-sync__btn is-primary"
                                         onClick={() => void act(entry, 'reconcile')}
                                     >
-                                        <Merge size={13} />
+                                        <Merge size={ICON.sm} />
                                         {t('inbox.reconcile')}
                                     </button>
                                 )}
@@ -136,7 +137,7 @@ export const ConflictInboxPanel: React.FC = () => {
                                     className="zenith-sync__btn"
                                     onClick={() => void act(entry, 'original')}
                                 >
-                                    <Trash2 size={13} />
+                                    <Trash2 size={ICON.sm} />
                                     {t('inbox.discardCopy')}
                                 </button>
                             </div>
@@ -152,7 +153,7 @@ export const ConflictInboxPanel: React.FC = () => {
                     onClick={() => void scan()}
                     disabled={scanning}
                 >
-                    <RefreshCw size={13} className={scanning ? 'is-spinning' : undefined} />
+                    <RefreshCw size={ICON.sm} className={scanning ? 'is-spinning' : undefined} />
                     {t('inbox.rescan')}
                 </button>
             </div>

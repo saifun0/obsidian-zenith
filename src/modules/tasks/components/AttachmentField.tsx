@@ -18,6 +18,7 @@ import {
 import { TaskLinkPickerModal } from './TaskLinkPickerModal';
 import { StatusBox } from './taskStatusUi';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The attachment list in the task and subtask editors.
  *
@@ -28,10 +29,10 @@ import { StatusBox } from './taskStatusUi';
  */
 
 const KIND_ICON: Record<AttachmentKind, React.ReactNode> = {
-    image: <Image size={13} />,
-    note: <FileText size={13} />,
-    task: <CheckSquare size={13} />,
-    link: <Link2 size={13} />,
+    image: <Image size={ICON.sm} />,
+    note: <FileText size={ICON.sm} />,
+    task: <CheckSquare size={ICON.sm} />,
+    link: <Link2 size={ICON.sm} />,
 };
 
 interface AttachmentFieldProps {
@@ -162,7 +163,7 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, exc
                             <div key={`${attachment.target}:${i}`} className="zenith-attach__row">
                                 <span className={`zenith-attach__icon is-${attachment.kind}`}>
                                     {linked ? (
-                                        <StatusBox status={linked.status} size={13} />
+                                        <StatusBox status={linked.status} size={ICON.sm} />
                                     ) : (
                                         KIND_ICON[attachment.kind]
                                     )}
@@ -187,7 +188,7 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, exc
                                     onClick={() => remove(i)}
                                     aria-label={t('common.remove')}
                                 >
-                                    <Trash2 size={13} />
+                                    <Trash2 size={ICON.sm} />
                                 </button>
                             </div>
                         );
@@ -204,7 +205,7 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, exc
                         disabled={adding}
                         onClick={() => void add(kind)}
                     >
-                        <Plus size={13} />
+                        <Plus size={ICON.sm} />
                         {KIND_ICON[kind]}
                         {t(`tasks.attach.kind.${kind}`)}
                     </button>

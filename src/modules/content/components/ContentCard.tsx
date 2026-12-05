@@ -15,6 +15,7 @@ import { useContentMenu } from './useContentMenu';
 import { ItemHeart } from './FavoriteHeart';
 import { cssUrl } from '../../../core/imageSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ContentCardProps {
     item: ContentItem;
     type: ContentTypeConfig;
@@ -146,12 +147,12 @@ export const ContentCard: React.FC<ContentCardProps> = ({
 
                 {selectionMode ? (
                     <span className={`zenith-poster__check ${selected ? 'is-on' : ''}`} aria-hidden="true">
-                        {selected && <Check size={12} strokeWidth={3} />}
+                        {selected && <Check size={ICON.xs} strokeWidth={3} />}
                     </span>
                 ) : (
                     item.rating > 0 && (
                         <span className="zenith-poster__score" title={t('content.form.rating')}>
-                            <Star size={11} fill="#f59e0b" stroke="#f59e0b" />
+                            <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
                             {item.rating}
                         </span>
                     )
@@ -189,7 +190,7 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                             bump(1);
                         }}
                     >
-                        <Plus size={14} />
+                        <Plus size={ICON.sm} />
                     </button>
                 )}
 
@@ -202,14 +203,14 @@ export const ContentCard: React.FC<ContentCardProps> = ({
                 <div className="zenith-poster__meta">
                     <span className="zenith-poster__sub">
                         <span className="zenith-poster__type" style={{ color: type.color }}>
-                            <ObsidianIcon name={type.icon} size={11} />
+                            <ObsidianIcon name={type.icon} size={ICON.xs} />
                         </span>
                         <span className="zenith-poster__sub-text">{sub || type.label}</span>
                     </span>
                     {slot &&
                         (slot.done ? (
                             <span className="zenith-poster__slot is-done" title={t('content.status.completed')}>
-                                <Check size={12} strokeWidth={2.6} />
+                                <Check size={ICON.xs} strokeWidth={2.6} />
                             </span>
                         ) : (
                             <span

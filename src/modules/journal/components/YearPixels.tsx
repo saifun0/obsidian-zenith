@@ -13,6 +13,7 @@ import type { JournalEntry } from '../../../store/journalSlice';
 import { isJournalled } from '../services/journalStats';
 import { Dropdown } from '../../../components/ui/fields';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** One cell's look: its colour and how strongly it is drawn, or nothing recorded. */
 export interface Pixel {
     date: string;
@@ -108,7 +109,7 @@ export const YearPixels: FC<YearPixelsProps> = ({
                     onClick={() => onYear(year - 1)}
                     aria-label={t('journal.year.prev')}
                 >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={ICON.md} />
                 </button>
                 <button
                     className="zenith-jcal__month"
@@ -122,7 +123,7 @@ export const YearPixels: FC<YearPixelsProps> = ({
                     onClick={() => onYear(year + 1)}
                     aria-label={t('journal.year.next')}
                 >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={ICON.md} />
                 </button>
                 <button
                     className="zenith-jcal__nav zenith-jcal__scale"
@@ -130,7 +131,7 @@ export const YearPixels: FC<YearPixelsProps> = ({
                     title={t('journal.year.month')}
                     aria-label={t('journal.year.month')}
                 >
-                    <CalendarDays size={15} />
+                    <CalendarDays size={ICON.md} />
                 </button>
             </div>
 

@@ -11,6 +11,7 @@ import { useFeature } from '../../../core/useFeature';
 import { Meter } from '../../../components/shared';
 import { ProjectFormModal } from '../ProjectFormModal';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The projects card: what is running, and how close each one is to done.
  *
@@ -70,7 +71,7 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
         <div className="zenith-pw">
             {shown.length === 0 ? (
                 <p className="zenith-wempty">
-                    <FolderKanban size={14} />
+                    <FolderKanban size={ICON.sm} />
                     {t('projects.widget.empty')}
                 </p>
             ) : (
@@ -149,7 +150,7 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
                     title={t('projects.new')}
                     aria-label={t('projects.new')}
                 >
-                    <Plus size={13} />
+                    <Plus size={ICON.sm} />
                 </button>
                 <button
                     type="button"
@@ -158,7 +159,7 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
                     title={t('projects.widget.open')}
                 >
                     {hidden > 0 ? t('common.more', { count: hidden }) : t('projects.widget.open')}
-                    <ArrowRight size={13} />
+                    <ArrowRight size={ICON.sm} />
                 </button>
             </div>
         </div>

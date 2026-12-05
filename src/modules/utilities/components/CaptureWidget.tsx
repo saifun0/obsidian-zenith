@@ -21,6 +21,7 @@ import {
 import { CaptureError, captureToDaily, captureToNote, dailyNote } from '../captureWriter';
 import { noteName } from '../textSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A line to write a thought on, filed the moment Enter is pressed.
  *
@@ -128,7 +129,7 @@ export const CaptureWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.
                     title={target === 'note' ? path : undefined}
                     onClick={() => void openTarget()}
                 >
-                    <ArrowRight size={12} />
+                    <ArrowRight size={ICON.xs} />
                     <span>{target === 'daily' ? t('utilities.capture.daily') : noteName(path)}</span>
                 </button>
                 {last && (
@@ -139,7 +140,7 @@ export const CaptureWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.
                         className="zenith-ucapture__last"
                         aria-label={t('utilities.capture.filed')}
                     >
-                        <Check size={12} />
+                        <Check size={ICON.xs} />
                         <span className="zenith-ucapture__text">{last.text}</span>
                     </span>
                 )}
@@ -208,7 +209,7 @@ export const CaptureSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         aria-label={t('utilities.pick.note')}
                         title={t('utilities.pick.note')}
                     >
-                        <FolderOpen size={13} />
+                        <FolderOpen size={ICON.sm} />
                     </button>
                 </div>
             )}

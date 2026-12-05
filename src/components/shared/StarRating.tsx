@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { useTranslation } from '../../core/i18n';
 
+import { ICON } from './iconSize';
 interface StarRatingProps {
     /** Current rating on the 0–10 scale. */
     value: number;
@@ -144,7 +145,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
                     title={t('a11y.clearRating')}
                     onClick={() => onChange?.(0)}
                 >
-                    <X size={12} />
+                    <X size={ICON.xs} />
                 </button>
             )}
         </div>

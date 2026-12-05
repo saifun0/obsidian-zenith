@@ -14,6 +14,7 @@ import {
     type PictureSource,
 } from '../pictureSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Which picture this card shows, chosen on the card itself.
  *
@@ -90,7 +91,7 @@ export const PictureSettings: React.FC<WidgetSettingsProps> = ({ instanceId }) =
                         aria-label={t('settings.vaultImage.pick')}
                         title={t('settings.vaultImage.pick')}
                     >
-                        <FolderOpen size={13} />
+                        <FolderOpen size={ICON.sm} />
                     </button>
                 )}
             </div>

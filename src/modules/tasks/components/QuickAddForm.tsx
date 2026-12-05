@@ -9,6 +9,7 @@ import { DateField, Dropdown } from '../../../components/ui/fields';
 import { PRIORITY_EMOJI } from '../services/taskFormat';
 import { pieceKey, quickParse, type QuickParse, type QuickPiece } from '../services/quickParse';
 
+import { ICON } from '../../../components/shared/iconSize';
 export interface QuickAddDraft {
     title: string;
     priority: Priority;
@@ -232,7 +233,7 @@ export const QuickAddForm: FC<{
                                         )
                                     }
                                 >
-                                    <X size={12} />
+                                    <X size={ICON.xs} />
                                 </button>
                             </span>
                         ))}

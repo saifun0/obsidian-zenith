@@ -13,6 +13,7 @@ import type { GeoPlace, PlaceCandidate } from '../../services/geocode';
 import { foldName } from '../../services/placeNames';
 import type { ZenithSettings } from '../../store/settingsSlice';
 
+import { ICON } from '../../components/shared/iconSize';
 /** Let the typing settle before spending a request on it. */
 const DEBOUNCE_MS = 300;
 
@@ -191,7 +192,7 @@ export function createPlaceField(config: PlaceFieldConfig): React.FC {
                 </div>
 
                 <div className="zenith-wplace__current">
-                    <MapPin size={13} />
+                    <MapPin size={ICON.sm} />
                     <span className="zenith-wplace__name">
                         {place
                             ? placeLabel(place)
@@ -209,7 +210,7 @@ export function createPlaceField(config: PlaceFieldConfig): React.FC {
                             aria-label={t(clearKey)}
                             title={t(clearKey)}
                         >
-                            <X size={13} />
+                            <X size={ICON.sm} />
                         </button>
                     )}
                 </div>
@@ -233,7 +234,7 @@ export function createPlaceField(config: PlaceFieldConfig): React.FC {
                         onClick={() => void detect()}
                         disabled={status === 'locating'}
                     >
-                        <Crosshair size={13} />
+                        <Crosshair size={ICON.sm} />
                         {t('settings.place.detect')}
                     </button>
                 </div>

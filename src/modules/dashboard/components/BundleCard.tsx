@@ -19,6 +19,7 @@ import { useCrossFade } from '../../../components/shared/useCrossFade';
 import { useZenithStore } from '../../../store';
 import { claimSwipes } from '../../../core/useSwipeActions';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The window the members are seen through: the whole card, less a notch where
  * the rail stands — as wide as the rail (`--zenith-bundle-rail`, measured
@@ -146,7 +147,7 @@ const MemberView: FC<MemberViewProps> = ({
     return (
         <div className="zenith-widget-card zenith-bundle__member" ref={cardEl}>
             <div className="zenith-widget-card__header">
-                <DynamicIcon name={def.icon} size={15} />
+                <DynamicIcon name={def.icon} size={ICON.md} />
                 <span className="zenith-widget-card__title">{label}</span>
                 {railReserve ? (
                     <span
@@ -223,7 +224,11 @@ export const BundlePips: FC<BundlePipsProps> = ({
                         onPick(id);
                     }}
                 >
-                    <DynamicIcon name={defsById.get(id)?.icon} fallback={LayoutGrid} size={13} />
+                    <DynamicIcon
+                        name={defsById.get(id)?.icon}
+                        fallback={LayoutGrid}
+                        size={ICON.sm}
+                    />
                 </button>
             ))}
             {overflow > 0 && <span className="zenith-bundle__pip-more">+{overflow}</span>}
@@ -540,7 +545,7 @@ export const BundleCard: FC<BundleCardProps> = ({
                                 })}
                                 title={t('dashboard.widget.settings', { name: labelOf(targetId) })}
                             >
-                                <MoreHorizontal size={14} />
+                                <MoreHorizontal size={ICON.sm} />
                             </button>
                         )}
                     </div>

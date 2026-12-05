@@ -16,6 +16,7 @@ import {
 } from '../../../core/calendarDates';
 import { isCoarsePointer } from './pointer';
 
+import { ICON } from '../../shared/iconSize';
 export interface DateFieldProps {
     /** `YYYY-MM-DD`, or `''` for no date. */
     value: string;
@@ -112,7 +113,7 @@ export const DateField: FC<DateFieldProps> = ({
                     }
                 }}
             >
-                <CalendarDays size={15} className="zenith-field-icon" aria-hidden="true" />
+                <CalendarDays size={ICON.md} className="zenith-field-icon" aria-hidden="true" />
                 <span className={`zenith-datefield__value${valid ? '' : ' is-placeholder'}`}>
                     {label}
                 </span>
@@ -125,7 +126,7 @@ export const DateField: FC<DateFieldProps> = ({
                     title={t('common.clear')}
                     onClick={() => onChange('')}
                 >
-                    <X size={13} />
+                    <X size={ICON.sm} />
                 </button>
             )}
 
@@ -216,7 +217,7 @@ const Calendar: FC<{ value: string; clearable: boolean; onPick: (iso: string) =>
                     aria-label={t('fields.date.prevMonth')}
                     onClick={() => setFocus(addMonths(focus, -1))}
                 >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={ICON.md} />
                 </button>
                 <span className="zenith-datepick__title" aria-live="polite">
                     {capitalize(monthLabel(focus, locale))}
@@ -227,7 +228,7 @@ const Calendar: FC<{ value: string; clearable: boolean; onPick: (iso: string) =>
                     aria-label={t('fields.date.nextMonth')}
                     onClick={() => setFocus(addMonths(focus, 1))}
                 >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={ICON.md} />
                 </button>
             </div>
 

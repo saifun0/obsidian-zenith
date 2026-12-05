@@ -37,6 +37,7 @@ import { linkTaskToLine, type LinkableItem } from '../services/taskLink';
 import { plainTitle } from '../services/titleLinks';
 import { TaskTitle } from './TaskTitle';
 
+import { ICON } from '../../../components/shared/iconSize';
 // ── Helpers ──────────────────────────────────────────
 
 /** "Today", "In 3 days", "Oct 12" — for the places that say a date in a sentence. */
@@ -445,7 +446,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                                 className="zenith-trow__goal"
                                                 title={t('tasks.goals.stepOf', { name: task.goal })}
                                             >
-                                                <Target size={11} aria-hidden="true" />
+                                                <Target size={ICON.xs} aria-hidden="true" />
                                                 <span className="zenith-trow__goalname">
                                                     {task.goal}
                                                 </span>
@@ -496,7 +497,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                                 title={t('tasks.editor.attachments')}
                                                 onClick={toggleDetails}
                                             >
-                                                <Paperclip size={12} />
+                                                <Paperclip size={ICON.xs} />
                                                 {attachments.length}
                                             </button>
                                         )}
@@ -534,7 +535,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                             title={t('tasks.menu.more')}
                                             onClick={(e) => menu(e.nativeEvent)}
                                         >
-                                            <MoreHorizontal size={15} />
+                                            <MoreHorizontal size={ICON.md} />
                                         </button>
                                     )}
                                     {grip && (
@@ -545,7 +546,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                             title={t('tasks.reorderHint')}
                                             {...dragHandleProps}
                                         >
-                                            <GripVertical size={14} />
+                                            <GripVertical size={ICON.sm} />
                                         </button>
                                     )}
                                 </div>

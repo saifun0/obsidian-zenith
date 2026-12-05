@@ -21,6 +21,7 @@ import { statusLabel } from '../contentLabels';
 import { useContentTypes } from '../useContentTypes';
 import { useFeature } from '../../../core/useFeature';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ContentImportModalProps {
     onClose: () => void;
     onImported?: () => void | Promise<void>;
@@ -204,7 +205,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                 disabled={work === 0 || progress != null}
                 onClick={() => void runImport()}
             >
-                {progress ? <Loader2 size={14} className="zenith-spin" /> : <Download size={14} />}
+                {progress ? <Loader2 size={ICON.sm} className="zenith-spin" /> : <Download size={ICON.sm} />}
                 {progress
                     ? t('content.import.working', { done: progress.done, total: progress.total })
                     : t('content.import.run', {
@@ -235,13 +236,13 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                     className="zenith-btn zenith-btn--ghost zenith-import__pick"
                     onClick={() => inputRef.current?.click()}
                 >
-                    <FileUp size={15} />
+                    <FileUp size={ICON.md} />
                     {fileName || t('content.import.choose')}
                 </button>
 
                 {error && (
                     <p className="zenith-import__error">
-                        <AlertTriangle size={13} /> {error}
+                        <AlertTriangle size={ICON.sm} /> {error}
                     </p>
                 )}
 
@@ -272,7 +273,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                                 className="zenith-import__type"
                                                 style={{ color: cfg.color }}
                                             >
-                                                <ObsidianIcon name={cfg.icon} size={13} />
+                                                <ObsidianIcon name={cfg.icon} size={ICON.sm} />
                                                 {cfg.label}
                                                 <span className="zenith-import__type-count">{count}</span>
                                             </span>
@@ -294,7 +295,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                                     role="img"
                                                     aria-label={t('content.favorite.filter')}
                                                 >
-                                                    <Heart size={11} fill="currentColor" />
+                                                    <Heart size={ICON.xs} fill="currentColor" />
                                                 </span>
                                             )}
                                             {i.title}
@@ -343,7 +344,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                                     {u.status && (
                                                         <>
                                                             {statusLabel(t, u.item.status, u.item.type)}
-                                                            <ArrowRight size={11} />
+                                                            <ArrowRight size={ICON.xs} />
                                                             {statusLabel(t, u.status, u.item.type)}
                                                         </>
                                                     )}
@@ -358,7 +359,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                                             )}
                                                         >
                                                             <Heart
-                                                                size={11}
+                                                                size={ICON.xs}
                                                                 fill={u.favorite ? 'currentColor' : 'none'}
                                                             />
                                                         </span>

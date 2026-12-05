@@ -2,6 +2,7 @@ import React, { type FC } from 'react';
 import { Search, X } from 'lucide-react';
 import { useTranslation } from '../../../core/i18n';
 
+import { ICON } from '../../shared/iconSize';
 export interface SearchFieldProps {
     value: string;
     onChange: (value: string) => void;
@@ -45,7 +46,7 @@ export const SearchField: FC<SearchFieldProps> = ({
                 .filter(Boolean)
                 .join(' ')}
         >
-            <Search size={14} className="zenith-field-icon" aria-hidden="true" />
+            <Search size={ICON.sm} className="zenith-field-icon" aria-hidden="true" />
             <input
                 type="text"
                 id={id}
@@ -75,7 +76,7 @@ export const SearchField: FC<SearchFieldProps> = ({
                     title={t('common.clear')}
                     onClick={() => onChange('')}
                 >
-                    <X size={13} />
+                    <X size={ICON.sm} />
                 </button>
             )}
         </div>

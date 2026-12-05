@@ -24,6 +24,7 @@ import { panelFitsBeside } from '../grid/panelRoom';
 import { backgroundClasses, backgroundStyle } from '../dashboardBackground';
 import { showMenuAt } from '../../../core/menuAt';
 
+import { ICON } from '../../../components/shared/iconSize';
 // ── Helpers ──────────────────────────────────────────
 
 /** Translation key for the time-of-day greeting. */
@@ -350,7 +351,7 @@ export const DashboardApp: React.FC = () => {
                                     aria-label={t('dashboard.presets')}
                                     title={t('dashboard.presets')}
                                 >
-                                    <LayoutTemplate size={16} />
+                                    <LayoutTemplate size={ICON.md} />
                                 </button>
                             )}
                             <button
@@ -364,7 +365,7 @@ export const DashboardApp: React.FC = () => {
                                     editing ? t('dashboard.doneEditing') : t('dashboard.editLayout')
                                 }
                             >
-                                {editing ? <Check size={16} /> : <LayoutGrid size={16} />}
+                                {editing ? <Check size={ICON.md} /> : <LayoutGrid size={ICON.md} />}
                             </button>
                         </div>
                         {/* What arranging needs besides the board: the gallery, the grid,
@@ -379,7 +380,7 @@ export const DashboardApp: React.FC = () => {
                                 aria-label={t('dashboard.panel')}
                                 title={t('dashboard.panel')}
                             >
-                                <Plus size={16} />
+                                <Plus size={ICON.md} />
                             </button>
                         )}
                         {/* Only once there is something in it: a bell over an empty
@@ -391,7 +392,7 @@ export const DashboardApp: React.FC = () => {
                                 aria-label={t('notify.title')}
                                 title={t('notify.title')}
                             >
-                                <Bell size={16} />
+                                <Bell size={ICON.md} />
                                 {unread > 0 && (
                                     <span className="zenith-dashboard__badge">
                                         {unread > 99 ? '99+' : unread}

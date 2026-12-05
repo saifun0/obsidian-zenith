@@ -27,6 +27,7 @@ import { cardNameOf } from '../widgetConfig';
 import { MemberSettings } from './MemberSettings';
 import { CardRoomContext, useBodyBox, type CardRoom } from '../cardRoom';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Travel that turns a tap into a drag. Below it, a press is a click. */
 const TAP_SLOP_PX = 6;
 
@@ -413,7 +414,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                     aria-label={t('dashboard.widget.removeFromDashboard')}
                     title={t('dashboard.widget.removeFromDashboard')}
                 >
-                    <X size={13} strokeWidth={3} />
+                    <X size={ICON.sm} strokeWidth={3} />
                 </button>
             )}
 
@@ -427,7 +428,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                     aria-label={t('dashboard.widget.settings', { name: title })}
                     title={t('dashboard.widget.settings', { name: title })}
                 >
-                    <SlidersHorizontal size={12} strokeWidth={2.5} />
+                    <SlidersHorizontal size={ICON.xs} strokeWidth={2.5} />
                 </button>
             )}
 
@@ -455,7 +456,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                       onPointerCancel: headerPress.onPointerCancel,
                                   })}
                         >
-                            <DynamicIcon name={def.icon} size={13} />
+                            <DynamicIcon name={def.icon} size={ICON.sm} />
                             <span className="zenith-widget-card__title">{title}</span>
                             {!editing && onFlip && (
                                 <button
@@ -465,7 +466,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                     aria-label={t('dashboard.widget.settings', { name: title })}
                                     title={t('dashboard.widget.settings', { name: title })}
                                 >
-                                    <MoreHorizontal size={14} />
+                                    <MoreHorizontal size={ICON.sm} />
                                 </button>
                             )}
                         </div>
@@ -493,7 +494,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
             {hasBack && (
                 <div className="zenith-widget-settings" ref={back}>
                     <div className="zenith-widget-settings__header">
-                        <DynamicIcon name={backIcon ?? def.icon} size={13} />
+                        <DynamicIcon name={backIcon ?? def.icon} size={ICON.sm} />
                         <span className="zenith-widget-settings__title">{backTitle ?? title}</span>
                         {backHeader}
                         <button
@@ -502,7 +503,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                             aria-label={t('dashboard.widget.settingsDone')}
                             title={t('dashboard.widget.settingsDone')}
                         >
-                            <RotateCcw size={13} />
+                            <RotateCcw size={ICON.sm} />
                         </button>
                     </div>
 
@@ -611,7 +612,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                 className="zenith-widget-settings__remove"
                                 onClick={onRemove}
                             >
-                                <Trash2 size={12} />
+                                <Trash2 size={ICON.xs} />
                                 {t('dashboard.widget.removeFromDashboard')}
                             </button>
                             {/* What a card shows is mostly decided on its
@@ -624,7 +625,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                                     className="zenith-widget-settings__module"
                                     onClick={onModuleSettings}
                                 >
-                                    <Settings2 size={12} />
+                                    <Settings2 size={ICON.xs} />
                                     {t('dashboard.widget.moduleSettings')}
                                 </button>
                             )}

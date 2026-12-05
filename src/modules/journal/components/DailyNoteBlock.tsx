@@ -14,6 +14,7 @@ import { TrackerRail } from './TrackerRail';
 import { DailyPrompt } from './DailyPrompt';
 import { useFeature } from '../../../core/useFeature';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface DailyNoteBlockProps {
     /** Vault path of the note the block was rendered in. */
     sourcePath: string;
@@ -84,7 +85,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                     title={t('journal.prevDay')}
                     onClick={() => go(addDays(date, -1))}
                 >
-                    <ChevronLeft size={16} />
+                    <ChevronLeft size={ICON.md} />
                 </button>
 
                 <div className="zenith-dblock__title">
@@ -99,7 +100,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                                 className="zenith-dblock__streak"
                                 title={t('journal.stats.streak')}
                             >
-                                <Flame size={12} />
+                                <Flame size={ICON.xs} />
                                 {streak}
                             </span>
                         )}
@@ -114,7 +115,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                     disabled={date === today}
                     onClick={() => go(today)}
                 >
-                    <CalendarCheck size={15} />
+                    <CalendarCheck size={ICON.md} />
                 </button>
                 <button
                     type="button"
@@ -123,7 +124,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                     title={t('journal.nextDay')}
                     onClick={() => go(addDays(date, 1))}
                 >
-                    <ChevronRight size={16} />
+                    <ChevronRight size={ICON.md} />
                 </button>
             </div>
 

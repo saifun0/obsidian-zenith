@@ -10,6 +10,7 @@ import { exportSchedule, importSchedule, type ImportProblem } from '../studyImpo
 import { dayName, useStudySchedule } from '../useStudy';
 import { copyPrompt } from './parts';
 
+import { ICON } from '../../../components/shared/iconSize';
 function problemText(p: ImportProblem, t: ReturnType<typeof useTranslation>): string {
     if (p.kind === 'not-json') return t('study.problem.not-json', { detail: p.detail });
     if (p.kind === 'no-lessons') return t('study.problem.no-lessons');
@@ -104,7 +105,7 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
                             className="zenith-btn zenith-btn--primary"
                             onClick={() => void copyPrompt(t)}
                         >
-                            <Sparkles size={14} />
+                            <Sparkles size={ICON.sm} />
                             {t('study.copyPrompt')}
                         </button>
                         {current.lessons.length > 0 && (
@@ -113,7 +114,7 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
                                 className="zenith-btn zenith-btn--ghost"
                                 onClick={() => void copyCurrent()}
                             >
-                                <Copy size={14} />
+                                <Copy size={ICON.sm} />
                                 {t('study.exportCurrent')}
                             </button>
                         )}
@@ -135,7 +136,7 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
                 >
                     {!fatal && (
                         <span className="zenith-study-import__summary">
-                            <CheckCircle2 size={14} />
+                            <CheckCircle2 size={ICON.sm} />
                             {t('study.preview', {
                                 bells: result.schedule.bells.length,
                                 lessons: result.schedule.lessons.length,
@@ -154,7 +155,7 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
                     )}
                     {result.problems.slice(0, 6).map((p, i) => (
                         <span key={i} className="zenith-study-import__problem">
-                            <AlertTriangle size={13} />
+                            <AlertTriangle size={ICON.sm} />
                             {problemText(p, t)}
                         </span>
                     ))}

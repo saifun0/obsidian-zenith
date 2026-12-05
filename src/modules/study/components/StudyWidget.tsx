@@ -23,6 +23,7 @@ import { NowCard } from './NowCard';
 import { ImportDialog } from './ImportDialog';
 import { EditorDialog } from './EditorDialog';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** What the parts of the card take, for working out how many classes fit. */
 const HEAD_PX = 32;
 const ROW_PX = 46;
@@ -161,7 +162,7 @@ export const StudyWidget: FC<DashboardWidgetProps> = () => {
                 title={t('study.openFull')}
                 aria-label={t('study.openFull')}
             >
-                <Maximize2 size={12} />
+                <Maximize2 size={ICON.xs} />
             </button>
         </div>
     );

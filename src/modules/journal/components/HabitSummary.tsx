@@ -4,6 +4,7 @@ import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import type { HabitRow, HabitSummary as Summary } from '../services/habitMonth';
 import { useCountUp } from '../../../components/shared/useCountUp';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface HabitSummaryProps {
     summary: Summary;
     animate: boolean;
@@ -39,7 +40,7 @@ const HabitCard: FC<CardProps> = ({ labelKey, percent, row, foot, color, animate
                 <span className="zenith-hcard__value">{Math.round(shown)}%</span>
                 {row && (
                     <span className="zenith-hcard__who">
-                        <DynamicIcon name={row.tracker.icon} size={13} />
+                        <DynamicIcon name={row.tracker.icon} size={ICON.sm} />
                         <span className="zenith-hcard__who-text">{row.tracker.label}</span>
                     </span>
                 )}

@@ -14,6 +14,7 @@ import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
 import { useContentMenu } from './useContentMenu';
 import { cssUrl } from '../../../core/imageSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ResumeRowProps {
     item: ContentItem;
     type: ContentTypeConfig;
@@ -110,12 +111,12 @@ export const ResumeRow: React.FC<ResumeRowProps> = ({
             >
                 {!coverUrl && (
                     <span style={{ color: type.color }}>
-                        <ObsidianIcon name={type.icon} size={16} />
+                        <ObsidianIcon name={type.icon} size={ICON.md} />
                     </span>
                 )}
                 {selectionMode && (
                     <span className={`zenith-poster__check ${selected ? 'is-on' : ''}`} aria-hidden="true">
-                        {selected && <Check size={12} strokeWidth={3} />}
+                        {selected && <Check size={ICON.xs} strokeWidth={3} />}
                     </span>
                 )}
             </div>
@@ -146,7 +147,7 @@ export const ResumeRow: React.FC<ResumeRowProps> = ({
                     title="+1"
                     onClick={(e) => void bump(e)}
                 >
-                    <Plus size={14} />
+                    <Plus size={ICON.sm} />
                 </button>
             )}
         </div>

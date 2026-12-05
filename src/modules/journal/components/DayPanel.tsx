@@ -18,6 +18,7 @@ import { TrackerControl } from './TrackerControl';
 import { dayTitle } from '../services/journalDates';
 import { TaskTitle } from '../../tasks/components/TaskTitle';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** How much of the day's writing the panel shows; the rest is the note's. */
 const DAY_PREVIEW_CHARS = 600;
 
@@ -106,7 +107,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                             title={t('journal.prevDay')}
                             onClick={() => onShiftDay(-1)}
                         >
-                            <ChevronLeft size={15} />
+                            <ChevronLeft size={ICON.md} />
                         </button>
                         <h2 className="zenith-jday__title">{dayTitle(date, locale)}</h2>
                         <button
@@ -116,7 +117,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                             title={t('journal.nextDay')}
                             onClick={() => onShiftDay(1)}
                         >
-                            <ChevronRight size={15} />
+                            <ChevronRight size={ICON.md} />
                         </button>
                     </div>
                     {(date === today || about) && (
@@ -138,7 +139,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                     aria-label={entry ? t('journal.openNote') : t('journal.createNote')}
                     title={entry ? t('journal.openNote') : t('journal.createNote')}
                 >
-                    {entry ? <ExternalLink size={15} /> : <Plus size={15} />}
+                    {entry ? <ExternalLink size={ICON.md} /> : <Plus size={ICON.md} />}
                 </button>
             </div>
 
@@ -176,7 +177,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                                 style={{ ['--jday-color' as string]: tracker.color }}
                             >
                                 <span className="zenith-jday__tracker-name">
-                                    <DynamicIcon name={tracker.icon} size={15} />
+                                    <DynamicIcon name={tracker.icon} size={ICON.md} />
                                     <span>{tracker.label}</span>
                                 </span>
                                 <TrackerControl
@@ -205,7 +206,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                                 <TaskStatusControl
                                     status={task.status}
                                     onChange={(status) => void changeStatus(task, status)}
-                                    size={15}
+                                    size={ICON.md}
                                 />
                                 <span
                                     className={`zenith-jday__task-title ${

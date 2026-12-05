@@ -15,6 +15,7 @@ import type { DropPosition } from '../../tasks/services/taskMove';
 import { ContentRow } from './ContentRow';
 import { SeriesArt, useSeriesSub } from './SeriesRow';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface SeriesModalProps {
     /** The series' key — `seriesKey(name)` — which a rename keeps. */
     seriesKey: string;
@@ -194,7 +195,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                         setQuery('');
                     }}
                 >
-                    {!editing && <Pencil size={13} />}
+                    {!editing && <Pencil size={ICON.sm} />}
                     {t(editing ? 'content.series.editDone' : 'content.series.edit')}
                 </button>
             </div>
@@ -220,7 +221,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                                     title={t('content.series.drag')}
                                     {...sortable.handleProps(part.id)}
                                 >
-                                    <GripVertical size={14} />
+                                    <GripVertical size={ICON.sm} />
                                 </span>
                             )}
                             <ContentRow
@@ -237,7 +238,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                                     title={t('content.series.remove')}
                                     onClick={() => remove(part)}
                                 >
-                                    <X size={14} />
+                                    <X size={ICON.sm} />
                                 </button>
                             )}
                         </div>
@@ -249,7 +250,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                 <div className="zenith-series__tools">
                     <div className="zenith-series__add">
                         <span className="zenith-series__add-field">
-                            <Search size={13} />
+                            <Search size={ICON.sm} />
                             <input
                                 type="text"
                                 className="zenith-input"
@@ -267,7 +268,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                                     candidates.map((c) => (
                                         <li key={c.id}>
                                             <button type="button" onClick={() => add(c)}>
-                                                <Plus size={13} />
+                                                <Plus size={ICON.sm} />
                                                 <span className="zenith-series__found-title">{c.title}</span>
                                                 {c.series && <span className="zenith-text--muted">{c.series}</span>}
                                             </button>
@@ -284,7 +285,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                                 className="zenith-btn zenith-btn--ghost"
                                 onClick={() => onCreatePart(name, oneType ?? parts[0].type)}
                             >
-                                <Plus size={14} /> {t('content.series.createPart')}
+                                <Plus size={ICON.sm} /> {t('content.series.createPart')}
                             </button>
                         )}
                         <button
@@ -292,7 +293,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                             className="zenith-btn zenith-btn--ghost zenith-series__ungroup"
                             onClick={() => void ungroup()}
                         >
-                            <Unlink size={14} /> {t('content.series.ungroup')}
+                            <Unlink size={ICON.sm} /> {t('content.series.ungroup')}
                         </button>
                     </div>
                 </div>

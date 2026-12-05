@@ -16,6 +16,7 @@ import {
     type ParsedLink,
 } from '../links';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Bumps when the vault gains, loses or renames a file — the three things that
  * change whether a link leads anywhere — and when Obsidian has finished
@@ -103,7 +104,7 @@ export const LinksWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.li
                                 if (!dead) open(parsed, e);
                             }}
                         >
-                            <Icon size={14} className="zenith-wline__icon" />
+                            <Icon size={ICON.sm} className="zenith-wline__icon" />
                             <span className="zenith-wline__name">{linkLabel(item)}</span>
                         </button>
                     </li>
@@ -159,7 +160,7 @@ export const LinksSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         title={t('utilities.links.remove')}
                         onClick={() => setConfig({ links: config.links.filter((_, j) => j !== i) })}
                     >
-                        <X size={12} />
+                        <X size={ICON.xs} />
                     </button>
                 </div>
             ))}
@@ -171,11 +172,11 @@ export const LinksSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         pickVaultFile(app, t('utilities.pick.file'), (path) => add(path))
                     }
                 >
-                    <FolderOpen size={12} />
+                    <FolderOpen size={ICON.xs} />
                     {t('utilities.links.addNote')}
                 </button>
                 <button type="button" className="zenith-util-settings__add" onClick={() => add()}>
-                    <Plus size={12} />
+                    <Plus size={ICON.xs} />
                     {t('utilities.links.addLink')}
                 </button>
             </div>

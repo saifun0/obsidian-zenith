@@ -23,6 +23,7 @@ import {
 } from '../../../modules/dashboard/widgets';
 import { Segmented, Select } from '../../controls';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Every dashboard widget at every size it offers, on one page.
  *
@@ -302,7 +303,7 @@ export const WidgetGallery: FC = () => {
                             {group.defs.map((def) => (
                                 <div className="zenith-debug__widget" key={def.id}>
                                     <div className="zenith-debug__widget-head">
-                                        <DynamicIcon name={def.icon} size={14} />
+                                        <DynamicIcon name={def.icon} size={ICON.sm} />
                                         <span className="zenith-debug__row-title">
                                             {widgetLabel(def, t)}
                                         </span>

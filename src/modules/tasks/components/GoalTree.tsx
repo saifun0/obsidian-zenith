@@ -46,6 +46,7 @@ import { QuotaTally } from './QuotaTally';
 import { TaskTimerButton } from './TaskTimerButton';
 import { TaskTitle } from './TaskTitle';
 
+import { ICON } from '../../../components/shared/iconSize';
 const NONE: readonly string[] = [];
 
 /** The whole tree, for whatever row needs to name a place in it — "move under…". */
@@ -606,7 +607,7 @@ const NodeRow: FC<{
             <div className={rowClass} onContextMenu={press.onContextMenu}>
                 <TaskStatusControl
                     status={node.status}
-                    size={head ? 18 : 16}
+                    size={head ? ICON.lg : ICON.md}
                     ready={node.ready}
                     onChange={(s) => void setStatus(s)}
                 />
@@ -681,7 +682,7 @@ const NodeRow: FC<{
                             lineNumber={node.lineNumber}
                             title={node.title}
                             timerMinutes={node.timerMinutes}
-                            size={13}
+                            size={ICON.sm}
                         />
                     </span>
                 )}
@@ -692,7 +693,7 @@ const NodeRow: FC<{
                     title={t('tasks.goals.addStep')}
                     onClick={onAdd}
                 >
-                    <Plus size={14} />
+                    <Plus size={ICON.sm} />
                 </button>
                 <button
                     type="button"
@@ -701,7 +702,7 @@ const NodeRow: FC<{
                     title={t('tasks.goals.menu')}
                     onClick={(e) => menu(e.nativeEvent)}
                 >
-                    <MoreHorizontal size={14} />
+                    <MoreHorizontal size={ICON.sm} />
                 </button>
             </div>
 

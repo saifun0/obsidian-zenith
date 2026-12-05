@@ -2,6 +2,7 @@ import React from 'react';
 import { DynamicIcon } from '../../components/shared/DynamicIcon';
 import { ColorField, Dropdown } from '../../components/ui/fields';
 
+import { ICON } from '../../components/shared/iconSize';
 /**
  * Settings form controls.
  *
@@ -116,7 +117,7 @@ export const InfoHint: React.FC<{ text: string; label?: string }> = ({ text, lab
                 aria-label={label ? `${label}. ${text}` : text}
                 aria-describedby={open ? id : undefined}
             >
-                <DynamicIcon name="info" size={14} />
+                <DynamicIcon name="info" size={ICON.sm} />
             </button>
             {open && (
                 <div ref={bubble} id={id} role="tooltip" className="zenith-settings__noteBubble">
@@ -361,7 +362,7 @@ export const Segmented: React.FC<{
                         }
                     }}
                 >
-                    {o.icon && <DynamicIcon name={o.icon} size={13} />}
+                    {o.icon && <DynamicIcon name={o.icon} size={ICON.sm} />}
                     {o.label}
                 </button>
             ))}
@@ -521,7 +522,7 @@ export const TextInput: React.FC<{
                 aria-controls={ids?.id}
                 title={label}
             >
-                <DynamicIcon name={revealed ? 'eye-off' : 'eye'} size={15} />
+                <DynamicIcon name={revealed ? 'eye-off' : 'eye'} size={ICON.md} />
             </button>
         </div>
     );
@@ -625,7 +626,7 @@ export const MultiSelect: React.FC<{
                             onChange(on ? value.filter((v) => v !== o.value) : [...value, o.value])
                         }
                     >
-                        {o.icon && <DynamicIcon name={o.icon} size={12} />}
+                        {o.icon && <DynamicIcon name={o.icon} size={ICON.xs} />}
                         {o.label}
                     </button>
                 );

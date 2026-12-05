@@ -31,6 +31,7 @@ import type { FastKind } from '../../prayer/fasting';
 import { REVIEW_KEY, appendSnapshot, reviewRange, setReviewed } from '../services/reviewNotes';
 import { YearReviewModal } from '../YearReviewModal';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** The sections that can say something with the modules and features switched on. */
 export function availableSections(settings: ZenithSettings): SummarySection[] {
     const on = (id: string) => settings.activeModuleIds.includes(id);
@@ -230,7 +231,7 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                             ).open()
                         }
                     >
-                        <Sparkles size={13} />
+                        <Sparkles size={ICON.sm} />
                         {t('review.year.open')}
                     </button>
                 )}
@@ -244,7 +245,7 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                             void setReviewed(app, file, !reviewed);
                         }}
                     >
-                        <Check size={13} />
+                        <Check size={ICON.sm} />
                         {t(reviewed ? 'review.reviewed' : 'review.markReviewed')}
                     </button>
                 )}
@@ -255,7 +256,7 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                     disabled={frozen}
                     title={t('review.freeze.hint')}
                 >
-                    <Lock size={13} />
+                    <Lock size={ICON.sm} />
                     {t(frozen ? 'review.frozenShort' : 'review.freeze')}
                 </button>
             </div>

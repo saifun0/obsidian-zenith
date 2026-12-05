@@ -2,6 +2,7 @@ import React, { type FC, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { useCardRoom } from '../cardRoom';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * What a widget draws when it has nothing to show: one quiet line.
  *
@@ -28,7 +29,7 @@ export const WidgetEmpty: FC<{
             <button type="button" className={cls} onClick={openBack}>
                 {icon}
                 <span>{children}</span>
-                <ChevronRight size={14} className="zenith-wempty__go" aria-hidden="true" />
+                <ChevronRight size={ICON.sm} className="zenith-wempty__go" aria-hidden="true" />
             </button>
         );
     }

@@ -15,6 +15,7 @@ import { useContentMenu } from './useContentMenu';
 import { ItemHeart } from './FavoriteHeart';
 import { cssUrl } from '../../../core/imageSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ContentRowProps {
     item: ContentItem;
     type: ContentTypeConfig;
@@ -118,10 +119,10 @@ export const ContentRow: React.FC<ContentRowProps> = ({
             >
                 {selectionMode ? (
                     <span className={`zenith-poster__check ${selected ? 'is-on' : ''}`} aria-hidden="true">
-                        {selected && <Check size={12} strokeWidth={3} />}
+                        {selected && <Check size={ICON.xs} strokeWidth={3} />}
                     </span>
                 ) : (
-                    !coverUrl && <ObsidianIcon name={type.icon} size={15} />
+                    !coverUrl && <ObsidianIcon name={type.icon} size={ICON.md} />
                 )}
             </span>
 
@@ -140,7 +141,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
 
             {value === null ? (
                 <span className="zenith-crow__value is-done" title={t('content.status.completed')}>
-                    <Check size={13} strokeWidth={2.6} />
+                    <Check size={ICON.sm} strokeWidth={2.6} />
                 </span>
             ) : (
                 value && <span className="zenith-crow__value">{value}</span>
@@ -148,7 +149,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
 
             {item.rating > 0 && (
                 <span className="zenith-crow__score" title={t('content.form.rating')}>
-                    <Star size={11} fill="#f59e0b" stroke="#f59e0b" />
+                    <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
                     {item.rating}
                 </span>
             )}
@@ -166,7 +167,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
                     title="+1"
                     onClick={bump}
                 >
-                    <Plus size={14} />
+                    <Plus size={ICON.sm} />
                 </button>
             ) : (
                 quickOn && !selectionMode && <span className="zenith-crow__bump-slot" aria-hidden="true" />

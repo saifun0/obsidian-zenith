@@ -11,6 +11,7 @@ import {
 import type { TrackerValue } from '../../../store/journalSlice';
 import { AmountInput, useLiveAmount } from './AmountInput';
 
+import { ICON } from '../../../components/shared/iconSize';
 export interface TrackerControlProps {
     tracker: JournalTracker;
     /** What the day currently records, or undefined for "not recorded". */
@@ -79,7 +80,7 @@ export const TrackerControl: FC<TrackerControlProps> = ({
                 title={tracker.label}
                 onClick={() => onChange(on ? null : true)}
             >
-                {on ? <Check size={14} /> : <DynamicIcon name={tracker.icon} size={14} />}
+                {on ? <Check size={ICON.sm} /> : <DynamicIcon name={tracker.icon} size={ICON.sm} />}
                 {named && <span className="zenith-tracker__label">{tracker.label}</span>}
                 {row && (
                     <span className="zenith-tracker__label">
@@ -96,7 +97,7 @@ export const TrackerControl: FC<TrackerControlProps> = ({
             <div className={cls}>
                 {!row && (
                     <span className="zenith-tracker__head" title={tracker.label}>
-                        <DynamicIcon name={tracker.icon} size={14} style={{ color: tracker.color }} />
+                        <DynamicIcon name={tracker.icon} size={ICON.sm} style={{ color: tracker.color }} />
                         {named && <span className="zenith-tracker__label">{tracker.label}</span>}
                     </span>
                 )}
@@ -178,7 +179,7 @@ const NumberStepper: FC<NumberStepperProps> = ({
         <div className={className}>
             {!row && (
                 <span className="zenith-tracker__head" title={tracker.label}>
-                    <DynamicIcon name={tracker.icon} size={14} style={{ color: tracker.color }} />
+                    <DynamicIcon name={tracker.icon} size={ICON.sm} style={{ color: tracker.color }} />
                     {named && <span className="zenith-tracker__label">{tracker.label}</span>}
                 </span>
             )}
@@ -197,7 +198,7 @@ const NumberStepper: FC<NumberStepperProps> = ({
                         record(from === undefined || next < 0 ? null : next);
                     }}
                 >
-                    <Minus size={13} />
+                    <Minus size={ICON.sm} />
                 </button>
                 <span
                     className={`zenith-tracker__amount ${amount === undefined ? 'is-empty' : ''}`}
@@ -220,7 +221,7 @@ const NumberStepper: FC<NumberStepperProps> = ({
                     aria-label={`${tracker.label} +${step}`}
                     onClick={() => record(round((live.current ?? 0) + step))}
                 >
-                    <Plus size={13} />
+                    <Plus size={ICON.sm} />
                 </button>
             </div>
         </div>

@@ -24,6 +24,7 @@ import { useFeature } from '../../../core/useFeature';
 import { seriesNames } from './seriesPrompt';
 import { cssUrl } from '../../../core/imageSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ContentFormProps {
     onCancel: () => void;
     onCreated?: () => void | Promise<void>;
@@ -166,7 +167,7 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                 className="zenith-btn zenith-btn--primary"
                 disabled={!title.trim() || submitting}
             >
-                {submitting ? <Loader2 size={14} className="zenith-spin" /> : <Plus size={14} />}
+                {submitting ? <Loader2 size={ICON.sm} className="zenith-spin" /> : <Plus size={ICON.sm} />}
                 {t(submitting ? 'content.form.adding' : 'content.addItem')}
             </button>
         </>
@@ -197,7 +198,7 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                                 }
                                 onClick={() => setTypeId(type.id)}
                             >
-                                <ObsidianIcon name={type.icon} size={14} />
+                                <ObsidianIcon name={type.icon} size={ICON.sm} />
                                 {type.label}
                             </button>
                         ))}
@@ -217,12 +218,12 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                             onChange={(e) => setTitle(e.target.value)}
                             autoFocus
                         />
-                        <FavoriteHeart on={favorite} onToggle={() => setFavorite((f) => !f)} size={16} />
+                        <FavoriteHeart on={favorite} onToggle={() => setFavorite((f) => !f)} size={ICON.md} />
                     </div>
                     {duplicates.length > 0 && (
                         <div className="zenith-form__dupes">
                             <span className="zenith-form__dupes-head">
-                                <AlertTriangle size={12} />
+                                <AlertTriangle size={ICON.xs} />
                                 {t(
                                     duplicates[0].kind === 'exact'
                                         ? 'content.form.duplicateExact'
@@ -233,7 +234,7 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                                 const cfg = types.typeOf(item.type);
                                 return (
                                     <span key={item.id} className="zenith-form__dupe">
-                                        <ObsidianIcon name={cfg.icon} size={11} />
+                                        <ObsidianIcon name={cfg.icon} size={ICON.xs} />
                                         {item.title}
                                         <span className="zenith-text--muted">
                                             {[cfg.label, item.year].filter(Boolean).join(' · ')}
@@ -281,7 +282,7 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
 
                 <details className="zenith-cform__more" open={!!initialSeries}>
                     <summary>
-                        <ChevronRight size={14} />
+                        <ChevronRight size={ICON.sm} />
                         {t('content.form.more')}
                     </summary>
 
@@ -321,7 +322,7 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                                             : { background: `${typeCfg.color}24`, color: typeCfg.color }
                                     }
                                 >
-                                    {!coverPreview && <ObsidianIcon name={typeCfg.icon} size={16} />}
+                                    {!coverPreview && <ObsidianIcon name={typeCfg.icon} size={ICON.md} />}
                                 </span>
                                 <input
                                     id="content-cover"
@@ -348,12 +349,12 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                                         })
                                     }
                                 >
-                                    <Image size={14} />
+                                    <Image size={ICON.sm} />
                                 </button>
                             </div>
                             {coverBroken && (
                                 <span className="zenith-form__poster-hint">
-                                    <ImageOff size={11} /> {t('content.form.coverBroken')}
+                                    <ImageOff size={ICON.xs} /> {t('content.form.coverBroken')}
                                 </span>
                             )}
                             {/* Off-screen probe: tells us if the cover URL actually resolves. */}

@@ -27,6 +27,7 @@ import type { ApiMidnight } from '../prayerProvider';
 import { loadTable, tableDay } from '../prayerTable';
 import { scoreSetup } from '../prayerMatch';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface DayDraft {
     key: number;
     date: string;
@@ -224,7 +225,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                     disabled={check === 'checking'}
                     onClick={apply}
                 >
-                    <Check size={14} />
+                    <Check size={ICON.sm} />
                     {t('prayer.match.apply')}
                 </button>
             ) : (
@@ -266,7 +267,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                                     title={t('prayer.match.removeDay')}
                                     onClick={() => edit(days.filter((d) => d.key !== day.key))}
                                 >
-                                    <X size={14} />
+                                    <X size={ICON.sm} />
                                 </button>
                             )}
                         </div>
@@ -274,7 +275,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                             {MATCH_TIMES.map((id) => (
                                 <label key={id} className="zenith-prayer-match__time">
                                     <span className="zenith-prayer-match__name">
-                                        <DynamicIcon name={TIME_ICONS[id]} size={13} />
+                                        <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
                                         {t(`prayer.${id}`)}
                                     </span>
                                     <TimeField
@@ -305,7 +306,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                             ])
                         }
                     >
-                        <Plus size={14} />
+                        <Plus size={ICON.sm} />
                         {t('prayer.match.addDay')}
                     </button>
                 )}
@@ -402,7 +403,7 @@ const MatchOutcome: FC<{
                     return (
                         <li key={id} className={`zenith-prayer-match__row${left ? ' is-off' : ''}`}>
                             <span className="zenith-prayer-match__name">
-                                <DynamicIcon name={TIME_ICONS[id]} size={13} />
+                                <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
                                 {t(`prayer.${id}`)}
                             </span>
                             <span className="zenith-prayer-match__muted">

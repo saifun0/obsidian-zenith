@@ -13,6 +13,7 @@ import { quickParse, type QuickParse } from '../services/quickParse';
 import { marginText } from '../services/taskMargin';
 import { StatusBox } from './taskStatusUi';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** What the line hands the full editor when asked for more than a line. */
 export interface TaskDraft {
     title: string;
@@ -187,7 +188,7 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                             disabled={busy}
                             onClick={expand}
                         >
-                            <SlidersHorizontal size={15} />
+                            <SlidersHorizontal size={ICON.md} />
                         </button>
                     </div>
                 </div>

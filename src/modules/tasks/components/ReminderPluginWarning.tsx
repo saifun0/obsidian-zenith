@@ -6,6 +6,7 @@ import { featureEnabled } from '../../../core/features';
 import { isPluginEnabled } from '../../../core/otherPlugins';
 import { useZenithStore } from '../../../store';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The Reminder plugin, by its ids over the years. It reads `⏰` on task lines
  * as well, so with both on a task can be announced twice.
@@ -26,7 +27,7 @@ export const ReminderPluginWarning: FC<CustomFieldProps> = ({ app, t }) => {
     if (!on || !reminderPluginEnabled(app)) return null;
     return (
         <div className="zenith-settings__hint zenith-settings__hint--warn">
-            <AlertTriangle size={13} />
+            <AlertTriangle size={ICON.sm} />
             {t('settings.taskReminderPlugin')}
         </div>
     );

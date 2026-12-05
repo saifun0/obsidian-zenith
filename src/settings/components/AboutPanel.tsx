@@ -34,6 +34,7 @@ import { DynamicIcon } from '../../components/shared/DynamicIcon';
 import { LOGO_PATHS, LOGO_TILE } from '../../core/brandPixels';
 import { ICON_BALL, ICON_FACET, ICON_STONE } from '../../core/brandIcon';
 
+import { ICON } from '../../components/shared/iconSize';
 /** Zenith's mark as the ribbon shows it — the shapes of `core/brandIcon.ts`. */
 export const ZenithMark: React.FC<{ size?: number; className?: string }> = ({
     size = 20,
@@ -138,7 +139,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
         if (checking) {
             return (
                 <span className="zenith-about__status-pill">
-                    <RefreshCw size={12} className="zenith-about__spin" />
+                    <RefreshCw size={ICON.xs} className="zenith-about__spin" />
                     {t('settings.about.checkingUpdates')}
                 </span>
             );
@@ -152,7 +153,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                         window.open(`obsidian://show-plugin?id=${encodeURIComponent(m.id)}`)
                     }
                 >
-                    <ArrowUpRight size={13} />
+                    <ArrowUpRight size={ICON.sm} />
                     {t('update.available', { version: updateState.version })}
                 </button>
             );
@@ -160,7 +161,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
         if (updateState?.kind === 'up-to-date') {
             return (
                 <span className="zenith-about__status-pill is-ok">
-                    <Check size={12} />
+                    <Check size={ICON.xs} />
                     {t('settings.about.upToDate')}
                 </span>
             );
@@ -182,7 +183,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     className="zenith-settings__inline-btn"
                     onClick={() => void handleCheckUpdates()}
                 >
-                    <RefreshCw size={12} />
+                    <RefreshCw size={ICON.xs} />
                     {t('settings.about.updateUnreachable')}
                 </button>
             );
@@ -193,7 +194,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                 className="zenith-settings__inline-btn"
                 onClick={() => void handleCheckUpdates()}
             >
-                <RefreshCw size={12} />
+                <RefreshCw size={ICON.xs} />
                 {t('settings.about.checkUpdates')}
             </button>
         );
@@ -226,7 +227,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                                 className="zenith-about__author-link"
                             >
                                 {AUTHOR_SITE_HOST}
-                                <ArrowUpRight size={12} />
+                                <ArrowUpRight size={ICON.xs} />
                             </a>
                         </div>
                     </div>
@@ -236,7 +237,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                 <p className="zenith-about__desc">{t('settings.about.tagline')}</p>
 
                 <div className="zenith-about__trust">
-                    <ShieldCheck size={15} className="zenith-about__trust-icon" />
+                    <ShieldCheck size={ICON.md} className="zenith-about__trust-icon" />
                     <span>{t('settings.about.note')}</span>
                 </div>
             </div>
@@ -250,7 +251,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     className="zenith-about__link-card is-featured"
                 >
                     <div className="zenith-about__link-icon">
-                        <Globe size={18} />
+                        <Globe size={ICON.lg} />
                     </div>
                     <div className="zenith-about__link-body">
                         <span className="zenith-about__link-title">
@@ -260,7 +261,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                             {AUTHOR_SITE_HOST} — {t('settings.about.website.desc')}
                         </span>
                     </div>
-                    <ArrowUpRight size={15} className="zenith-about__link-trail" />
+                    <ArrowUpRight size={ICON.md} className="zenith-about__link-trail" />
                 </a>
 
                 <button
@@ -269,7 +270,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     onClick={() => openFeedbackModal(plugin)}
                 >
                     <div className="zenith-about__link-icon">
-                        <MessageSquarePlus size={18} />
+                        <MessageSquarePlus size={ICON.lg} />
                     </div>
                     <div className="zenith-about__link-body">
                         <span className="zenith-about__link-title">
@@ -279,7 +280,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                             {t('settings.about.feedback.desc')}
                         </span>
                     </div>
-                    <ChevronRight size={15} className="zenith-about__link-trail" />
+                    <ChevronRight size={ICON.md} className="zenith-about__link-trail" />
                 </button>
 
                 <a
@@ -289,7 +290,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     className="zenith-about__link-card"
                 >
                     <div className="zenith-about__link-icon">
-                        <Code2 size={18} />
+                        <Code2 size={ICON.lg} />
                     </div>
                     <div className="zenith-about__link-body">
                         <span className="zenith-about__link-title">
@@ -297,7 +298,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                         </span>
                         <span className="zenith-about__link-desc">{GITHUB_REPO}</span>
                     </div>
-                    <ArrowUpRight size={15} className="zenith-about__link-trail" />
+                    <ArrowUpRight size={ICON.md} className="zenith-about__link-trail" />
                 </a>
 
                 <a
@@ -307,7 +308,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     className="zenith-about__link-card"
                 >
                     <div className="zenith-about__link-icon">
-                        <LifeBuoy size={18} />
+                        <LifeBuoy size={ICON.lg} />
                     </div>
                     <div className="zenith-about__link-body">
                         <span className="zenith-about__link-title">
@@ -317,7 +318,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                             {t('settings.about.issues.desc')}
                         </span>
                     </div>
-                    <ArrowUpRight size={15} className="zenith-about__link-trail" />
+                    <ArrowUpRight size={ICON.md} className="zenith-about__link-trail" />
                 </a>
             </div>
 
@@ -338,7 +339,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                                 total: availableModules.length,
                             })}
                         </span>
-                        <ChevronRight size={13} />
+                        <ChevronRight size={ICON.sm} />
                     </button>
                 </div>
                 <div className="zenith-about__chips">
@@ -355,7 +356,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                                 <DynamicIcon
                                     name={mod.icon ?? ''}
                                     fallback={LayoutGrid}
-                                    size={13}
+                                    size={ICON.sm}
                                 />
                                 <span>{mod.name}</span>
                             </button>
@@ -376,7 +377,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                             className="zenith-about__fact-link"
                         >
                             {m.author || 'Saifun'} ({AUTHOR_SITE_HOST})
-                            <ArrowUpRight size={12} />
+                            <ArrowUpRight size={ICON.xs} />
                         </a>
                     </span>
                 </div>
@@ -400,11 +401,11 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     className="zenith-settings__inline-btn"
                     onClick={() => void handleCopyDiagnostics()}
                 >
-                    {copiedDiag ? <Check size={13} /> : <Copy size={13} />}
+                    {copiedDiag ? <Check size={ICON.sm} /> : <Copy size={ICON.sm} />}
                     {t('settings.about.copyDiag')}
                 </button>
                 <button type="button" className="zenith-settings__inline-btn" onClick={onOpenDebug}>
-                    <Bug size={13} />
+                    <Bug size={ICON.sm} />
                     {t('settings.about.debug')}
                 </button>
             </div>

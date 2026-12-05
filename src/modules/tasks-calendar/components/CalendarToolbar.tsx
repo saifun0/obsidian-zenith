@@ -18,6 +18,7 @@ import { ENTRY_KINDS, type CalendarCounts, type EntryKind } from '../services/ca
 import { KindIcon, kindKey } from './kindUi';
 import { Popover, usePopover } from '../../../components/shared';
 
+import { ICON } from '../../../components/shared/iconSize';
 export type CalendarViewMode = 'month' | 'week' | 'day' | 'list';
 
 interface ToolbarProps {
@@ -136,7 +137,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                 title={t('calendar.option.hideDone')}
                 aria-pressed={hideDone}
             >
-                <Filter size={15} />
+                <Filter size={ICON.md} />
             </button>
 
             {modes.length > 1 && (
@@ -153,7 +154,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                             title={t(key)}
                             aria-pressed={mode === id}
                         >
-                            <Icon size={15} />
+                            <Icon size={ICON.md} />
                         </button>
                     ))}
                 </div>
@@ -166,7 +167,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                         onClick={() => onStep(-1)}
                         aria-label={t('calendar.prev')}
                     >
-                        <ChevronLeft size={16} />
+                        <ChevronLeft size={ICON.md} />
                     </button>
                 )}
                 <button
@@ -182,7 +183,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                         onClick={() => onStep(1)}
                         aria-label={t('calendar.next')}
                     >
-                        <ChevronRight size={16} />
+                        <ChevronRight size={ICON.md} />
                     </button>
                 )}
             </div>
@@ -200,7 +201,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                         title={t('calendar.columns')}
                         aria-label={t('calendar.columns')}
                     >
-                        <Grid3x3 size={15} />
+                        <Grid3x3 size={ICON.md} />
                         {columns}
                     </button>
                 )}
@@ -211,7 +212,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                     onClick={opts.toggle}
                     title={t('calendar.options')}
                 >
-                    <Settings2 size={15} />
+                    <Settings2 size={ICON.md} />
                 </button>
                 <Popover
                     anchor={opts.anchor}
@@ -246,7 +247,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                     title={t('calendar.stats', { percent: counts.percentDone })}
                     style={{ ['--zenith-tcal-progress' as string]: `${counts.percentDone}%` }}
                 >
-                    <StatusIcon size={15} />
+                    <StatusIcon size={ICON.md} />
                     {counts.remaining > 0 && (
                         <span className="zenith-tcal__stat-count">
                             {counts.remaining > 99 ? '99+' : counts.remaining}
@@ -279,7 +280,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                                 onClick={() => onFocus(focus === kind ? null : kind)}
                                 aria-pressed={focus === kind}
                             >
-                                <KindIcon kind={kind} size={13} />
+                                <KindIcon kind={kind} size={ICON.sm} />
                                 <span className="zenith-tcal__pop-label">{t(kindKey(kind))}</span>
                                 <span className="zenith-tcal__pop-count">{n}</span>
                             </button>

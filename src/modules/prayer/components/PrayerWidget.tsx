@@ -26,6 +26,7 @@ import { PrayerWeekStrip } from './PrayerWeekStrip';
 import { usePrayerMenu } from './usePrayerMenu';
 import { PrayerModal } from '../PrayerModal';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * The two thresholds are measured, not guessed.
  *
@@ -121,7 +122,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
             title={openLabel}
             aria-label={openLabel}
         >
-            <Maximize2 size={12} />
+            <Maximize2 size={ICON.xs} />
         </button>
     );
 
@@ -150,7 +151,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
                         hasEntered(times, id, nowMinutes),
                         Number.isFinite(times[id])
                     )}
-                    size={11}
+                    size={ICON.xs}
                 />
             ))}
         </span>
@@ -319,7 +320,7 @@ export const ExtraButton: FC<{
             onClick={onToggle}
             aria-pressed={done}
         >
-            <PrayerMark state={done ? 'ontime' : 'none'} size={11} />
+            <PrayerMark state={done ? 'ontime' : 'none'} size={ICON.xs} />
             <span>{t(`prayer.extra.${extra}`)}</span>
         </button>
     );

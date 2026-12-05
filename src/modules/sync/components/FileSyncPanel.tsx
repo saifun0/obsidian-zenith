@@ -9,6 +9,7 @@ import { countLine, progressRatio, rateLine } from '../progressFormat';
 import type { FileSyncStatus } from '../services/fileSync';
 import type { SyncProgress, SyncRunResult } from '../services/SyncEngine';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * What the file engine has been doing, in settings.
  *
@@ -90,7 +91,7 @@ export const FileSyncPanel: React.FC = () => {
 
                     {status.error && (
                         <p className="zenith-sync__error">
-                            <AlertTriangle size={14} />
+                            <AlertTriangle size={ICON.sm} />
                             <span>{status.error}</span>
                         </p>
                     )}
@@ -117,7 +118,7 @@ export const FileSyncPanel: React.FC = () => {
                             onClick={() => void test()}
                             disabled={busy}
                         >
-                            <PlugZap size={13} />
+                            <PlugZap size={ICON.sm} />
                             {t('sync.files.test')}
                         </button>
                         <button
@@ -126,7 +127,7 @@ export const FileSyncPanel: React.FC = () => {
                             onClick={() => void forget()}
                             disabled={busy}
                         >
-                            <RotateCcw size={13} />
+                            <RotateCcw size={ICON.sm} />
                             {t('sync.files.forget')}
                         </button>
                     </div>

@@ -38,6 +38,7 @@ import {
     type DailyNotesConfig,
 } from '../../modules/journal/services/dailyNotesConflict';
 
+import { ICON } from '../../components/shared/iconSize';
 /**
  * JournalSettings — the Journal module's settings page: where daily notes live,
  * how they're named and templated, what each day records, and whether new tasks
@@ -173,7 +174,7 @@ export const JournalSettings: React.FC = () => {
                             pickIcon(plugin, tracker.icon, (icon) => patch(index, { icon }))
                         }
                     >
-                        <ObsidianIcon name={tracker.icon} size={18} />
+                        <ObsidianIcon name={tracker.icon} size={ICON.lg} />
                     </button>
                     <input
                         className="zenith-input zenith-ctype__label"
@@ -206,7 +207,7 @@ export const JournalSettings: React.FC = () => {
                         aria-pressed={!tracker.disabled}
                         onClick={() => patch(index, { disabled: !tracker.disabled })}
                     >
-                        {tracker.disabled ? <EyeOff size={15} /> : <Eye size={15} />}
+                        {tracker.disabled ? <EyeOff size={ICON.md} /> : <Eye size={ICON.md} />}
                     </button>
                     <button
                         type="button"
@@ -214,7 +215,7 @@ export const JournalSettings: React.FC = () => {
                         aria-label={t('common.remove')}
                         onClick={() => remove(index)}
                     >
-                        <Trash2 size={15} />
+                        <Trash2 size={ICON.md} />
                     </button>
                 </div>
 
@@ -387,7 +388,7 @@ export const JournalSettings: React.FC = () => {
 
                 {problem && (
                     <div className="zenith-settings__hint zenith-settings__hint--warn">
-                        <AlertTriangle size={14} />
+                        <AlertTriangle size={ICON.sm} />
                         <span>{t(`settings.journalTrackers.key.${problem}`)}</span>
                     </div>
                 )}
@@ -399,7 +400,7 @@ export const JournalSettings: React.FC = () => {
         <div className="zenith-settings__content">
             {conflict && (
                 <div className="zenith-settings__hint zenith-settings__hint--warn">
-                    <AlertTriangle size={14} />
+                    <AlertTriangle size={ICON.sm} />
                     <span>
                         {t('settings.journalConflict', {
                             folder: conflict.folder || t('settings.journalConflict.rootFolder'),
@@ -608,7 +609,7 @@ export const JournalSettings: React.FC = () => {
             <div className="zenith-settings__color-control">
                 {TRACKER_KINDS.map((kind) => (
                     <button key={kind} className="zenith-settings__inline-btn" onClick={() => add(kind)}>
-                        <Plus size={14} /> {t(`journal.kind.${kind}`)}
+                        <Plus size={ICON.sm} /> {t(`journal.kind.${kind}`)}
                     </button>
                 ))}
                 <button

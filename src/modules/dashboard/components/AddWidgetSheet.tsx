@@ -6,6 +6,7 @@ import type { WidgetSize } from '../grid/gridTypes';
 import { useTranslation, type Translator } from '../../../core/i18n';
 import { moduleNameKey } from '../../../core/moduleLabels';
 
+import { ICON } from '../../../components/shared/iconSize';
 export interface AddableWidget {
     id: string;
     label: string;
@@ -134,7 +135,7 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
 
             {all.length === 0 ? (
                 <div className="zenith-add-sheet__empty">
-                    <LayoutGrid size={22} strokeWidth={1.5} />
+                    <LayoutGrid size={ICON.lg} strokeWidth={1.5} />
                     <span>{t('dashboard.widgets.noneRegistered')}</span>
                     <span className="zenith-add-sheet__empty-hint">
                         {t('dashboard.widgets.enableModules')}
@@ -164,7 +165,7 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
                                     }
                                 >
                                     <span className="zenith-add-sheet__icon">
-                                        <DynamicIcon name={w.icon} fallback={LayoutGrid} size={15} />
+                                        <DynamicIcon name={w.icon} fallback={LayoutGrid} size={ICON.md} />
                                     </span>
 
                                     <span className="zenith-add-sheet__text">
@@ -178,7 +179,7 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
                                     </span>
 
                                     <span className="zenith-add-sheet__action">
-                                        {w.added ? <Check size={14} /> : <Plus size={14} />}
+                                        {w.added ? <Check size={ICON.sm} /> : <Plus size={ICON.sm} />}
                                     </span>
                                 </button>
                             ))}

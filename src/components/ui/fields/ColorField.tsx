@@ -5,6 +5,7 @@ import { useTranslation } from '../../../core/i18n';
 import { hexToHsv, hsvToHex, normalizeHex, type Hsv } from './colorMath';
 import { isCoarsePointer } from './pointer';
 
+import { ICON } from '../../shared/iconSize';
 export interface ColorFieldProps {
     /** `#rrggbb`, or `''` for none. */
     value: string;
@@ -353,7 +354,7 @@ const ColorPicker: FC<{
                                 .catch(() => undefined);
                         }}
                     >
-                        <Pipette size={15} />
+                        <Pipette size={ICON.md} />
                     </button>
                 )}
             </div>

@@ -11,6 +11,7 @@ import { formatMinutes } from '../services/calendarTime';
 import { KindIcon, kindKey } from './kindUi';
 import { noteName } from './TaskChip';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface AgendaListProps {
     t: Translator;
     today: string;
@@ -75,13 +76,13 @@ export const AgendaList: FC<AgendaListProps> = ({
                                 <TaskStatusControl
                                     status={entry.task.status}
                                     onChange={(s) => onStatus(entry, s)}
-                                    size={16}
+                                    size={ICON.md}
                                 />
                                 <span
                                     className="zenith-tcal__row-kind"
                                     title={t(kindKey(entry.kind))}
                                 >
-                                    <KindIcon kind={entry.kind} size={13} />
+                                    <KindIcon kind={entry.kind} size={ICON.sm} />
                                 </span>
                                 {/* The agenda is the day in order, so the hour
                                     belongs in front of the title, not hidden in

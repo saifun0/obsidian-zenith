@@ -10,6 +10,7 @@ import type { Task } from '../../../store/taskSlice';
 import type { TaskStatus } from '../../../core/constants';
 import { TaskTitle } from '../../tasks/components/TaskTitle';
 
+import { ICON } from '../../../components/shared/iconSize';
 /** Priorities worth a word on the card. The other three are the ordinary case. */
 const LOUD_PRIORITIES = new Set(['urgent', 'high']);
 
@@ -104,7 +105,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                 {project.icon && (
                     <DynamicIcon
                         name={project.icon}
-                        size={16}
+                        size={ICON.md}
                         className="zenith-project-card__icon"
                     />
                 )}
@@ -193,7 +194,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                                 aria-expanded={expanded}
                                 onClick={onToggleTasks}
                             >
-                                <ChevronDown size={13} />
+                                <ChevronDown size={ICON.sm} />
                                 {t('projects.card.tasksN', { count: tasks.length })}
                             </button>
                         ) : (
@@ -212,7 +213,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                             title={t('projects.card.addTask')}
                             aria-label={t('projects.card.addTask')}
                         >
-                            <Plus size={13} />
+                            <Plus size={ICON.sm} />
                         </button>
                     </div>
 
@@ -228,7 +229,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                                         thing everywhere and one click does. */}
                                     <TaskStatusControl
                                         status={task.status}
-                                        size={15}
+                                        size={ICON.md}
                                         onChange={(next) => onTaskStatus?.(task, next)}
                                     />
                                     <span className="zenith-project-task-text">
@@ -278,7 +279,7 @@ const ProjectMenu: FC<{
                 aria-label={t('projects.menu.label')}
                 title={t('projects.menu.label')}
             >
-                <MoreHorizontal size={16} />
+                <MoreHorizontal size={ICON.md} />
             </button>
             <Popover
                 anchor={menu.anchor}

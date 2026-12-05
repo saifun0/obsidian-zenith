@@ -7,6 +7,7 @@ import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { normalizePictureSettings, pictureState } from '../pictureSource';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A photograph or a GIF, and nothing else.
  *
@@ -55,7 +56,13 @@ export const PictureWidget: React.FC<DashboardWidgetProps> = ({ instanceId = 'pi
         return (
             <WidgetEmpty
                 settings
-                icon={state.kind === 'unusable' ? <ImageOff size={14} /> : <ImagePlus size={14} />}
+                icon={
+                    state.kind === 'unusable' ? (
+                        <ImageOff size={ICON.sm} />
+                    ) : (
+                        <ImagePlus size={ICON.sm} />
+                    )
+                }
             >
                 {t(state.kind === 'empty' ? 'picture.empty' : 'picture.unusable')}
             </WidgetEmpty>
@@ -64,7 +71,7 @@ export const PictureWidget: React.FC<DashboardWidgetProps> = ({ instanceId = 'pi
 
     if (failedSrc === state.src) {
         return (
-            <WidgetEmpty settings icon={<ImageOff size={14} />}>
+            <WidgetEmpty settings icon={<ImageOff size={ICON.sm} />}>
                 {t('picture.failed')}
             </WidgetEmpty>
         );

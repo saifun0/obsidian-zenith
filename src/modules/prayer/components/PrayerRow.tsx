@@ -5,6 +5,7 @@ import { formatClock, type PrayerTimeId } from '../prayerTimes';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { PrayerMark, isActionable, markState } from './PrayerMark';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A row in the day's list.
  *
@@ -65,7 +66,7 @@ export const PrayerRow: FC<PrayerRowProps> = ({
             title={editable || state === 'absent' ? undefined : t('prayer.notEntered')}
         >
             <span className="zenith-prayer__row-mark">
-                <PrayerMark state={state} size={14} />
+                <PrayerMark state={state} size={ICON.sm} />
             </span>
             <span className="zenith-prayer__row-name">{t(`prayer.${prayer}`)}</span>
             <span className="zenith-prayer__row-time">
@@ -96,7 +97,7 @@ export const PrayerRow: FC<PrayerRowProps> = ({
                             aria-label={`${t(`prayer.${prayer}`)} — ${t(`prayer.status.${option.value}`)}`}
                             aria-pressed={status === option.value}
                         >
-                            <DynamicIcon name={option.icon} size={14} />
+                            <DynamicIcon name={option.icon} size={ICON.sm} />
                         </button>
                     ))}
                 </span>
@@ -126,7 +127,7 @@ export const PrayerMarkerRow: FC<{ id: PrayerTimeId; at: number; noteKey: string
     return (
         <div className="zenith-prayer__row is-marker" data-prayer={id} title={t(noteKey)}>
             <span className="zenith-prayer__row-mark">
-                <DynamicIcon name={TIME_ICONS[id]} size={13} />
+                <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
             </span>
             <span className="zenith-prayer__row-name">{t(`prayer.${id}`)}</span>
             <span className="zenith-prayer__row-time">{formatClock(at, t.locale)}</span>

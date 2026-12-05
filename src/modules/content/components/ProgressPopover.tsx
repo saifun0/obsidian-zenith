@@ -3,6 +3,7 @@ import { Check, Minus, Plus } from 'lucide-react';
 import { useTranslation } from '../../../core/i18n';
 import { Popover, usePopover } from '../../../components/shared';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface ProgressPopoverProps {
     title: string;
     /** Where the item is now, and how far it goes. `null` total is open-ended. */
@@ -98,7 +99,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                 title={t('content.progress.edit', { title })}
                 onClick={pop.toggle}
             >
-                <Plus size={variant === 'spot' ? 15 : 13} strokeWidth={2.5} />
+                <Plus size={variant === 'spot' ? ICON.md : ICON.sm} strokeWidth={2.5} />
             </button>
 
             <Popover
@@ -128,7 +129,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                                 disabled={current <= 0}
                                 onClick={() => step(-1)}
                             >
-                                <Minus size={14} />
+                                <Minus size={ICON.sm} />
                             </button>
 
                             <span className="zenith-cwp__value">
@@ -161,7 +162,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                                 disabled={total !== undefined && current >= total}
                                 onClick={() => step(1)}
                             >
-                                <Plus size={14} />
+                                <Plus size={ICON.sm} />
                             </button>
                         </div>
 
@@ -189,7 +190,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                                 className="zenith-cwp__finish"
                                 onClick={() => step((total) - current)}
                             >
-                                <Check size={13} />
+                                <Check size={ICON.sm} />
                                 {t('content.progress.finished')}
                             </button>
                         )}

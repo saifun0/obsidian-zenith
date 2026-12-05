@@ -3,6 +3,7 @@ import { getIcon } from 'obsidian';
 import type { LucideIcon, LucideProps } from 'lucide-react';
 import { CustomIcon, useCustomIcon } from './CustomIcon';
 
+import { ICON } from './iconSize';
 /**
  * Obsidian's own copy of an icon, or null when it has none by that name.
  *
@@ -50,7 +51,7 @@ export const DynamicIcon: React.FC<DynamicIconProps> = ({ name, fallback = null,
         return (
             <CustomIcon
                 svg={custom}
-                size={props.size ?? 16}
+                size={props.size ?? ICON.md}
                 className={props.className ?? 'zenith-custom-icon'}
             />
         );

@@ -2,6 +2,7 @@ import React, { type FC } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from '../../../core/i18n';
 
+import { ICON } from '../../../components/shared/iconSize';
 export type ArrangeTab = 'widgets' | 'grid' | 'presets';
 
 interface ArrangePanelProps {
@@ -73,7 +74,7 @@ export const ArrangePanel: FC<ArrangePanelProps> = ({
                     aria-label={t('common.close')}
                     title={t('common.close')}
                 >
-                    <X size={14} />
+                    <X size={ICON.sm} />
                 </button>
             </div>
             <div className="zenith-arrange__body" role="tabpanel">

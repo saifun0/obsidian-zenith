@@ -6,6 +6,7 @@ import { isImagePath } from '../../core/imageSource';
 import type { CustomFieldProps } from '../schema/types';
 import { scalarText } from '../../core/scalarText';
 
+import { ICON } from '../../components/shared/iconSize';
 /**
  * A settings row that names a picture in the vault: a path, a button that opens
  * the list, and a thumbnail.
@@ -57,7 +58,7 @@ export function vaultImageField(
                         onChange={(e) => set({ [key]: e.target.value })}
                     />
                     <button className="zenith-settings__inline-btn" onClick={pick}>
-                        <Image size={13} />
+                        <Image size={ICON.sm} />
                         {t('settings.vaultImage.pick')}
                     </button>
                 </div>
@@ -70,7 +71,7 @@ export function vaultImageField(
 
                 {(missing || wrongKind) && (
                     <div className="zenith-settings__hint zenith-settings__hint--warn">
-                        <ImageOff size={13} />
+                        <ImageOff size={ICON.sm} />
                         {t(
                             missing
                                 ? 'settings.vaultImage.missing'

@@ -67,6 +67,7 @@ import { LayoutPresetsBar } from './LayoutPresetsBar';
 import { featureEnabled } from '../../../core/features';
 import { useFeature } from '../../../core/useFeature';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Arrow keys nudge the focused widget one cell — the keyboard equivalent of
  * dragging, so arranging doesn't require a pointer at all.
@@ -830,7 +831,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 {mergeRect && mergeLabel && (
                     <div className="zenith-grid__merge" style={cellStyle(mergeRect)}>
                         <span className="zenith-grid__merge-badge">
-                            <Layers size={13} />
+                            <Layers size={ICON.sm} />
                             {mergeLabel}
                         </span>
                     </div>

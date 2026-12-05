@@ -14,6 +14,7 @@ import { ColorField } from '../../components/ui/fields';
 import { translateNow, useTranslation } from '../../core/i18n';
 import { localizeType } from '../../modules/content/contentLabels';
 
+import { ICON } from '../../components/shared/iconSize';
 /**
  * ContentTypesSettings — manage the content type catalogue: whether it is
  * shown, its label, icon, colour, the "creator" field's label, and which
@@ -87,7 +88,7 @@ export const ContentTypesSettings: React.FC = () => {
                                     pickIcon(plugin, type.icon, (icon) => patch(type.id, { icon }))
                                 }
                             >
-                                <ObsidianIcon name={type.icon} size={18} />
+                                <ObsidianIcon name={type.icon} size={ICON.lg} />
                             </button>
                             <input
                                 className="zenith-input zenith-ctype__label"
@@ -109,7 +110,7 @@ export const ContentTypesSettings: React.FC = () => {
                                 title={t(type.hidden ? 'ctypes.show' : 'ctypes.hide')}
                                 onClick={() => patch(type.id, { hidden: !type.hidden })}
                             >
-                                {type.hidden ? <EyeOff size={15} /> : <Eye size={15} />}
+                                {type.hidden ? <EyeOff size={ICON.md} /> : <Eye size={ICON.md} />}
                             </button>
                             <button
                                 type="button"
@@ -117,7 +118,7 @@ export const ContentTypesSettings: React.FC = () => {
                                 aria-label={t('ctypes.removeType')}
                                 onClick={() => remove(type.id)}
                             >
-                                <Trash2 size={15} />
+                                <Trash2 size={ICON.md} />
                             </button>
                         </div>
 
@@ -170,7 +171,7 @@ export const ContentTypesSettings: React.FC = () => {
             })}
 
             <button type="button" className="zenith-ctype__add" onClick={addType}>
-                <Plus size={15} /> {t('ctypes.addType')}
+                <Plus size={ICON.md} /> {t('ctypes.addType')}
             </button>
         </div>
     );

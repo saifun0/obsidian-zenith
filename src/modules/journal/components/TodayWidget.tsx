@@ -30,6 +30,7 @@ import {
 import { RitualModal } from '../RitualModal';
 import { TrackerRail } from './TrackerRail';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * "Today": the day's one card on the dashboard, for what is said in passing.
  *
@@ -162,11 +163,11 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
         </span>
     );
     const dayIcon = focus ? (
-        <Star size={15} />
+        <Star size={ICON.md} />
     ) : kind === 'morning' ? (
-        <Sun size={15} />
+        <Sun size={ICON.md} />
     ) : (
-        <Moon size={15} />
+        <Moon size={ICON.md} />
     );
 
     return (
@@ -182,13 +183,13 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
                         {dayIcon}
                     </span>
                     {dayText}
-                    <ChevronRight size={15} className="zenith-today__go" aria-hidden="true" />
+                    <ChevronRight size={ICON.md} className="zenith-today__go" aria-hidden="true" />
                 </button>
             ) : (
                 focus && (
                     <div className={`zenith-today__day is-${kind}`}>
                         <span className="zenith-today__icon" aria-hidden="true">
-                            <Star size={15} />
+                            <Star size={ICON.md} />
                         </span>
                         {dayText}
                     </div>
@@ -250,7 +251,7 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
                         className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-wfoot__open"
                         onClick={() => void openDailyNote(app, settings, today)}
                     >
-                        <PenLine size={13} />
+                        <PenLine size={ICON.sm} />
                         <span>{entry ? t('journal.openNote') : t('journal.createNote')}</span>
                     </button>
                 </div>

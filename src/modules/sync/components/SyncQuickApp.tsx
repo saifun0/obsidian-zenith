@@ -34,6 +34,7 @@ import {
 import type { FileSyncStatus } from '../services/fileSync';
 import type { SyncStatus } from '../services/settingsSync';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * Vault sync, over whatever you were doing.
  *
@@ -187,35 +188,35 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                 <div className="zenith-syncq__facts">
                     {last && last.sent > 0 && (
                         <Fact
-                            icon={<Upload size={13} />}
+                            icon={<Upload size={ICON.sm} />}
                             label={t('sync.quick.sent')}
                             value={last.sent}
                         />
                     )}
                     {last && last.received > 0 && (
                         <Fact
-                            icon={<Download size={13} />}
+                            icon={<Download size={ICON.sm} />}
                             label={t('sync.quick.received')}
                             value={last.received}
                         />
                     )}
                     {last && last.deleted > 0 && (
                         <Fact
-                            icon={<Trash2 size={13} />}
+                            icon={<Trash2 size={ICON.sm} />}
                             label={t('sync.quick.deleted')}
                             value={last.deleted}
                         />
                     )}
                     {last && last.conflicts > 0 && (
                         <Fact
-                            icon={<GitCompareArrows size={13} />}
+                            icon={<GitCompareArrows size={ICON.sm} />}
                             label={t('sync.quick.conflicts')}
                             value={last.conflicts}
                         />
                     )}
                     {status.remoteBytes !== null && (
                         <Fact
-                            icon={<Cloud size={13} />}
+                            icon={<Cloud size={ICON.sm} />}
                             label={t('sync.quick.stored')}
                             value={formatBytes(status.remoteBytes, t)}
                             end
@@ -231,7 +232,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                     onClick={() => void auto?.run(true)}
                     disabled={busy}
                 >
-                    <RefreshCw size={16} className={busy ? 'is-spinning' : undefined} />
+                    <RefreshCw size={ICON.md} className={busy ? 'is-spinning' : undefined} />
                     {busy
                         ? t('sync.quick.running')
                         : state.tone === 'error' || state.tone === 'warn'
@@ -240,7 +241,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                 </button>
             ) : (
                 <button type="button" className="zenith-syncq__go" onClick={openSettings}>
-                    <Settings2 size={16} />
+                    <Settings2 size={ICON.md} />
                     {t('sync.quick.setUp')}
                 </button>
             )}
@@ -275,7 +276,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
             <details className="zenith-syncq__more">
                 <summary>
-                    <ChevronRight size={14} />
+                    <ChevronRight size={ICON.sm} />
                     {t('sync.quick.more')}
                 </summary>
                 <div className="zenith-syncq__moreBody">
@@ -287,7 +288,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                 onClick={() => void preview()}
                                 disabled={busy}
                             >
-                                <GitCompareArrows size={15} />
+                                <GitCompareArrows size={ICON.md} />
                                 <span>
                                     <b>{t('sync.quick.preview')}</b>
                                     <small>{t('sync.quick.preview.desc')}</small>
@@ -299,7 +300,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                 onClick={() => void preview('push')}
                                 disabled={busy}
                             >
-                                <ArrowUpFromLine size={15} />
+                                <ArrowUpFromLine size={ICON.md} />
                                 <span>
                                     <b>{t('sync.files.force.push')}</b>
                                     <small>{t('sync.files.force.push.hint')}</small>
@@ -311,7 +312,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                                 onClick={() => void preview('pull')}
                                 disabled={busy}
                             >
-                                <ArrowDownToLine size={15} />
+                                <ArrowDownToLine size={ICON.md} />
                                 <span>
                                     <b>{t('sync.files.force.pull')}</b>
                                     <small>{t('sync.files.force.pull.hint')}</small>
@@ -320,7 +321,7 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                         </>
                     )}
                     <button type="button" className="zenith-syncq__item" onClick={openSettings}>
-                        <Settings2 size={15} />
+                        <Settings2 size={ICON.md} />
                         <span>
                             <b>{t('sync.quick.settings')}</b>
                         </span>
@@ -354,7 +355,7 @@ function describe(
     if (!status.configured) {
         return {
             tone: 'idle',
-            icon: <CloudOff size={20} />,
+            icon: <CloudOff size={ICON.lg} />,
             title: t('sync.quick.state.off'),
             sub: t('sync.quick.state.off.sub'),
         };
@@ -362,7 +363,7 @@ function describe(
     if (status.running) {
         return {
             tone: 'busy',
-            icon: <RefreshCw size={20} className="is-spinning" />,
+            icon: <RefreshCw size={ICON.lg} className="is-spinning" />,
             title: t('sync.quick.state.busy'),
             sub: status.progress ? where : t('sync.quick.state.comparing'),
         };
@@ -370,7 +371,7 @@ function describe(
     if (status.error) {
         return {
             tone: 'error',
-            icon: <AlertTriangle size={20} />,
+            icon: <AlertTriangle size={ICON.lg} />,
             title: t('sync.quick.state.error'),
             sub: status.error,
         };
@@ -379,7 +380,7 @@ function describe(
     if (failed > 0 && status.lastRunAt > status.checkedAt) {
         return {
             tone: 'warn',
-            icon: <AlertTriangle size={20} />,
+            icon: <AlertTriangle size={ICON.lg} />,
             title: t('sync.quick.state.partial'),
             sub: t('sync.quick.state.partial.sub', { count: String(failed) }),
         };
@@ -388,14 +389,14 @@ function describe(
     if (!when) {
         return {
             tone: 'idle',
-            icon: <Cloud size={20} />,
+            icon: <Cloud size={ICON.lg} />,
             title: t('sync.quick.state.never'),
             sub: where,
         };
     }
     return {
         tone: 'ok',
-        icon: <CheckCircle2 size={20} />,
+        icon: <CheckCircle2 size={ICON.lg} />,
         title: t('sync.quick.state.ok'),
         sub: `${relativeTime(t, when)} · ${where}`,
     };
@@ -442,11 +443,15 @@ const PlanConfirm: React.FC<{
               : t('sync.quick.review.preview');
 
     const counts: Array<[React.ReactNode, string, number, boolean?]> = [
-        [<Upload key="u" size={13} />, t('sync.quick.sent'), plan.stats.push],
-        [<Download key="d" size={13} />, t('sync.quick.received'), plan.stats.pull],
-        [<GitCompareArrows key="c" size={13} />, t('sync.quick.conflicts'), plan.stats.conflict],
+        [<Upload key="u" size={ICON.sm} />, t('sync.quick.sent'), plan.stats.push],
+        [<Download key="d" size={ICON.sm} />, t('sync.quick.received'), plan.stats.pull],
         [
-            <Trash2 key="x" size={13} />,
+            <GitCompareArrows key="c" size={ICON.sm} />,
+            t('sync.quick.conflicts'),
+            plan.stats.conflict,
+        ],
+        [
+            <Trash2 key="x" size={ICON.sm} />,
             t('sync.quick.deleted'),
             plan.stats.deleteLocal + plan.stats.deleteRemote,
             true,
@@ -456,7 +461,7 @@ const PlanConfirm: React.FC<{
     return (
         <div className="zenith-syncq">
             <button type="button" className="zenith-syncq__back" onClick={onBack}>
-                <ArrowLeft size={14} />
+                <ArrowLeft size={ICON.sm} />
                 {heading}
             </button>
 
@@ -483,7 +488,7 @@ const PlanConfirm: React.FC<{
                 <ul className="zenith-syncq__deletions">
                     {deletions.slice(0, MAX_DELETIONS).map((item) => (
                         <li key={item.key}>
-                            <X size={12} />
+                            <X size={ICON.xs} />
                             <span>{item.key}</span>
                         </li>
                     ))}
@@ -532,7 +537,7 @@ const PlanConfirm: React.FC<{
                     className={`zenith-syncq__confirm${risky ? ' is-danger' : ''}`}
                     onClick={() => void onConfirm()}
                 >
-                    <Check size={14} />
+                    <Check size={ICON.sm} />
                     {risky ? t('sync.quick.confirm') : t('sync.quick.apply')}
                 </button>
             </div>

@@ -5,6 +5,7 @@ import type { ContentTypeConfig } from '../../../core/contentTypes';
 import { seriesProgress } from '../services/series';
 import { SeriesArt, useSeriesSub } from './SeriesRow';
 
+import { ICON } from '../../../components/shared/iconSize';
 interface SeriesCardProps {
     name: string;
     parts: ContentItem[];
@@ -52,11 +53,11 @@ export const SeriesCard: React.FC<SeriesCardProps> = ({
             <SeriesArt parts={parts} typeOf={typeOf} className="zenith-poster__art" iconSize={40}>
                 {selectionMode ? (
                     <span className={`zenith-poster__check ${all ? 'is-on' : ''}`} aria-hidden="true">
-                        {all && <Check size={12} strokeWidth={3} />}
+                        {all && <Check size={ICON.xs} strokeWidth={3} />}
                     </span>
                 ) : (
                     <span className="zenith-poster__count">
-                        <Layers size={11} />×{parts.length}
+                        <Layers size={ICON.xs} />×{parts.length}
                     </span>
                 )}
             </SeriesArt>

@@ -3,6 +3,7 @@ import { Box, Settings2 } from 'lucide-react';
 import { DynamicIcon } from '../shared/DynamicIcon';
 import { useTranslation } from '../../core/i18n';
 
+import { ICON } from '../shared/iconSize';
 interface CheckboxCardProps {
     title: string;
     description: string;
@@ -45,7 +46,7 @@ export const CheckboxCard: React.FC<CheckboxCardProps> = ({
             <span className="zenith-checkbox-card__icon">
                 {/* Shared resolver rather than a second kebab→Pascal lookup of
                     its own, which is what this used to carry. */}
-                <DynamicIcon name={iconName ?? ''} fallback={Box} size={18} strokeWidth={2} />
+                <DynamicIcon name={iconName ?? ''} fallback={Box} size={ICON.lg} strokeWidth={2} />
             </span>
 
             {onSettings && (
@@ -61,7 +62,7 @@ export const CheckboxCard: React.FC<CheckboxCardProps> = ({
                         onSettings();
                     }}
                 >
-                    <Settings2 size={15} />
+                    <Settings2 size={ICON.md} />
                 </button>
             )}
 

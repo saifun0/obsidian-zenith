@@ -14,6 +14,7 @@ import { ContentStats } from './ContentStats';
 import { Plus } from 'lucide-react';
 import { useLibraryItems } from '../useContentTypes';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * ContentApp — root React component for the Content module.
  * Toggles between gallery view and stats view.
@@ -78,7 +79,7 @@ export const ContentApp: React.FC = () => {
                         t('content.summary.completed', { count: summary.completed }),
                     summary.avgRating > 0 && (
                         <span className="zenith-content__rating" title={t('content.stats.avgRating')}>
-                            <Star size={11} fill="#f59e0b" stroke="#f59e0b" />
+                            <Star size={ICON.xs} fill="#f59e0b" stroke="#f59e0b" />
                             {summary.avgRating.toFixed(1)}
                         </span>
                     ),

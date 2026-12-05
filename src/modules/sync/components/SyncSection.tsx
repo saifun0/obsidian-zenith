@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * One section of the sync record, drawn the way the settings page draws
  * everything else.
@@ -34,7 +35,7 @@ export const SyncSection: React.FC<{
             <span>{title}</span>
             {quiet && (
                 <span className="zenith-sync__quiet">
-                    <Check size={13} />
+                    <Check size={ICON.sm} />
                     {quiet}
                 </span>
             )}

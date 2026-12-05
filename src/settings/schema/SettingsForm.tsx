@@ -35,6 +35,7 @@ import {
     type SettingsSchema,
 } from './types';
 
+import { ICON } from '../../components/shared/iconSize';
 export interface SettingsFormProps {
     schema: SettingsSchema;
     values: Readonly<SettingsBag>;
@@ -275,7 +276,7 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ schema, values, onCh
                             {groupNeedsAttention(group, values) && (
                                 <>
                                     <AlertTriangle
-                                        size={14}
+                                        size={ICON.sm}
                                         className="zenith-settings__labelAlert"
                                         aria-hidden="true"
                                     />

@@ -25,6 +25,7 @@ import { schemaCheck } from '../../core/profiles/profileLimits';
 import { appearanceSchema, generalSchema, notificationsSchema } from '../schema/coreSchemas';
 import { showMenuAt } from '../../core/menuAt';
 
+import { ICON } from '../../components/shared/iconSize';
 interface Previewing {
     profile: Profile;
     name: string;
@@ -232,7 +233,7 @@ export const ProfilesSettings: FC = () => {
                                 aria-label={t('profiles.more')}
                                 onClick={(e) => menu(p, e)}
                             >
-                                <MoreHorizontal size={16} />
+                                <MoreHorizontal size={ICON.md} />
                             </button>
                         </SettingRow>
                     )

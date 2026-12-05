@@ -16,6 +16,7 @@ import {
 import { shortDate } from '../services/taskMargin';
 import { StatusBox } from './taskStatusUi';
 
+import { ICON } from '../../../components/shared/iconSize';
 export interface TaskLinkPickerModalProps {
     /** Custom dialog title; defaults to `tasks.attach.add.task`. */
     title?: string;
@@ -269,11 +270,11 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                 >
                                     {indentDepth > 0 && (
                                         <span className="zenith-taskpick__elbow" aria-hidden="true">
-                                            <CornerDownRight size={12} />
+                                            <CornerDownRight size={ICON.xs} />
                                         </span>
                                     )}
                                     <span className="zenith-taskpick__status" aria-hidden="true">
-                                        <StatusBox status={item.status} size={14} />
+                                        <StatusBox status={item.status} size={ICON.sm} />
                                     </span>
                                     <span className="zenith-taskpick__main">
                                         <span className="zenith-taskpick__title">
@@ -281,7 +282,7 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                         </span>
                                         {showBreadcrumb && item.parents.length > 0 && (
                                             <span className="zenith-taskpick__crumb">
-                                                <CornerDownRight size={11} aria-hidden="true" />
+                                                <CornerDownRight size={ICON.xs} aria-hidden="true" />
                                                 <span>
                                                     {highlightWords(
                                                         item.parents.join(' › '),
@@ -318,7 +319,7 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                 onClick={() => selectAt(matches.length)}
                             >
                                 <span className="zenith-taskpick__status" aria-hidden="true">
-                                    <Link2 size={14} />
+                                    <Link2 size={ICON.sm} />
                                 </span>
                                 <span className="zenith-taskpick__main">
                                     <span className="zenith-taskpick__title">

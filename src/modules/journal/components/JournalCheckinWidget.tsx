@@ -14,6 +14,7 @@ import { entriesByDate, isJournalled } from '../services/journalStats';
 import { setTrackerValue, openDailyNote } from '../services/journalActions';
 import { TrackerRail } from './TrackerRail';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * JournalCheckinWidget — today's trackers and nothing else.
  *
@@ -64,7 +65,7 @@ export const JournalCheckinWidget: FC<DashboardWidgetProps> = () => {
                     className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-wfoot__open"
                     onClick={() => void openDailyNote(app, settings, today)}
                 >
-                    <PenLine size={13} />
+                    <PenLine size={ICON.sm} />
                     <span>{entry ? t('journal.openNote') : t('journal.createNote')}</span>
                 </button>
             </div>

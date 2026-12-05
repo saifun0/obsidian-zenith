@@ -19,6 +19,7 @@ import {
     timerState,
 } from '../timer';
 
+import { ICON } from '../../../components/shared/iconSize';
 /**
  * A kitchen timer: pick the minutes, start it, and be told when they are up.
  *
@@ -108,7 +109,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                         title={t('utilities.timer.reset')}
                         onClick={() => setConfig(TIMER_CLEARED)}
                     >
-                        <RotateCcw size={15} />
+                        <RotateCcw size={ICON.md} />
                     </button>
                 )}
                 {state.kind === 'idle' && (
@@ -119,7 +120,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                         title={t('utilities.timer.start')}
                         onClick={() => setConfig(timerStart(config, Date.now()))}
                     >
-                        <Play size={15} />
+                        <Play size={ICON.md} />
                     </button>
                 )}
                 {state.kind === 'running' && (
@@ -130,7 +131,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                         title={t('utilities.timer.pause')}
                         onClick={() => setConfig(timerHold(config, Date.now()))}
                     >
-                        <Pause size={15} />
+                        <Pause size={ICON.md} />
                     </button>
                 )}
                 {state.kind === 'held' && (
@@ -141,7 +142,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                         title={t('utilities.timer.resume')}
                         onClick={() => setConfig(timerResume(config, Date.now()))}
                     >
-                        <Play size={15} />
+                        <Play size={ICON.md} />
                     </button>
                 )}
             </span>

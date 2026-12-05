@@ -4,6 +4,7 @@ import { Popover, usePopover } from '../../shared/Popover';
 import { useTranslation } from '../../../core/i18n';
 import { isCoarsePointer, revealIn } from './pointer';
 
+import { ICON } from '../../shared/iconSize';
 export interface TimeFieldProps {
     /** `HH:MM`, or `''` for no time. */
     value: string;
@@ -154,7 +155,7 @@ export const TimeField: FC<TimeFieldProps> = ({
                 disabled={disabled}
                 onClick={pop.toggle}
             >
-                <Clock size={14} />
+                <Clock size={ICON.sm} />
             </button>
 
             <Popover

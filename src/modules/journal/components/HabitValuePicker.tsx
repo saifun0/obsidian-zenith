@@ -11,6 +11,7 @@ import {
 import type { TrackerValue } from '../../../store/journalSlice';
 import { AmountInput, useLiveAmount } from './AmountInput';
 
+import { ICON } from '../../../components/shared/iconSize';
 export interface PickerAnchor {
     tracker: JournalTracker;
     date: string;
@@ -144,7 +145,7 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                             stepTo(from - step <= 0 ? null : round(from - step));
                         }}
                     >
-                        <Minus size={14} />
+                        <Minus size={ICON.sm} />
                     </button>
                     <span className="zenith-hpick__amount">
                         {/* Typed, not stepped to: "sixty reps, step five" was
@@ -164,7 +165,7 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                         aria-label={`${tracker.label} +${step}`}
                         onClick={() => stepTo(round((live.current ?? 0) + step))}
                     >
-                        <Plus size={14} />
+                        <Plus size={ICON.sm} />
                     </button>
                 </div>
             )}
@@ -178,7 +179,7 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                         className="zenith-hpick__action"
                         onClick={() => onPick(goal, false)}
                     >
-                        <Check size={12} />
+                        <Check size={ICON.xs} />
                         {t('habits.pickGoal', { value: goal })}
                     </button>
                 )}
@@ -188,7 +189,7 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                     disabled={current === undefined}
                     onClick={() => onPick(null, false)}
                 >
-                    <X size={12} />
+                    <X size={ICON.xs} />
                     {t('habits.pickClear')}
                 </button>
             </div>

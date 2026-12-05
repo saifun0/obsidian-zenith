@@ -25,6 +25,7 @@ import { HourlyStrip } from './components/HourlyStrip';
 import { DailyForecastList } from './components/DailyForecastList';
 import { WeatherExpanded } from './components/WeatherExpanded';
 
+import { ICON } from '../../components/shared/iconSize';
 /** How often the card re-reads the clock, for "now" markers and countdowns. */
 const TICK_MS = 60_000;
 
@@ -38,7 +39,7 @@ const LocationLine: React.FC<{
     onRefresh: () => void;
 }> = ({ location, loading, label, onRefresh }) => (
     <div className="zenith-weather__location">
-        <MapPin size={12} />
+        <MapPin size={ICON.xs} />
         <span>{location}</span>
         <button
             className="zenith-weather__refresh"
@@ -51,7 +52,7 @@ const LocationLine: React.FC<{
             aria-label={label}
             title={label}
         >
-            <RotateCw size={12} className={loading ? 'zenith-spin' : ''} />
+            <RotateCw size={ICON.xs} className={loading ? 'zenith-spin' : ''} />
         </button>
     </div>
 );
@@ -65,13 +66,13 @@ const DetailsRow: React.FC<{ data: WeatherData; unit: 'c' | 'f' }> = ({ data, un
     return (
         <div className="zenith-weather__details">
             <span className="zenith-weather__detail">
-                <Thermometer size={12} /> {temperature(data.feelsLikeC, unit)}°
+                <Thermometer size={ICON.xs} /> {temperature(data.feelsLikeC, unit)}°
             </span>
             <span className="zenith-weather__detail">
-                <Droplets size={12} /> {Math.round(data.humidity)}%
+                <Droplets size={ICON.xs} /> {Math.round(data.humidity)}%
             </span>
             <span className="zenith-weather__detail">
-                <Wind size={12} /> {w.value} {w.unit}
+                <Wind size={ICON.xs} /> {w.value} {w.unit}
             </span>
         </div>
     );
@@ -88,18 +89,18 @@ const SmallStats: React.FC<{ data: WeatherData; unit: 'c' | 'f' }> = ({ data, un
             {today && (
                 <>
                     <span className="zenith-weather__sm-stat">
-                        <ArrowUp size={11} /> {temperature(today.tempMaxC, unit)}°
+                        <ArrowUp size={ICON.xs} /> {temperature(today.tempMaxC, unit)}°
                     </span>
                     <span className="zenith-weather__sm-stat">
-                        <ArrowDown size={11} /> {temperature(today.tempMinC, unit)}°
+                        <ArrowDown size={ICON.xs} /> {temperature(today.tempMinC, unit)}°
                     </span>
                 </>
             )}
             <span className="zenith-weather__sm-stat">
-                <Thermometer size={11} /> {temperature(data.feelsLikeC, unit)}°
+                <Thermometer size={ICON.xs} /> {temperature(data.feelsLikeC, unit)}°
             </span>
             <span className="zenith-weather__sm-stat">
-                <Droplets size={11} /> {Math.round(data.humidity)}%
+                <Droplets size={ICON.xs} /> {Math.round(data.humidity)}%
             </span>
         </div>
     );
@@ -241,7 +242,7 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
     if (!data) {
         return (
             <div className="zenith-weather zenith-weather--empty">
-                <CloudOff size={22} />
+                <CloudOff size={ICON.lg} />
                 <span className="zenith-weather__msg">
                     {failed ? t('weather.unavailable') : t('weather.loading')}
                 </span>
@@ -284,7 +285,7 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
                 }
             }}
         >
-            <Maximize2 className="zenith-weather__expand-hint" size={15} aria-hidden="true" />
+            <Maximize2 className="zenith-weather__expand-hint" size={ICON.md} aria-hidden="true" />
 
             <div className="zenith-weather__top">
                 <div className="zenith-weather__main">
