@@ -631,16 +631,9 @@ describe('one palette', () => {
  * Space, from one scale: Obsidian's steps, 2 to 48px, as `--zenith-space-N`.
  * There were 1662 paddings, margins and gaps in pixels against 327 on tokens.
  * What may stay in pixels: 0 and 1px, a negative margin, and anything inside
- * calc(). The stylesheets are moved a surface at a time; NOT_YET lists the
- * ones still to go, and only ever gets shorter.
+ * calc().
  */
 describe('one space scale', () => {
-    const NOT_YET = new Set([
-        'styles/dashboard-bundles.css',
-        'styles/dashboard-grid.css',
-        'styles/dashboard.css',
-        'styles/widget-kit.css',
-    ]);
     const SPACE =
         /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?$|^(?:row-|column-)?gap$/;
     const offScale = (value: string) =>
@@ -651,19 +644,9 @@ describe('one space scale', () => {
 
     it('sets space on a step', () => {
         const rogue = declarations(SPACE)
-            .filter((d) => !NOT_YET.has(d.where.slice(0, d.where.indexOf(':'))))
             .filter((d) => offScale(d.value).length > 0)
             .map((d) => d.where);
         expect(rogue).toEqual([]);
-    });
-
-    it('keeps the list of sheets still to move honest', () => {
-        const still = [...NOT_YET].filter((file) =>
-            declarations(SPACE).some(
-                (d) => d.where.startsWith(file + ':') && offScale(d.value).length > 0
-            )
-        );
-        expect(still.sort()).toEqual([...NOT_YET].sort());
     });
 
     it('declares the steps where a portalled dialog can see them', () => {

@@ -308,7 +308,7 @@
     min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     padding: var(--zenith-space-8) var(--zenith-space-16) var(--zenith-space-16);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -319,7 +319,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-height: 26px;
 }
 
@@ -333,8 +333,8 @@
 .zenith-widget-settings__stepper {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
+    gap: var(--zenith-space-2);
+    padding: var(--zenith-space-2);
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-primary);
     border: 1px solid var(--zenith-line);
@@ -347,7 +347,7 @@
     justify-content: center;
     min-width: 22px;
     height: 22px;
-    padding: 0 6px;
+    padding: 0 var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-pill);
     background: transparent;
@@ -431,16 +431,16 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: var(--zenith-space-4) var(--zenith-space-8);
     margin-top: auto;
 }
 
 .zenith-widget-settings button.zenith-widget-settings__remove,
 .zenith-widget-settings button.zenith-widget-settings__module {
-    gap: 5px;
+    gap: var(--zenith-space-6);
     height: auto;
     min-height: 26px;
-    padding: 0 8px;
+    padding: 0 var(--zenith-space-8);
     color: var(--zenith-text-faint);
 }
 
@@ -559,7 +559,7 @@
 .zenith-gridbar__label {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     white-space: nowrap;
@@ -604,7 +604,7 @@
 
 .zenith-gridbar__value {
     min-width: 3.4em;
-    padding: 0 2px;
+    padding: 0 var(--zenith-space-2);
     text-align: center;
     font-size: var(--zenith-fs-md);
     font-weight: 600;
@@ -615,8 +615,8 @@
 .zenith-gridbar button.zenith-gridbar__reset {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -690,7 +690,7 @@
 }
 
 .zenith-add-sheet__group-label {
-    margin-bottom: 3px;
+    margin-bottom: var(--zenith-space-4);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
     text-transform: uppercase;
@@ -702,7 +702,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     padding: var(--zenith-space-24) 0;
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-lg);
@@ -726,7 +726,7 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     width: 100%;
     /* Both axes off the spacing scale, and a floor under the row.
        The vertical padding used to be a flat 6px against a horizontal 16, and
@@ -860,7 +860,7 @@
 .zenith-presets__title {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
     text-transform: uppercase;
@@ -887,8 +887,8 @@
 .zenith-presets__chip {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px 4px 2px 2px;
+    gap: var(--zenith-space-2);
+    padding: var(--zenith-space-2) var(--zenith-space-4) var(--zenith-space-2) var(--zenith-space-2);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-primary);
@@ -907,9 +907,9 @@
 .zenith-root button.zenith-presets__apply {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     max-width: 220px;
-    padding: 3px 8px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-pill);
     background: transparent;
@@ -936,8 +936,8 @@
 .zenith-root button.zenith-presets__save {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-12);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: transparent;
@@ -1062,21 +1062,21 @@
     gap: var(--zenith-space-8);
     box-sizing: border-box;
     min-height: calc(var(--zenith-widget-head-h) + 8px);
-    padding: 4px var(--zenith-space-8) 4px var(--zenith-space-8);
+    padding: var(--zenith-space-4) var(--zenith-space-8) var(--zenith-space-4) var(--zenith-space-8);
     border-bottom: 1px solid var(--zenith-line);
 }
 
 .zenith-arrange__tabs {
     display: flex;
     flex: 1;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     min-width: 0;
 }
 
 .zenith-root button.zenith-arrange__tab {
     height: 26px;
     min-width: 0;
-    padding: 0 9px;
+    padding: 0 var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -1146,7 +1146,7 @@
 }
 .zenith-arrange .zenith-add-sheet__list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
+    gap: var(--zenith-space-2);
 }
 
 /* The grid: a row per knob, its name on the left and the stepper on the right. */
@@ -1159,7 +1159,7 @@
 .zenith-arrange .zenith-gridbar__controls {
     flex-direction: column;
     align-items: stretch;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 .zenith-arrange .zenith-gridbar__control {
     justify-content: space-between;
@@ -1178,7 +1178,7 @@
 .zenith-arrange .zenith-presets__list {
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 .zenith-arrange .zenith-presets__chip {
     border-radius: var(--zenith-radius-md);

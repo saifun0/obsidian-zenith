@@ -113,14 +113,14 @@
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
     height: auto;
     min-height: var(--zenith-w-row);
     margin: 0;
-    padding: 4px 0;
+    padding: var(--zenith-space-4) 0;
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -202,7 +202,7 @@
     grid-auto-flow: column;
     grid-template-columns: repeat(var(--zenith-wlist-cols, 1), minmax(0, 1fr));
     grid-template-rows: repeat(var(--zenith-wlist-rows, 1), auto);
-    gap: 0 32px;
+    gap: 0 var(--zenith-space-32);
 }
 
 /* ── Two panes ───────────────────────────────────── */
@@ -211,13 +211,13 @@
 .zenith-wsplit {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: var(--zenith-space-12);
     min-width: 0;
 }
 @container zenith-card (min-width: 560px) {
     .zenith-wsplit {
         grid-template-columns: minmax(0, var(--zenith-wsplit-lead, 0.8fr)) minmax(0, 1.2fr);
-        gap: 0 48px;
+        gap: 0 var(--zenith-space-48);
         align-items: start;
     }
     .zenith-wsplit > :nth-child(2) {
@@ -265,7 +265,7 @@
 .zenith-wempty {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-width: 0;
     min-height: var(--zenith-w-row);
     margin: 0;
@@ -284,7 +284,7 @@
 .zenith-wpick {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     min-width: 0;
 }
 .zenith-root button.zenith-wpick__item {
@@ -293,7 +293,7 @@
     justify-content: center;
     height: 26px;
     min-width: 30px;
-    padding: 0 7px;
+    padding: 0 var(--zenith-space-6);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
