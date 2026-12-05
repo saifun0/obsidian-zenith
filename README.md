@@ -14,8 +14,9 @@ vault.
 Your data stays as plain Markdown in your vault. Zenith reads and writes ordinary `.md`
 files; there is no hidden database.
 
-The interface speaks English, Russian and Simplified Chinese — Obsidian's language by default,
-or the one set in *Settings → Zenith → General → Language*.
+The interface speaks English, Russian, Simplified Chinese and Arabic — Obsidian's language by
+default, or the one set in *Settings → Zenith → General → Language*. In Arabic it is laid out
+right to left. The Arabic translation is by [Majd Bokhari](https://github.com/mjdb3d).
 
 ---
 

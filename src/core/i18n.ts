@@ -16,6 +16,7 @@ import { SEARCH_STRINGS } from '../modules/search/strings';
 import { EDITOR_STRINGS } from '../modules/editor/strings';
 import { UTILITIES_STRINGS } from '../modules/utilities/strings';
 import { ZH } from './i18n.zh';
+import { AR } from './i18n.ar';
 
 /**
  * Minimal i18n for Zenith's own UI.
@@ -26,10 +27,10 @@ import { ZH } from './i18n.zh';
  * third, as one table of its own (`i18n.zh.ts`).
  */
 
-export type Locale = 'en' | 'ru' | 'zh';
+export type Locale = 'en' | 'ru' | 'zh' | 'ar';
 
 /** Every locale Zenith ships. Contributed chunks are filtered against it. */
-export const LOCALES: readonly Locale[] = ['en', 'ru', 'zh'];
+export const LOCALES: readonly Locale[] = ['en', 'ru', 'zh', 'ar'];
 
 type Dict = Record<string, string>;
 
@@ -3866,6 +3867,25 @@ export const DICTS: Record<Locale, Dict> = {
         ...ZH,
         ...FEEDBACK_STRINGS.zh,
     },
+    // Arabic translations override the English base dictionary. Any strings not
+    // translated yet remain readable in English rather than falling back to raw keys.
+    ar: {
+        ...EN,
+        ...FEATURE_STRINGS.en,
+        ...NOTIFY_STRINGS.en,
+        ...PROFILE_STRINGS.en,
+        ...FEEDBACK_STRINGS.en,
+        ...PRAYER_STRINGS.en,
+        ...TASK_STRINGS.en,
+        ...JOURNAL_STRINGS.en,
+        ...CONTENT_STRINGS.en,
+        ...DASHBOARD_STRINGS.en,
+        ...STUDY_STRINGS.en,
+        ...SEARCH_STRINGS.en,
+        ...EDITOR_STRINGS.en,
+        ...UTILITIES_STRINGS.en,
+        ...AR,
+    },
 };
 
 // ── Contributed dictionaries ────────────────────────────────────────────────
@@ -4009,13 +4029,14 @@ export function hasTranslation(locale: Locale, key: string): boolean {
 
 /** Resolve the effective locale from an explicit language + Obsidian's setting. */
 export function resolveLocale(language: ZenithLanguage): Locale {
-    if (language === 'en' || language === 'ru' || language === 'zh') return language;
+    if (language === 'en' || language === 'ru' || language === 'zh' || language === 'ar') return language;
     // 'auto' → follow Obsidian's own language. Obsidian's Chinese is `zh` and
     // its Traditional one `zh-TW`; the Simplified strings serve both better
     // than English does.
     const obsidian = getLanguage();
     if (obsidian.startsWith('ru')) return 'ru';
     if (obsidian.startsWith('zh')) return 'zh';
+    if (obsidian.startsWith('ar')) return 'ar';
     return 'en';
 }
 
@@ -4027,6 +4048,7 @@ export function resolveLocale(language: ZenithLanguage): Locale {
 export function intlLocale(locale: Locale, english = 'en-US'): string {
     if (locale === 'ru') return 'ru-RU';
     if (locale === 'zh') return 'zh-CN';
+    if (locale === 'ar') return 'ar';
     return english;
 }
 
@@ -4043,15 +4065,26 @@ function interpolate(text: string, params?: TParams): string {
 /**
  * Which plural form a count takes.
  *
- * English has two (one / other); Russian has three, and picking between them is
- * not a matter of taste — "9 элементов" vs "2 элемента" vs "1 элемент" are all
- * required. Getting this wrong is the tell-tale sign of a machine-translated
- * interface, so counts go through here rather than through string concatenation.
+ * English has two forms, Russian has three, and Arabic has six cardinal forms
+ * (zero, one, two, few, many, other). Counts go through this function rather
+ * than being concatenated into strings.
  */
-export function pluralForm(locale: Locale, count: number): 'one' | 'few' | 'many' | 'other' {
+export function pluralForm(
+    locale: Locale,
+    count: number
+): 'one' | 'few' | 'many' | 'other' | 'zero' | 'two' {
     // Chinese does not inflect for number: "1 个" and "5 个" are the same word.
     if (locale === 'zh') return 'other';
     const n = Math.abs(Math.round(count));
+    if (locale === 'ar') {
+        if (n === 0) return 'zero';
+        if (n === 1) return 'one';
+        if (n === 2) return 'two';
+        const mod100 = n % 100;
+        if (mod100 >= 3 && mod100 <= 10) return 'few';
+        if (mod100 >= 11 && mod100 <= 99) return 'many';
+        return 'other';
+    }
     if (locale === 'ru') {
         const mod10 = n % 10;
         const mod100 = n % 100;
