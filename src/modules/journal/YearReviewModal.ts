@@ -1,4 +1,5 @@
-import { Modal, type App } from 'obsidian';
+import type { App } from 'obsidian';
+import { PageModal } from '../../core/PageModal';
 import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { AppContext } from '../../context/AppContext';
@@ -7,7 +8,7 @@ import type ZenithPlugin from '../../main';
 import { YearReview } from './components/YearReview';
 
 /** The year in review, in a modal so a command or a year's summary can open it. */
-export class YearReviewModal extends Modal {
+export class YearReviewModal extends PageModal {
     private root: Root | null = null;
 
     constructor(

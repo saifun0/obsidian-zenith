@@ -1,4 +1,5 @@
-import { App, Modal } from 'obsidian';
+import { App } from 'obsidian';
+import { PageModal } from '../../core/PageModal';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { AppContext } from '../../context/AppContext';
@@ -21,7 +22,7 @@ import type ZenithPlugin from '../../main';
  * outside the subtree where the `--zenith-*` tokens and the lucide icon-size
  * guard are declared.
  */
-export class PrayerModal extends Modal {
+export class PrayerModal extends PageModal {
     private root: Root | null = null;
 
     constructor(

@@ -1,4 +1,4 @@
-import { Modal } from 'obsidian';
+import { PageModal } from '../PageModal';
 import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { AppContext } from '../../context/AppContext';
@@ -19,7 +19,7 @@ import type ZenithPlugin from '../../main';
  * as unread while it is open — that is the point of opening it — and the badge
  * should not still be asking once they have been seen.
  */
-export class NotificationCenterModal extends Modal {
+export class NotificationCenterModal extends PageModal {
     private root: Root | null = null;
 
     constructor(private readonly plugin: ZenithPlugin) {
@@ -41,7 +41,7 @@ export class NotificationCenterModal extends Modal {
             nativeClose.addClass('zenith-notify-modal__close');
         } else {
             // Keep a usable close control even if a theme/API version changes
-            // the native selector. Escape continues to work as usual.
+            // the native selector: Escape does not close this window (PageModal).
             const close = this.modalEl.createEl('button', {
                 cls: 'modal-close-button zenith-notify-modal__close',
                 attr: { type: 'button', 'aria-label': translateNow('a11y.close') },

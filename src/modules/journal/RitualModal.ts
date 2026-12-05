@@ -1,4 +1,5 @@
-import { Modal, type App } from 'obsidian';
+import type { App } from 'obsidian';
+import { PageModal } from '../../core/PageModal';
 import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { AppContext } from '../../context/AppContext';
@@ -8,7 +9,7 @@ import { RitualBody } from './components/RitualBody';
 import type { RitualKind } from './services/rituals';
 
 /** The morning or evening ritual, in an Obsidian modal so a command can open it from anywhere. */
-export class RitualModal extends Modal {
+export class RitualModal extends PageModal {
     private root: Root | null = null;
 
     constructor(
