@@ -616,3 +616,69 @@ body.zenith-rtl .modal.zenith-ritual-modal-window input.zenith-ritual__line {
     direction: rtl;
     text-align: right;
 }
+
+/* ── Tasks ─────────────────────────────────────────── */
+
+/* tasks.css and tasks-ui.css lay rows out with logical sides, so the grid,
+   the hover plate and the hairlines mirror by themselves. What cannot be
+   written logically — a slide along the line, a fade towards its end — reads
+   these two instead. */
+body.zenith-rtl .zenith-root,
+body.zenith-rtl .zenith-pop,
+body.zenith-rtl .zenith-quick-add,
+body.zenith-rtl .zenith-modal,
+body.zenith-rtl .zenith-dialog {
+    --zenith-dir: -1;
+    --zenith-to-end: to left;
+    /* Arabic has no italic. Where the planner's italic falls back to a font
+       without one, keep the letters upright instead of slanting them by hand:
+       a slanted alef leans into the figures beside it. */
+    font-synthesis-style: none;
+}
+
+/* The dates, labels and counts set in the planner's italic, in Arabic: upright,
+   so "10 أكتوبر" does not run its figures into the month. */
+body.zenith-rtl .zenith-trow__margin,
+body.zenith-rtl .zenith-trow__under,
+body.zenith-rtl .zenith-tempty__lead,
+body.zenith-rtl .zenith-tgroup__placeholder,
+body.zenith-rtl .zenith-goal__when,
+body.zenith-rtl .zenith-goal__quiet,
+body.zenith-rtl .zenith-gw__when,
+body.zenith-rtl .zenith-tsheet__kicker,
+body.zenith-rtl .zenith-taskpick__none,
+body.zenith-rtl .zenith-heatmap__month,
+body.zenith-rtl .zenith-tw__say.is-quiet,
+body.zenith-rtl .zenith-tw__margin,
+body.zenith-rtl .zenith-subdlg__when,
+body.zenith-rtl .zenith-subdlg__time {
+    font-style: normal;
+}
+
+/* What the user wrote keeps its own direction: an English title, "#work" or a
+   note that ends in a full stop is a left-to-right run inside the Arabic page.
+   Without this the "#" and the final punctuation are pulled to the wrong end
+   ("work#"). The paragraph's own alignment is untouched. */
+body.zenith-rtl .zenith-trow__ink,
+body.zenith-rtl .zenith-trow__note,
+body.zenith-rtl .zenith-trow__tags,
+body.zenith-rtl .zenith-trow__goalname,
+body.zenith-rtl .zenith-tw__title,
+body.zenith-rtl .zenith-subtask__title,
+body.zenith-rtl .zenith-tagchip__text {
+    unicode-bidi: plaintext;
+}
+
+/* The ink a closing task is struck with runs in the reading direction. */
+body.zenith-rtl .zenith-trow__ink,
+body.zenith-rtl .zenith-tw__ink {
+    background-position: 100% 58%;
+}
+
+/* A swipe is a physical gesture — right is done, left is tomorrow — so what
+   it shows underneath stays where the finger goes, beside a margin that is
+   now on the right. */
+body.zenith-rtl .zenith-trow__under {
+    inset: 0 var(--zenith-tmargin) 0 0;
+    direction: ltr;
+}
