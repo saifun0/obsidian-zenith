@@ -168,8 +168,8 @@ describe('playStreakGrowth', () => {
         const marks = calls.filter((c) => c.selector === 'cell');
         expect(bar?.delay).toBe(0);
         // Each day waits for the bar to reach it: 60ms, then a share of the
-        // bar's own 560ms.
-        expect(marks.map((m) => Math.round(m.delay))).toEqual([60, 191, 321, 452]);
+        // bar's own draw (520ms).
+        expect(marks.map((m) => Math.round(m.delay))).toEqual([60, 181, 303, 424]);
     });
 
     it('runs the days backwards when the streak grew leftwards', () => {
@@ -178,7 +178,7 @@ describe('playStreakGrowth', () => {
         // Day 0 is the new one, so the bar reaches out from its other end.
         playStreakGrowth(root, 0, 0);
         const marks = calls.filter((c) => c.selector === 'cell').map((m) => Math.round(m.delay));
-        expect(marks).toEqual([452, 321, 191, 60]);
+        expect(marks).toEqual([424, 303, 181, 60]);
     });
 
     it('still lands a day that joined no streak', () => {

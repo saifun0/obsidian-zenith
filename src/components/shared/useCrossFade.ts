@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { DUR, EASE } from '../../core/motion';
 
 /**
  * Cross-fading between the members of a set, one at a time.
@@ -15,31 +16,24 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
  * not snap to zero first. WAAPI gives us the running animations to cancel and
  * the computed values to resume from; CSS gives us neither.
  *
- * Timings come from the design's motion table:
- *   outgoing  translateX 0 → ∓10px, opacity → 0   150ms  in
- *   incoming  translateX ±10 → 0,   opacity 0 → 1 200ms  out, delay 60
+ * Timings are steps of the motion scale (`core/motion.ts`), the same as a
+ * menu's or a dialog's — the outgoing member leaves like anything leaves:
+ *   outgoing  translateX 0 → ∓10px, opacity → 0   fast  exit
+ *   incoming  translateX ±10 → 0,   opacity 0 → 1 base  settle, delay 60
  */
 
-const EASE = {
-    in: 'cubic-bezier(.4,0,1,1)',
-    out: 'cubic-bezier(0,0,.2,1)',
-    std: 'cubic-bezier(.4,0,.2,1)',
-    spring: 'cubic-bezier(.34,1.28,.64,1)',
-} as const;
-
-const OUT_MS = 150;
-const IN_MS = 200;
+const OUT_MS = DUR.fast;
+const IN_MS = DUR.base;
+/** Choreography, not a step: the incoming layer starts as the outgoing clears. */
 const IN_DELAY = 60;
 /** How far a layer slides. Small on purpose — this is a swap, not a journey. */
 const SHIFT_PX = 10;
 /** A resumed transition shorter than this doesn't read as motion at all. */
 const MIN_REMAINING_MS = 120;
 /** Reduced motion keeps a cross-fade, so the content visibly *changed*. */
-const REDUCED_MS = 100;
+const REDUCED_MS = DUR.press;
 /** Grace before the outgoing widget unmounts, so its last frame isn't cut. */
 const UNMOUNT_DELAY_MS = 250;
-
-export { EASE };
 
 /** Whether the user asked for less motion. Live — the OS toggle takes effect. */
 export function useReducedMotion(): boolean {
@@ -209,7 +203,7 @@ export function useCrossFade({ items, activeId, onCommit }: UseCrossFadeOptions)
                 { transform: 'translateX(0px)', opacity: baseOpacity },
                 { transform: `translateX(${-SHIFT_PX * transition.dir}px)`, opacity: 0 },
             ],
-            { duration: Math.max(MIN_REMAINING_MS, OUT_MS), easing: EASE.in, fill: 'both' }
+            { duration: Math.max(MIN_REMAINING_MS, OUT_MS), easing: EASE.exit, fill: 'both' }
         );
 
         const enter = incoming?.animate(
@@ -220,7 +214,7 @@ export function useCrossFade({ items, activeId, onCommit }: UseCrossFadeOptions)
             {
                 duration: Math.max(MIN_REMAINING_MS, IN_MS),
                 delay: IN_DELAY,
-                easing: EASE.out,
+                easing: EASE.settle,
                 fill: 'both',
             }
         );

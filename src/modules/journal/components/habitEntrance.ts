@@ -12,17 +12,23 @@
  * So the sequence is driven from script instead. `Element.animate` applies the
  * first keyframe for the whole of its delay (`fill: 'backwards'`), it outranks
  * every stylesheet declaration, and it starts exactly when it is called —
- * which the caller can pin to the moment the panel is actually on screen. The
- * timings below are the same ones the approved mockup used.
+ * which the caller can pin to the moment the panel is actually on screen.
+ *
+ * The curves are the motion scale's (`core/motion.ts`). A part that is one of
+ * the scale's kinds of motion takes its step — a streak being drawn is `draw`,
+ * an empty day washing in or a header fading up is `slow`. The staggers, and
+ * the arrivals of the marks and the cards, are choreography from the approved
+ * mockup: lengths chosen against each other, not responses to anything.
  */
+import { DUR, EASE } from '../../../core/motion';
 
 /** Milliseconds between one habit row starting and the next. */
 const ROW_STEP = 70;
 /** Milliseconds between one day column and the next, within a row. */
 const DAY_STEP = 12;
 
-const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const EASE_BACK = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+const EASE_OUT = EASE.settle;
+const EASE_BACK = EASE.spring;
 
 /**
  * When each kind of element starts, relative to its row and column.
@@ -35,7 +41,14 @@ const EASE_BACK = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
  * to be the thing you actually see happen.
  */
 const OFFSET = { ring: 150, run: 90, mark: 260, head: 240, card: 560 };
-const DURATION = { row: 380, run: 560, ring: 260, mark: 420, head: 300, card: 420 };
+const DURATION = {
+    row: 380,
+    run: DUR.draw,
+    ring: DUR.slow,
+    mark: 420,
+    head: DUR.slow,
+    card: 420,
+};
 /** Milliseconds between the summary cards, of which there are at most three. */
 const CARD_STEP = 80;
 const CARD_COUNT = 3;
@@ -177,16 +190,20 @@ export function playHabitEntrance(root: HTMLElement): Animation[] {
 
     root.querySelectorAll('.zenith-hmon__day, .zenith-hmon__total').forEach((mark) => {
         scheduled.push(
-            run(mark, FADE_UP, DURATION.head, columnOf(mark) * DAY_STEP + OFFSET.head, 'ease')
+            run(
+                mark,
+                FADE_UP,
+                DURATION.head,
+                columnOf(mark) * DAY_STEP + OFFSET.head,
+                EASE.standard
+            )
         );
     });
 
     // The cards restate the month, so they arrive once it is standing. See
     // {@link playStreakGrowth} for what happens when a single day is ticked.
     root.querySelectorAll('.zenith-hcard').forEach((card, i) => {
-        scheduled.push(
-            run(card, FADE_UP, DURATION.card, OFFSET.card + i * CARD_STEP, EASE_OUT)
-        );
+        scheduled.push(run(card, FADE_UP, DURATION.card, OFFSET.card + i * CARD_STEP, EASE_OUT));
     });
 
     return scheduled.filter((animation): animation is Animation => animation !== null);

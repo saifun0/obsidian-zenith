@@ -1292,11 +1292,6 @@ button.zenith-weather__retry {
 
 .zenith-weather__icon {
     flex-shrink: 0;
-    transition: transform var(--zenith-transition);
-}
-
-.zenith-weather--interactive:hover .zenith-weather__icon {
-    transform: scale(1.05);
 }
 
 .zenith-weather__temp-group {
@@ -1917,19 +1912,6 @@ button.zenith-weather__retry {
     pointer-events: none;
 }
 
-.zenith-weather__sk {
-    display: block;
-    border-radius: var(--zenith-radius-sm);
-    background: linear-gradient(
-        90deg,
-        var(--zenith-bg-secondary) 25%,
-        var(--zenith-bg-hover) 37%,
-        var(--zenith-bg-secondary) 63%
-    );
-    background-size: 300% 100%;
-    animation: zenith-shimmer 1.7s ease-in-out infinite;
-}
-
 .zenith-weather__sk-icon {
     flex: none;
     width: 52px;
@@ -1970,8 +1952,7 @@ button.zenith-weather__retry {
     .zenith-weather__main,
     .zenith-weather__sm-stats > *,
     .zenith-weather__details > *,
-    .zenith-weather__sunline,
-    .zenith-weather__sk {
+    .zenith-weather__sunline {
         animation: none;
     }
 }
@@ -3812,12 +3793,13 @@ button.zenith-cw__cta {
     box-shadow: none;
     cursor: pointer;
     overflow: hidden;
-    transition: transform var(--zenith-transition);
+    transition: filter var(--zenith-transition-fast);
 }
 
+/* Brighter, not bigger: hover changes colour, never size. */
 @media (hover: hover) {
     .zenith-cw button.zenith-cw__spot-art:hover {
-        transform: scale(1.04);
+        filter: brightness(1.08);
     }
 }
 

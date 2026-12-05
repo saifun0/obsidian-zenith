@@ -206,12 +206,42 @@ body.is-hidden-nav .view-content.zenith-root {
     }
 }
 
+/* Defined once. There were two `zenith-shimmer`s running opposite ways, and
+   which one a skeleton got depended on which stylesheet came last. */
 @keyframes zenith-shimmer {
-    0% {
+    from {
+        background-position: 200% 0;
+    }
+    to {
         background-position: -200% 0;
     }
-    100% {
-        background-position: 200% 0;
+}
+
+/* ── Skeleton ───────────────────────────────────────
+   What stands in a thing's place while it loads: its own shape, shimmering.
+   One look for all of them — the weather card, the library's posters — so
+   "this is coming" reads the same everywhere. A spinner says the same thing
+   but takes the content's height away, and the page jumps when it arrives.
+   The caller gives the shape (width, height, radius); this is the material.
+
+   The shimmer is ambient, not a response, so it keeps its own pace rather
+   than a step of the motion scale. */
+.zenith-skeleton {
+    display: block;
+    border-radius: var(--zenith-radius-sm);
+    background: linear-gradient(
+        90deg,
+        var(--zenith-bg-secondary) 25%,
+        var(--zenith-bg-hover) 37%,
+        var(--zenith-bg-secondary) 63%
+    );
+    background-size: 300% 100%;
+    animation: zenith-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .zenith-skeleton {
+        animation: none;
     }
 }
 

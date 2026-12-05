@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
+import { transitionOf } from './motion';
 
 /**
  * Within this many px of either side of the window, a swipe is Obsidian's.
@@ -108,8 +109,9 @@ export function useSwipeActions({ enabled, onRight, onLeft }: SwipeOptions): Swi
         // transition set here is on the element itself, which the stylesheet's
         // rule for that switch does not outrank, so the switch is read here.
         const still = el.ownerDocument.body.classList.contains('zenith-no-motion');
+        // The row settling back, or out to its action: an arrival, so `settle`.
         el.style.transition =
-            animate && !still ? 'transform 0.22s cubic-bezier(0.2, 0.7, 0.3, 1)' : 'none';
+            animate && !still ? transitionOf('transform', 'base', 'settle') : 'none';
         el.style.transform = dx ? `translateX(${dx}px)` : '';
     };
 

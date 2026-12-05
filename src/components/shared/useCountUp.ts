@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { DUR } from '../../core/motion';
 
 /**
  * A number that animates to its target instead of jumping.
@@ -13,8 +14,11 @@ import { useEffect, useRef, useState } from 'react';
  *
  * `enabled` is the user's motion setting. Off, the value is simply the target —
  * not a faster animation, none at all.
+ *
+ * `draw` by default: a figure running up is data being drawn, the same as the
+ * bar beside it filling, and the two should arrive together.
  */
-export function useCountUp(target: number, enabled: boolean, duration = 650): number {
+export function useCountUp(target: number, enabled: boolean, duration: number = DUR.draw): number {
     // Starts at zero, so the figure runs up on arrival as well as on change.
     // Starting AT the target meant the first render was already the answer and
     // the effect had nothing to animate — the count-up only ever appeared

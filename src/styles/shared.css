@@ -35,7 +35,6 @@
 @media (hover: hover) {
     .zenith-card--hoverable:hover {
         box-shadow: var(--zenith-elev-2);
-        transform: translateY(-2px);
     }
 }
 

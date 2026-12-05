@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { DUR, EASE } from '../src/core/motion';
 
 /**
  * The motion scale, kept the only scale.
@@ -18,17 +19,26 @@ import { describe, expect, it } from 'vitest';
 
 const SRC = join(__dirname, '..', 'src');
 
-function walk(dir: string): string[] {
+function walk(dir: string, ext = /\.css$/): string[] {
     const out: string[] = [];
     for (const name of readdirSync(dir)) {
         const full = join(dir, name);
-        if (statSync(full).isDirectory()) out.push(...walk(full));
-        else if (name.endsWith('.css')) out.push(full);
+        if (statSync(full).isDirectory()) out.push(...walk(full, ext));
+        else if (ext.test(name)) out.push(full);
     }
     return out;
 }
 
 const rel = (f: string) => relative(SRC, f).split(sep).join('/');
+
+/** The TypeScript, comments stripped. */
+const scripts = () =>
+    walk(SRC, /\.tsx?$/).map((f) => ({
+        file: rel(f),
+        text: readFileSync(f, 'utf8')
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .replace(/(^|[^:])\/\/.*$/gm, '$1'),
+    }));
 const sheets = walk(SRC).map((f) => ({
     file: rel(f),
     text: readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''),
@@ -128,6 +138,80 @@ describe('one motion scale', () => {
             expect(body).toContain(`--zenith-dur-${name}:`);
         for (const name of ['standard', 'settle', 'exit', 'spring'])
             expect(body).toContain(`--zenith-ease-${name}:`);
+    });
+
+    /**
+     * Script cannot read a custom property in an animation's timing, so
+     * `core/motion.ts` carries the scale's numbers a second time. Two copies
+     * drift unless something holds them together.
+     */
+    it("keeps the script's copy of the scale equal to the stylesheet's", () => {
+        const step = (name: string) => {
+            const m = new RegExp(`${name}:\\s*([^;]+);`).exec(
+                sheets.find((s) => s.file === 'styles/variables.css')!.text
+            );
+            return m ? m[1].trim().replace(/\s+/g, ' ') : undefined;
+        };
+        const drift: string[] = [];
+        for (const [name, ms] of Object.entries(DUR)) {
+            const css = step(`--zenith-dur-${name}`);
+            if (css !== `${ms}ms`) drift.push(`DUR.${name} = ${ms}, the stylesheet says ${css}`);
+        }
+        for (const [name, curve] of Object.entries(EASE)) {
+            const css = step(`--zenith-ease-${name}`);
+            if (css !== curve) drift.push(`EASE.${name} = ${curve}, the stylesheet says ${css}`);
+        }
+        expect(drift).toEqual([]);
+    });
+
+    it('curves scripted motion from the scale, not by hand', () => {
+        const rogue = scripts()
+            .filter(({ file }) => file !== 'core/motion.ts')
+            .flatMap(({ file, text }) =>
+                [...text.matchAll(/cubic-bezier\([^)]*\)/g)].map(
+                    (m) => `${file}: ${m[0]}  → EASE from core/motion`
+                )
+            );
+        expect(rogue).toEqual([]);
+    });
+
+    /**
+     * Hover changes colour, never size: a card lifting, a cover zooming, a
+     * button rising a pixel — the interface performing under a pointer that
+     * was only passing. The one exception is a mark too small to see under the
+     * pointer, picked from a field of its neighbours, and it grows by the one
+     * amount, `--zenith-hover-grow`. A rule that moves something else on
+     * hover (`.row:hover .arrow`) is a reveal, and is not this test's business.
+     */
+    it('answers hover with colour, not with size', () => {
+        const rogue = declarations(/^(transform|scale|translate)$/)
+            .filter(({ selector }) =>
+                splitTop(selector, ',').some((part) => {
+                    const compounds = part.trim().split(/\s+|\s*>\s*/);
+                    return /:hover/.test(compounds[compounds.length - 1]);
+                })
+            )
+            .filter(({ value }) => value !== 'none' && !value.includes('var(--zenith-hover-grow)'))
+            .map(({ where }) => `${where}  → colour or background, or var(--zenith-hover-grow)`);
+        expect(rogue).toEqual([]);
+    });
+
+    it('names what it transitions', () => {
+        const rogue = motionItems()
+            .filter(({ where, item }) => where.endsWith('transition') && /^all\b/.test(item))
+            .map(({ where, item }) => `${where} ${item}  → name the properties`);
+        expect(rogue).toEqual([]);
+    });
+
+    it('defines each animation once', () => {
+        const seen = new Map<string, string[]>();
+        for (const { file, text } of sheets)
+            for (const m of text.matchAll(/@keyframes\s+([-\w]+)/g))
+                seen.set(m[1], [...(seen.get(m[1]) ?? []), file]);
+        const twice = [...seen]
+            .filter(([, files]) => files.length > 1)
+            .map(([name, files]) => `@keyframes ${name} in ${files.join(', ')}`);
+        expect(twice).toEqual([]);
     });
 });
 

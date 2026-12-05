@@ -1072,12 +1072,11 @@ input.zenith-hours__input:focus {
     cursor: pointer;
     transition:
         border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
-        transform var(--zenith-dur-press) var(--zenith-ease-standard);
+        scale var(--zenith-dur-press) var(--zenith-ease-standard);
 }
 @media (hover: hover) {
     .zenith-root button.zenith-attachments__image:hover {
         border-color: var(--interactive-accent);
-        transform: translateY(-1px);
     }
 }
 

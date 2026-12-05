@@ -154,6 +154,13 @@ body {
     --zenith-ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
     --zenith-ease-exit: cubic-bezier(0.4, 0, 1, 1);
     --zenith-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    /* Hover changes colour, never size — with one exception: a mark small
+       enough that the pointer covers it, picked out of a field of its
+       neighbours (a habit's day, a tracker's step, a star of a rating). There
+       it grows, so you can see which one you are on, and all of them grow by
+       the same amount. There were four amounts, from 10% to 30%. */
+    --zenith-hover-grow: 1.15;
 }
 
 /* ── Type ───────────────────────────────────────

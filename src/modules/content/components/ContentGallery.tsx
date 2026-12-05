@@ -494,7 +494,9 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({ items, types, lo
                 <div className="zenith-content-gallery__grid">
                     {Array.from({ length: 12 }).map((_, i) => (
                         <div key={i} className="zenith-poster is-skeleton">
-                            <div className="zenith-poster__art" />
+                            <div className="zenith-poster__art">
+                                <span className="zenith-skeleton zenith-poster__sk" />
+                            </div>
                         </div>
                     ))}
                 </div>

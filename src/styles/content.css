@@ -89,16 +89,15 @@
     border: 1px solid var(--zenith-line);
     box-shadow: var(--zenith-elev-1);
     overflow: hidden;
-    transition:
-        transform var(--zenith-transition),
-        box-shadow var(--zenith-transition);
+    transition: box-shadow var(--zenith-transition);
 }
 
-/* A lift, without the scale it used to carry: at a 136px column a 2% grow eats
-   into the neighbouring tile, and the title below the art stays put anyway. */
+/* The shadow deepens and nothing moves. It used to lift three pixels as well
+   (and before that grow 2%): a grid of posters bobbing under a passing
+   pointer is the shelf performing, and everywhere else in Zenith hover only
+   changes colour. */
 .zenith-poster:hover .zenith-poster__art,
 .zenith-poster:focus-visible .zenith-poster__art {
-    transform: translateY(-3px);
     box-shadow: var(--zenith-elev-2);
 }
 .zenith-poster:focus-visible .zenith-poster__art {
@@ -212,27 +211,17 @@
     color: var(--zenith-success);
 }
 
-/* Skeleton loading tiles */
+/* Skeleton tiles: the poster's own frame, filled with `.zenith-skeleton`
+   (base.css). A layer inside the art rather than a class on it — the art sets
+   `background-size: cover` for the cover it will hold, and that would stretch
+   the shimmer flat. */
 .zenith-poster.is-skeleton {
     pointer-events: none;
 }
-.zenith-poster.is-skeleton .zenith-poster__art {
-    background: linear-gradient(
-        100deg,
-        var(--zenith-bg-tertiary) 30%,
-        var(--zenith-bg-hover) 50%,
-        var(--zenith-bg-tertiary) 70%
-    );
-    background-size: 200% 100%;
-    animation: zenith-shimmer 1.3s infinite linear;
-}
-@keyframes zenith-shimmer {
-    from {
-        background-position: 200% 0;
-    }
-    to {
-        background-position: -200% 0;
-    }
+.zenith-poster__sk {
+    position: absolute;
+    inset: 0;
+    border-radius: 0;
 }
 
 /* ── Continue shelf ───────────────────────────────

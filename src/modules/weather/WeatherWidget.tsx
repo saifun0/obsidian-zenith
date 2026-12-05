@@ -121,14 +121,14 @@ const WeatherSkeleton: React.FC<{ size: string; label: string }> = ({ size, labe
         aria-label={label}
     >
         <div className="zenith-weather__main">
-            <span className="zenith-weather__sk zenith-weather__sk-icon" />
+            <span className="zenith-skeleton zenith-weather__sk-icon" />
             <div className="zenith-weather__sk-lines">
-                <span className="zenith-weather__sk zenith-weather__sk-temp" />
-                <span className="zenith-weather__sk zenith-weather__sk-cond" />
-                <span className="zenith-weather__sk zenith-weather__sk-place" />
+                <span className="zenith-skeleton zenith-weather__sk-temp" />
+                <span className="zenith-skeleton zenith-weather__sk-cond" />
+                <span className="zenith-skeleton zenith-weather__sk-place" />
             </div>
         </div>
-        <span className="zenith-weather__sk zenith-weather__sk-chart" />
+        <span className="zenith-skeleton zenith-weather__sk-chart" />
     </div>
 );
 

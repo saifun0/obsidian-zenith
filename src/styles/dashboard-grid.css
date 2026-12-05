@@ -990,7 +990,9 @@
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-md);
     cursor: pointer;
-    transition: all var(--zenith-transition-fast);
+    transition:
+        color var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast);
 }
 @media (hover: hover) {
     .zenith-root button.zenith-presets__save:hover:not(:disabled) {

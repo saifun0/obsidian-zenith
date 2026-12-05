@@ -18,10 +18,11 @@ import { Modal } from '../src/components/shared/Modal';
 
 // Two things Obsidian adds to the page that the dialog leans on.
 (globalThis as { activeDocument?: Document }).activeDocument = document;
-(HTMLElement.prototype as { setCssStyles?: (styles: Record<string, string>) => void }).setCssStyles =
-    function (this: HTMLElement, styles: Record<string, string>) {
-        Object.assign(this.style, styles);
-    };
+(
+    HTMLElement.prototype as { setCssStyles?: (styles: Record<string, string>) => void }
+).setCssStyles = function (this: HTMLElement, styles: Record<string, string>) {
+    Object.assign(this.style, styles);
+};
 
 let host: HTMLElement;
 let root: Root;
@@ -86,5 +87,60 @@ describe('Modal', () => {
 
         expect(latest).toHaveBeenCalledTimes(1);
         expect(first).not.toHaveBeenCalled();
+    });
+});
+
+/**
+ * Closing from inside plays the exit first. The dialog says it is leaving,
+ * waits as long as the stylesheet's exit takes, and only then tells the caller
+ * to unmount it — once, however many times it was asked on the way out.
+ */
+describe('Modal leaving', () => {
+    let realStyle: typeof window.getComputedStyle;
+
+    beforeEach(() => {
+        host = document.createElement('div');
+        document.body.appendChild(host);
+        root = createRoot(host);
+        realStyle = window.getComputedStyle;
+        // happy-dom computes no animation; stand in for the stylesheet's exit.
+        window.getComputedStyle = ((el: Element) => {
+            const style = realStyle(el);
+            const leaving = (el as HTMLElement).closest?.('.zenith-dialog.is-leaving');
+            return new Proxy(style, {
+                get: (target, key) =>
+                    key === 'animationDuration'
+                        ? leaving
+                            ? '0.14s'
+                            : '0s'
+                        : Reflect.get(target, key),
+            });
+        }) as typeof window.getComputedStyle;
+    });
+
+    afterEach(() => {
+        window.getComputedStyle = realStyle;
+        act(() => root.unmount());
+        host.remove();
+    });
+
+    it('plays its exit before it asks to be closed', async () => {
+        const onClose = vi.fn();
+        act(() => root.render(dialog(onClose)));
+        await settle();
+
+        act(() => {
+            document.querySelector<HTMLElement>('.zenith-dialog__close')?.click();
+        });
+        expect(document.querySelector('.zenith-dialog')?.classList).toContain('is-leaving');
+        expect(onClose).not.toHaveBeenCalled();
+
+        // Escape on the way out changes nothing.
+        act(() => {
+            window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        });
+
+        await act(() => new Promise<void>((resolve) => setTimeout(resolve, 200)));
+        expect(onClose).toHaveBeenCalledTimes(1);
     });
 });

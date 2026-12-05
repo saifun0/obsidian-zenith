@@ -916,7 +916,9 @@ button.zenith-settings__icon-btn {
     background: var(--background-primary);
     color: var(--text-muted);
     cursor: pointer;
-    transition: all var(--zenith-dur-fast) var(--zenith-ease-standard);
+    transition:
+        background var(--zenith-dur-fast) var(--zenith-ease-standard),
+        color var(--zenith-dur-fast) var(--zenith-ease-standard);
     box-shadow: none;
 }
 

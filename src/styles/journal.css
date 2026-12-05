@@ -712,7 +712,7 @@ body.is-phone .zenith-journal {
     .zenith-root button.zenith-tracker__step:hover {
         border-color: var(--zenith-accent);
         box-shadow: none;
-        transform: scale(1.18);
+        transform: scale(var(--zenith-hover-grow));
     }
 }
 /* A filled step is the tracker's colour through and through, not a tinted box:
@@ -1187,11 +1187,13 @@ body.is-phone .zenith-journal {
     cursor: default;
 }
 
-.zenith-root button.zenith-hmon__cell:hover {
-    background: transparent;
-    box-shadow: none;
-    transform: scale(1.3);
-    z-index: 3;
+@media (hover: hover) {
+    .zenith-root button.zenith-hmon__cell:hover {
+        background: transparent;
+        box-shadow: none;
+        transform: scale(var(--zenith-hover-grow));
+        z-index: 3;
+    }
 }
 
 .zenith-hmon__mark {
@@ -1322,14 +1324,17 @@ body.is-phone .zenith-journal {
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:
-        transform var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
+        background var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast);
 }
 
+/* A chosen step is painted inline in the habit's colour; only the others
+   answer the pointer, with the frame the hovered row of any list gets. */
 @media (hover: hover) {
-    .zenith-root button.zenith-hpick__step:hover {
+    .zenith-root button.zenith-hpick__step:not(.is-on):hover {
         box-shadow: none;
-        transform: translateY(-1px);
+        border-color: var(--zenith-frame);
+        background: var(--zenith-bg-hover);
     }
 }
 

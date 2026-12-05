@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Scope } from 'obsidian';
 import { X } from 'lucide-react';
@@ -128,6 +128,38 @@ export const Modal: React.FC<ModalProps> = ({
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 
+    // Leaving takes a moment when the dialog is the one that ends itself: the
+    // cross, Escape, a click on the scrim. It fades and sinks (a sheet on the
+    // phone drops back down) and only then tells the caller, which unmounts it.
+    // A dialog that was there one frame and gone the next read as a crash, and
+    // it was the one surface whose arrival moved and whose departure did not.
+    //
+    // A close the caller makes itself — "Save", a choice in a picker — still
+    // unmounts at once: the caller owns that moment and often has a next
+    // surface to show, which should not wait behind this one's exit.
+    const [leaving, setLeaving] = useState(false);
+    const requestClose = useCallback(() => {
+        if (inline) onCloseRef.current();
+        else setLeaving(true);
+    }, [inline]);
+
+    useEffect(() => {
+        if (!leaving) return;
+        const panel = panelRef.current;
+        const win = host.defaultView ?? window;
+        // As long as the stylesheet says the exit takes, read once the exit
+        // class is on: nothing at all with motion off or reduced, where the
+        // rule that would run it has no duration. A timer rather than
+        // `animationend`, which never fires on a node that is hidden.
+        const secs = panel ? parseFloat(win.getComputedStyle(panel).animationDuration) || 0 : 0;
+        if (secs === 0) {
+            onCloseRef.current();
+            return;
+        }
+        const timer = win.setTimeout(() => onCloseRef.current(), secs * 1000);
+        return () => win.clearTimeout(timer);
+    }, [leaving, host]);
+
     useEffect(() => {
         if (inline) return;
         const win = host.defaultView ?? window;
@@ -150,7 +182,7 @@ export const Modal: React.FC<ModalProps> = ({
                 // the event), and the field emptied and the dialog shut at once.
                 if (e.defaultPrevented) return;
                 e.stopPropagation();
-                onCloseRef.current();
+                requestClose();
                 return;
             }
             if (e.key !== 'Tab' || !panelRef.current) return;
@@ -208,16 +240,16 @@ export const Modal: React.FC<ModalProps> = ({
                 prevFocus.focus({ preventScroll: true });
             }
         };
-    }, [inline, host, keymap, depth]);
+    }, [inline, host, keymap, depth, requestClose]);
 
     const dialog = (
         <ModalDepthContext.Provider value={inline ? depth : depth + 1}>
             <div
-                className={`zenith-root zenith-dialog${inline ? ' zenith-dialog--inline' : ''}`}
+                className={`zenith-root zenith-dialog${inline ? ' zenith-dialog--inline' : ''}${leaving ? ' is-leaving' : ''}`}
                 data-modal-depth={inline ? undefined : depth}
                 style={!inline && depth > 0 ? { zIndex: 100 + depth * 10 } : undefined}
                 role="presentation"
-                onMouseDown={inline ? undefined : onClose}
+                onMouseDown={inline ? undefined : requestClose}
                 onKeyDown={inline ? undefined : (e) => e.stopPropagation()}
             >
                 <div
@@ -232,7 +264,7 @@ export const Modal: React.FC<ModalProps> = ({
                         <button
                             type="button"
                             className="zenith-dialog__close zenith-dialog__close--floating"
-                            onClick={onClose}
+                            onClick={requestClose}
                             aria-label={translateNow('a11y.close')}
                         >
                             <X size={18} />
@@ -243,7 +275,7 @@ export const Modal: React.FC<ModalProps> = ({
                             <button
                                 type="button"
                                 className="zenith-dialog__close"
-                                onClick={onClose}
+                                onClick={requestClose}
                                 aria-label={translateNow('a11y.close')}
                             >
                                 <X size={18} />

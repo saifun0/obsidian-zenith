@@ -335,9 +335,13 @@
     right: 0;
 }
 
-.zenith-stars.is-interactive .zenith-stars__star:hover {
-    transform: scale(1.12);
+.zenith-stars.is-interactive .zenith-stars__star {
     transition: transform var(--zenith-transition-fast);
+}
+@media (hover: hover) {
+    .zenith-stars.is-interactive .zenith-stars__star:hover {
+        transform: scale(var(--zenith-hover-grow));
+    }
 }
 
 .zenith-stars__value {
@@ -414,6 +418,50 @@
     }
 }
 
+/* ── Leaving ─────────────────────────────────────
+   Shorter than the arrival and on the exit curve: it gathers speed and is
+   gone, rather than lingering on the way out of a decision already made. The
+   panel sinks back the few pixels it rose; the scrim lifts with it. `forwards`
+   holds the last frame until Modal unmounts, so nothing blinks back in the
+   gap. Two classes, to outrank the phone's sheet animation below. */
+.zenith-dialog.is-leaving {
+    pointer-events: none;
+    animation: zenith-dialog-scrim-out var(--zenith-dur-fast) var(--zenith-ease-exit) forwards;
+}
+.zenith-dialog.is-leaving .zenith-dialog__panel {
+    animation: zenith-dialog-out var(--zenith-dur-fast) var(--zenith-ease-exit) forwards;
+}
+
+@keyframes zenith-dialog-scrim-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes zenith-dialog-out {
+    to {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+}
+
+/* A sheet leaves the way it came — down, off the bottom edge — and a little
+   slower than a dialog, because it has further to go. */
+@keyframes zenith-sheet-down {
+    to {
+        transform: translateY(100%);
+    }
+}
+
+@media (max-width: 640px) {
+    .zenith-dialog.is-leaving .zenith-dialog__panel {
+        animation: zenith-sheet-down var(--zenith-dur-base) var(--zenith-ease-exit) forwards;
+    }
+    .zenith-dialog.is-leaving {
+        animation-duration: var(--zenith-dur-base);
+    }
+}
+
 @keyframes zenith-dialog-in {
     from {
         opacity: 0;
@@ -434,7 +482,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .zenith-dialog,
-    .zenith-dialog__panel {
+    .zenith-dialog__panel,
+    .zenith-dialog.is-leaving,
+    .zenith-dialog.is-leaving .zenith-dialog__panel {
         animation: none;
     }
 }
@@ -522,7 +572,7 @@
 
 @media (hover: hover) {
     .zenith-dialog button.zenith-feedback__star:hover {
-        transform: scale(1.1);
+        transform: scale(var(--zenith-hover-grow));
         background: var(--zenith-bg-hover);
     }
 }
