@@ -22,10 +22,17 @@ export const ZENITH_ICON = 'zenith';
  * Drawn on a 24-unit grid; Obsidian wraps a registered icon in a `0 0 100 100`
  * box, so the drawing is scaled up to it.
  */
+export const ICON_BALL = { cx: 12, cy: 3.6, r: 2.6 } as const;
+/** The stone, drawn at half strength. */
+export const ICON_STONE = 'M12 8.4 20.4 14.2 18.3 20.2 12 23.4 5.7 20.2 3.6 14.2Z';
+/** Its lit facet, at full strength over it. */
+export const ICON_FACET = 'M12 8.4 3.6 14.2 11.4 16.2Z';
+
+/** The shapes as SVG markup; the settings header draws the same three (ZenithMark). */
 export const ICON_SHAPES =
-    '<circle cx="12" cy="3.6" r="2.6"/>' +
-    '<path fill-opacity=".5" d="M12 8.4 20.4 14.2 18.3 20.2 12 23.4 5.7 20.2 3.6 14.2Z"/>' +
-    '<path d="M12 8.4 3.6 14.2 11.4 16.2Z"/>';
+    `<circle cx="${ICON_BALL.cx}" cy="${ICON_BALL.cy}" r="${ICON_BALL.r}"/>` +
+    `<path fill-opacity=".5" d="${ICON_STONE}"/>` +
+    `<path d="${ICON_FACET}"/>`;
 
 const DRAWING = `<g transform="scale(4.16667)" fill="currentColor" stroke="none">${ICON_SHAPES}</g>`;
 

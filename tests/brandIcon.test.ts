@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ICON_SHAPES, ZENITH_ICON, registerZenithIcon } from '../src/core/brandIcon';
@@ -49,6 +49,24 @@ describe("Zenith's own icon", () => {
 
     it('carries no aria-label, which Obsidian cannot take on an SVG', () => {
         expect(drawing).not.toContain('aria-label=');
+    });
+
+    it('is the only mark drawn: the ring-and-Z one is gone from every view', () => {
+        // The settings header drew its own copy of the old mark and was missed
+        // when the ribbon's changed. Its ring's arc and its Z, wherever they are.
+        const old = /8.74 2.54|M8.5 8.5h7/;
+        const sources = (dir: string): string[] =>
+            readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+                e.isDirectory()
+                    ? sources(join(dir, e.name))
+                    : /.tsx?$/.test(e.name)
+                      ? [join(dir, e.name)]
+                      : []
+            );
+        const stale = sources(join(__dirname, '..', 'src')).filter((f) =>
+            old.test(readFileSync(f, 'utf8'))
+        );
+        expect(stale).toEqual([]);
     });
 
     it('is the drawing in docs/images/icon.svg', () => {

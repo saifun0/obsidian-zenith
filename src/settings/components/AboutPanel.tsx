@@ -32,8 +32,9 @@ import {
 } from '../../core/feedback/feedbackService';
 import { DynamicIcon } from '../../components/shared/DynamicIcon';
 import { LOGO_PATHS, LOGO_TILE } from '../../core/brandPixels';
+import { ICON_BALL, ICON_FACET, ICON_STONE } from '../../core/brandIcon';
 
-/** Zenith's 24-unit line mark — matches `core/brandIcon.ts`. */
+/** Zenith's mark as the ribbon shows it — the shapes of `core/brandIcon.ts`. */
 export const ZenithMark: React.FC<{ size?: number; className?: string }> = ({
     size = 20,
     className,
@@ -42,17 +43,14 @@ export const ZenithMark: React.FC<{ size?: number; className?: string }> = ({
         width={size}
         height={size}
         viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        fill="currentColor"
+        stroke="none"
         className={className}
         aria-hidden="true"
     >
-        <path d="M8.74 2.54A10 10 0 1 0 15.26 2.54" />
-        <circle cx="12" cy="2.2" r="1.4" fill="currentColor" stroke="none" />
-        <path d="M8.5 8.5h7l-7 7h7" />
+        <circle cx={ICON_BALL.cx} cy={ICON_BALL.cy} r={ICON_BALL.r} />
+        <path fillOpacity={0.5} d={ICON_STONE} />
+        <path d={ICON_FACET} />
     </svg>
 );
 
