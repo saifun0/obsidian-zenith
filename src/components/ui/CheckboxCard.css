@@ -6,8 +6,8 @@
 .zenith-settings__module-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    gap: var(--zenith-space-8);
+    margin-bottom: var(--zenith-space-12);
 }
 
 /* A tile plus whatever has to be said about it (a module that cannot run, and
@@ -16,11 +16,11 @@
 .zenith-checkbox-card {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     /* Fills its grid cell, so tiles in a row line up regardless of how long
        their descriptions are. */
     height: 100%;
-    padding: 14px;
+    padding: var(--zenith-space-12);
     border-radius: var(--zenith-radius-md);
     border: 1px solid var(--zenith-frame);
     background: transparent;
@@ -50,8 +50,8 @@
 .zenith-checkbox-card__head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 2px;
+    gap: var(--zenith-space-8);
+    margin-bottom: var(--zenith-space-2);
 }
 
 /* A tinted square gives the icon somewhere to belong. Loose in the row it read

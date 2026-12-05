@@ -633,8 +633,8 @@
     gap: 18px;
     max-width: 1200px;
     margin: 0 auto;
-    padding: calc(var(--zenith-space-lg) + var(--zenith-inset-top, 0px)) var(--zenith-space-lg)
-        calc(var(--zenith-space-lg) + var(--zenith-inset-bottom, 0px));
+    padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
+        calc(var(--zenith-space-24) + var(--zenith-inset-bottom, 0px));
 }
 
 /* The head is `.zenith-phead` in ui.css; its own bottom margin is for views
@@ -1461,8 +1461,8 @@
 /* ── Phones ──────────────────────────────────────── */
 @media (max-width: 520px) {
     .zenith-study-view {
-        padding: calc(var(--zenith-space-md) + var(--zenith-inset-top, 0px)) var(--zenith-space-md)
-            calc(var(--zenith-space-md) + var(--zenith-inset-bottom, 0px));
+        padding: calc(var(--zenith-space-16) + var(--zenith-inset-top, 0px)) var(--zenith-space-16)
+            calc(var(--zenith-space-16) + var(--zenith-inset-bottom, 0px));
     }
 
     .zenith-study-now__title {

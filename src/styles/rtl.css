@@ -148,7 +148,7 @@ body.zenith-rtl .zenith-settings__menu-icon {
 
 body.zenith-rtl .zenith-notify__item {
     padding-left: 0;
-    padding-right: var(--zenith-space-md);
+    padding-right: var(--zenith-space-16);
 }
 
 body.zenith-rtl .zenith-notify__item.is-unread::before {
@@ -165,7 +165,7 @@ body.zenith-rtl .zenith-notify__meta {
 
 body.zenith-rtl .zenith-notify__missed {
     margin-left: 0;
-    margin-right: var(--zenith-space-sm);
+    margin-right: var(--zenith-space-8);
 }
 
 /* ── Arabic-specific refinements ──────────────────────────────────────────── */

@@ -57,7 +57,7 @@
        a 13px glyph; it needs about half that. Widgets that lay themselves out
        against a measured height got the room back for free, and the two that
        had been quietly clipped by the difference stopped being clipped. */
-    --zenith-widget-head-h: calc(14px + var(--zenith-space-sm) * 1.5);
+    --zenith-widget-head-h: calc(14px + var(--zenith-space-8) * 1.5);
 
     /* ── Transitions ────────────────────────────── */
     /* The pairs every rule used to write by hand, now spelt from the motion
@@ -107,13 +107,7 @@
     --zenith-glyph-crater: #6f6857;
     --zenith-glyph-night: #3b4152;
 
-    /* ── Spacing Scale ──────────────────────────── */
-    --zenith-space-xs: 4px;
-    --zenith-space-sm: 8px;
-    --zenith-space-md: 16px;
-    --zenith-space-lg: 24px;
-    --zenith-space-xl: 32px;
-    --zenith-space-2xl: 48px;
+    /* The spacing scale is on <body>, under Space, below. */
 }
 
 /* ── Motion ─────────────────────────────────────
@@ -300,6 +294,38 @@ body.theme-light {
         0 0 0 1px rgb(0 0 0 / 0.04), 0 4px 12px rgb(0 0 0 / 0.08), 0 24px 56px rgb(0 0 0 / 0.18);
 }
 
+/* ── Space ──────────────────────────────────────
+   Obsidian's own steps — 2, 4, 6, 8, 12, 16, 20, 24, 32, 48 — so a Zenith
+   page breathes at the same rhythm as the app around it. There were 1662
+   paddings, margins and gaps in pixels against 327 on the six tokens there
+   were, in forty values: 3, 5, 7, 9, 10, 11, 13, 14 among them. A value off
+   the scale went to its nearest step; a tie went to the neighbour the code
+   already used more (10 → 8, 14 → 12, 5 → 6, 3 → 4, 7 → 6).
+
+   Named by the step at the default density. The density setting rescales
+   every step — compact to about three quarters, spacious to five fourths —
+   and so, now that the spacing is on the scale, the whole program rather
+   than the sixth of it that was.
+
+   What stays in pixels: 0 and 1px (a hairline's offset is not a space), a
+   negative margin (it cancels a neighbour's space or centres a mark, and is
+   geometry), and anything inside calc().
+
+   On <body>, for the dialogs and menus portalled outside every root — whose
+   spacing tokens, until now, resolved to nothing. */
+body {
+    --zenith-space-2: 2px;
+    --zenith-space-4: 4px;
+    --zenith-space-6: 6px;
+    --zenith-space-8: 8px;
+    --zenith-space-12: 12px;
+    --zenith-space-16: 16px;
+    --zenith-space-20: 20px;
+    --zenith-space-24: 24px;
+    --zenith-space-32: 32px;
+    --zenith-space-48: 48px;
+}
+
 /* ── Colour ─────────────────────────────────────
    Everything else takes its colour from the theme. These are the few the
    theme has no word for. There were two hundred and fifty-seven colour
@@ -447,24 +473,30 @@ body.zenith-no-motion {
    Rescales the spacing tokens rather than overriding individual rules, so every
    surface follows without each one needing its own compact variant. Set on
    <body>, because `.zenith-root` is created per view and there are several. */
-body.zenith-density-compact .zenith-root,
-body.zenith-density-compact .zenith-settings-wrapper {
-    --zenith-space-xs: 3px;
-    --zenith-space-sm: 6px;
-    --zenith-space-md: 11px;
-    --zenith-space-lg: 16px;
-    --zenith-space-xl: 22px;
-    --zenith-space-2xl: 32px;
+body.zenith-density-compact {
+    --zenith-space-2: 2px;
+    --zenith-space-4: 3px;
+    --zenith-space-6: 4px;
+    --zenith-space-8: 6px;
+    --zenith-space-12: 9px;
+    --zenith-space-16: 11px;
+    --zenith-space-20: 14px;
+    --zenith-space-24: 16px;
+    --zenith-space-32: 22px;
+    --zenith-space-48: 32px;
 }
 
-body.zenith-density-spacious .zenith-root,
-body.zenith-density-spacious .zenith-settings-wrapper {
-    --zenith-space-xs: 6px;
-    --zenith-space-sm: 11px;
-    --zenith-space-md: 20px;
-    --zenith-space-lg: 30px;
-    --zenith-space-xl: 40px;
-    --zenith-space-2xl: 60px;
+body.zenith-density-spacious {
+    --zenith-space-2: 3px;
+    --zenith-space-4: 6px;
+    --zenith-space-6: 8px;
+    --zenith-space-8: 11px;
+    --zenith-space-12: 15px;
+    --zenith-space-16: 20px;
+    --zenith-space-20: 25px;
+    --zenith-space-24: 30px;
+    --zenith-space-32: 40px;
+    --zenith-space-48: 60px;
 }
 
 /* ── Motion off ──

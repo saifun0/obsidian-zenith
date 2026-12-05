@@ -5,7 +5,7 @@
 .zenith-profile-preview {
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-sm);
+    gap: var(--zenith-space-8);
 }
 
 .zenith-profile-preview__hint {
@@ -45,7 +45,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--zenith-space-md);
+    gap: var(--zenith-space-16);
 }
 
 .zenith-first-run__lead {
@@ -56,7 +56,7 @@
 .zenith-first-run__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: var(--zenith-space-sm);
+    gap: var(--zenith-space-8);
     width: 100%;
 }
 
@@ -65,9 +65,9 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
-    gap: var(--zenith-space-xs);
+    gap: var(--zenith-space-4);
     height: auto;
-    padding: var(--zenith-space-md);
+    padding: var(--zenith-space-16);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-md);
     background: var(--zenith-bg-secondary);

@@ -5,7 +5,7 @@
 .zenith-debug {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--zenith-space-12);
 }
 
 /* The five facts a bug report always wants, on one line. */
@@ -19,13 +19,13 @@
 .zenith-debug__gallery {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-debug__section {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 /* ── The gallery ──
@@ -35,15 +35,15 @@
 .zenith-debug__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 10px;
+    gap: var(--zenith-space-8);
     align-items: start;
 }
 
 .zenith-debug__demo {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-12);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-md);
     min-width: 0;
@@ -65,7 +65,7 @@
 /* Where a specimen was taken from, after its class: quieter still, since it is
    a pointer to the source rather than the thing being shown. */
 .zenith-debug__demo-source {
-    margin-left: 6px;
+    margin-left: var(--zenith-space-6);
     font-style: normal;
     color: var(--text-muted);
 }
@@ -73,7 +73,7 @@
 .zenith-debug__demo-body {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 
@@ -83,13 +83,13 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-debug__stack {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-debug__icon {
@@ -119,27 +119,27 @@
 .zenith-debug__widgets {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--zenith-space-20);
     min-width: 0;
     /* At full size a card is wider than the window it is being looked at in. */
     overflow-x: auto;
 }
 
 .zenith-debug__widgets .zenith-debug__section {
-    gap: 18px;
+    gap: var(--zenith-space-16);
 }
 
 .zenith-debug__widget {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 
 .zenith-debug__widget-head {
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     color: var(--text-muted);
 }
 
@@ -157,7 +157,7 @@
 .zenith-debug__specimen {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     flex: none;
     margin: 0;
 }
@@ -172,7 +172,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-debug__toolbar .zenith-settings__input {
@@ -182,7 +182,7 @@
 .zenith-debug__switch {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     font-size: var(--zenith-fs-lg);
     color: var(--text-muted);
     cursor: pointer;
@@ -197,14 +197,14 @@
 .zenith-debug__dump {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-debug__dump-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-debug__dump-head .zenith-settings__section-label {
@@ -218,7 +218,7 @@
     margin: 0;
     max-height: 320px;
     overflow: auto;
-    padding: 10px 12px;
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border-radius: var(--zenith-radius-md);
     background: var(--background-secondary);
     border: 1px solid var(--zenith-frame);
@@ -233,14 +233,14 @@
 .zenith-debug__table {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-debug__row {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 10px 12px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-md);
 }
@@ -249,7 +249,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-debug__row-title {
@@ -259,7 +259,7 @@
 
 /* The untranslated original, kept beside the shown name. */
 .zenith-debug__row-alt {
-    margin-left: 6px;
+    margin-left: var(--zenith-space-6);
     font-style: normal;
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
@@ -287,12 +287,12 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-debug__row-actions {
     display: flex;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-debug__facts {
@@ -307,8 +307,8 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
-    padding: 9px 12px;
+    gap: var(--zenith-space-16);
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -319,7 +319,7 @@
 .zenith-debug__fact-key {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     flex-shrink: 0;
     font-size: var(--zenith-fs-md);
     color: var(--text-muted);
@@ -348,7 +348,7 @@
 .zenith-debug__stage {
     max-height: 560px;
     overflow: auto;
-    padding: 20px;
+    padding: var(--zenith-space-20);
     border-radius: var(--zenith-radius-md);
     background: var(--background-modifier-cover, rgba(0, 0, 0, 0.4));
 }
@@ -410,7 +410,7 @@
 .zenith-about__debug {
     display: flex;
     justify-content: flex-start;
-    margin-top: 4px;
+    margin-top: var(--zenith-space-4);
 }
 
 /* ── Code blocks (CodeGallery) ─────────────────────── */
@@ -421,7 +421,7 @@
 .zenith-debug__code-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-debug__code-tile {
@@ -447,7 +447,7 @@
 .zenith-debug__code-plain {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 16px;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
     color: var(--text-muted);
     font-size: var(--font-ui-smaller);
 }

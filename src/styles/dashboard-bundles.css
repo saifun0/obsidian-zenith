@@ -181,7 +181,7 @@
     align-items: center;
     gap: 4px;
     box-sizing: border-box;
-    padding: 0 var(--zenith-space-md) 0 8px;
+    padding: 0 var(--zenith-space-16) 0 8px;
     /* No fill. It used to be opaque so the members cross-fading beneath it had
        something to disappear behind; they are clipped out of its box instead,
        which is the only version that also works on glass — see

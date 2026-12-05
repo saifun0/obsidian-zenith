@@ -26,7 +26,7 @@
     --zs-radius-card: var(--zenith-radius-lg);
     --zs-radius-control: var(--zenith-radius-md);
 
-    padding: 24px 32px; /* Restored safe padding */
+    padding: var(--zenith-space-24) var(--zenith-space-32); /* Restored safe padding */
     max-width: 700px; /* Restored max-width so it's not edge-to-edge on large screens */
     margin: 0 auto;
     box-sizing: border-box;
@@ -46,7 +46,7 @@
    what `core/mobileInsets.ts` measured, with 48px as the floor for when
    nothing was. */
 .zenith-custom-settings-container.is-mobile-settings .zenith-settings {
-    padding: max(48px, calc(var(--zenith-inset-top, 0px) + 8px)) 16px
+    padding: max(48px, calc(var(--zenith-inset-top, 0px) + 8px)) var(--zenith-space-16)
         calc(32px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
@@ -61,17 +61,17 @@
 /* Our own back/title row would otherwise stack a second header under
    Obsidian's; tighten it so the two don't read as a double heading. */
 .zenith-custom-settings-container.is-mobile-settings .zenith-settings__header {
-    margin-bottom: 8px;
+    margin-bottom: var(--zenith-space-8);
 }
 
 /* Same specificity as the rule above, so the drill-down's own spacing wins. */
 .zenith-custom-settings-container.is-mobile-settings .zenith-settings__header--nested {
-    margin-bottom: 16px;
+    margin-bottom: var(--zenith-space-16);
 }
 
 /* ── Header & Back Button ── */
 .zenith-settings__header {
-    margin-bottom: 8px;
+    margin-bottom: var(--zenith-space-8);
     display: flex;
     align-items: center;
     justify-content: center; /* Center the title */
@@ -82,9 +82,9 @@
 /* The same 1px rule the group labels carry, so the two pages are drawn with
    one line, not two that nearly match. */
 .zenith-settings__header--nested {
-    padding-bottom: 12px;
+    padding-bottom: var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
-    margin-bottom: 20px;
+    margin-bottom: var(--zenith-space-20);
 }
 
 .zenith-settings__title {
@@ -96,7 +96,7 @@
     /* Icon and wordmark travel together, and the pair is what gets centred. */
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 .zenith-settings__title:not(#_) {
     font-size: var(--zenith-fs-4xl);
@@ -114,14 +114,14 @@
     left: 0;
     display: flex;
     align-items: center;
-    gap: 6px; /* Force override Obsidian button styles */
+    gap: var(--zenith-space-6); /* Force override Obsidian button styles */
     cursor: pointer;
 }
 .zenith-settings__back-btn:not(#_) {
     background: transparent;
     border: none;
     box-shadow: none;
-    padding: 4px 8px 4px 0;
+    padding: var(--zenith-space-4) var(--zenith-space-8) var(--zenith-space-4) 0;
     margin: 0;
     color: var(--text-muted);
     transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
@@ -156,8 +156,8 @@
 .zenith-settings__menu-divider {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 24px 4px 10px;
+    gap: var(--zenith-space-12);
+    margin: var(--zenith-space-24) var(--zenith-space-4) var(--zenith-space-8);
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
     letter-spacing: var(--zenith-track-caps);
@@ -182,7 +182,7 @@
 .zenith-settings__menu-item {
     display: flex;
     align-items: center;
-    padding: 16px 20px;
+    padding: var(--zenith-space-16) var(--zenith-space-20);
     background: transparent;
     border-bottom: 1px solid var(--zenith-line);
     cursor: pointer;
@@ -208,14 +208,14 @@
     background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
     color: var(--interactive-accent);
     border-radius: var(--zenith-radius-sm);
-    margin-right: 16px;
+    margin-right: var(--zenith-space-16);
 }
 
 .zenith-settings__menu-text {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--zenith-space-2);
 }
 
 .zenith-settings__menu-title {
@@ -263,7 +263,7 @@
    between the rows and none after the last.
 
    That last clause is the whole reason the card exists. The rhythm used to be
-   `margin-bottom: 20px; padding-bottom: 20px; border-bottom` on every row —
+   `margin-bottom: var(--zenith-space-20); padding-bottom: var(--zenith-space-20); border-bottom` on every row —
    41px and a line — cancelled on `:last-child`. But rows were siblings of
    section labels, block descriptions and custom fields inside one flat
    fragment, so "last row of the group" and "last child of the container" were
@@ -301,7 +301,7 @@
        from. */
     padding: var(--zs-row-y) 0;
     border-bottom: 1px solid var(--zenith-line);
-    gap: 10px 24px;
+    gap: var(--zenith-space-8) var(--zenith-space-24);
     /* A row reads: label and description on the left, the control on the right,
        and any note or error on its own full-width line beneath. Without the wrap
        a note becomes a third column and squeezes the label into a strip — which
@@ -342,7 +342,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 
 /* And whatever does still wrap — a segmented strip, a colour picker — ends at
@@ -387,7 +387,7 @@ label.zenith-settings__item-name {
     align-items: center;
     /* The place picker puts a search field and a Detect button in here side by
        side, and with no gap they touched. */
-    gap: 8px;
+    gap: var(--zenith-space-8);
     justify-content: flex-end;
 }
 
@@ -449,7 +449,7 @@ label.zenith-settings__item-name {
 .zenith-settings__toggles {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     align-items: flex-start;
     justify-content: center;
 }
@@ -545,7 +545,7 @@ label.zenith-settings__item-name {
 .zenith-settings__item--stack {
     flex-direction: column;
     align-items: stretch;
-    row-gap: 10px;
+    row-gap: var(--zenith-space-8);
 }
 
 .zenith-settings__item--stack .zenith-settings__item-control {
@@ -565,7 +565,7 @@ label.zenith-settings__item-name {
 .zenith-settings__secret {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-settings__item--stack .zenith-settings__secret {
@@ -619,7 +619,7 @@ button.zenith-settings__reveal:not(#_) {
 .zenith-settings__note {
     display: inline-flex;
     vertical-align: middle;
-    margin-left: 6px;
+    margin-left: var(--zenith-space-6);
 }
 
 button.zenith-settings__noteMark {
@@ -656,7 +656,7 @@ button.zenith-settings__noteMark:not(#_) {
     position: fixed;
     z-index: var(--zenith-z-float);
     max-width: 320px;
-    padding: 9px 11px;
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zs-radius-control);
     background: var(--background-secondary);
@@ -686,13 +686,13 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__hint {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
     color: var(--text-muted);
-    padding: 10px 12px;
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border-radius: var(--zs-radius-control);
     background: var(--background-secondary);
-    margin-bottom: 16px;
+    margin-bottom: var(--zenith-space-16);
 }
 
 .zenith-settings__hint--warn {
@@ -714,13 +714,13 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__inline-btn {
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     cursor: pointer;
     white-space: nowrap;
 }
 .zenith-settings__inline-btn:not(#_) {
     display: inline-flex;
-    padding: 4px 10px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
     border-radius: var(--zs-radius-control);
     border: 1px solid var(--zenith-frame);
@@ -759,7 +759,7 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__color-control {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     width: 100%;
 }
 
@@ -773,7 +773,7 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__section-label {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     line-height: var(--zenith-lh-text);
     text-transform: uppercase;
     letter-spacing: var(--zenith-track-caps);
@@ -830,7 +830,7 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__disclosure > summary {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     width: fit-content;
     cursor: pointer;
     color: var(--text-accent, var(--interactive-accent));
@@ -856,7 +856,7 @@ button.zenith-settings__noteMark:not(#_) {
 }
 
 .zenith-settings__disclosure > p {
-    margin: 6px 0 0;
+    margin: var(--zenith-space-6) 0 0;
 }
 
 .zenith-settings__item-desc--block {
@@ -882,7 +882,7 @@ button.zenith-settings__noteMark:not(#_) {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 14px;
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -902,7 +902,7 @@ button.zenith-settings__noteMark:not(#_) {
 
 .zenith-settings__widget-actions {
     display: flex;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 button.zenith-settings__icon-btn {
@@ -935,7 +935,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-settings__empty-note {
-    padding: 16px;
+    padding: var(--zenith-space-16);
     border-radius: var(--zenith-radius-md);
     border: 1px dashed var(--zenith-frame);
     color: var(--text-muted);
@@ -961,7 +961,7 @@ button.zenith-settings__icon-btn {
 .zenith-settings__icon-row-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-width: 0;
     flex: 1;
 }
@@ -977,14 +977,14 @@ button.zenith-settings__icon-btn {
 .zenith-about {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--zenith-space-16);
 }
 
 .zenith-about__hero-card {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 18px;
+    gap: var(--zenith-space-12);
+    padding: var(--zenith-space-16);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zs-radius-card);
     background: var(--background-primary);
@@ -994,7 +994,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-about__logo {
@@ -1020,13 +1020,13 @@ button.zenith-settings__icon-btn {
     min-width: 160px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 
 .zenith-about__title-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-about__name {
@@ -1040,7 +1040,7 @@ button.zenith-settings__icon-btn {
 .zenith-about__version-badge {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
+    padding: var(--zenith-space-2) var(--zenith-space-8);
     border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
@@ -1053,7 +1053,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-md);
     color: var(--text-muted);
 }
@@ -1065,7 +1065,7 @@ button.zenith-settings__icon-btn {
 .zenith-about__author-link {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     color: var(--interactive-accent);
     text-decoration: none;
     font-weight: 500;
@@ -1086,8 +1086,8 @@ button.zenith-settings__icon-btn {
 .zenith-about__status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border-radius: var(--zenith-radius-pill);
     font-size: var(--zenith-fs-sm);
     font-weight: 500;
@@ -1123,8 +1123,8 @@ button.zenith-settings__icon-btn {
 .zenith-about__trust {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border-radius: var(--zs-radius-control);
     background: var(--background-secondary);
     font-size: var(--zenith-fs-md);
@@ -1145,7 +1145,7 @@ button.zenith-settings__icon-btn {
        still under it only once the sidebar was gone, and a narrow settings
        window on a desktop never was. */
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 
@@ -1153,7 +1153,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 12px;
+    gap: var(--zenith-space-12);
     width: 100%;
     /* Padding inside the width, and free to be narrower than its words — a
        button's own sizing kept it at the width of its text, past a phone's
@@ -1163,7 +1163,7 @@ button.zenith-settings__icon-btn {
     max-width: 100%;
     white-space: normal;
     height: auto;
-    padding: 13px 14px;
+    padding: var(--zenith-space-12) var(--zenith-space-12);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zs-radius-card);
     background: var(--background-primary);
@@ -1214,7 +1214,7 @@ button.zenith-settings__icon-btn {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--zenith-space-2);
 }
 
 .zenith-about__link-title {
@@ -1249,8 +1249,8 @@ button.zenith-settings__icon-btn {
 .zenith-about__section-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: var(--zenith-space-12);
+    padding: var(--zenith-space-12) var(--zenith-space-16);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zs-radius-card);
     background: var(--background-primary);
@@ -1260,7 +1260,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-about__section-title {
@@ -1272,8 +1272,8 @@ button.zenith-settings__icon-btn {
 .zenith-about__section-link:not(#_) {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 4px;
+    gap: var(--zenith-space-4);
+    padding: var(--zenith-space-2) var(--zenith-space-4);
     border: none;
     background: transparent;
     box-shadow: none;
@@ -1293,15 +1293,15 @@ button.zenith-settings__icon-btn {
 .zenith-about__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-about__chip:not(#_) {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     height: auto;
-    padding: 4px 10px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-pill);
     background: transparent;
@@ -1343,8 +1343,8 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
-    padding: 10px 14px;
+    gap: var(--zenith-space-16);
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -1368,7 +1368,7 @@ button.zenith-settings__icon-btn {
 .zenith-about__fact-link {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     color: var(--interactive-accent);
     text-decoration: none;
 }
@@ -1383,7 +1383,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 /* ━━━ Schema form controls ━━━
@@ -1405,8 +1405,8 @@ button.zenith-settings__icon-btn {
        select and a button in the neighbouring rows are. */
     min-height: 32px;
     max-width: 100%;
-    padding: 2px;
-    gap: 2px;
+    padding: var(--zenith-space-2);
+    gap: var(--zenith-space-2);
     /* Two radii, nested: the strip is the control radius plus its own 2px of
        padding, so the corner of an active option runs parallel to the corner
        of the track instead of cutting across it. */
@@ -1420,7 +1420,7 @@ button.zenith-settings__icon-btn {
 .zenith-seg__opt {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     /* `!important` on a height, which the rest of this rule already needs for
        its padding and its plate: Obsidian styles `button:not(.clickable-icon)`
        at (0,1,1) and this class is (0,1,0), so its 30px wins on specificity
@@ -1433,7 +1433,7 @@ button.zenith-settings__icon-btn {
 }
 .zenith-seg__opt:not(#_) {
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--zenith-space-12);
     border: none;
     border-radius: var(--zs-radius-control);
     background: transparent;
@@ -1499,7 +1499,7 @@ button.zenith-settings__icon-btn {
 .zenith-settings__num-unit {
     display: flex;
     align-items: center;
-    padding: 0 10px;
+    padding: 0 var(--zenith-space-8);
     border-left: 1px solid var(--zenith-frame);
     background: var(--background-secondary);
     color: var(--text-muted);
@@ -1514,7 +1514,7 @@ button.zenith-settings__icon-btn {
 .zenith-settings__slider {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     width: 100%;
     max-width: 280px;
 }
@@ -1537,7 +1537,7 @@ button.zenith-settings__icon-btn {
 .zenith-settings__textarea {
     width: 100%;
     max-width: 360px;
-    padding: 7px var(--zenith-field-px);
+    padding: var(--zenith-space-6) var(--zenith-field-px);
     border: 1px solid var(--zenith-field-border);
     border-radius: var(--zenith-field-radius);
     background: var(--zenith-field-bg);
@@ -1563,7 +1563,7 @@ button.zenith-settings__icon-btn {
 .zenith-settings__chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-settings__item-control > .zenith-settings__chips {
@@ -1573,12 +1573,12 @@ button.zenith-settings__icon-btn {
 .zenith-settings__chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-md);
     cursor: pointer;
 }
 .zenith-settings__chip:not(#_) {
-    padding: 5px 11px;
+    padding: var(--zenith-space-6) var(--zenith-space-12);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-pill);
     background: transparent;
@@ -1618,10 +1618,10 @@ button.zenith-settings__icon-btn {
 .zenith-wplace__current {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     width: 100%;
-    padding: 8px 10px;
-    margin-bottom: 8px;
+    padding: var(--zenith-space-8) var(--zenith-space-8);
+    margin-bottom: var(--zenith-space-8);
     border-radius: var(--zenith-radius-md);
     background: var(--background-secondary);
     color: var(--text-muted);
@@ -1644,7 +1644,7 @@ button.zenith-settings__icon-btn {
 .zenith-imgpreview {
     width: 100%;
     aspect-ratio: 16 / 6;
-    margin-top: 8px;
+    margin-top: var(--zenith-space-8);
     overflow: hidden;
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-md);
@@ -1662,7 +1662,7 @@ button.zenith-settings__icon-btn {
 .zenith-imgpick__row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 
@@ -1698,8 +1698,8 @@ button.zenith-settings__icon-btn {
     list-style: none;
     width: 100%;
     max-width: 460px;
-    margin: 8px 0 12px;
-    padding: 4px;
+    margin: var(--zenith-space-8) 0 var(--zenith-space-12);
+    padding: var(--zenith-space-4);
     border: 1px solid var(--zenith-frame);
     border-radius: var(--zenith-radius-md);
     background: var(--background-primary);
@@ -1709,13 +1709,13 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: baseline;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     width: 100%;
     text-align: left;
     cursor: pointer;
 }
 .zenith-wplace__hit:not(#_) {
-    padding: 7px 9px;
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: transparent;
@@ -1778,8 +1778,8 @@ button.zenith-settings__icon-btn {
 .zenith-iconpack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px 14px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-12) var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -1791,7 +1791,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: var(--zenith-space-4) var(--zenith-space-8);
 }
 
 .zenith-iconpack__name {
@@ -1816,7 +1816,7 @@ button.zenith-settings__icon-btn {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-iconpack__glyph {
@@ -1840,9 +1840,9 @@ button.zenith-settings__icon-btn {
 .zenith-iconpack__skipped {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     margin: 0;
-    padding: 8px 10px;
+    padding: var(--zenith-space-8) var(--zenith-space-8);
     list-style: none;
     border-radius: var(--zenith-radius-sm);
     background: color-mix(in srgb, var(--color-yellow, #f59e0b) 10%, transparent);
@@ -1851,7 +1851,7 @@ button.zenith-settings__icon-btn {
 .zenith-iconpack__skipped li {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-sm);
     color: var(--text-muted);
 }
@@ -1881,7 +1881,7 @@ button.zenith-settings__icon-btn {
     .zenith-settings__item:not(.zenith-settings__item--compact) {
         flex-direction: column;
         align-items: stretch;
-        row-gap: 10px;
+        row-gap: var(--zenith-space-8);
     }
 
     .zenith-settings__item:not(.zenith-settings__item--compact) > .zenith-settings__item-control {

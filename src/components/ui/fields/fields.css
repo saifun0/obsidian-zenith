@@ -83,7 +83,7 @@ div.zenith-input {
 textarea.zenith-input {
     height: auto;
     min-height: calc(var(--zenith-field-h) * 2.4);
-    padding: 7px var(--zenith-field-inset);
+    padding: var(--zenith-space-6) var(--zenith-field-inset);
     line-height: var(--zenith-lh-text);
     resize: vertical;
 }
@@ -172,7 +172,7 @@ div.zenith-input.is-open {
 div.zenith-input {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 div.zenith-input > input,
@@ -302,7 +302,7 @@ button.zenith-select {
     display: inline-flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-width: 0;
     max-width: 100%;
     text-align: left;
@@ -343,7 +343,7 @@ button.zenith-select {
 
 /* ── Date ─────────────────────────────────────────── */
 div.zenith-datefield {
-    padding-right: 6px;
+    padding-right: var(--zenith-space-6);
     cursor: pointer;
 }
 
@@ -354,7 +354,7 @@ div.zenith-datefield button.zenith-datefield__open {
     flex: 1;
     align-items: center;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--zenith-space-8);
     min-width: 0;
     height: 100%;
     margin: 0 0 0 calc(var(--zenith-field-inset) * -1);
@@ -389,15 +389,15 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
    dashboard clock's month, and sharing its name meant sharing its grid, its
    header and its cell heights. */
 .zenith-pop.zenith-datepick {
-    gap: 6px;
-    padding: 8px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-8);
 }
 
 .zenith-datepick__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 
 .zenith-datepick__title {
@@ -416,11 +416,11 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
 .zenith-datepick__grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
+    gap: var(--zenith-space-2);
 }
 
 .zenith-datepick__dow {
-    padding: 2px 0 4px;
+    padding: var(--zenith-space-2) 0 var(--zenith-space-4);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
@@ -455,13 +455,13 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 2px;
+    padding-top: var(--zenith-space-2);
     border-top: 1px solid var(--zenith-line);
 }
 
 .zenith-datepick button.zenith-datepick__link {
     height: 28px;
-    padding: 0 8px;
+    padding: 0 var(--zenith-space-8);
     color: var(--interactive-accent, #8b5cf6);
     font-size: var(--zenith-fs-md);
     font-weight: 500;
@@ -482,7 +482,7 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
 
 /* ── Time ─────────────────────────────────────────── */
 div.zenith-timefield {
-    padding-right: 6px;
+    padding-right: var(--zenith-space-6);
 }
 
 div.zenith-timefield > input {
@@ -490,29 +490,29 @@ div.zenith-timefield > input {
 }
 
 .zenith-pop.zenith-timepick {
-    gap: 6px;
-    padding: 6px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6);
 }
 
 .zenith-timepick__cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-height: 0;
 }
 
 .zenith-timepick__col {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--zenith-space-2);
     max-height: 216px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-right: 2px;
+    padding-right: var(--zenith-space-2);
 }
 
 .zenith-timepick__head {
-    padding: 2px 0 4px;
+    padding: var(--zenith-space-2) 0 var(--zenith-space-4);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
@@ -557,7 +557,7 @@ button.zenith-input.zenith-colorfield {
     align-items: center;
     justify-content: center;
     width: var(--zenith-field-h);
-    padding: 4px;
+    padding: var(--zenith-space-4);
     cursor: pointer;
 }
 
@@ -578,8 +578,8 @@ button.zenith-input.zenith-colorfield {
 }
 
 .zenith-pop.zenith-colorpick {
-    gap: 10px;
-    padding: 10px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-8);
 }
 
 /* The square: hue from the strip, saturation left to right, brightness
@@ -625,7 +625,7 @@ button.zenith-input.zenith-colorfield {
     position: relative;
     flex: none;
     height: 14px;
-    margin: 0 8px;
+    margin: 0 var(--zenith-space-8);
     border-radius: var(--zenith-radius-pill);
     background: linear-gradient(
         to right,
@@ -650,7 +650,7 @@ button.zenith-input.zenith-colorfield {
 .zenith-colorpick__row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-colorpick__row .zenith-input {
@@ -676,7 +676,7 @@ button.zenith-input.zenith-colorfield {
 .zenith-colorpick__grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-colorpick button.zenith-colorpick__swatch {
@@ -716,7 +716,7 @@ button.zenith-input.zenith-colorfield {
 .zenith-colorpick button.zenith-colorpick__reset {
     align-self: flex-start;
     height: var(--zenith-field-h-sm);
-    padding: 0 10px;
+    padding: 0 var(--zenith-space-8);
     color: var(--interactive-accent, #8b5cf6);
     font-size: var(--zenith-fs-md);
 }
@@ -727,7 +727,7 @@ button.zenith-input.zenith-colorfield {
     /* Room for half a thumb beyond the square's edge, even when the popover
        has had to scroll and clips to its padding. */
     .zenith-pop.zenith-colorpick {
-        padding: 14px;
+        padding: var(--zenith-space-12);
     }
 
     .zenith-colorpick__sv {
@@ -736,7 +736,7 @@ button.zenith-input.zenith-colorfield {
 
     .zenith-colorpick__hue {
         height: 24px;
-        margin: 0 12px;
+        margin: 0 var(--zenith-space-12);
     }
 
     .zenith-colorpick__thumb,
@@ -748,7 +748,7 @@ button.zenith-input.zenith-colorfield {
 
     .zenith-colorpick__grid {
         grid-template-columns: repeat(6, 1fr);
-        gap: 8px;
+        gap: var(--zenith-space-8);
     }
 }
 

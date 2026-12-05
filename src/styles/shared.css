@@ -19,13 +19,13 @@
     padding: 0;
 }
 .zenith-card--pad-sm {
-    padding: var(--zenith-space-sm);
+    padding: var(--zenith-space-8);
 }
 .zenith-card--pad-md {
-    padding: var(--zenith-space-md);
+    padding: var(--zenith-space-16);
 }
 .zenith-card--pad-lg {
-    padding: var(--zenith-space-lg);
+    padding: var(--zenith-space-24);
 }
 
 .zenith-card--hoverable {
@@ -104,7 +104,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin-bottom: var(--zenith-space-md);
+    margin-bottom: var(--zenith-space-16);
 }
 
 .zenith-tabs button.zenith-tabs__tab {
@@ -337,7 +337,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--zenith-space-md);
+    gap: var(--zenith-space-16);
 }
 
 .zenith-pie-chart__svg {

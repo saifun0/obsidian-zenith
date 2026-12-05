@@ -33,7 +33,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: var(--zenith-space-lg);
+    padding: var(--zenith-space-24);
     background: var(--zenith-scrim);
     -webkit-backdrop-filter: blur(5px);
     backdrop-filter: blur(5px);
@@ -98,9 +98,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--zenith-space-md);
+    gap: var(--zenith-space-16);
     flex-shrink: 0;
-    padding: 16px 18px 12px;
+    padding: var(--zenith-space-16) var(--zenith-space-16) var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
 }
 
@@ -157,7 +157,7 @@
 .zenith-dialog__body {
     flex: 1;
     min-height: 0;
-    padding: 18px;
+    padding: var(--zenith-space-16);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -172,9 +172,9 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: var(--zenith-space-sm);
+    gap: var(--zenith-space-8);
     flex-shrink: 0;
-    padding: 12px 18px;
+    padding: var(--zenith-space-12) var(--zenith-space-16);
     border-top: 1px solid var(--zenith-line);
     background: var(--zenith-bg-secondary);
 }
@@ -194,13 +194,13 @@
 .zenith-dialog .zenith-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--zenith-space-12);
 }
 
 .zenith-dialog .zenith-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--zenith-space-6);
     min-width: 0;
     /* tasks-ui.css gives `.zenith-field` flex: 1 — harmless in its row layout,
        wrong in this column form. */
@@ -239,20 +239,20 @@
 .zenith-dialog .zenith-form__grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
+    gap: var(--zenith-space-12);
 }
 
 /* ── Star rating ────────────────────────────────── */
 .zenith-stars {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-stars__row {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    gap: var(--zenith-space-4);
     outline: none;
     border-radius: var(--zenith-radius-xs);
 }
@@ -360,11 +360,13 @@
     }
 
     .zenith-dialog__body {
-        padding: 16px 14px calc(16px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
+        padding: var(--zenith-space-16) var(--zenith-space-12)
+            calc(16px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
     }
 
     .zenith-dialog__footer {
-        padding: 10px 14px calc(10px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
+        padding: var(--zenith-space-8) var(--zenith-space-12)
+            calc(10px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
     }
 
     .zenith-dialog__footer .zenith-btn {
@@ -493,7 +495,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--zenith-space-4);
 }
 
 .zenith-dialog button.zenith-feedback__star {
@@ -531,7 +533,7 @@
 }
 
 .zenith-dialog .zenith-feedback__rating-caption {
-    margin-left: 8px;
+    margin-left: var(--zenith-space-8);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
@@ -539,14 +541,14 @@
 .zenith-dialog .zenith-feedback__categories {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--zenith-space-6);
 }
 
 .zenith-dialog button.zenith-feedback__cat {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-12);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-bg-secondary);
@@ -578,7 +580,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-dialog .zenith-feedback__counter {
@@ -598,8 +600,8 @@
 .zenith-dialog .zenith-feedback__diag {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-8) var(--zenith-space-12);
     border: 1px solid var(--zenith-line);
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-secondary);
@@ -607,14 +609,14 @@
 }
 
 .zenith-dialog .zenith-feedback__diag input[type='checkbox'] {
-    margin: 2px 0 0;
+    margin: var(--zenith-space-2) 0 0;
     flex-shrink: 0;
 }
 
 .zenith-dialog .zenith-feedback__diag-text {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--zenith-space-4);
     min-width: 0;
 }
 
@@ -633,8 +635,8 @@
 .zenith-dialog .zenith-feedback__fallback {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-12);
     border: 1px solid color-mix(in srgb, var(--zenith-warning) 45%, var(--zenith-line));
     border-radius: var(--zenith-radius-sm);
     background: color-mix(in srgb, var(--zenith-warning) 10%, transparent);
@@ -649,7 +651,7 @@
 .zenith-dialog .zenith-feedback__fallback-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--zenith-space-8);
 }
 
 .zenith-dialog .zenith-feedback__github-hint {
@@ -673,8 +675,8 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 8px;
-    padding: 12px 6px;
+    gap: var(--zenith-space-8);
+    padding: var(--zenith-space-12) var(--zenith-space-6);
 }
 
 .zenith-dialog .zenith-feedback__thanks-icon {
@@ -686,7 +688,7 @@
     border-radius: 50%;
     background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
     color: var(--zenith-accent);
-    margin-bottom: 4px;
+    margin-bottom: var(--zenith-space-4);
 }
 
 .zenith-dialog .zenith-feedback__thanks-title {

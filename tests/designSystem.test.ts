@@ -626,3 +626,63 @@ describe('one palette', () => {
             expect(bodyTokens.has(`--zenith-${t}`)).toBe(true);
     });
 });
+
+/**
+ * Space, from one scale: Obsidian's steps, 2 to 48px, as `--zenith-space-N`.
+ * There were 1662 paddings, margins and gaps in pixels against 327 on tokens.
+ * What may stay in pixels: 0 and 1px, a negative margin, and anything inside
+ * calc(). The stylesheets are moved a surface at a time; NOT_YET lists the
+ * ones still to go, and only ever gets shorter.
+ */
+describe('one space scale', () => {
+    const NOT_YET = new Set([
+        'styles/base.css',
+        'styles/content.css',
+        'styles/dashboard-bundles.css',
+        'styles/dashboard-grid.css',
+        'styles/dashboard.css',
+        'styles/journal.css',
+        'styles/media.css',
+        'styles/mobile.css',
+        'styles/navigator.css',
+        'styles/prayer.css',
+        'styles/projects.css',
+        'styles/rtl.css',
+        'styles/shared.css',
+        'styles/study.css',
+        'styles/tasks-calendar.css',
+        'styles/tasks-ui.css',
+        'styles/tasks.css',
+        'styles/utilities.css',
+        'styles/widget-kit.css',
+    ]);
+    const SPACE =
+        /^(?:padding|margin)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?$|^(?:row-|column-)?gap$/;
+    const offScale = (value: string) =>
+        splitTop(value, ' ').filter((tok) => {
+            const m = /^(\d*\.?\d+)px$/.exec(tok);
+            return m !== null && parseFloat(m[1]) > 1;
+        });
+
+    it('sets space on a step', () => {
+        const rogue = declarations(SPACE)
+            .filter((d) => !NOT_YET.has(d.where.slice(0, d.where.indexOf(':'))))
+            .filter((d) => offScale(d.value).length > 0)
+            .map((d) => d.where);
+        expect(rogue).toEqual([]);
+    });
+
+    it('keeps the list of sheets still to move honest', () => {
+        const still = [...NOT_YET].filter((file) =>
+            declarations(SPACE).some(
+                (d) => d.where.startsWith(file + ':') && offScale(d.value).length > 0
+            )
+        );
+        expect(still.sort()).toEqual([...NOT_YET].sort());
+    });
+
+    it('declares the steps where a portalled dialog can see them', () => {
+        for (const step of [2, 4, 6, 8, 12, 16, 20, 24, 32, 48])
+            expect(bodyTokens.has(`--zenith-space-${step}`)).toBe(true);
+    });
+});

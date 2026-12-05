@@ -23,8 +23,8 @@
     --zenith-tpage: 860px;
     --zenith-tbalance: 136px;
     /* Plus what a phone's chrome covers (base.css): this list scrolls itself. */
-    padding: calc(var(--zenith-space-lg) + var(--zenith-inset-top, 0px)) var(--zenith-space-lg)
-        calc(var(--zenith-space-xl, 32px) + var(--zenith-inset-bottom, 0px));
+    padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
+        calc(var(--zenith-space-32, 32px) + var(--zenith-inset-bottom, 0px));
     /* The dates' margin is on the left only, so a page centred as a box sets
        its titles half that margin to the right of centre. Where the pane has
        width to spare, the page keeps the same margin clear on its right —
@@ -32,9 +32,9 @@
        is of the pane, so this grows only by what the pane has beyond the page,
        and a pane no wider than the page gives up nothing. */
     padding-inline-end: clamp(
-        var(--zenith-space-lg),
-        calc(100% - var(--zenith-tpage) + var(--zenith-space-lg)),
-        calc(var(--zenith-space-lg) + var(--zenith-tbalance))
+        var(--zenith-space-24),
+        calc(100% - var(--zenith-tpage) + var(--zenith-space-24)),
+        calc(var(--zenith-space-24) + var(--zenith-tbalance))
     );
     max-width: calc(var(--zenith-tpage) + var(--zenith-tbalance));
     margin: 0 auto;
