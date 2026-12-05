@@ -99,7 +99,7 @@
     gap: 6px;
 }
 .zenith-settings__title:not(#_) {
-    font-size: 1.3rem;
+    font-size: var(--zenith-fs-4xl);
 }
 
 /* The same mark the ribbon and the About page use, in the same accent every
@@ -1030,7 +1030,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-about__name {
-    font-size: 1.35rem;
+    font-size: var(--zenith-fs-4xl);
     font-weight: 700;
     color: var(--text-normal);
     line-height: 1.1;

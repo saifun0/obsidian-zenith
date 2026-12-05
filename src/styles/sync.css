@@ -584,7 +584,7 @@
     border-radius: var(--zenith-radius-sm);
     background: var(--zenith-bg-tertiary);
     font-family: var(--zenith-font-mono);
-    font-size: 1.35rem;
+    font-size: var(--zenith-fs-4xl);
     font-weight: 600;
     letter-spacing: 0.12em;
     user-select: all;

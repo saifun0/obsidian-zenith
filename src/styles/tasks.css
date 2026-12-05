@@ -89,7 +89,7 @@
 .zenith-tasks-head__day {
     margin: 0;
     font-family: var(--zenith-font-ink);
-    font-size: 2rem;
+    font-size: var(--zenith-fs-6xl);
     font-weight: 400;
     line-height: 1.15;
     letter-spacing: -0.012em;
@@ -217,7 +217,7 @@
     margin: 0;
     font-family: var(--zenith-font-ink);
     font-style: italic;
-    font-size: 1.15rem;
+    font-size: var(--zenith-fs-3xl);
     color: var(--text-muted);
 }
 .zenith-tempty__hint {
@@ -268,7 +268,7 @@
 }
 .zenith-tgroup__title {
     font-family: var(--zenith-font-ink);
-    font-size: 1.12rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 400;
     letter-spacing: 0.002em;
     color: var(--text-normal);
@@ -1499,7 +1499,7 @@ button.zenith-lightbox__btn {
         order: 3;
     }
     .zenith-tasks-head__day {
-        font-size: 1.4rem;
+        font-size: var(--zenith-fs-4xl);
     }
     .zenith-tasks-tally {
         font-size: var(--zenith-fs-md);
@@ -1742,7 +1742,7 @@ button.zenith-lightbox__btn {
 }
 .zenith-goal__row.is-head .zenith-goal__name {
     font-family: var(--zenith-font-ink);
-    font-size: 1.36rem;
+    font-size: var(--zenith-fs-4xl);
     letter-spacing: 0.002em;
 }
 .zenith-goal__row.is-stage .zenith-goal__name {
@@ -1757,7 +1757,7 @@ button.zenith-lightbox__btn {
 }
 @container zenith-tasks (max-width: 560px) {
     .zenith-goal__row.is-head .zenith-goal__name {
-        font-size: 1.16rem;
+        font-size: var(--zenith-fs-3xl);
     }
 }
 

@@ -382,7 +382,7 @@ body.is-phone .zenith-dashboard__bg::before {
 
 .zenith-dashboard__title {
     margin: 0;
-    font-size: 1.9rem;
+    font-size: var(--zenith-fs-6xl);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.01em;
@@ -390,11 +390,9 @@ body.is-phone .zenith-dashboard__bg::before {
     overflow-wrap: anywhere;
 }
 
-@media (min-width: 720px) {
-    .zenith-dashboard__title {
-        font-size: 2.4rem;
-    }
-}
+/* One size on every width: it is the page's title, and every page's title is
+   `6xl`. A wider greeting on a wide window made the board the one page whose
+   title changed size with the window. */
 
 /* Weekday carried, day and month behind a hairline — the same weighting the
    clock card gives a date, so the two agree on what a date looks like. */
@@ -1265,7 +1263,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__temp {
-    font-size: 2.2rem;
+    font-size: var(--zenith-fs-6xl);
     color: var(--zenith-text-normal);
     line-height: 1;
 }
@@ -1456,7 +1454,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather--sm .zenith-weather__temp {
-    font-size: 2.8rem;
+    font-size: var(--zenith-fs-7xl);
 }
 
 .zenith-weather--sm .zenith-weather__condition {
@@ -1476,7 +1474,7 @@ button.zenith-weather__retry {
     }
 
     .zenith-weather--sm .zenith-weather__temp {
-        font-size: 2.1rem;
+        font-size: var(--zenith-fs-6xl);
     }
 
     .zenith-weather--sm .zenith-weather__condition {
@@ -2311,7 +2309,7 @@ button.zenith-weather__retry {
 
 /* Bigger, more comfortable type than any grid preset affords. */
 .zenith-weather-modal .zenith-weather__temp {
-    font-size: 2.6rem;
+    font-size: var(--zenith-fs-7xl);
     line-height: 1.05;
 }
 
@@ -2372,7 +2370,7 @@ button.zenith-weather__retry {
 
 .zenith-weather__metric-value {
     grid-area: value;
-    font-size: 1.1rem;
+    font-size: var(--zenith-fs-3xl);
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
@@ -3021,7 +3019,7 @@ button.zenith-weather__retry {
 }
 
 .zenith-weather__aqi-value {
-    font-size: 1.15rem;
+    font-size: var(--zenith-fs-3xl);
     color: var(--zenith-text-normal);
     font-variant-numeric: tabular-nums;
 }
@@ -3170,7 +3168,7 @@ button.zenith-weather__retry {
 
 @media (max-width: 520px) {
     .zenith-weather-modal .zenith-weather__temp {
-        font-size: 2.1rem;
+        font-size: var(--zenith-fs-6xl);
     }
 
     .zenith-weather-modal__head {

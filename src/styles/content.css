@@ -31,7 +31,7 @@
     gap: 8px;
     margin: 0 0 var(--zenith-space-sm);
     font-family: var(--zenith-font-ink);
-    font-size: 1.12rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 400;
     letter-spacing: 0.002em;
     color: var(--zenith-text-normal);
@@ -765,7 +765,7 @@
 }
 .zenith-content-modal__title {
     margin: 0;
-    font-size: 1.5rem;
+    font-size: var(--zenith-fs-5xl);
     font-weight: 700;
     line-height: 1.15;
     color: var(--zenith-text-normal);
@@ -1505,7 +1505,7 @@ button.zenith-ctype__add {
     box-shadow: none;
     color: var(--zenith-text-normal);
     font-family: var(--zenith-font-ink);
-    font-size: 1.12rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 400;
     letter-spacing: 0.002em;
     text-align: left;
@@ -1768,7 +1768,7 @@ button.zenith-ctype__add {
     margin: 0;
     color: var(--zenith-text-normal);
     font-family: var(--zenith-font-ink);
-    font-size: 1.12rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 400;
     letter-spacing: 0.002em;
 }

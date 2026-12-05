@@ -622,7 +622,7 @@
     min-width: 0;
     margin: 0;
     font-family: var(--zenith-font-ink);
-    font-size: 2rem;
+    font-size: var(--zenith-fs-6xl);
     font-weight: 400;
     line-height: 1.15;
     letter-spacing: -0.012em;
@@ -720,7 +720,7 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     margin: 0 0 6px;
     font-family: var(--zenith-font-ink);
     font-style: italic;
-    font-size: 1.15rem;
+    font-size: var(--zenith-fs-3xl);
     color: var(--text-muted);
 }
 .zenith-pempty__hint {

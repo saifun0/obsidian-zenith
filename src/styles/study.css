@@ -194,7 +194,7 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 22px;
+    font-size: var(--zenith-fs-4xl);
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -205,7 +205,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 19px;
+    font-size: var(--zenith-fs-3xl);
 }
 
 .zenith-study-now.is-quiet .zenith-study-now__title svg {
@@ -253,7 +253,7 @@
 }
 
 .zenith-study-now__countdown b {
-    font-size: 17px;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 600;
     color: var(--zenith-accent);
 }
@@ -648,7 +648,7 @@
    the dashboard keeps its own, smaller setting of the same parts. */
 .zenith-study-view .zenith-study-now__title {
     font-family: var(--zenith-font-ink);
-    font-size: 1.7rem;
+    font-size: var(--zenith-fs-5xl);
     font-weight: 400;
     line-height: 1.2;
     letter-spacing: -0.008em;
@@ -886,7 +886,7 @@
     gap: 8px;
     margin: 0 0 6px;
     font-family: var(--zenith-font-ink);
-    font-size: 1.12rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 400;
     letter-spacing: 0.002em;
 }
@@ -1416,7 +1416,7 @@
 
 .zenith-study-lesson__head h3 {
     margin: 0;
-    font-size: 19px;
+    font-size: var(--zenith-fs-3xl);
     line-height: 1.25;
     overflow-wrap: anywhere;
 }
@@ -1466,7 +1466,7 @@
     }
 
     .zenith-study-now__title {
-        font-size: 20px;
+        font-size: var(--zenith-fs-4xl);
     }
 
     .zenith-study-form {

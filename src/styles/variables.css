@@ -180,8 +180,16 @@ body {
      2xl  16px   the largest interface text; and an input on a phone, where
                  anything smaller makes iOS zoom the page
 
-   Above these are the figures and titles in the planner's serif, which are
-   sized to their card and are not interface text (widget-kit.css, ui.css).
+   Above them, titles and figures — mostly in the planner's serif. There were
+   thirty-seven sizes from 16.8 to 56px, each chosen against its own card:
+   1.06, 1.12, 1.35, 1.45, 2.1, 2.4rem. Six now, by what the text is:
+
+     3xl  18px   a section's title in a view, a dialog's title, a metric
+     4xl  22px   a day's or a panel's title, a lead line in a report
+     5xl  26px   a figure in a row of figures, a record's title in its dialog
+     6xl  32px   a page's title; a card's small figure
+     7xl  44px   a card's figure — the one number it exists to show
+     8xl  56px   a card's figure when the card is large
 
    rem, so they follow the root size. On <body>, for the same reason as the
    motion scale: menus and dialogs are portalled outside every root. */
@@ -193,6 +201,13 @@ body {
     --zenith-fs-lg: 0.875rem;
     --zenith-fs-xl: 0.9375rem;
     --zenith-fs-2xl: 1rem;
+
+    --zenith-fs-3xl: 1.125rem;
+    --zenith-fs-4xl: 1.375rem;
+    --zenith-fs-5xl: 1.625rem;
+    --zenith-fs-6xl: 2rem;
+    --zenith-fs-7xl: 2.75rem;
+    --zenith-fs-8xl: 3.5rem;
 }
 
 /* ── Corners ────────────────────────────────────

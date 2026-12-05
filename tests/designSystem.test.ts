@@ -230,12 +230,12 @@ describe('one motion scale', () => {
 /**
  * The type scale, kept the only scale.
  *
- * There were a hundred and four font sizes, most of them a quarter of a pixel
- * from a neighbour. `variables.css` names seven steps, 10px to 16px; between
- * those sizes an interface size is a step or it is a mistake. A literal 16px
- * is allowed — the no-zoom floor for an input on iOS, which has to stay
- * pixels — and so is anything from 16.5px up: the figures and titles in the
- * planner's serif are sized to their card.
+ * There were a hundred and four font sizes for the interface, most of them a
+ * quarter of a pixel from a neighbour, and thirty-seven more for titles and
+ * figures. `variables.css` names thirteen steps, 10px to 56px; a size is a
+ * step or it is a mistake. A literal 16px is allowed — the no-zoom floor for
+ * an input on iOS, which has to stay pixels — and so is a size in `em`, which
+ * is a proportion of the figure it stands in (a unit beside a number).
  */
 describe('one type scale', () => {
     const sizes = () => {
@@ -251,20 +251,33 @@ describe('one type scale', () => {
         expect(sizes().length).toBeGreaterThan(600);
     });
 
-    it('sets interface text on a step', () => {
+    it('sets every size on a step, titles and figures included', () => {
         const rogue = sizes().filter((entry) => {
             const m = /: (\d*\.?\d+)(rem|px)$/.exec(entry);
             if (!m) return false;
-            const px = m[2] === 'rem' ? parseFloat(m[1]) * 16 : parseFloat(m[1]);
-            if (m[2] === 'px' && px === 16) return false;
-            return px < 16.5;
+            // The no-zoom floor for an input on iOS: pixels, on purpose.
+            return !(m[2] === 'px' && parseFloat(m[1]) === 16);
         });
         expect(rogue.map((r) => `${r}  → var(--zenith-fs-…)`)).toEqual([]);
     });
 
     it('declares the scale where a portalled menu can see it', () => {
         const vars = sheets.find((s) => s.file === 'styles/variables.css')!.text;
-        for (const step of ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'])
+        for (const step of [
+            '2xs',
+            'xs',
+            'sm',
+            'md',
+            'lg',
+            'xl',
+            '2xl',
+            '3xl',
+            '4xl',
+            '5xl',
+            '6xl',
+            '7xl',
+            '8xl',
+        ])
             expect(vars).toContain(`--zenith-fs-${step}:`);
     });
 });
@@ -488,11 +501,13 @@ describe('four icon sizes', () => {
  * stylesheet; the count here may go down and never up.
  */
 describe('buttons from the vocabulary', () => {
-    const BESPOKE_BUDGET = 706;
+    const BESPOKE_BUDGET = 689;
 
     it('adds no button styled from scratch', () => {
         let count = 0;
-        for (const { text } of sheets)
+        // ui.css is the vocabulary itself; what it says about a module's
+        // button (a finger's target) is the vocabulary speaking.
+        for (const { text } of sheets.filter((s) => s.file !== 'styles/ui.css'))
             for (const block of text.matchAll(/([^{}]*)\{[^{}]*\}/g))
                 for (const sel of splitTop(block[1], ','))
                     if (/button\.zenith-(?!btn\b)[\w-]+/.test(sel)) count++;

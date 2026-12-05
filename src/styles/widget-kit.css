@@ -23,9 +23,9 @@
 .zenith-root {
     /* The one figure: its face, and the three sizes it comes in. */
     --zenith-w-fig-font: var(--zenith-font-ink);
-    --zenith-w-fig: 2.75rem;
-    --zenith-w-fig-sm: 2rem;
-    --zenith-w-fig-lg: 3.5rem;
+    --zenith-w-fig: var(--zenith-fs-7xl);
+    --zenith-w-fig-sm: var(--zenith-fs-6xl);
+    --zenith-w-fig-lg: var(--zenith-fs-8xl);
 
     /* A row's text, what stands beside it, and the row's own height. */
     --zenith-w-text: var(--zenith-fs-md);

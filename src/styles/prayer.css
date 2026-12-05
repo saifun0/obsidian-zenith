@@ -156,7 +156,7 @@
 .zenith-prayer__tile-time {
     font-family: var(--zenith-font-ink);
     font-weight: 400;
-    font-size: 22px;
+    font-size: var(--zenith-fs-4xl);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
 }
@@ -309,7 +309,7 @@
 }
 
 .zenith-prayer--widget.zenith-prayer--lg .zenith-prayer__tile--tile .zenith-prayer__tile-time {
-    font-size: 18px;
+    font-size: var(--zenith-fs-3xl);
 }
 
 /* Under the time rather than at the foot of the column: in a column this tall
@@ -358,7 +358,7 @@
 }
 
 .zenith-prayer__hero-name {
-    font-size: 25px;
+    font-size: var(--zenith-fs-5xl);
     font-weight: 600;
     line-height: 1.15;
     letter-spacing: -0.01em;
@@ -371,7 +371,7 @@
 .zenith-prayer__hero-time {
     font-family: var(--zenith-w-fig-font, var(--zenith-font-ink));
     font-weight: 400;
-    font-size: 54px;
+    font-size: var(--zenith-fs-8xl);
     line-height: 1;
     letter-spacing: -0.015em;
     margin-top: 4px;
@@ -505,12 +505,12 @@
 }
 
 .zenith-prayer--sm .zenith-prayer__hero-name {
-    font-size: 22px;
+    font-size: var(--zenith-fs-4xl);
     margin-top: 6px;
 }
 
 .zenith-prayer--sm .zenith-prayer__hero-time {
-    font-size: 44px;
+    font-size: var(--zenith-fs-7xl);
     margin-top: 0;
 }
 
@@ -558,7 +558,7 @@
 }
 
 .zenith-prayer--lg .zenith-prayer__tile-time {
-    font-size: 26px;
+    font-size: var(--zenith-fs-5xl);
 }
 
 /* ── stack: one line, then a row per prayer ────────
@@ -846,7 +846,7 @@
     margin: 0;
     padding: 0 2px;
     font-family: var(--zenith-font-ink);
-    font-size: 19px;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 400;
     line-height: 1.2;
     color: var(--zenith-text-normal);
@@ -928,7 +928,7 @@
     margin-left: auto;
     font-family: var(--zenith-font-ink);
     font-weight: 400;
-    font-size: 27px;
+    font-size: var(--zenith-fs-5xl);
     line-height: 1;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;
@@ -1208,7 +1208,7 @@
 .zenith-prayer__stats-value {
     font-family: var(--zenith-font-ink);
     font-weight: 400;
-    font-size: 27px;
+    font-size: var(--zenith-fs-5xl);
     line-height: 1;
     letter-spacing: -0.01em;
     font-variant-numeric: tabular-nums;

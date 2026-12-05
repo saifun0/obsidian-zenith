@@ -106,7 +106,7 @@
 
 .zenith-dialog__title {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 700;
     color: var(--zenith-text-normal);
 }
@@ -691,7 +691,7 @@
 
 .zenith-dialog .zenith-feedback__thanks-title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: var(--zenith-fs-3xl);
     font-weight: 600;
     color: var(--zenith-text-normal);
 }

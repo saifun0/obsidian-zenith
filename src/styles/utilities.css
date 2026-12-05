@@ -91,7 +91,7 @@
     letter-spacing: 0.002em;
 }
 .zenith-utext.is-face-serif.is-lg .zenith-md {
-    font-size: 1.5rem;
+    font-size: var(--zenith-fs-5xl);
     font-weight: 400;
 }
 .zenith-utext.is-face-serif .zenith-md :is(h1, h2, h3, h4, h5, h6, strong, b) {
@@ -105,7 +105,7 @@
     font-size: var(--zenith-fs-xl);
 }
 .zenith-utext.is-lg .zenith-md {
-    font-size: 1.3rem;
+    font-size: var(--zenith-fs-4xl);
     font-weight: 500;
 }
 .zenith-utext.is-lg .zenith-md .zenith-md__body {
