@@ -335,9 +335,11 @@ export const AR: Record<string, string> = {
     // Additional settings, backgrounds, prayer and utility strings.
     'settings.taskImages': 'الصور المرفقة',
     'settings.taskImageAlign': 'موضع الصورة',
-    'settings.align.left': 'يسار',
+    // The images line up with where the text starts and ends — in Arabic
+    // that is the right and the left — so the choice is named by the line.
+    'settings.align.left': 'في بداية السطر',
     'settings.align.center': 'في الوسط',
-    'settings.align.right': 'يمين',
+    'settings.align.right': 'في نهاية السطر',
     'settings.taskImageSize': 'حجم الصورة',
     'settings.projectsMoveAll': 'تحويل المشاريع إلى مجلدات',
     'settings.projectsMoveAll.desc':
@@ -3158,4 +3160,99 @@ export const AR: Record<string, string> = {
         'الترتيب والعناصر المخفية هما نفسهما في بطاقة «التنقل» على لوحة القيادة.',
     'navigator.panel.unavailable': 'لا يمكن تنفيذ هذا الأمر هنا.',
     'navigator.panel.off': 'ميزة التنقل معطلة. فعّلها من إعدادات Zenith ضمن قائمة الوحدات.',
+    // Strings added after the fork's 0.6.0 base.
+    'a11y.rating': 'التقييم',
+    'a11y.ratingValue': '{value} من {max}',
+    'debug.modals.desc.taskLinkPicker':
+        'اختيار مهمة أو مهمة فرعية لربطها، مع البحث في العناوين والخطوات الأصلية والوسوم والملاحظات.',
+    'debug.modals.desc.feedback':
+        'تقييم Zenith أو مشاركة فكرة أو الإبلاغ عن خلل مباشرةً من Obsidian.',
+    'tasks.linkPicker.search': 'ابحث في المهام والمهام الفرعية أو #وسم أو ملاحظة…',
+    'tasks.linkPicker.titleFor': 'ربط مهمة بـ «{name}»',
+    'tasks.linkPicker.filterLabel': 'تصفية المهام',
+    'tasks.linkPicker.active': 'النشطة',
+    'tasks.linkPicker.all': 'الكل',
+    'tasks.linkPicker.none': 'لا توجد مهام أو مهام فرعية مطابقة.',
+    'tasks.linkPicker.showClosed': 'إظهار المكتملة ({count})',
+    'tasks.linkPicker.manual': 'ربط «{target}» كما هو مكتوب',
+    'tasks.linkPicker.keys': '↑↓ تنقل · Enter ربط · Esc إغلاق',
+    'tasks.error.moveIntoGoal':
+        'تنضم المهمة إلى الهدف من داخل الهدف نفسه — افتح الهدف وأضفها كخطوة.',
+    'tasks.timer.lost': 'Zenith: لم تعد المهمة «{title}» في مكانها — لم تُسجَّل {minutes} دقيقة.',
+    'inbox.unmergeable.not_text': 'إحدى النسختين ليست نصاً، لذلك تم الاحتفاظ بالنسختين.',
+    'feature.core.feedbackPrompt': 'دعوة لإبداء الرأي',
+    'feature.core.feedbackPrompt.desc':
+        'السؤال مرة واحدة، بعد بضعة أيام من الاستخدام، عن رأيك في Zenith.',
+    'profiles.report.sensitive':
+        'راجع هذه قبل التطبيق — يمكنها تشغيل أوامر أو التحميل من الإنترنت: {list}',
+    'command.send-feedback': 'إرسال ملاحظات',
+    'journal.quit.kept': 'تم الامتناع',
+    'journal.quit.slipped': 'حدثت زلّة',
+    'study.problem.bad-time': 'الحصة {n}: تنتهي قبل أن تبدأ — تم تخطيها.',
+
+    'settings.about.tagline':
+        'منظِّم شامل للحياة في Obsidian: لوحة قيادة ومهام وتقويم ويوميات ومكتبة محتوى تعمل دون اتصال — مبني من وحدات مستقلة يمكنك تفعيلها وتعطيلها.',
+    'settings.about.byAuthor': 'بواسطة {author}',
+    'settings.about.checkUpdates': 'التحقق من التحديثات',
+    'settings.about.checkingUpdates': 'جارٍ التحقق…',
+    'settings.about.upToDate': 'محدَّثة',
+    'settings.about.needsNewerApp': 'الإصدار v{version} يتطلب Obsidian {minApp} أو أحدث',
+    'settings.about.updateUnreachable': 'تعذر الوصول إلى GitHub — أعد المحاولة',
+    'settings.about.website': 'موقع المؤلف',
+    'settings.about.website.desc': 'مشاريع وملاحظات وتحديثات',
+    'settings.about.feedback': 'مشاركة رأيك',
+    'settings.about.feedback.desc': 'أخبرنا برأيك أو اقترح فكرة أو أبلغ عن خلل',
+    'settings.about.source': 'الشيفرة المصدرية والإصدارات',
+    'settings.about.issues': 'المشكلات والنقاشات',
+    'settings.about.issues.desc': 'متتبع الأخطاء العام ونقاشات الميزات',
+    'settings.about.modulesCount': '{active} / {total} نشطة',
+    'settings.about.license': 'الترخيص',
+    'settings.about.copyDiag': 'نسخ معلومات النظام',
+    'settings.about.copiedDiag': 'تم نسخ معلومات النظام إلى الحافظة',
+
+    'feedback.title': 'شاركنا رأيك في Zenith',
+    'feedback.lead':
+        'ما الذي يعمل جيداً في إعدادك، وما الذي يبدو مزعجاً، وما الذي تتمنى أن يكون في Zenith؟ كل ملاحظة تصل إلى المؤلف مباشرةً.',
+    'feedback.send': 'إرسال الملاحظات',
+    'feedback.sending': 'جارٍ الإرسال…',
+    'feedback.rating.label': 'ما رأيك في Zenith عموماً؟',
+    'feedback.rating.optional': 'اختياري',
+    'feedback.rating.1': 'غير مريح حالياً',
+    'feedback.rating.2': 'يحتاج إلى تحسين',
+    'feedback.rating.3': 'جيد إلى حدٍّ ما',
+    'feedback.rating.4': 'مفيد حقاً',
+    'feedback.rating.5': 'أحببته',
+    'feedback.category.label': 'الموضوع',
+    'feedback.category.general': 'انطباعات عامة',
+    'feedback.category.praise': 'ما أعجبني',
+    'feedback.category.idea': 'فكرة لميزة',
+    'feedback.category.bug': 'شيء لا يعمل',
+    'feedback.message.label': 'رسالتك',
+    'feedback.placeholder.general': 'ما الوحدات التي تستخدمها فعلاً، وكيف تجد Zenith في يومك؟',
+    'feedback.placeholder.praise': 'أي جزء من Zenith ناسبك أو حلّ محل أداة أخرى؟',
+    'feedback.placeholder.idea': 'صِف طريقة العمل أو التفصيل الصغير الذي تتمنى وجوده…',
+    'feedback.placeholder.bug': 'ماذا حدث، وما الذي توقعته، وأين كنت عندما حدث الخلل؟',
+    'feedback.contact.label': 'أين نرد عليك (اختياري)',
+    'feedback.contact.placeholder': 'معرّف Telegram @handle أو بريد إلكتروني أو اسم مستخدم GitHub',
+    'feedback.diagnostics.label': 'إرفاق الإصدار والوحدات النشطة (دون أي بيانات من الخزنة)',
+    'feedback.fallback.body':
+        'تعذر الوصول إلى saifun.space الآن. نصك محفوظ — يمكنك إرساله عبر GitHub Issues أو نسخه أدناه.',
+    'feedback.fallback.rateLimited':
+        'عدد كبير من الإرسالات المتتالية. انتظر دقيقة، أو أرسله عبر GitHub Issues أو انسخه أدناه.',
+    'feedback.fallback.github': 'فتح مشكلة GitHub معبأة مسبقاً',
+    'feedback.fallback.githubCopied':
+        'الرسالة أطول من أن تُضمَّن في رابط — تم نسخ النص كاملاً إلى الحافظة لتلصقه في المشكلة.',
+    'feedback.fallback.copy': 'نسخ النص',
+    'feedback.fallback.copied': 'تم نسخ الملاحظات إلى الحافظة',
+    'feedback.fallback.copyFailed': 'تعذر النسخ إلى الحافظة',
+    'feedback.githubHint': 'تفضّل متابعة الخلل علناً؟',
+    'feedback.thanks.title': 'شكراً لك!',
+    'feedback.thanks.body':
+        'تم إرسال ملاحظتك. ملاحظات كهذه تحدد مباشرةً ما يُحسَّن ويُبنى لاحقاً في Zenith.',
+    'feedback.prompt.title': 'كيف تجد Zenith حتى الآن؟',
+    'feedback.prompt.body':
+        'مرّت بضعة أيام على استخدامك Zenith — أخبرنا بما أعجبك أو بما يبدو مزعجاً.',
+    'feedback.prompt.open': 'مشاركة رأيك',
+    'feedback.prompt.later': 'لاحقاً',
+    'feedback.prompt.dismiss': 'لا تسأل مجدداً',
 };

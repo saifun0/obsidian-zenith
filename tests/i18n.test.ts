@@ -7,6 +7,7 @@ import {
     translatePlural,
     resolveLocale,
 } from '../src/core/i18n';
+import { AR } from '../src/core/i18n.ar';
 import { mockLanguage } from './mocks/obsidian';
 
 describe('dictionary parity', () => {
@@ -68,6 +69,22 @@ describe('dictionary parity', () => {
     it('keeps every English key available for the Arabic locale fallback', () => {
         expect(missingFrom(en.plain, ar.plain)).toEqual([]);
         expect(missingFrom(en.plural, ar.plural)).toEqual([]);
+    });
+
+    it('translates every English string into Arabic', () => {
+        // `DICTS.ar` is laid over the English, so the check above always
+        // passes; a string missing from the Arabic table itself would show in
+        // English inside the Arabic interface.
+        const own = split(AR);
+        expect(missingFrom(en.plain, own.plain)).toEqual([]);
+        expect(missingFrom(en.plural, own.plural)).toEqual([]);
+    });
+
+    it('gives each counted Arabic string the form it falls back to', () => {
+        // `translatePlural` reads `<key>.other` when the exact form is absent.
+        const own = split(AR);
+        const missing = [...own.plural].filter((b) => AR[`${b}.other`] === undefined);
+        expect(missing).toEqual([]);
     });
 
     it('translates every English string into Chinese', () => {
