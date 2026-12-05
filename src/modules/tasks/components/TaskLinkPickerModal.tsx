@@ -172,7 +172,7 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
     const footer = (
         <div className="zenith-taskpick__foot">
             <span className="zenith-taskpick__keys">{t('tasks.linkPicker.keys')}</span>
-            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('common.cancel')}
             </button>
         </div>

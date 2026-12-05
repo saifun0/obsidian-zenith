@@ -261,14 +261,14 @@ const MiniCalendar: React.FC<{ todayStr: string }> = React.memo(({ todayStr }) =
                 </button>
                 <span className="zenith-cal__nav-group">
                     <button
-                        className="zenith-cal__nav"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
                         onClick={() => shift(-1)}
                         aria-label={t('clock.prevMonth')}
                     >
                         <ChevronLeft size={ICON.md} />
                     </button>
                     <button
-                        className="zenith-cal__nav"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
                         onClick={() => shift(1)}
                         aria-label={t('clock.nextMonth')}
                     >

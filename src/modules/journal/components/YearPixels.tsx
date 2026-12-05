@@ -105,7 +105,7 @@ export const YearPixels: FC<YearPixelsProps> = ({
         <div className="zenith-jcal zenith-jyear">
             <div className="zenith-jcal__head">
                 <button
-                    className="zenith-jcal__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     onClick={() => onYear(year - 1)}
                     aria-label={t('journal.year.prev')}
                 >
@@ -119,14 +119,14 @@ export const YearPixels: FC<YearPixelsProps> = ({
                     {year}
                 </button>
                 <button
-                    className="zenith-jcal__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     onClick={() => onYear(year + 1)}
                     aria-label={t('journal.year.next')}
                 >
                     <ChevronRight size={ICON.md} />
                 </button>
                 <button
-                    className="zenith-jcal__nav zenith-jcal__scale"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-jcal__scale"
                     onClick={onMonth}
                     title={t('journal.year.month')}
                     aria-label={t('journal.year.month')}

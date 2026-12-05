@@ -855,36 +855,6 @@
     text-overflow: ellipsis;
 }
 
-.zenith-prayer button.zenith-prayer__step {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    color: var(--zenith-text-muted);
-    font-family: var(--zenith-font);
-    font-size: var(--zenith-fs-sm);
-    cursor: pointer;
-    box-shadow: none;
-}
-
-.zenith-prayer button.zenith-prayer__step.is-wide {
-    width: auto;
-    padding: 0 9px;
-}
-
-@media (hover: hover) {
-    .zenith-prayer button.zenith-prayer__step:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
 .zenith-prayer button.zenith-prayer__note-btn {
     display: inline-flex;
     align-items: center;
@@ -1518,10 +1488,6 @@
     .zenith-prayer button.zenith-prayer__pick {
         width: 32px;
         height: 32px;
-    }
-    .zenith-prayer button.zenith-prayer__step {
-        width: 28px;
-        height: 28px;
     }
     .zenith-prayer button.zenith-prayer__note-btn {
         height: 28px;

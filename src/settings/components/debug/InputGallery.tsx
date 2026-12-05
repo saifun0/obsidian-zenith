@@ -396,7 +396,7 @@ const ImportPick: React.FC = () => {
                 />
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-import__pick"
+                    className="zenith-btn zenith-btn--outline zenith-import__pick"
                     onClick={() => input.current?.click()}
                 >
                     <FileUp size={ICON.md} />

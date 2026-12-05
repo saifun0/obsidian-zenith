@@ -933,36 +933,6 @@
     background: var(--zenith-warning, #f59e0b);
 }
 
-.zenith-root button.zenith-presets__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-presets__action:hover {
-        color: var(--zenith-text-normal);
-        background: var(--zenith-bg-hover);
-    }
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-presets__action--danger:hover {
-        color: var(--zenith-danger, #e5534b);
-        background: color-mix(in srgb, var(--zenith-danger, #e5534b) 14%, transparent);
-    }
-}
-
 .zenith-root button.zenith-presets__save {
     display: inline-flex;
     align-items: center;
@@ -1132,29 +1102,6 @@
     color: var(--zenith-text-normal);
 }
 
-.zenith-root button.zenith-arrange__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-arrange__close:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
 .zenith-arrange__body {
     flex: 1;
     min-height: 0;
@@ -1305,11 +1252,7 @@
         border-width: 1px 0 0;
         border-radius: var(--zenith-radius-xl) var(--zenith-radius-xl) 0 0;
     }
-    .zenith-root button.zenith-arrange__tab,
-    .zenith-root button.zenith-arrange__close {
+    .zenith-root button.zenith-arrange__tab {
         height: 34px;
-    }
-    .zenith-root button.zenith-arrange__close {
-        width: 34px;
     }
 }

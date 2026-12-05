@@ -84,11 +84,11 @@ export const ProfilePreview: FC<ProfilePreviewProps> = ({
 
     const footer = (
         <>
-            <button className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('common.cancel')}
             </button>
             <button
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 onClick={apply}
                 disabled={isEmptyDiff(diff)}
             >

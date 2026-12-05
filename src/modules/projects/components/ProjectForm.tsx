@@ -272,7 +272,12 @@ export const ProjectForm: FC<ProjectFormProps> = ({ project, initialTitle, onClo
             </div>
 
             <div className="zenith-project-form__actions">
-                <button type="button" className="zenith-btn" onClick={onClose} disabled={busy}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--outline"
+                    onClick={onClose}
+                    disabled={busy}
+                >
                     {t('projects.form.cancel')}
                 </button>
                 <button

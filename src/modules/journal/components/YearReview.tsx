@@ -194,7 +194,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
             <div className="zenith-yreview__head">
                 <button
                     type="button"
-                    className="zenith-yreview__step"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     onClick={() => setYear(year - 1)}
                     aria-label={t('review.year.prev')}
                 >
@@ -203,7 +203,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
                 <span className="zenith-yreview__year">{year}</span>
                 <button
                     type="button"
-                    className="zenith-yreview__step"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     onClick={() => setYear(year + 1)}
                     disabled={!reviewAvailable(year + 1, today)}
                     aria-label={t('review.year.next')}

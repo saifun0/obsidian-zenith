@@ -141,10 +141,10 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                     </span>
                 )}
             </span>
-            <button className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('study.cancel')}
             </button>
-            <button className="zenith-btn zenith-btn--primary" onClick={save}>
+            <button className="zenith-btn zenith-btn--cta" onClick={save}>
                 {t('study.save')}
             </button>
         </>
@@ -284,7 +284,7 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                                             {twoWeeks && l.week !== 0 && (
                                                 <button
                                                     type="button"
-                                                    className="zenith-btn zenith-btn--ghost"
+                                                    className="zenith-btn zenith-btn--outline"
                                                     onClick={() => duplicateToOther(l)}
                                                 >
                                                     <Copy size={ICON.sm} />
@@ -293,7 +293,7 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                                             )}
                                             <button
                                                 type="button"
-                                                className="zenith-btn zenith-btn--ghost is-danger"
+                                                className="zenith-btn zenith-btn--danger"
                                                 onClick={() => removeLesson(l.id)}
                                             >
                                                 <Trash2 size={ICON.sm} />
@@ -449,7 +449,7 @@ const BellsEditor: FC<{ bells: StudyBell[]; onChange: (bells: StudyBell[]) => vo
                 </label>
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--primary"
+                    className="zenith-btn zenith-btn--cta"
                     onClick={() => onChange(generateBells(gen))}
                 >
                     {t('study.generate.apply')}

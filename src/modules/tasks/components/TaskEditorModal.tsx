@@ -693,7 +693,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
             </button>
             <button
                 type="button"
-                className="zenith-btn zenith-btn--primary zenith-tsheet__save"
+                className="zenith-btn zenith-btn--cta zenith-tsheet__save"
                 onClick={() => void handleSubmit()}
                 disabled={!title.trim() || submitting}
             >

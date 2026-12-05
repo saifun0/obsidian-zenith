@@ -51,7 +51,7 @@ export const DailyPrompt: FC<{ date: string }> = ({ date }) => {
             <span className="zenith-dblock__prompt-text">{prompt}</span>
             <button
                 type="button"
-                className="zenith-dblock__nav"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dblock__nav"
                 title={t('journal.prompt.insert')}
                 aria-label={t('journal.prompt.insert')}
                 onClick={() => void insert()}

@@ -916,17 +916,17 @@ button.zenith-subtask__action {
         color: var(--text-normal);
     }
 }
-.zenith-dialog button.zenith-btn--primary.zenith-tsheet__save {
+.zenith-dialog button.zenith-btn--cta.zenith-tsheet__save {
     background: var(--text-normal);
     color: var(--background-primary);
     border-color: transparent;
 }
 @media (hover: hover) {
-    .zenith-dialog button.zenith-btn--primary.zenith-tsheet__save:hover:not(:disabled) {
+    .zenith-dialog button.zenith-btn--cta.zenith-tsheet__save:hover:not(:disabled) {
         background: color-mix(in srgb, var(--text-normal) 86%, var(--background-primary));
     }
 }
-.zenith-dialog button.zenith-btn--primary.zenith-tsheet__save:disabled {
+.zenith-dialog button.zenith-btn--cta.zenith-tsheet__save:disabled {
     background: color-mix(in srgb, var(--text-normal) 30%, transparent);
 }
 @media (pointer: coarse) {

@@ -469,7 +469,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
 
                 <div className="zenith-content-modal__actions">
                     <button
-                        className="zenith-btn zenith-btn--primary"
+                        className="zenith-btn zenith-btn--cta"
                         onClick={() => {
                             void openFileAtLine(app, item.filePath);
                             onClose();
@@ -479,7 +479,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                     </button>
                     {onOpenSeries && (
                         <button
-                            className="zenith-btn zenith-btn--ghost"
+                            className="zenith-btn zenith-btn--outline"
                             onClick={() => void putInSeries()}
                             aria-label={t('content.series.putIn')}
                             title={t('content.series.putIn')}
@@ -491,7 +491,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({ item, ty
                         its tooltip: as a full red button it read as one of the
                         things you might reasonably want to do next. */}
                     <button
-                        className="zenith-btn zenith-content-modal__delete"
+                        className="zenith-btn zenith-btn--danger zenith-btn--icon zenith-content-modal__delete"
                         onClick={() => void remove()}
                         disabled={busy}
                         aria-label={t('content.detail.delete')}

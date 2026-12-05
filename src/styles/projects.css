@@ -730,20 +730,6 @@
     padding-right: 0;
     padding-left: 0;
 }
-.zenith-project-modal .zenith-project-form__actions button.zenith-btn:not(.zenith-btn--cta) {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-muted);
-}
-@media (hover: hover) {
-    .zenith-project-modal
-        .zenith-project-form__actions
-        button.zenith-btn:not(.zenith-btn--cta):hover {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
-}
 
 /* The card, as an example of itself. It sits above the fields rather than
    beside them because the window is a column on a phone either way, and a

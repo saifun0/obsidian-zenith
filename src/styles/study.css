@@ -1025,10 +1025,6 @@
     transform: translateX(16px);
 }
 
-.zenith-btn.is-danger {
-    color: var(--zenith-danger);
-}
-
 /* ── Paste box ───────────────────────────────────── */
 .zenith-study-import__help {
     margin: 0 0 12px;

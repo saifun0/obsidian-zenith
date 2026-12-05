@@ -102,7 +102,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                     <div className="zenith-jday__title-row">
                         <button
                             type="button"
-                            className="zenith-jday__step"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                             aria-label={t('journal.prevDay')}
                             title={t('journal.prevDay')}
                             onClick={() => onShiftDay(-1)}
@@ -112,7 +112,7 @@ export const DayPanel: FC<DayPanelProps> = ({
                         <h2 className="zenith-jday__title">{dayTitle(date, locale)}</h2>
                         <button
                             type="button"
-                            className="zenith-jday__step"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                             aria-label={t('journal.nextDay')}
                             title={t('journal.nextDay')}
                             onClick={() => onShiftDay(1)}

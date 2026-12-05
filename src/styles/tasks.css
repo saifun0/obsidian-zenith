@@ -103,34 +103,6 @@
     align-self: center;
 }
 
-.zenith-root button.zenith-tasks-head__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-md);
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-faint);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
-}
-.zenith-root button.zenith-tasks-head__btn.is-on {
-    color: var(--text-normal);
-    background: var(--background-modifier-hover);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-tasks-head__btn:hover {
-        color: var(--text-normal);
-        background: var(--background-modifier-hover);
-    }
-}
-
 /* "42 active · 19 in progress · 62 done" — and how the page is turned. */
 .zenith-tasks-tally {
     display: flex;

@@ -141,7 +141,7 @@ export const LayoutPresetsBar: FC = () => {
                             {isActive && dirty && (
                                 <button
                                     type="button"
-                                    className="zenith-presets__action"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
                                     onClick={overwrite}
                                     aria-label={t('dashboard.presets.update')}
                                     title={t('dashboard.presets.update')}
@@ -151,7 +151,7 @@ export const LayoutPresetsBar: FC = () => {
                             )}
                             <button
                                 type="button"
-                                className="zenith-presets__action"
+                                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
                                 onClick={() => void rename(preset.id, preset.name)}
                                 aria-label={t('dashboard.presets.rename')}
                                 title={t('dashboard.presets.rename')}
@@ -160,7 +160,7 @@ export const LayoutPresetsBar: FC = () => {
                             </button>
                             <button
                                 type="button"
-                                className="zenith-presets__action zenith-presets__action--danger"
+                                className="zenith-btn zenith-btn--danger zenith-btn--icon zenith-btn--sm"
                                 onClick={() => remove(preset.id)}
                                 aria-label={t('dashboard.presets.delete')}
                                 title={t('dashboard.presets.delete')}

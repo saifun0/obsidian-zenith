@@ -423,7 +423,7 @@ export const TasksApp: FC = () => {
                         <div className="zenith-tasks-head__actions">
                             <button
                                 type="button"
-                                className={`zenith-tasks-head__btn ${searchOpen ? 'is-on' : ''}`}
+                                className={`zenith-phead__btn ${searchOpen ? 'is-on' : ''}`}
                                 aria-label={t('tasks.searchOpen')}
                                 title={`${t('tasks.searchOpen')} (/)`}
                                 aria-pressed={searchOpen}
@@ -433,7 +433,7 @@ export const TasksApp: FC = () => {
                             </button>
                             <button
                                 type="button"
-                                className="zenith-tasks-head__btn"
+                                className="zenith-phead__btn"
                                 aria-label={t('tasks.view.menu')}
                                 title={t('tasks.view.menu')}
                                 onClick={openMenu}

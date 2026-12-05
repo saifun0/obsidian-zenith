@@ -75,11 +75,11 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
 
     const footer = (
         <>
-            <button className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('study.cancel')}
             </button>
             <button
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 onClick={() => void save()}
                 disabled={!ok}
             >
@@ -102,7 +102,7 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
                     <div className="zenith-study-import__actions">
                         <button
                             type="button"
-                            className="zenith-btn zenith-btn--primary"
+                            className="zenith-btn zenith-btn--cta"
                             onClick={() => void copyPrompt(t)}
                         >
                             <Sparkles size={ICON.sm} />
@@ -111,7 +111,7 @@ export const ImportDialog: FC<{ onClose: () => void; json?: boolean }> = ({ onCl
                         {current.lessons.length > 0 && (
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--ghost"
+                                className="zenith-btn zenith-btn--outline"
                                 onClick={() => void copyCurrent()}
                             >
                                 <Copy size={ICON.sm} />

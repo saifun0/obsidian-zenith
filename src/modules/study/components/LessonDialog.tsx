@@ -112,22 +112,19 @@ export const LessonDialog: FC<{
             {/* An icon only: the least-used action should not take the width the
                 two others need on a phone. */}
             <button
-                className="zenith-btn zenith-btn--ghost is-danger zenith-study-lesson__delete"
+                className="zenith-btn zenith-btn--danger zenith-study-lesson__delete"
                 onClick={() => void remove()}
                 aria-label={t('study.lesson.delete')}
                 title={t('study.lesson.delete')}
             >
                 <Trash2 size={ICON.md} />
             </button>
-            <button className="zenith-btn zenith-btn--ghost" onClick={() => onEdit(lesson.id)}>
+            <button className="zenith-btn zenith-btn--outline" onClick={() => onEdit(lesson.id)}>
                 <Pencil size={ICON.sm} />
                 {t('study.lesson.edit')}
             </button>
             {homeworkOn && (
-                <button
-                    className="zenith-btn zenith-btn--primary"
-                    onClick={() => void addHomework()}
-                >
+                <button className="zenith-btn zenith-btn--cta" onClick={() => void addHomework()}>
                     <ListPlus size={ICON.sm} />
                     {t('study.lesson.homework')}
                 </button>

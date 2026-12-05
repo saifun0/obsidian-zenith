@@ -179,58 +179,12 @@
     background: var(--zenith-bg-secondary);
 }
 
-/* ── Buttons (scoped to beat Obsidian's default button box) ── */
-.zenith-dialog button.zenith-btn,
-.zenith-dialog a.zenith-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border: 1px solid transparent;
-    border-radius: var(--zenith-radius-sm);
-    box-shadow: none;
-    font-size: var(--zenith-fs-lg);
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
-    text-decoration: none;
-    transition:
-        background var(--zenith-transition-fast),
-        color var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast),
-        opacity var(--zenith-transition-fast);
-}
-
-.zenith-dialog button.zenith-btn--primary {
-    background: var(--zenith-accent);
-    color: var(--text-on-accent, #fff);
-}
-
-@media (hover: hover) {
-    .zenith-dialog button.zenith-btn--primary:hover:not(:disabled) {
-        background: var(--zenith-accent-hover);
-    }
-}
-
-.zenith-dialog button.zenith-btn--primary:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
-.zenith-dialog button.zenith-btn--ghost,
-.zenith-dialog a.zenith-btn--ghost {
-    background: var(--zenith-bg-tertiary);
-    border-color: var(--zenith-line);
-    color: var(--zenith-text-normal);
-}
-
-@media (hover: hover) {
-    .zenith-dialog button.zenith-btn--ghost:hover,
-    .zenith-dialog a.zenith-btn--ghost:hover {
-        background: var(--zenith-bg-hover);
-    }
-}
+/* ── Buttons ─────────────────────────────────────
+   None of its own. A dialog's buttons are the program's (ui.css): `--cta` for
+   the action the dialog is for, `--outline` for the way out, `--danger` for
+   the one that deletes. There was a second family here — `--primary` and a
+   bordered `--ghost`, larger, rounder at a different radius, in a heavier
+   weight — so "Save" in a dialog and "Save" on a page were two buttons. */
 
 /* ── Form primitives ──────────────────────────────
    All scoped under `.zenith-dialog`: `tasks-ui.css` defines its own

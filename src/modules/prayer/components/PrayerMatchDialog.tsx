@@ -215,13 +215,13 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
 
     const footer = (
         <>
-            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('common.cancel')}
             </button>
             {ranking && shown && shown.error < HOPELESS * typed ? (
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--primary"
+                    className="zenith-btn zenith-btn--cta"
                     disabled={check === 'checking'}
                     onClick={apply}
                 >
@@ -231,7 +231,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
             ) : (
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--primary"
+                    className="zenith-btn zenith-btn--cta"
                     disabled={!place || typed < 2}
                     onClick={find}
                 >

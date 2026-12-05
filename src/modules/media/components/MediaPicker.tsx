@@ -212,7 +212,7 @@ export const MediaPicker: FC<{ onClose: () => void }> = ({ onClose }) => {
                                         )}
                                         <button
                                             type="button"
-                                            className="zenith-btn zenith-btn--primary"
+                                            className="zenith-btn zenith-btn--cta"
                                             disabled={!linkReady}
                                             onClick={() => view.link && choose(view.link, true)}
                                         >

@@ -110,7 +110,6 @@ body.is-phone .zenith-journal {
     gap: 8px;
 }
 
-.zenith-root button.zenith-jcal__nav,
 .zenith-root button.zenith-jcal__month {
     border: none;
     background: transparent;
@@ -129,7 +128,6 @@ body.is-phone .zenith-journal {
     color: var(--zenith-text-normal);
 }
 @media (hover: hover) {
-    .zenith-root button.zenith-jcal__nav:hover,
     .zenith-root button.zenith-jcal__month:hover {
         background: var(--zenith-bg-hover);
         color: var(--zenith-accent);
@@ -386,29 +384,6 @@ body.is-phone .zenith-journal {
     align-items: center;
     gap: 4px;
 }
-.zenith-root button.zenith-jday__step {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    flex-shrink: 0;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-jday__step:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-accent);
-        box-shadow: none;
-    }
-}
-
 .zenith-jday__section {
     display: flex;
     flex-direction: column;
@@ -910,33 +885,6 @@ body.is-phone .zenith-journal {
     align-items: center;
     gap: 3px;
     color: var(--color-orange, #e0913b);
-}
-
-.zenith-root button.zenith-dblock__nav {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-primary);
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-dblock__nav:hover:not(:disabled) {
-        border-color: var(--zenith-accent);
-        color: var(--zenith-accent);
-        box-shadow: none;
-    }
-}
-.zenith-root button.zenith-dblock__nav:disabled {
-    opacity: 0.4;
-    cursor: default;
 }
 
 /* ── The habits' container ────────────────────────── */
@@ -1633,12 +1581,6 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
    is still driven by a mouse, so the two are asked separately. */
 body.is-mobile .zenith-root button.zenith-jcal__day {
     height: 44px;
-}
-
-body.is-mobile .zenith-root button.zenith-jcal__nav,
-body.is-mobile .zenith-root button.zenith-jday__step {
-    width: 36px;
-    height: 36px;
 }
 
 body.is-mobile .zenith-root button.zenith-jday__open {
@@ -2663,11 +2605,6 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     font-size: 1.6rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-}
-
-.zenith-yreview .zenith-yreview__step {
-    background: none;
-    box-shadow: none;
 }
 
 .zenith-yreview__figures {

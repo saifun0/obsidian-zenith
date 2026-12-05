@@ -303,7 +303,7 @@ const ExportDialog: FC<{ profile: Profile; onClose: () => void }> = ({ profile, 
     const footer = (
         <>
             <button
-                className="zenith-btn zenith-btn--ghost"
+                className="zenith-btn zenith-btn--outline"
                 onClick={() => {
                     void navigator.clipboard.writeText(serializeProfile(out())).then(
                         () => new Notice(t('profiles.export.copied')),
@@ -315,7 +315,7 @@ const ExportDialog: FC<{ profile: Profile; onClose: () => void }> = ({ profile, 
                 {t('profiles.export.copy')}
             </button>
             <button
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 onClick={() => {
                     void exportToVault(app, out()).then((path) =>
                         new Notice(t('profiles.export.written', { path }))
@@ -354,7 +354,7 @@ const PasteDialog: FC<{ onClose: () => void; onRead: (text: string) => void }> =
     const footer = (
         <>
             <button
-                className="zenith-btn zenith-btn--ghost"
+                className="zenith-btn zenith-btn--outline"
                 onClick={() =>
                     void navigator.clipboard.readText().then(setText, () =>
                         new Notice(t('profiles.import.clipboardFailed'))
@@ -364,7 +364,7 @@ const PasteDialog: FC<{ onClose: () => void; onRead: (text: string) => void }> =
                 {t('profiles.import.fromClipboard')}
             </button>
             <button
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 disabled={!text.trim()}
                 onClick={() => onRead(text)}
             >

@@ -68,7 +68,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
             <div className="zenith-prayer__daybar">
                 <button
                     type="button"
-                    className="zenith-prayer__step"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     onClick={() => onShiftDay(-1)}
                     aria-label={t('prayer.prevDay')}
                 >
@@ -77,7 +77,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                 <h1 className="zenith-prayer__date">{dateLabel}</h1>
                 <button
                     type="button"
-                    className="zenith-prayer__step"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     onClick={() => onShiftDay(1)}
                     aria-label={t('prayer.nextDay')}
                 >
@@ -88,7 +88,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                 {!isToday && (
                     <button
                         type="button"
-                        className="zenith-prayer__step is-wide"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--md"
                         onClick={onToday}
                     >
                         {t('prayer.today')}

@@ -67,12 +67,12 @@ export const SeriesSuggestModal: React.FC<SeriesSuggestModalProps> = ({ onClose 
 
     const footer = (
         <>
-            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('common.cancel')}
             </button>
             <button
                 type="button"
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 disabled={chosen.length === 0 || busy}
                 onClick={() => void run()}
             >

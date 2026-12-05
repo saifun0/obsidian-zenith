@@ -186,7 +186,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                 </span>
                 <button
                     type="button"
-                    className={`zenith-btn zenith-btn--ghost zenith-series__edit ${editing ? 'is-active' : ''}`}
+                    className={`zenith-btn zenith-btn--outline zenith-series__edit ${editing ? 'is-active' : ''}`}
                     aria-pressed={editing}
                     onClick={() => {
                         if (editing) commitName();
@@ -282,7 +282,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                         {onCreatePart && (
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--ghost"
+                                className="zenith-btn zenith-btn--outline"
                                 onClick={() => onCreatePart(name, oneType ?? parts[0].type)}
                             >
                                 <Plus size={ICON.sm} /> {t('content.series.createPart')}
@@ -290,7 +290,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
                         )}
                         <button
                             type="button"
-                            className="zenith-btn zenith-btn--ghost zenith-series__ungroup"
+                            className="zenith-btn zenith-btn--outline zenith-series__ungroup"
                             onClick={() => void ungroup()}
                         >
                             <Unlink size={ICON.sm} /> {t('content.series.ungroup')}

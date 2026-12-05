@@ -196,12 +196,12 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
 
     const footer = (
         <>
-            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onClose}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onClose}>
                 {t('common.cancel')}
             </button>
             <button
                 type="button"
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 disabled={work === 0 || progress != null}
                 onClick={() => void runImport()}
             >
@@ -233,7 +233,7 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                 />
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-import__pick"
+                    className="zenith-btn zenith-btn--outline zenith-import__pick"
                     onClick={() => inputRef.current?.click()}
                 >
                     <FileUp size={ICON.md} />

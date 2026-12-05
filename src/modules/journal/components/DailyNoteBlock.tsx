@@ -80,7 +80,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
             <div className="zenith-dblock__head">
                 <button
                     type="button"
-                    className="zenith-dblock__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dblock__nav"
                     aria-label={t('journal.prevDay')}
                     title={t('journal.prevDay')}
                     onClick={() => go(addDays(date, -1))}
@@ -109,7 +109,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
 
                 <button
                     type="button"
-                    className="zenith-dblock__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dblock__nav"
                     aria-label={t('journal.goToday')}
                     title={t('journal.goToday')}
                     disabled={date === today}
@@ -119,7 +119,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                 </button>
                 <button
                     type="button"
-                    className="zenith-dblock__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dblock__nav"
                     aria-label={t('journal.nextDay')}
                     title={t('journal.nextDay')}
                     onClick={() => go(addDays(date, 1))}

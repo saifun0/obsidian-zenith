@@ -158,13 +158,13 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
 
     const footer = (
         <>
-            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onCancel}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onCancel}>
                 {t('common.cancel')}
             </button>
             <button
                 type="submit"
                 form="zenith-content-form"
-                className="zenith-btn zenith-btn--primary"
+                className="zenith-btn zenith-btn--cta"
                 disabled={!title.trim() || submitting}
             >
                 {submitting ? <Loader2 size={ICON.sm} className="zenith-spin" /> : <Plus size={ICON.sm} />}
@@ -339,7 +339,7 @@ export const ContentForm: FC<ContentFormProps> = ({ onCancel, onCreated, initial
                                     path shows nothing and says nothing. */}
                                 <button
                                     type="button"
-                                    className="zenith-btn zenith-btn--ghost"
+                                    className="zenith-btn zenith-btn--outline"
                                     aria-label={t('content.form.coverPick')}
                                     title={t('content.form.coverPick')}
                                     onClick={() =>

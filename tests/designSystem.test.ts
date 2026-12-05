@@ -479,3 +479,26 @@ describe('four icon sizes', () => {
         expect(rogue).toEqual([]);
     });
 });
+
+/**
+ * Buttons are the program's (`ui.css`: cta, outline, ghost, danger, icon, in
+ * three sizes). A module keeps CSS of its own for a button only where the
+ * button is the content itself — a calendar's day, a habit's cell, a tile.
+ * There were 734 rules for 382 buttons that a module had styled from an empty
+ * stylesheet; the count here may go down and never up.
+ */
+describe('buttons from the vocabulary', () => {
+    const BESPOKE_BUDGET = 707;
+
+    it('adds no button styled from scratch', () => {
+        let count = 0;
+        for (const { text } of sheets)
+            for (const block of text.matchAll(/([^{}]*)\{[^{}]*\}/g))
+                for (const sel of splitTop(block[1], ','))
+                    if (/button\.zenith-(?!btn\b)[\w-]+/.test(sel)) count++;
+        expect(
+            count,
+            `${count} selectors style a bespoke button.zenith-*. Use a zenith-btn kind (ui.css); if this went DOWN, lower BESPOKE_BUDGET to ${count}.`
+        ).toBeLessThanOrEqual(BESPOKE_BUDGET);
+    });
+});

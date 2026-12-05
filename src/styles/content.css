@@ -883,28 +883,10 @@ button.zenith-content-modal__chip {
 
 /* Delete sits apart from the row and is named by its tooltip. As a full red
    button it read as one of four things you might reasonably want to do next,
-   which is the wrong weight for the only irreversible one. */
+   which is the wrong weight for the only irreversible one. It is the shared
+   quiet bin (`zenith-btn--danger zenith-btn--icon`), pushed to the far end. */
 .zenith-dialog button.zenith-content-modal__delete {
     margin-left: auto;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    justify-content: center;
-    border: 1px solid transparent;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-}
-@media (hover: hover) {
-    .zenith-dialog button.zenith-content-modal__delete:hover:not(:disabled) {
-        color: var(--zenith-danger);
-        border-color: color-mix(in srgb, var(--zenith-danger) 45%, transparent);
-        background: var(--zenith-danger-bg);
-    }
-}
-.zenith-dialog button.zenith-content-modal__delete:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
 }
 
 @media (max-width: 640px) {

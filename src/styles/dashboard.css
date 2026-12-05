@@ -1056,25 +1056,8 @@ body.is-phone .zenith-dashboard__bg::before {
     border-radius: var(--zenith-radius-xs);
 }
 
-.zenith-cal button.zenith-cal__nav {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    border-radius: var(--zenith-radius-xs);
-}
-
 @media (hover: hover) {
-    .zenith-cal button.zenith-cal__title:hover,
-    .zenith-cal button.zenith-cal__nav:hover {
+    .zenith-cal button.zenith-cal__title:hover {
         background: var(--zenith-bg-hover);
         color: var(--zenith-text-normal);
         box-shadow: none;

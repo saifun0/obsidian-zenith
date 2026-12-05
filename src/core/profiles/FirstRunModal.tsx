@@ -93,7 +93,7 @@ const FirstRun: FC<{ onDone: () => void }> = ({ onDone }) => {
                     </button>
                 ))}
             </div>
-            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onDone}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onDone}>
                 {t('profiles.firstRun.keep')}
             </button>
         </div>

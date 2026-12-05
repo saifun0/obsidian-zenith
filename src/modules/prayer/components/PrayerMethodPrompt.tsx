@@ -90,14 +90,14 @@ export const PrayerMethodPrompt: FC = () => {
             <div className="zenith-prayer-choose__actions">
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--ghost"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => setMatching(true)}
                 >
                     {t('prayer.choose.match')}
                 </button>
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--primary"
+                    className="zenith-btn zenith-btn--cta"
                     onClick={() =>
                         updateSettings({
                             prayerMethod: method,

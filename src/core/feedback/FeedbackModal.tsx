@@ -190,7 +190,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 size="sm"
                 onClose={onClose}
                 footer={
-                    <button type="button" className="zenith-btn zenith-btn--primary" onClick={onClose}>
+                    <button type="button" className="zenith-btn zenith-btn--cta" onClick={onClose}>
                         {t('common.done')}
                     </button>
                 }
@@ -215,7 +215,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 <>
                     <button
                         type="button"
-                        className="zenith-btn zenith-btn--ghost"
+                        className="zenith-btn zenith-btn--outline"
                         onClick={handleClose}
                         disabled={sending}
                     >
@@ -224,7 +224,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     <button
                         type="submit"
                         form={formId}
-                        className="zenith-btn zenith-btn--primary"
+                        className="zenith-btn zenith-btn--cta"
                         disabled={!canSend}
                     >
                         <Send size={ICON.sm} />
@@ -368,7 +368,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                         <div className="zenith-feedback__fallback-actions">
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--ghost"
+                                className="zenith-btn zenith-btn--outline"
                                 onClick={() => void handleOpenGithubFallback()}
                             >
                                 <ExternalLink size={ICON.sm} />
@@ -376,7 +376,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                             </button>
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--ghost"
+                                className="zenith-btn zenith-btn--outline"
                                 onClick={() => void handleCopyFallback()}
                             >
                                 {copied ? <Check size={ICON.sm} /> : <Copy size={ICON.sm} />}

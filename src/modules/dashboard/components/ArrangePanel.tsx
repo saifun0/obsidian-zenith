@@ -69,7 +69,7 @@ export const ArrangePanel: FC<ArrangePanelProps> = ({
                 </div>
                 <button
                     type="button"
-                    className="zenith-arrange__close"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-arrange__close"
                     onClick={onClose}
                     aria-label={t('common.close')}
                     title={t('common.close')}
