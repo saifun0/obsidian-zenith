@@ -117,6 +117,7 @@ export const ZH: Record<string, string> = {
     'dashboard.bg.source.none': '无',
     'dashboard.bg.source.url': '链接',
     'dashboard.bg.source.vault': '仓库',
+    'dashboard.bg.source.pixel': '像素',
     'dashboard.bg.fit.cover': '填充',
     'dashboard.bg.fit.contain': '适应',
     'dashboard.bg.fit.tile': '平铺',

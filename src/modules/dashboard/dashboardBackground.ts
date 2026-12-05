@@ -15,10 +15,15 @@ import { IMAGE_EXTENSIONS, cssUrl, isImagePath } from '../../core/imageSource';
  * works on a desktop is not the effect to build.
  */
 
-export type DashboardBgSource = 'none' | 'url' | 'vault';
+export type DashboardBgSource = 'none' | 'url' | 'vault' | 'pixel';
 export type DashboardBgFit = 'cover' | 'contain' | 'tile';
 
-export const DASHBOARD_BG_SOURCES: readonly DashboardBgSource[] = ['none', 'url', 'vault'] as const;
+export const DASHBOARD_BG_SOURCES: readonly DashboardBgSource[] = [
+    'none',
+    'url',
+    'vault',
+    'pixel',
+] as const;
 export const DASHBOARD_BG_FITS: readonly DashboardBgFit[] = ['cover', 'contain', 'tile'] as const;
 
 // What a picture is, and which addresses one may come from, are the picture
@@ -56,11 +61,16 @@ export interface DashboardBgSettings {
  * passes Obsidian's resolver, so this file needs no App and stays testable.
  * A path that is not a picture returns nothing: a stylesheet pointed at a
  * markdown note fails silently and looks exactly like the setting being ignored.
+ *
+ * `pixel` is the generated gradient (`pixelGradient.ts`), drawn by the caller
+ * because drawing it needs a canvas.
  */
 export function backgroundAddress(
     settings: DashboardBgSettings,
-    resolve: (path: string) => string
+    resolve: (path: string) => string,
+    pixel = ''
 ): string {
+    if (settings.dashboardBgSource === 'pixel') return pixel;
     if (settings.dashboardBgSource === 'url') return settings.dashboardBgUrl.trim();
     if (settings.dashboardBgSource === 'vault') {
         const path = settings.dashboardBgPath.trim();
@@ -82,16 +92,21 @@ const clamp = (v: number, lo: number, hi: number): number =>
  */
 export function backgroundStyle(
     settings: DashboardBgSettings,
-    resolve: (path: string) => string
+    resolve: (path: string) => string,
+    pixel = ''
 ): CSSProperties | null {
-    const image = cssUrl(backgroundAddress(settings, resolve));
+    const image = cssUrl(backgroundAddress(settings, resolve, pixel));
     if (!image) return null;
 
-    const tile = settings.dashboardBgFit === 'tile';
+    // The pixels fill the pane whatever the fit says, and are enlarged block
+    // by block rather than smoothed into a blur.
+    const pixels = settings.dashboardBgSource === 'pixel';
+    const tile = !pixels && settings.dashboardBgFit === 'tile';
     return {
         '--zenith-dash-bg': image,
-        '--zenith-dash-bg-size': tile ? 'auto' : settings.dashboardBgFit,
+        '--zenith-dash-bg-size': pixels ? 'cover' : tile ? 'auto' : settings.dashboardBgFit,
         '--zenith-dash-bg-repeat': tile ? 'repeat' : 'no-repeat',
+        ...(pixels ? { '--zenith-dash-bg-render': 'pixelated' } : {}),
         // A scrim the text can be read through. Without one a bright photograph
         // makes every muted label on the board disappear, and muted labels are
         // most of what a dashboard is.
@@ -113,7 +128,8 @@ export function backgroundClasses(settings: DashboardBgSettings, active: boolean
         // A filter costs a compositor layer whether or not it blurs anything,
         // so zero is expressed by the class being absent rather than by
         // `blur(0)`.
-        settings.dashboardBgBlur > 0 ? 'has-bg-blur' : '',
+        // Blurred, the pixels would only be a gradient again.
+        settings.dashboardBgBlur > 0 && settings.dashboardBgSource !== 'pixel' ? 'has-bg-blur' : '',
         settings.dashboardBgMobile ? '' : 'no-bg-mobile',
     ]
         .filter(Boolean)

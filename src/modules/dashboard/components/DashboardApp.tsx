@@ -22,6 +22,7 @@ import { DashboardGrid } from './DashboardGrid';
 import type { ArrangeTab } from './ArrangePanel';
 import { panelFitsBeside } from '../grid/panelRoom';
 import { backgroundClasses, backgroundStyle } from '../dashboardBackground';
+import { pixelGradientImage, type PixelTheme } from '../pixelGradient';
 import { showMenuAt } from '../../../core/menuAt';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -265,12 +266,29 @@ export const DashboardApp: React.FC = () => {
         dashboardCardOpacity: useZenithStore((s) => s.settings.dashboardCardOpacity),
         dashboardBgMobile: useZenithStore((s) => s.settings.dashboardBgMobile),
     };
+    // The pixels are drawn for the theme: light on graphite in a dark one,
+    // graphite on pale grey in a light one — and redrawn when it changes.
+    const pixelOn = bg.dashboardBgSource === 'pixel';
+    const [theme, setTheme] = useState<PixelTheme>(() =>
+        document.body.classList.contains('theme-light') ? 'light' : 'dark'
+    );
+    useEffect(() => {
+        if (!pixelOn) return;
+        const read = () =>
+            setTheme(document.body.classList.contains('theme-light') ? 'light' : 'dark');
+        read();
+        const ref = app.workspace.on('css-change', read);
+        return () => app.workspace.offref(ref);
+    }, [app, pixelOn]);
+    const pixel = useMemo(() => (pixelOn ? pixelGradientImage(theme) : ''), [pixelOn, theme]);
+
     const bgStyle = useMemo(
-        () => backgroundStyle(bg, (path) => app.vault.adapter.getResourcePath(path)),
+        () => backgroundStyle(bg, (path) => app.vault.adapter.getResourcePath(path), pixel),
         // Every field of `bg` is read; the object itself is new each render.
         // eslint-disable-next-line react-hooks/exhaustive-deps -- Listing `bg` itself would defeat this: the object is rebuilt every render, so the fields are named one by one on purpose.
         [
             app,
+            pixel,
             bg.dashboardBgSource,
             bg.dashboardBgUrl,
             bg.dashboardBgPath,

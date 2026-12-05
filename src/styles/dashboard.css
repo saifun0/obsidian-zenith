@@ -109,6 +109,8 @@
     background-size: var(--zenith-dash-bg-size, cover);
     background-repeat: var(--zenith-dash-bg-repeat, no-repeat);
     background-position: center;
+    /* `pixelated` for the generated pixels; a photograph is smoothed. */
+    image-rendering: var(--zenith-dash-bg-render, auto);
 }
 
 /* The scrim the board is read through. Without one a bright photograph makes

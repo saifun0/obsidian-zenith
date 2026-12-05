@@ -390,6 +390,7 @@ export const AR: Record<string, string> = {
     'dashboard.bg.source.none': 'بدون خلفية',
     'dashboard.bg.source.url': 'رابط',
     'dashboard.bg.source.vault': 'من الخزنة',
+    'dashboard.bg.source.pixel': 'بكسلات',
     'dashboard.bg.fit.cover': 'ملء',
     'dashboard.bg.fit.contain': 'احتواء',
     'dashboard.bg.fit.tile': 'تكرار',

@@ -124,7 +124,9 @@ export const dashboardSettingsSchema = coreSchema({
                         value: id,
                         labelKey: `dashboard.bg.fit.${id}`,
                     })),
-                    showIf: (v) => v.dashboardBgSource !== 'none',
+                    // The pixels always fill the pane.
+                    showIf: (v) =>
+                        v.dashboardBgSource !== 'none' && v.dashboardBgSource !== 'pixel',
                 },
                 {
                     type: 'slider',
@@ -147,7 +149,9 @@ export const dashboardSettingsSchema = coreSchema({
                     max: 24,
                     step: 1,
                     unitKey: 'settings.pxUnit',
-                    showIf: (v) => v.dashboardBgSource !== 'none',
+                    // Blurred, the pixels would only be a gradient again.
+                    showIf: (v) =>
+                        v.dashboardBgSource !== 'none' && v.dashboardBgSource !== 'pixel',
                 },
                 {
                     type: 'slider',
