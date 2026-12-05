@@ -533,7 +533,7 @@ label.zenith-settings__item-name {
 }
 
 .zenith-settings__toggle-label input[type='checkbox']:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: not-allowed;
 }
 
@@ -609,7 +609,7 @@ button.zenith-settings__reveal:not(#_) {
 }
 
 .zenith-settings__reveal:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -745,7 +745,7 @@ button.zenith-settings__noteMark:not(#_) {
 /* Several of these disable themselves while they work — locating, reloading,
    installing — and looked exactly as clickable as before. */
 .zenith-settings__inline-btn:disabled {
-    opacity: 0.55;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -930,7 +930,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-settings__icon-btn:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -1393,7 +1393,7 @@ button.zenith-settings__icon-btn {
 /* A field switched off by a `disabledIf` — visible, so the user can see the
    setting exists and why, but clearly not in play. */
 .zenith-settings__item.is-disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
 }
 
 /* Segmented: two or three choices, all visible. Beats a <select> at this size
@@ -1508,7 +1508,7 @@ button.zenith-settings__icon-btn {
 }
 
 .zenith-settings__num.is-disabled {
-    opacity: 0.55;
+    opacity: var(--zenith-disabled);
 }
 
 .zenith-settings__slider {

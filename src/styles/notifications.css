@@ -86,12 +86,6 @@
     flex-shrink: 0;
 }
 
-.zenith-notify__empty {
-    padding: var(--zenith-space-24) 0;
-    text-align: center;
-    color: var(--zenith-text-faint);
-}
-
 /* ── The popup itself ─────────────────────────────── */
 
 .zenith-notice__title {

@@ -17,6 +17,7 @@ import { PageHead, PageHeadButton } from '../../../components/shared';
 import { SearchField } from '../../../components/ui/fields';
 import type { Task } from '../../../store/taskSlice';
 import type { TaskStatus } from '../../../core/constants';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 
 /**
  * Sort projects the way the dashboard widget already sorts them.
@@ -207,7 +208,11 @@ export const ProjectsApp: FC = () => {
                             }),
                     ]}
                 >
-                    <PageHeadButton icon={Plus} label={t('projects.new')} onClick={() => openForm()} />
+                    <PageHeadButton
+                        icon={Plus}
+                        label={t('projects.new')}
+                        onClick={() => openForm()}
+                    />
                 </PageHead>
 
                 <div className="zenith-projects__controls">
@@ -234,10 +239,7 @@ export const ProjectsApp: FC = () => {
                 </div>
 
                 {filtered.length === 0 ? (
-                    <div className="zenith-pempty">
-                        <p className="zenith-pempty__lead">{t('projects.empty.title')}</p>
-                        <p className="zenith-pempty__hint">{t('projects.empty.desc')}</p>
-                    </div>
+                    <PageEmpty lead={t('projects.empty.title')} hint={t('projects.empty.desc')} />
                 ) : (
                     <div className="zenith-projects__grid">
                         {filtered.map((project) => (

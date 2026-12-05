@@ -1,4 +1,13 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FC } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+    type CSSProperties,
+    type FC,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Layers } from 'lucide-react';
 import { useZenithStore } from '../../../store';
@@ -68,6 +77,7 @@ import { featureEnabled } from '../../../core/features';
 import { useFeature } from '../../../core/useFeature';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 /**
  * Arrow keys nudge the focused widget one cell — the keyboard equivalent of
  * dragging, so arranging doesn't require a pointer at all.
@@ -552,7 +562,9 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             // moves the caret, and used to move the whole card as well.
             if (isTypingTarget(e.target)) return;
             e.preventDefault();
-            commitLayout(moveItem(layout, item.id, item.x + delta[0], item.y + delta[1], cfg.columns));
+            commitLayout(
+                moveItem(layout, item.id, item.x + delta[0], item.y + delta[1], cfg.columns)
+            );
         },
         [commitLayout, layout, cfg.columns]
     );
@@ -590,7 +602,10 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     }, [registered, layout, describe]);
 
     // Committed one-column order and its geometry (what a drag measures against).
-    const stackItems = useMemo(() => stackOrder(layout, savedStackOrder), [layout, savedStackOrder]);
+    const stackItems = useMemo(
+        () => stackOrder(layout, savedStackOrder),
+        [layout, savedStackOrder]
+    );
     const committedStack = useMemo(() => stackGeometry(stackItems, cfg), [stackItems, cfg]);
 
     /**
@@ -739,9 +754,10 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
     // While arranging, fall through so the add panel below is reachable.
     if (layout.length === 0 && !editing) {
         return (
-            <div className="zenith-dashboard__empty">
-                {t(addable.length > 0 ? 'dashboard.empty' : 'dashboard.noWidgets')}
-            </div>
+            <PageEmpty
+                className="zenith-dashboard__empty"
+                lead={t(addable.length > 0 ? 'dashboard.empty' : 'dashboard.noWidgets')}
+            />
         );
     }
 
@@ -825,7 +841,9 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 }}
             >
                 {/* Where the dragged widget will land. */}
-                {dropTarget && <div className="zenith-grid__placeholder" style={cellStyle(dropTarget)} />}
+                {dropTarget && (
+                    <div className="zenith-grid__placeholder" style={cellStyle(dropTarget)} />
+                )}
 
                 {/* Held long enough over another card: this is what release does. */}
                 {mergeRect && mergeLabel && (
@@ -906,7 +924,10 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                                     )
                                                 }
                                             />
-                                            <span className="zenith-bundle__sep" aria-hidden="true" />
+                                            <span
+                                                className="zenith-bundle__sep"
+                                                aria-hidden="true"
+                                            />
                                         </>
                                     }
                                     panelLead={
@@ -1013,9 +1034,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                 }
                                 canFit={!!def.autoHeight}
                                 fixed={!!item.fixed}
-                                onSetFixed={(hold) =>
-                                    commitLayout(setFixed(layout, item.id, hold))
-                                }
+                                onSetFixed={(hold) => commitLayout(setFixed(layout, item.id, hold))}
                                 onFlip={(on) => setFlippedId(on ? item.id : null)}
                                 dragProps={{
                                     ...drag.getItemProps(item.id),

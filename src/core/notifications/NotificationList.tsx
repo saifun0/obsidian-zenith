@@ -16,6 +16,7 @@ import {
 import { showMenuAt } from '../menuAt';
 
 import { ICON } from '../../components/shared/iconSize';
+import { PageEmpty } from '../../components/shared/PageEmpty';
 const SNOOZES: SnoozeChoice[] = ['10m', '1h', 'tomorrow'];
 
 /**
@@ -146,7 +147,7 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
     );
 
     if (today.length === 0 && earlier.length === 0) {
-        return <div className="zenith-notify__empty">{t('notify.empty')}</div>;
+        return <PageEmpty lead={t('notify.empty')} />;
     }
 
     return (

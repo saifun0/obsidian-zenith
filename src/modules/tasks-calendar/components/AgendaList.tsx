@@ -1,5 +1,4 @@
 import React, { type FC } from 'react';
-import { CalendarX } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import { dayLabel } from '../../../core/calendarDates';
@@ -12,6 +11,7 @@ import { KindIcon, kindKey } from './kindUi';
 import { noteName } from './TaskChip';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 interface AgendaListProps {
     t: Translator;
     today: string;
@@ -44,12 +44,7 @@ export const AgendaList: FC<AgendaListProps> = ({
     const groups = agenda(calendar, days);
 
     if (groups.length === 0) {
-        return (
-            <div className="zenith-tcal__empty">
-                <CalendarX size={28} strokeWidth={1.5} />
-                <span>{t('calendar.empty')}</span>
-            </div>
-        );
+        return <PageEmpty className="zenith-tcal__empty" lead={t('calendar.empty')} />;
     }
 
     return (

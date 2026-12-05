@@ -351,7 +351,7 @@
 }
 
 .zenith-widget-settings button:disabled {
-    opacity: 0.35;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -533,7 +533,7 @@
 }
 
 .zenith-gridbar__control.is-disabled {
-    opacity: 0.45;
+    opacity: var(--zenith-disabled);
 }
 
 .zenith-gridbar__label {
@@ -578,7 +578,7 @@
 }
 
 .zenith-gridbar__stepper button:disabled {
-    opacity: 0.35;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -600,7 +600,7 @@
 }
 
 .zenith-gridbar button.zenith-gridbar__reset:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
 }
 
 /* ── Add-widget gallery (edit mode) ──────────────── */
@@ -661,22 +661,6 @@
     text-transform: uppercase;
     letter-spacing: var(--zenith-track-caps);
     color: var(--zenith-text-faint);
-}
-
-.zenith-add-sheet__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-24) 0;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-lg);
-    text-align: center;
-}
-
-.zenith-add-sheet__empty-hint {
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-md);
 }
 
 /* Cards wrap to fill the row. A stretched grid track left a big gap between a
@@ -904,7 +888,7 @@
     }
 }
 .zenith-root button.zenith-presets__save:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
 }
 
 /* ── The arranging panel (.zenith-arrange) ───────────

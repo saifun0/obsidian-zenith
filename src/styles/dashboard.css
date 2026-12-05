@@ -553,7 +553,7 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-dashboard button.zenith-dashboard__action:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -568,13 +568,6 @@ body.is-phone .zenith-dashboard__bg::before {
 .zenith-dashboard button.zenith-dashboard__action.is-active {
     color: var(--zenith-accent);
     background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
-}
-
-.zenith-dashboard__empty {
-    padding: var(--zenith-space-48) var(--zenith-space-16);
-    text-align: center;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-lg);
 }
 
 /* ── Widget Card ─────────────────────────────────── */
@@ -1211,22 +1204,6 @@ body.is-phone .zenith-dashboard__bg::before {
     box-sizing: border-box;
     height: 100%;
     min-height: 0;
-}
-
-.zenith-weather--empty {
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-8);
-    min-height: 120px;
-    color: var(--zenith-text-muted);
-}
-
-.zenith-weather__msg {
-    font-size: var(--zenith-fs-lg);
-}
-
-button.zenith-weather__retry {
-    margin-top: var(--zenith-space-4);
 }
 
 .zenith-weather__top {
@@ -3192,10 +3169,6 @@ button.zenith-weather__retry {
     }
 }
 
-button.zenith-cw__cta {
-    margin-top: var(--zenith-space-4);
-}
-
 /* ── Content Widget (.zenith-cw) ─────────────────────
    A hero that states the library, a shelf that grows, and a footer. The shelf
    is the only part with `flex: 1`, which is what stopped this card ending
@@ -3945,7 +3918,7 @@ button.zenith-cw__cta {
 }
 
 .zenith-cwp button.zenith-cwp__step:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -4078,12 +4051,8 @@ button.zenith-cw__cta {
 .zenith-cw__empty {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-24) 0;
-    color: var(--zenith-text-muted);
-    text-align: center;
-    font-size: var(--zenith-fs-lg);
+    align-items: flex-start;
+    gap: var(--zenith-space-4);
 }
 
 /* ── Period progress ─────────────────────────────── */

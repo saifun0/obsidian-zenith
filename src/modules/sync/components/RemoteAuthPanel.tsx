@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, ExternalLink, LogOut } from 'lucide-react';
+import { Check, ExternalLink, LogOut } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
@@ -14,6 +14,7 @@ import { DropboxRemote } from '../services/remotes/dropboxRemote';
 import { OneDriveRemote } from '../services/remotes/onedriveRemote';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { FailLine } from '../../../components/shared/FailLine';
 /**
  * Connecting a device to Dropbox or OneDrive.
  *
@@ -290,12 +291,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
 
     return (
         <div className="zenith-sync__auth">
-            {error && (
-                <p className="zenith-sync__error">
-                    <AlertTriangle size={ICON.sm} />
-                    <span>{error}</span>
-                </p>
-            )}
+            {error && <FailLine className="zenith-sync__error">{error}</FailLine>}
 
             {provider === 'onedrive' && device && (
                 <div className="zenith-sync__deviceCode">

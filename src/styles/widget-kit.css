@@ -356,7 +356,7 @@
     }
 }
 .zenith-root button.zenith-wact:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 

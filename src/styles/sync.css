@@ -314,18 +314,6 @@
     font-size: var(--zenith-fs-lg);
 }
 
-.zenith-sync__error {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    margin: 0;
-    padding: var(--zenith-space-8) var(--zenith-space-16);
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-danger-bg);
-    color: var(--zenith-danger);
-    font-size: var(--zenith-fs-lg);
-}
-
 /* ── File engine: actions ────────────────────────── */
 .zenith-sync__actions {
     display: flex;
@@ -353,7 +341,7 @@
 }
 
 .zenith-sync button.zenith-sync__btn:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -410,7 +398,7 @@
 }
 
 .zenith-sync button.zenith-sync__quietBtn:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -885,7 +873,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 }
 
 .zenith-syncq button.zenith-syncq__go:disabled {
-    opacity: 0.6;
+    opacity: var(--zenith-disabled);
 }
 
 .zenith-syncq__progress {
@@ -1006,7 +994,7 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 }
 
 .zenith-syncq button.zenith-syncq__item:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 

@@ -38,6 +38,7 @@ import { askSeriesName } from './seriesPrompt';
 import { Dropdown, SearchField } from '../../../components/ui/fields';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 interface ContentGalleryProps {
     /** The items to show — those of switched-off types already left out. */
     items: ContentItem[];
@@ -748,11 +749,11 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({
             )}
 
             {filteredItems.length === 0 ? (
-                <div className="zenith-pempty">
-                    <p className="zenith-pempty__lead">
-                        {t(filtersActive ? 'content.noMatch' : 'content.empty')}
-                    </p>
-                    {filtersActive ? (
+                <PageEmpty
+                    lead={t(filtersActive ? 'content.noMatch' : 'content.empty')}
+                    hint={filtersActive ? undefined : t('content.emptyHint')}
+                >
+                    {filtersActive && (
                         <button
                             type="button"
                             className="zenith-btn zenith-btn--link zenith-content-gallery__clear"
@@ -760,10 +761,8 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({
                         >
                             <X size={ICON.xs} /> {t('common.clearFilters')}
                         </button>
-                    ) : (
-                        <p className="zenith-pempty__hint">{t('content.emptyHint')}</p>
                     )}
-                </div>
+                </PageEmpty>
             ) : layout === 'list' ? (
                 statusFilter !== 'all' ? (
                     // One status asked for: its rows, with no section around them.

@@ -7,7 +7,13 @@ import { useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { useCardRoom } from '../../dashboard/cardRoom';
-import { EXTRA_PRAYERS, PRAYERS, isPerformed, type ExtraPrayerId, type PrayerId } from '../prayerConfig';
+import {
+    EXTRA_PRAYERS,
+    PRAYERS,
+    isPerformed,
+    type ExtraPrayerId,
+    type PrayerId,
+} from '../prayerConfig';
 import { formatClock, hasEntered, nextPrayer } from '../prayerTimes';
 import { useCountdownText } from './useCountdownText';
 import { setExtraPrayer, setPrayerStatus, statusForTap } from '../prayerActions';
@@ -82,7 +88,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
     if (!place || !day) {
         return (
             <div className="zenith-prayer zenith-prayer--widget">
-                <PrayerNoPlace />
+                <PrayerNoPlace card />
             </div>
         );
     }
@@ -181,7 +187,9 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
                 <div className="zenith-prayer__oneline">
                     <span className="zenith-prayer__summary">
                         <b>
-                            {next ? `${t(`prayer.${next.id}`)} ${formatClock(next.at, t.locale)}` : '—'}
+                            {next
+                                ? `${t(`prayer.${next.id}`)} ${formatClock(next.at, t.locale)}`
+                                : '—'}
                         </b>
                         <span className="zenith-prayer__countdown">{countdown}</span>
                     </span>
@@ -244,9 +252,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
     }
 
     return (
-        <div
-            className={`zenith-prayer zenith-prayer--widget zenith-prayer--${layout}`}
-        >
+        <div className={`zenith-prayer zenith-prayer--widget zenith-prayer--${layout}`}>
             <div className="zenith-prayer__split">
                 {hero}
                 <div className="zenith-prayer__divider" />

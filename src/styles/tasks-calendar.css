@@ -1288,16 +1288,6 @@
     text-overflow: ellipsis;
 }
 
-.zenith-tcal__empty {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-8);
-    color: var(--zenith-text-muted);
-}
-
 /* ══════════════════════════════════════════════════════
    Week-ahead dashboard widget — design `WA_Ribbon` (1b)
    ──────────────────────────────────────────────────────
@@ -1540,13 +1530,8 @@
 
 .zenith-tcalw__empty {
     position: relative;
-    display: flex;
     flex: 1;
-    align-items: center;
     justify-content: center;
-    gap: var(--zenith-space-8);
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-md);
 }
 
 .zenith-tcalw__empty svg {

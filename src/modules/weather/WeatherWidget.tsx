@@ -26,6 +26,8 @@ import { DailyForecastList } from './components/DailyForecastList';
 import { WeatherExpanded } from './components/WeatherExpanded';
 
 import { ICON } from '../../components/shared/iconSize';
+import { FailLine } from '../../components/shared/FailLine';
+import { WidgetEmpty } from '../dashboard/components/WidgetEmpty';
 /** How often the card re-reads the clock, for "now" markers and countdowns. */
 const TICK_MS = 60_000;
 
@@ -241,18 +243,13 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
 
     if (!data) {
         return (
-            <div className="zenith-weather zenith-weather--empty">
-                <CloudOff size={ICON.lg} />
-                <span className="zenith-weather__msg">
-                    {failed ? t('weather.unavailable') : t('weather.loading')}
-                </span>
-                {failed && (
-                    <button
-                        className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-weather__retry"
-                        onClick={() => void load(true)}
-                    >
-                        {t('weather.retry')}
-                    </button>
+            <div className="zenith-weather">
+                {failed ? (
+                    <FailLine onRetry={() => void load(true)}>{t('weather.unavailable')}</FailLine>
+                ) : (
+                    <WidgetEmpty icon={<CloudOff size={ICON.sm} />}>
+                        {t('weather.loading')}
+                    </WidgetEmpty>
                 )}
             </div>
         );

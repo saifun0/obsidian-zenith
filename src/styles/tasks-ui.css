@@ -958,7 +958,7 @@ button.zenith-add-row {
     gap: var(--zenith-space-6);
 }
 .zenith-attach__btn:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
 }
 
 /* ── Task & subtask link picker (TaskLinkPickerModal) ── */

@@ -216,7 +216,9 @@ describe('the goals tree', () => {
     it('says how to make a goal when there is none', () => {
         draw([RUN15]);
         expect(heads()).toEqual([]);
-        expect(document.querySelector('.zenith-tempty__hint')?.textContent).toContain('#goal');
+        expect(
+            document.querySelector('.zenith-tempty .zenith-pempty__hint')?.textContent
+        ).toContain('#goal');
         expect(document.querySelector('.zenith-goal__new input')).not.toBeNull();
     });
 });

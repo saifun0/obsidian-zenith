@@ -654,3 +654,40 @@ describe('one space scale', () => {
             expect(bodyTokens.has(`--zenith-space-${step}`)).toBe(true);
     });
 });
+
+/**
+ * One strength for a control that cannot be used now: there were six, from
+ * 0.35 to 0.6, so a dialog's disabled button was fainter than the page's.
+ */
+describe('one disabled', () => {
+    it('dims a disabled control by the token', () => {
+        const rogue = declarations(/^opacity$/)
+            .filter((d) => /:disabled|\.is-disabled|\[disabled\]|aria-disabled/.test(d.selector))
+            .filter((d) => d.value !== 'var(--zenith-disabled)')
+            .map((d) => d.where);
+        expect(rogue).toEqual([]);
+        expect(bodyTokens.has('--zenith-disabled')).toBe(true);
+    });
+});
+
+/**
+ * Two ways to say "nothing here": a page's (`PageEmpty`) and a card's
+ * (`WidgetEmpty`); and one way to say "that failed" (`FailLine`). There were
+ * nine empty states and three failures, each drawn where it was needed.
+ */
+describe('two empty states and one failure', () => {
+    it('draws them only through the components', () => {
+        const own = new Set(['components/shared/PageEmpty.tsx', 'components/shared/FailLine.tsx']);
+        const by = scripts()
+            .filter((s) => !own.has(s.file))
+            .filter((s) => /zenith-(pempty__|fail\b)/.test(s.text))
+            .map((s) => s.file);
+        expect(by).toEqual([]);
+    });
+
+    it('leaves no family of its own behind', () => {
+        const old = /\.zenith-(empty-state|loading)\b|__empty-(title|hint)\b|\.zenith-tempty__/;
+        const left = sheets.filter((s) => old.test(s.text)).map((s) => s.file);
+        expect(left).toEqual([]);
+    });
+});

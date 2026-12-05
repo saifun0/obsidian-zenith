@@ -18,6 +18,7 @@ import { kindKey } from './kindUi';
 import { noteName } from './TaskChip';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 /** Days the axis can be set to. Anything else falls back to a week. */
 const HORIZONS = [7, 14] as const;
 
@@ -152,12 +153,7 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
             const relative = relativeNotePath(path, settings.journalFolderPath);
             return relative ? match(relative) : null;
         };
-    }, [
-        journalOn,
-        showDailyNotes,
-        settings.journalDateFormat,
-        settings.journalFolderPath,
-    ]);
+    }, [journalOn, showDailyNotes, settings.journalDateFormat, settings.journalFolderPath]);
 
     const { days, rows, overdue } = useMemo(() => {
         // Finished work never appears here — a dashboard is about what's left,
@@ -309,10 +305,12 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
                 </div>
 
                 {rows.length === 0 && overdue.length === 0 && (
-                    <div className="zenith-tcalw__empty">
-                        <CircleCheck size={ICON.sm} />
-                        <span>{t('calendar.widget.clearWeek')}</span>
-                    </div>
+                    <WidgetEmpty
+                        className="zenith-tcalw__empty"
+                        icon={<CircleCheck size={ICON.sm} />}
+                    >
+                        {t('calendar.widget.clearWeek')}
+                    </WidgetEmpty>
                 )}
 
                 {shown.map((row) => {

@@ -457,11 +457,6 @@
     }
 }
 
-.zenith-dialog button.zenith-btn:disabled {
-    opacity: 0.5;
-    cursor: default;
-}
-
 /* ── Feedback dialog ────────────────────────────── */
 .zenith-dialog .zenith-feedback__lead {
     margin: 0;

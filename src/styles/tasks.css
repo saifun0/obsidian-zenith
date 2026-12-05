@@ -160,34 +160,22 @@
     margin-inline-start: var(--zenith-tcolumn);
 }
 
+/* While the vault is read: the rows to come, in the skeleton's material. */
 .zenith-tasks-loading {
     display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-32) 0 0;
-    padding-inline-start: var(--zenith-tcolumn);
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-lg);
-}
-
-/* An empty page says what to do next. */
-.zenith-tempty {
+    flex-direction: column;
+    gap: var(--zenith-space-16);
     padding: var(--zenith-space-24) 0 0;
     padding-inline-start: var(--zenith-tcolumn);
 }
-.zenith-tempty__lead {
-    margin: 0;
-    font-family: var(--zenith-font-ink);
-    font-style: italic;
-    font-size: var(--zenith-fs-3xl);
-    color: var(--text-muted);
-}
-.zenith-tempty__hint {
-    margin: var(--zenith-space-4) 0 0;
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-faint);
+.zenith-tasks-loading__row {
+    height: var(--zenith-space-12);
 }
 
+/* An empty list starts where the tasks would: past the column of circles. */
+.zenith-tempty {
+    padding-inline-start: var(--zenith-tcolumn);
+}
 /* ── Groups ─────────────────────────────────────── */
 /* A group is a page of the diary: its name in the planner's hand, the count
    in the margin over the dates. Whitespace, not a rule, keeps groups apart. */

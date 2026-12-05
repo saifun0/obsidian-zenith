@@ -23,6 +23,7 @@ import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { ROOM_MEDIUM, ROOM_WIDE, useCardRoom } from '../../dashboard/cardRoom';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 /**
  * ContentWidget — the dashboard face of the library.
  *
@@ -298,9 +299,10 @@ export const ContentWidget: React.FC<DashboardWidgetProps> = () => {
     if (items.length === 0) {
         return (
             <div className="zenith-cw__empty">
-                <Library size={28} strokeWidth={1.5} />
-                <span>{t('content.widget.noContent')}</span>
-                <button className="zenith-btn zenith-btn--cta zenith-cw__cta" onClick={openContent}>
+                <WidgetEmpty icon={<Library size={ICON.sm} />}>
+                    {t('content.widget.noContent')}
+                </WidgetEmpty>
+                <button type="button" className="zenith-btn zenith-btn--link" onClick={openContent}>
                     {t('content.widget.openLibrary')}
                 </button>
             </div>

@@ -20,6 +20,7 @@ import { listedTasks, openGoals } from '../services/goalTree';
 import { showMenuAt } from '../../../core/menuAt';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 // ── View state ───────────────────────────────────────
 
 export interface TaskFilterState {
@@ -402,19 +403,19 @@ export const TasksApp: FC = () => {
 
     const empty =
         listed.length === 0 ? (
-            <div className="zenith-tempty">
-                <p className="zenith-tempty__lead">{t('tasks.empty.fresh')}</p>
-                <p className="zenith-tempty__hint">{t('tasks.empty.freshHint')}</p>
-            </div>
+            <PageEmpty
+                className="zenith-tempty"
+                lead={t('tasks.empty.fresh')}
+                hint={t('tasks.empty.freshHint')}
+            />
         ) : (
-            <div className="zenith-tempty">
-                <p className="zenith-tempty__lead">
-                    {tab === 'done' && !filtering
-                        ? t('tasks.empty.doneNone')
-                        : t('tasks.empty.none')}
-                </p>
-                {filtering && <p className="zenith-tempty__hint">{t('tasks.empty.noneHint')}</p>}
-            </div>
+            <PageEmpty
+                className="zenith-tempty"
+                lead={
+                    tab === 'done' && !filtering ? t('tasks.empty.doneNone') : t('tasks.empty.none')
+                }
+                hint={filtering ? t('tasks.empty.noneHint') : undefined}
+            />
         );
 
     return (
@@ -538,9 +539,18 @@ export const TasksApp: FC = () => {
                             </button>
                         )}
                         {tasksLoading && tasks.length === 0 ? (
-                            <div className="zenith-tasks-loading">
-                                <RotateCw size={ICON.md} className="zenith-spin" />
-                                <span>{t('tasks.loading')}</span>
+                            <div
+                                className="zenith-tasks-loading"
+                                role="status"
+                                aria-label={t('tasks.loading')}
+                            >
+                                {[62, 48, 71, 40].map((w) => (
+                                    <span
+                                        key={w}
+                                        className="zenith-skeleton zenith-tasks-loading__row"
+                                        style={{ width: `${w}%` }}
+                                    />
+                                ))}
                             </div>
                         ) : (
                             <TaskList

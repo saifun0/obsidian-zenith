@@ -741,7 +741,7 @@
 }
 
 .zenith-prayer button.zenith-prayer__extra:disabled {
-    opacity: 0.5;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 
@@ -758,31 +758,8 @@
 .zenith-prayer__empty {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-4);
-    height: 100%;
-    padding: var(--zenith-space-24) var(--zenith-space-16);
-    text-align: center;
-    color: var(--zenith-text-muted);
-}
-
-.zenith-prayer__empty-title {
-    margin: 0;
-    font-size: var(--zenith-fs-xl);
-    color: var(--zenith-text-normal);
-}
-
-.zenith-prayer__empty-hint {
-    margin: 0;
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-faint);
-    max-width: 34ch;
-    line-height: var(--zenith-lh-text);
-}
-
-.zenith-prayer__empty-hint.is-warn {
-    color: var(--zenith-warning);
+    align-items: flex-start;
+    gap: var(--zenith-space-8);
 }
 
 @media (hover: hover) {
@@ -1389,7 +1366,7 @@
 }
 
 .zenith-prayer-adjust button.zenith-prayer-adjust__btn:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 

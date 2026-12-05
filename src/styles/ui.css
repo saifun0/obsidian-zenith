@@ -161,7 +161,7 @@
 }
 
 .zenith-root button.zenith-btn:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
     cursor: not-allowed;
 }
 
@@ -766,7 +766,7 @@ body.is-mobile .zenith-phead__actions {
     }
 }
 .zenith-root button.zenith-phead__btn:disabled {
-    opacity: 0.45;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 /* A thumb needs more than a pointer does. */
@@ -808,6 +808,32 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     margin: 0;
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
+}
+/* The thing to press, where there is one: under the words, at their edge. */
+.zenith-pempty__act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-16);
+}
+
+/* Something that should have come and did not (`FailLine`): the mark in the
+   colour of trouble, the words in the page's own, so a failure is seen at once
+   and still read calmly; "Try again" beside them where trying can help. */
+.zenith-fail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-4) var(--zenith-space-8);
+    margin: 0;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+    line-height: var(--zenith-lh-text);
+}
+.zenith-fail > svg {
+    flex: none;
+    color: var(--zenith-danger);
 }
 
 /* ══════════════════════════════════════════════════════

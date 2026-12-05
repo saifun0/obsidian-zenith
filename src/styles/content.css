@@ -477,7 +477,7 @@
 }
 .zenith-dialog button.zenith-progress-control__step:disabled,
 .zenith-root button.zenith-progress-control__step:disabled {
-    opacity: 0.35;
+    opacity: var(--zenith-disabled);
 }
 .zenith-progress-control__meter {
     display: flex;
@@ -1060,7 +1060,7 @@ button.zenith-ctype__add {
     }
 }
 .zenith-content-gallery button.zenith-content-gallery__bulkdelete:disabled {
-    opacity: 0.45;
+    opacity: var(--zenith-disabled);
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -1166,14 +1166,6 @@ button.zenith-ctype__add {
 .zenith-dialog button.zenith-import__pick {
     justify-content: center;
     width: 100%;
-}
-.zenith-import__error {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    margin: 0;
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-danger);
 }
 .zenith-import__summary {
     display: flex;

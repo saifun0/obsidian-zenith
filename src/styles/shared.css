@@ -234,7 +234,7 @@
 }
 
 .zenith-root button.zenith-icon-btn:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
     cursor: not-allowed;
 }
 

@@ -395,6 +395,16 @@ body.theme-light {
     --zenith-text-faint: color-mix(in srgb, var(--text-faint), var(--text-muted));
 }
 
+/* ── Disabled ───────────────────────────────────
+   One strength for a control that cannot be used now. There were six — 0.35,
+   0.4, 0.45, 0.5, 0.55, 0.6 — so a dialog's disabled button was fainter than
+   the page's, and a field fainter than both. Half: far enough down to read as
+   "not now", near enough to still be read. On <body>, because settings and
+   the popovers have disabled controls too. */
+body {
+    --zenith-disabled: 0.5;
+}
+
 /* ── Lines ──────────────────────────────────────
    Two, and each says what it is doing. There were the theme's border at full
    strength, at 70%, 55%, 50%, 40% and 28%, chosen rule by rule — so a list in

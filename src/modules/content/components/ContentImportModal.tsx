@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
 import { Notice } from 'obsidian';
-import { AlertTriangle, ArrowRight, Download, FileUp, Heart, Loader2 } from 'lucide-react';
+import { ArrowRight, Download, FileUp, Heart, Loader2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
@@ -22,6 +22,7 @@ import { useContentTypes } from '../useContentTypes';
 import { useFeature } from '../../../core/useFeature';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { FailLine } from '../../../components/shared/FailLine';
 interface ContentImportModalProps {
     onClose: () => void;
     onImported?: () => void | Promise<void>;
@@ -81,7 +82,12 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
     const typeMap: ImportTypeMap = useMemo(() => {
         const pick = (id: string) =>
             types.all.some((x) => x.id === id) ? id : types.typeOf(id).id;
-        return { anime: pick('anime'), manga: pick('manga'), book: pick('book'), movie: pick('movie') };
+        return {
+            anime: pick('anime'),
+            manga: pick('manga'),
+            book: pick('book'),
+            movie: pick('movie'),
+        };
     }, [types]);
 
     const updates = useMemo(
@@ -161,7 +167,9 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
             try {
                 await writer.patch(u.item.filePath, {
                     ...(u.status ? { status: u.status } : {}),
-                    ...(u.favorite !== undefined ? { favorite: u.favorite ? true : undefined } : {}),
+                    ...(u.favorite !== undefined
+                        ? { favorite: u.favorite ? true : undefined }
+                        : {}),
                 });
                 ok++;
             } catch (err) {
@@ -205,7 +213,11 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                 disabled={work === 0 || progress != null}
                 onClick={() => void runImport()}
             >
-                {progress ? <Loader2 size={ICON.sm} className="zenith-spin" /> : <Download size={ICON.sm} />}
+                {progress ? (
+                    <Loader2 size={ICON.sm} className="zenith-spin" />
+                ) : (
+                    <Download size={ICON.sm} />
+                )}
                 {progress
                     ? t('content.import.working', { done: progress.done, total: progress.total })
                     : t('content.import.run', {
@@ -240,16 +252,14 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                     {fileName || t('content.import.choose')}
                 </button>
 
-                {error && (
-                    <p className="zenith-import__error">
-                        <AlertTriangle size={ICON.sm} /> {error}
-                    </p>
-                )}
+                {error && <FailLine>{error}</FailLine>}
 
                 {result && plan && (
                     <>
                         <div className="zenith-import__summary">
-                            <span className="zenith-import__badge">{FORMAT_LABEL[result.format]}</span>
+                            <span className="zenith-import__badge">
+                                {FORMAT_LABEL[result.format]}
+                            </span>
                             <span>{t.plural('content.import.found', result.items.length)}</span>
                             {result.skipped > 0 && (
                                 <span className="zenith-text--muted">
@@ -261,7 +271,9 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                         <section className="zenith-import__part">
                             <h4 className="zenith-import__part-title">
                                 {t('content.import.new')}
-                                <span className="zenith-import__part-count">{plan.create.length}</span>
+                                <span className="zenith-import__part-count">
+                                    {plan.create.length}
+                                </span>
                             </h4>
                             {byType.length > 0 && (
                                 <div className="zenith-import__types">
@@ -275,7 +287,9 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                             >
                                                 <ObsidianIcon name={cfg.icon} size={ICON.sm} />
                                                 {cfg.label}
-                                                <span className="zenith-import__type-count">{count}</span>
+                                                <span className="zenith-import__type-count">
+                                                    {count}
+                                                </span>
                                             </span>
                                         );
                                     })}
@@ -323,7 +337,9 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                             <section className="zenith-import__part">
                                 <h4 className="zenith-import__part-title">
                                     {t('content.import.updates')}
-                                    <span className="zenith-import__part-count">{plan.update.length}</span>
+                                    <span className="zenith-import__part-count">
+                                        {plan.update.length}
+                                    </span>
                                 </h4>
                                 <ul className="zenith-import__updates">
                                     {plan.update.map((u) => (
@@ -343,7 +359,11 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                                 <span className="zenith-import__change">
                                                     {u.status && (
                                                         <>
-                                                            {statusLabel(t, u.item.status, u.item.type)}
+                                                            {statusLabel(
+                                                                t,
+                                                                u.item.status,
+                                                                u.item.type
+                                                            )}
                                                             <ArrowRight size={ICON.xs} />
                                                             {statusLabel(t, u.status, u.item.type)}
                                                         </>
@@ -360,7 +380,11 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                                         >
                                                             <Heart
                                                                 size={ICON.xs}
-                                                                fill={u.favorite ? 'currentColor' : 'none'}
+                                                                fill={
+                                                                    u.favorite
+                                                                        ? 'currentColor'
+                                                                        : 'none'
+                                                                }
                                                             />
                                                         </span>
                                                     )}
@@ -370,7 +394,9 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
                                     ))}
                                 </ul>
                                 {plan.update.some((u) => u.backward) && (
-                                    <p className="zenith-import__note">{t('content.import.backward')}</p>
+                                    <p className="zenith-import__note">
+                                        {t('content.import.backward')}
+                                    </p>
                                 )}
                             </section>
                         )}

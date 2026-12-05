@@ -7,6 +7,7 @@ import { useTranslation, type Translator } from '../../../core/i18n';
 import { moduleNameKey } from '../../../core/moduleLabels';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 export interface AddableWidget {
     id: string;
     label: string;
@@ -62,12 +63,7 @@ function groupLabel(key: string, t: Translator): string {
  * the dashboard had run out of widgets. Placed ones stay visible, marked as
  * added and clickable to take them off the grid again.
  */
-export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
-    widgets,
-    placed,
-    onAdd,
-    onRemove,
-}) => {
+export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({ widgets, placed, onAdd, onRemove }) => {
     const t = useTranslation();
     const [query, setQuery] = useState('');
 
@@ -134,17 +130,12 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
             </div>
 
             {all.length === 0 ? (
-                <div className="zenith-add-sheet__empty">
-                    <LayoutGrid size={ICON.lg} strokeWidth={1.5} />
-                    <span>{t('dashboard.widgets.noneRegistered')}</span>
-                    <span className="zenith-add-sheet__empty-hint">
-                        {t('dashboard.widgets.enableModules')}
-                    </span>
-                </div>
+                <PageEmpty
+                    lead={t('dashboard.widgets.noneRegistered')}
+                    hint={t('dashboard.widgets.enableModules')}
+                />
             ) : filtered.length === 0 ? (
-                <div className="zenith-add-sheet__empty">
-                    <span>{t('dashboard.widgets.noMatch', { query: query.trim() })}</span>
-                </div>
+                <PageEmpty lead={t('dashboard.widgets.noMatch', { query: query.trim() })} />
             ) : (
                 groups.map((group) => (
                     <section key={group.key} className="zenith-add-sheet__group">
@@ -165,7 +156,11 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
                                     }
                                 >
                                     <span className="zenith-add-sheet__icon">
-                                        <DynamicIcon name={w.icon} fallback={LayoutGrid} size={ICON.md} />
+                                        <DynamicIcon
+                                            name={w.icon}
+                                            fallback={LayoutGrid}
+                                            size={ICON.md}
+                                        />
                                     </span>
 
                                     <span className="zenith-add-sheet__text">
@@ -179,7 +174,11 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({
                                     </span>
 
                                     <span className="zenith-add-sheet__action">
-                                        {w.added ? <Check size={ICON.sm} /> : <Plus size={ICON.sm} />}
+                                        {w.added ? (
+                                            <Check size={ICON.sm} />
+                                        ) : (
+                                            <Plus size={ICON.sm} />
+                                        )}
                                     </span>
                                 </button>
                             ))}

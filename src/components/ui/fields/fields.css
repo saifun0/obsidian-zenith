@@ -162,7 +162,7 @@ div.zenith-input.is-open {
 
 .zenith-input:disabled,
 .zenith-input.is-disabled {
-    opacity: 0.55;
+    opacity: var(--zenith-disabled);
     cursor: not-allowed;
 }
 
@@ -328,7 +328,7 @@ button.zenith-select {
 }
 
 .zenith-select__menu button.zenith-pop__item:disabled {
-    opacity: 0.45;
+    opacity: var(--zenith-disabled);
     cursor: default;
 }
 

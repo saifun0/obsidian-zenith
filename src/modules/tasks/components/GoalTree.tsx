@@ -47,6 +47,7 @@ import { TaskTimerButton } from './TaskTimerButton';
 import { TaskTitle } from './TaskTitle';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { PageEmpty } from '../../../components/shared/PageEmpty';
 const NONE: readonly string[] = [];
 
 /** The whole tree, for whatever row needs to name a place in it — "move under…". */
@@ -142,12 +143,11 @@ export const GoalTree: FC<{ tasks: Task[]; goalTag: string }> = ({ tasks, goalTa
             <div className="zenith-goals">
                 <GoalLine goalTag={goalTag} />
                 {goals.length === 0 ? (
-                    <div className="zenith-tempty">
-                        <p className="zenith-tempty__lead">{t('tasks.goals.empty')}</p>
-                        <p className="zenith-tempty__hint">
-                            {t('tasks.goals.emptyHint', { tag: `#${goalTag.replace(/^#/, '')}` })}
-                        </p>
-                    </div>
+                    <PageEmpty
+                        className="zenith-tempty"
+                        lead={t('tasks.goals.empty')}
+                        hint={t('tasks.goals.emptyHint', { tag: `#${goalTag.replace(/^#/, '')}` })}
+                    />
                 ) : (
                     <>
                         {open.filter((goal) => !goal.area).map(section)}

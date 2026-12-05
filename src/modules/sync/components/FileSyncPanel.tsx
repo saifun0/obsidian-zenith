@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, PlugZap, RotateCcw } from 'lucide-react';
+import { PlugZap, RotateCcw } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
@@ -10,6 +10,7 @@ import type { FileSyncStatus } from '../services/fileSync';
 import type { SyncProgress, SyncRunResult } from '../services/SyncEngine';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { FailLine } from '../../../components/shared/FailLine';
 /**
  * What the file engine has been doing, in settings.
  *
@@ -90,10 +91,7 @@ export const FileSyncPanel: React.FC = () => {
                     {note && <p className="zenith-sync__hint">{note}</p>}
 
                     {status.error && (
-                        <p className="zenith-sync__error">
-                            <AlertTriangle size={ICON.sm} />
-                            <span>{status.error}</span>
-                        </p>
+                        <FailLine className="zenith-sync__error">{status.error}</FailLine>
                     )}
 
                     {busy &&

@@ -1329,7 +1329,7 @@ body.is-phone .zenith-journal {
 }
 
 .zenith-root button.zenith-hpick__action:disabled {
-    opacity: 0.4;
+    opacity: var(--zenith-disabled);
 }
 
 /* ── Summary ──────────────────────────────────────────
