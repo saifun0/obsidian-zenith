@@ -1,6 +1,7 @@
 import type { TaskPatch } from '../../tasks/services/taskFormat';
 import { daysBetweenIso } from '../../../core/dateUtils';
-import { addDays } from '../../../core/calendarDates';
+import { addDays, isoToDate, startOfWeek, type WeekStart } from '../../../core/calendarDates';
+import type { Task } from '../../../store/taskSlice';
 import type { CalendarEntry, CalendarSpan, EntryKind } from './calendarTasks';
 
 /**
@@ -31,6 +32,12 @@ export function canMoveEntry(entry: CalendarEntry): boolean {
     return FIELD[entry.kind] !== undefined && !entry.task.habit;
 }
 
+/** The date the chip stands for — what moving it changes. */
+export function entryDate(entry: CalendarEntry): string | undefined {
+    const field = FIELD[entry.kind];
+    return field ? entry.task[field] : undefined;
+}
+
 /** The change that puts `entry` on `to`, and what it was — for the undo. Null when nothing moves. */
 export function moveEntryPatch(
     entry: CalendarEntry,
@@ -58,4 +65,59 @@ export function moveSpanPatch(
 /** Days from one date to another, signed. */
 export function dayDelta(from: string, to: string): number {
     return daysBetweenIso(from, to);
+}
+
+/**
+ * The change that takes `entry` off the calendar: the date it stands on is
+ * cleared. A due date takes its hour with it — an hour belongs to a day, and
+ * a task line with `⏰` and no `📅` is one the editor refuses.
+ */
+export function unsetEntryPatch(
+    entry: CalendarEntry
+): { patch: TaskPatch; undo: TaskPatch } | null {
+    const field = FIELD[entry.kind];
+    if (!field || entry.task.habit) return null;
+    const { task } = entry;
+    const patch: TaskPatch = { [field]: null };
+    const undo: TaskPatch = { [field]: task[field] ?? null };
+    if (field === 'dueDate' && task.dueTime) {
+        patch.dueTime = null;
+        patch.dueEndTime = null;
+        undo.dueTime = task.dueTime;
+        undo.dueEndTime = task.dueEndTime ?? null;
+    }
+    return { patch, undo };
+}
+
+/** The change that takes the hour off a task, keeping its day. */
+export function clearTimePatch(task: Task): { patch: TaskPatch; undo: TaskPatch } | null {
+    if (!task.dueTime) return null;
+    return {
+        patch: { dueTime: null, dueEndTime: null },
+        undo: { dueTime: task.dueTime, dueEndTime: task.dueEndTime ?? null },
+    };
+}
+
+/** The days a task is most often put off to, from `today`. */
+export interface MoveTargets {
+    today: string;
+    tomorrow: string;
+    /** The coming Saturday — tomorrow's, if tomorrow is one. */
+    weekend: string;
+    /** The first day of next week. */
+    nextWeek: string;
+}
+
+export function moveTargets(today: string, weekStart: WeekStart): MoveTargets {
+    const tomorrow = addDays(today, 1);
+    let weekend = tomorrow;
+    for (let i = 0; i < 7 && isoToDate(weekend).getDay() !== 6; i++) {
+        weekend = addDays(weekend, 1);
+    }
+    return {
+        today,
+        tomorrow,
+        weekend,
+        nextWeek: startOfWeek(addDays(today, 7), weekStart),
+    };
 }

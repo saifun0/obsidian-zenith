@@ -212,6 +212,39 @@
     min-width: 0;
 }
 
+/* A task waiting for its day: a line saying so over the month, and every
+   cell a place to put it. */
+.zenith-tcal__picking {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    margin-bottom: var(--zenith-space-8);
+    padding: var(--zenith-space-6) var(--zenith-space-12);
+    border-radius: var(--zenith-radius-sm);
+    background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
+    color: var(--zenith-text-normal);
+}
+
+.zenith-tcal__picking-words {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.zenith-tcal__page.is-picking .zenith-tcal__cell,
+.zenith-tcal__page.is-picking .zenith-tcal__head {
+    cursor: copy;
+}
+
+/* The phone's fold: a small chevron under the grid, folding it to a week. */
+.zenith-tcal__fold {
+    align-self: center;
+}
+
 .zenith-tcal.is-side .zenith-tcal__month {
     flex: 1;
     min-height: 0;
@@ -664,6 +697,72 @@ body.zenith-tcal-carrying {
 
 .zenith-tcal__srow:last-child {
     border-bottom: none;
+}
+
+/* A task's row is two layers: the line, which slides under a finger, and
+   what the swipe will do, under it — the Tasks page's rows, at this size. */
+.zenith-tcal__srow.is-entry {
+    display: block;
+    position: relative;
+    min-height: 0;
+    /* Up and down stay the sheet's scroll; sideways is the row's swipe. */
+    touch-action: pan-y;
+}
+
+.zenith-tcal__srow-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-height: 34px;
+    background: var(--background-primary);
+    will-change: transform;
+}
+
+.zenith-tcal__srow-under {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--zenith-space-12);
+    border-radius: var(--zenith-radius-sm);
+    background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+    color: var(--text-muted);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-lg);
+    font-style: italic;
+    opacity: 0;
+    transition:
+        background var(--zenith-dur-fast) var(--zenith-ease-standard),
+        color var(--zenith-dur-fast) var(--zenith-ease-standard);
+}
+
+.zenith-tcal__srow.is-pulling-right > .zenith-tcal__srow-under,
+.zenith-tcal__srow.is-pulling-left > .zenith-tcal__srow-under {
+    opacity: 1;
+}
+
+.zenith-tcal__srow.is-pulling-right .zenith-tcal__srow-under-move,
+.zenith-tcal__srow.is-pulling-left .zenith-tcal__srow-under-done {
+    visibility: hidden;
+}
+
+.zenith-tcal__srow.is-armed > .zenith-tcal__srow-under {
+    background: var(--text-normal);
+    color: var(--background-primary);
+}
+
+/* A goal's step says whose step it is, after its words. */
+.zenith-tcal__srow-goal {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-start: var(--zenith-space-8);
+    overflow: hidden;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-xs);
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .zenith-tcal__srow.is-dim {

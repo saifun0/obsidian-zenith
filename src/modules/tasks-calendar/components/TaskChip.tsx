@@ -44,6 +44,8 @@ interface TaskChipProps {
     onPointerDown?: (e: React.PointerEvent) => void;
     /** A click that ends a drag is not a request to open. */
     swallowClick?: () => boolean;
+    /** The right-click: the task's menu. */
+    onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
 /**
@@ -60,6 +62,7 @@ export const TaskChip: FC<TaskChipProps> = ({
     onOpen,
     onPointerDown,
     swallowClick,
+    onMenu,
 }) => {
     const { task, kind, overdueBy } = entry;
     const kindLabel = t(kindKey(kind));
@@ -78,6 +81,15 @@ export const TaskChip: FC<TaskChipProps> = ({
                 .join(' ')}
             data-task={task.id}
             onPointerDown={onPointerDown}
+            onContextMenu={
+                onMenu
+                    ? (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onMenu(entry, e.nativeEvent);
+                      }
+                    : undefined
+            }
             onClick={(e) => {
                 e.stopPropagation();
                 if (swallowClick?.()) return;

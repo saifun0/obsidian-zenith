@@ -11,6 +11,10 @@ import {
     dayDelta,
     moveEntryPatch,
     moveSpanPatch,
+    unsetEntryPatch,
+    clearTimePatch,
+    moveTargets,
+    entryDate,
 } from '../src/modules/tasks-calendar/services/calendarMove';
 import type { Task } from '../src/store/taskSlice';
 
@@ -131,5 +135,64 @@ describe('the overdue, in the month', () => {
         const calendar = buildCalendar(tasks, opts);
         expect(spansOn(calendar, '2026-07-30').map((s) => s.task.id)).toEqual(['run']);
         expect(spansOn(calendar, '2026-08-04')).toEqual([]);
+    });
+});
+
+describe("the menu's moves", () => {
+    it('takes a due date off with its hour, and gives both back', () => {
+        const t = task({ id: 'a', dueDate: '2026-07-30', dueTime: '10:00', dueEndTime: '11:00' });
+        expect(unsetEntryPatch(entry(t, 'due'))).toEqual({
+            patch: { dueDate: null, dueTime: null, dueEndTime: null },
+            undo: { dueDate: '2026-07-30', dueTime: '10:00', dueEndTime: '11:00' },
+        });
+    });
+
+    it("takes a start off and leaves the hour, which is the due date's", () => {
+        const t = task({
+            id: 'a',
+            startDate: '2026-07-29',
+            dueDate: '2026-07-30',
+            dueTime: '10:00',
+        });
+        expect(unsetEntryPatch(entry(t, 'start'))).toEqual({
+            patch: { startDate: null },
+            undo: { startDate: '2026-07-29' },
+        });
+    });
+
+    it('clears an hour, keeping the day', () => {
+        const t = task({ id: 'a', dueDate: '2026-07-30', dueTime: '10:00' });
+        expect(clearTimePatch(t)).toEqual({
+            patch: { dueTime: null, dueEndTime: null },
+            undo: { dueTime: '10:00', dueEndTime: null },
+        });
+        expect(clearTimePatch(task({ id: 'b', dueDate: '2026-07-30' }))).toBeNull();
+    });
+
+    it("never moves a goal's habit, which has no date of its own", () => {
+        const t = task({ id: 'h', dueDate: TODAY, habit: true });
+        expect(canMoveEntry(entry(t, 'due'))).toBe(false);
+        expect(moveEntryPatch(entry(t, 'due'), '2026-07-30')).toBeNull();
+        expect(unsetEntryPatch(entry(t, 'due'))).toBeNull();
+    });
+
+    it('names the day a chip stands for', () => {
+        const t = task({ id: 'a', startDate: '2026-07-29', dueDate: '2026-07-30' });
+        expect(entryDate(entry(t, 'start'))).toBe('2026-07-29');
+        expect(entryDate(entry(t, 'due'))).toBe('2026-07-30');
+        expect(entryDate(entry(t, 'done'))).toBeUndefined();
+    });
+
+    it("offers tomorrow, the coming Saturday and next week's first day", () => {
+        // 2026-07-28 is a Tuesday.
+        expect(moveTargets(TODAY, 'mon')).toEqual({
+            today: TODAY,
+            tomorrow: '2026-07-29',
+            weekend: '2026-08-01',
+            nextWeek: '2026-08-03',
+        });
+        expect(moveTargets(TODAY, 'sun').nextWeek).toBe('2026-08-02');
+        // From a Friday the weekend is tomorrow.
+        expect(moveTargets('2026-07-31', 'mon').weekend).toBe('2026-08-01');
     });
 });

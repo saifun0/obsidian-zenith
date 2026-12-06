@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo, useState, type FC } from 'react';
+import React, { forwardRef, useCallback, useMemo, useRef, useState, type FC } from 'react';
 import { ArrowRight, Columns3, FileText, SlidersHorizontal } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
@@ -14,6 +14,14 @@ import { KindIcon, kindKey } from './kindUi';
 import { finished, noteName } from './TaskChip';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { useSwipeActions } from '../../../core/useSwipeActions';
+import { useLongPress } from '../../../core/useLongPress';
+
+/** Opens a task's menu at a point — a right-click, a long press, a swipe. */
+export type EntryMenuOpener = (
+    entry: CalendarEntry,
+    at: { x: number; y: number } | MouseEvent
+) => void;
 
 /** What the add line hands back: the words, and whether the full sheet was asked for. */
 export interface DayAdd {
@@ -41,6 +49,7 @@ interface DaySheetProps {
     onBring: (entries: CalendarEntry[]) => void;
     onOpenNote?: () => void;
     onOpenWeek?: () => void;
+    onMenu?: EntryMenuOpener;
 }
 
 /** "Today", "Tomorrow", "In 5 days", "3 days ago". */
@@ -77,6 +86,7 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
             onBring,
             onOpenNote,
             onOpenWeek,
+            onMenu,
         },
         ref
     ) => {
@@ -207,6 +217,7 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                                         dim={focus !== null && entry.kind !== focus}
                                         onOpen={onOpenEntry}
                                         onStatus={onStatus}
+                                        onMenu={onMenu}
                                     />
                                 ))}
                             </ul>
@@ -239,6 +250,7 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                                         dim={false}
                                         onOpen={onOpenEntry}
                                         onStatus={onStatus}
+                                        onMenu={onMenu}
                                         bring={{
                                             label: t('calendar.overdue.bring', { day: dayShort }),
                                             run: () => onBring([entry]),
@@ -263,67 +275,133 @@ const EntryRow: FC<{
     dim: boolean;
     onOpen: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
+    onMenu?: EntryMenuOpener;
     bring?: { label: string; run: () => void };
-}> = ({ t, entry, dim, onOpen, onStatus, bring }) => {
+}> = ({ t, entry, dim, onOpen, onStatus, onMenu, bring }) => {
     const { task, kind } = entry;
+    const rowRef = useRef<HTMLLIElement | null>(null);
+    const closed = task.status === 'done' || task.status === 'cancelled';
+    // A phone has no dragging a task to another day: a swipe right closes it,
+    // a swipe left offers the days it could go to, and so does a long press.
+    const menuAtRow = () => {
+        const r = rowRef.current?.getBoundingClientRect();
+        if (r && onMenu) onMenu(entry, { x: r.left + r.width / 2, y: r.bottom });
+    };
+    const swipe = useSwipeActions({
+        enabled: true,
+        onRight: () => onStatus(entry, closed ? 'todo' : 'done'),
+        onLeft: onMenu ? menuAtRow : undefined,
+    });
+    const press = useLongPress(
+        (x, y) => onMenu?.(entry, { x, y }),
+        (e) => {
+            if (!onMenu) return;
+            e.preventDefault();
+            onMenu(entry, e.nativeEvent);
+        }
+    );
+    const swipeRowRef = swipe.rowRef;
+    const setRow = useCallback(
+        (el: HTMLLIElement | null) => {
+            rowRef.current = el;
+            swipeRowRef(el);
+        },
+        [swipeRowRef]
+    );
     // The reason is said only when it is not the plain one — "due" is what a
     // task on a day usually means.
     const reason = kind !== 'due' && kind !== 'done' && kind !== 'overdue';
     return (
         <li
+            ref={setRow}
             className={[
                 'zenith-tcal__srow',
+                'is-entry',
                 `is-${kind}`,
                 dim ? 'is-dim' : '',
                 (task.priority === 'high' || task.priority === 'urgent') && !finished(task)
                     ? `is-priority-${task.priority}`
                     : '',
+                swipe.pulling ? `is-pulling-${swipe.pulling}` : '',
+                swipe.armed ? 'is-armed' : '',
             ]
                 .filter(Boolean)
                 .join(' ')}
             data-task={task.id}
+            onContextMenu={press.onContextMenu}
         >
-            <TaskStatusControl
-                status={task.status}
-                onChange={(s) => onStatus(entry, s)}
-                size={ICON.md}
-            />
-            {entry.startMinutes !== undefined && (
-                <span className="zenith-tcal__srow-time">
-                    {formatMinutes(entry.startMinutes)}
-                    {entry.endMinutes !== undefined && `–${formatMinutes(entry.endMinutes)}`}
+            <div className="zenith-tcal__srow-under" aria-hidden="true">
+                <span className="zenith-tcal__srow-under-done">
+                    {t(closed ? 'calendar.swipe.reopen' : 'tasks.swipe.done')}
                 </span>
-            )}
-            <button
-                type="button"
-                className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-tcal__srow-title"
-                onClick={(e) => onOpen(entry, e)}
-                title={`${plainTitle(task.title)}\n${noteName(task.filePath)}`}
+                <span className="zenith-tcal__srow-under-move">{t('calendar.swipe.move')}</span>
+            </div>
+            <div
+                className="zenith-tcal__srow-line"
+                ref={swipe.sheetRef}
+                onPointerDown={(e) => {
+                    swipe.handlers.onPointerDown(e);
+                    press.onPointerDown(e);
+                }}
+                onPointerMove={(e) => {
+                    swipe.handlers.onPointerMove(e);
+                    press.onPointerMove(e);
+                }}
+                onPointerUp={(e) => {
+                    swipe.handlers.onPointerUp(e);
+                    press.onPointerUp();
+                }}
+                onPointerCancel={() => {
+                    swipe.handlers.onPointerCancel();
+                    press.onPointerCancel();
+                }}
             >
-                <span className="zenith-tcal__srow-words">{plainTitle(task.title)}</span>
-            </button>
-            {reason && (
-                <span className="zenith-tcal__srow-kind" title={t(kindKey(kind))}>
-                    <KindIcon kind={kind} size={ICON.xs} />
-                    <span className="zenith-tcal__srow-kindword">{t(kindKey(kind))}</span>
-                </span>
-            )}
-            {entry.overdueBy != null && entry.overdueBy > 0 && (
-                <span className="zenith-tcal__chip-flag">
-                    {t('calendar.overdueBy', { days: entry.overdueBy })}
-                </span>
-            )}
-            {bring && (
+                <TaskStatusControl
+                    status={task.status}
+                    onChange={(s) => onStatus(entry, s)}
+                    size={ICON.md}
+                />
+                {entry.startMinutes !== undefined && (
+                    <span className="zenith-tcal__srow-time">
+                        {formatMinutes(entry.startMinutes)}
+                        {entry.endMinutes !== undefined && `–${formatMinutes(entry.endMinutes)}`}
+                    </span>
+                )}
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__srow-bring"
-                    onClick={bring.run}
-                    aria-label={bring.label}
-                    title={bring.label}
+                    className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-tcal__srow-title"
+                    onClick={(e) => {
+                        if (swipe.swallowClick() || press.swallowClick()) return;
+                        onOpen(entry, e);
+                    }}
+                    title={`${plainTitle(task.title)}\n${noteName(task.filePath)}`}
                 >
-                    <ArrowRight size={ICON.sm} />
+                    <span className="zenith-tcal__srow-words">{plainTitle(task.title)}</span>
+                    {task.goal && <span className="zenith-tcal__srow-goal">{task.goal}</span>}
                 </button>
-            )}
+                {reason && (
+                    <span className="zenith-tcal__srow-kind" title={t(kindKey(kind))}>
+                        <KindIcon kind={kind} size={ICON.xs} />
+                        <span className="zenith-tcal__srow-kindword">{t(kindKey(kind))}</span>
+                    </span>
+                )}
+                {entry.overdueBy != null && entry.overdueBy > 0 && (
+                    <span className="zenith-tcal__chip-flag">
+                        {t('calendar.overdueBy', { days: entry.overdueBy })}
+                    </span>
+                )}
+                {bring && (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__srow-bring"
+                        onClick={bring.run}
+                        aria-label={bring.label}
+                        title={bring.label}
+                    >
+                        <ArrowRight size={ICON.sm} />
+                    </button>
+                )}
+            </div>
         </li>
     );
 };

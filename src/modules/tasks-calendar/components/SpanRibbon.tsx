@@ -54,7 +54,8 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
                 onPointerDown ? 'is-movable' : '',
                 clippedStart ? 'is-clipped-start' : '',
                 clippedEnd ? 'is-clipped-end' : '',
-                (span.task.priority === 'urgent' || span.task.priority === 'high') && !finished(span.task)
+                (span.task.priority === 'urgent' || span.task.priority === 'high') &&
+                !finished(span.task)
                     ? `is-priority-${span.task.priority}`
                     : '',
             ]

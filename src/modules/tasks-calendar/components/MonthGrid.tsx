@@ -1,13 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { claimSwipes } from '../../../core/useSwipeActions';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
-import {
-    isoToDate,
-    monthWeeks,
-    weekdayLabels,
-    type WeekStart,
-} from '../../../core/calendarDates';
+import { isoToDate, monthWeeks, weekdayLabels, type WeekStart } from '../../../core/calendarDates';
 import {
     layoutSpans,
     spansOn,
@@ -21,6 +17,7 @@ import { TaskChip } from './TaskChip';
 import { SpanRibbon } from './SpanRibbon';
 import { useSpotlight } from './useSpotlight';
 import type { MonthDrag } from './useMonthDrag';
+import type { EntryMenuOpener } from './DaySheet';
 
 import { ICON } from '../../../components/shared/iconSize';
 
@@ -62,6 +59,14 @@ interface MonthGridProps {
     onAdd: (date: string) => void;
     onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     onOpenSpan: (segment: SpanSegment, event?: React.MouseEvent) => void;
+    onMenu?: EntryMenuOpener;
+    /**
+     * The phone's month folds to the selected week, leaving the screen to the
+     * day's list; absent where the month has the room.
+     */
+    fold?: { folded: boolean; toggle: () => void };
+    /** A sideways swipe on the grid: the next period, or the one before. */
+    onSwipe?: (delta: number) => void;
 }
 
 /**
@@ -99,10 +104,21 @@ export const MonthGrid: FC<MonthGridProps> = ({
     onAdd,
     onOpenEntry,
     onOpenSpan,
+    onMenu,
+    fold,
+    onSwipe,
 }) => {
     const locale = intlLocale(t.locale);
     const weekdays = weekdayLabels(locale, weekStart);
-    const weeks = useMemo(() => monthWeeks(month, weekStart), [month, weekStart]);
+    const allWeeks = useMemo(() => monthWeeks(month, weekStart), [month, weekStart]);
+    const weeks = useMemo(
+        () =>
+            fold?.folded
+                ? allWeeks.filter((dates) => dates.includes(selected)).slice(0, 1)
+                : allWeeks,
+        [allWeeks, fold?.folded, selected]
+    );
+    const swipe = usePageSwipe(onSwipe);
     const monthKey = month.slice(0, 7);
     const spotlight = useSpotlight<HTMLDivElement>();
     const longDay = useMemo(
@@ -114,7 +130,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
      * How tall a week is, measured: a cell shows as many chips as fit in it.
      * Only the answer is state, and only where the rows share the height.
      */
-    const weeksRef = useRef<HTMLDivElement>(null);
+    const weeksRef = useRef<HTMLDivElement | null>(null);
     const [rowH, setRowH] = useState(0);
     useEffect(() => {
         const el = weeksRef.current;
@@ -148,12 +164,16 @@ export const MonthGrid: FC<MonthGridProps> = ({
 
             <div
                 className="zenith-tcal__weeks"
-                ref={weeksRef}
                 role="grid"
                 aria-label={monthKey}
                 tabIndex={0}
                 style={{ ['--tcal-weeks' as string]: weeks.length }}
                 {...spotlight}
+                {...swipe.handlers}
+                ref={(el) => {
+                    weeksRef.current = el;
+                    swipe.ref(el);
+                }}
             >
                 {weeks.map((dates) => {
                     const laid = compact
@@ -213,7 +233,9 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                             .filter(Boolean)
                                             .join(' ')}
                                         style={{ gridColumn: i + 1, gridRow: '1 / -1' }}
-                                        onClick={() => onSelect(date)}
+                                        onClick={() => {
+                                            if (!swipe.swallowClick()) onSelect(date);
+                                        }}
                                         onDoubleClick={() => onAdd(date)}
                                     />
                                 );
@@ -222,61 +244,61 @@ export const MonthGrid: FC<MonthGridProps> = ({
                             {dates.map((date, i) => {
                                 const hidden = compact
                                     ? 0
-                                    : Math.max(
-                                          0,
-                                          (calendar.byDate.get(date)?.length ?? 0) - room
-                                      ) + cutBars[i];
+                                    : Math.max(0, (calendar.byDate.get(date)?.length ?? 0) - room) +
+                                      cutBars[i];
                                 return (
-                                <div
-                                    key={`head-${date}`}
-                                    className={[
-                                        'zenith-tcal__head',
-                                        date === today ? 'is-today' : '',
-                                        date === selected ? 'is-selected' : '',
-                                        date.startsWith(monthKey) ? '' : 'is-out',
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' ')}
-                                    style={{ gridColumn: i + 1, gridRow: 1 }}
-                                    onClick={() => onSelect(date)}
-                                    onDoubleClick={() => onAdd(date)}
-                                >
-                                    <span className="zenith-tcal__daynum">
-                                        {Number(date.slice(8, 10))}
-                                    </span>
-                                    {hidden > 0 && (
-                                        // On the number's line, so every line
-                                        // under it is a chip.
-                                        <button
-                                            type="button"
-                                            className="zenith-tcal__more"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onSelect(date);
-                                            }}
-                                            onDoubleClick={(e) => e.stopPropagation()}
-                                            tabIndex={-1}
-                                        >
-                                            {t('calendar.more', { count: hidden })}
-                                        </button>
-                                    )}
-                                    {!compact && (
-                                        <button
-                                            type="button"
-                                            className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__add"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                onAdd(date);
-                                            }}
-                                            onDoubleClick={(e) => e.stopPropagation()}
-                                            aria-label={t('calendar.day.add')}
-                                            title={t('calendar.day.add')}
-                                            tabIndex={-1}
-                                        >
-                                            <Plus size={ICON.sm} />
-                                        </button>
-                                    )}
-                                </div>
+                                    <div
+                                        key={`head-${date}`}
+                                        className={[
+                                            'zenith-tcal__head',
+                                            date === today ? 'is-today' : '',
+                                            date === selected ? 'is-selected' : '',
+                                            date.startsWith(monthKey) ? '' : 'is-out',
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' ')}
+                                        style={{ gridColumn: i + 1, gridRow: 1 }}
+                                        onClick={() => {
+                                            if (!swipe.swallowClick()) onSelect(date);
+                                        }}
+                                        onDoubleClick={() => onAdd(date)}
+                                    >
+                                        <span className="zenith-tcal__daynum">
+                                            {Number(date.slice(8, 10))}
+                                        </span>
+                                        {hidden > 0 && (
+                                            // On the number's line, so every line
+                                            // under it is a chip.
+                                            <button
+                                                type="button"
+                                                className="zenith-tcal__more"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onSelect(date);
+                                                }}
+                                                onDoubleClick={(e) => e.stopPropagation()}
+                                                tabIndex={-1}
+                                            >
+                                                {t('calendar.more', { count: hidden })}
+                                            </button>
+                                        )}
+                                        {!compact && (
+                                            <button
+                                                type="button"
+                                                className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__add"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onAdd(date);
+                                                }}
+                                                onDoubleClick={(e) => e.stopPropagation()}
+                                                aria-label={t('calendar.day.add')}
+                                                title={t('calendar.day.add')}
+                                                tabIndex={-1}
+                                            >
+                                                <Plus size={ICON.sm} />
+                                            </button>
+                                        )}
+                                    </div>
                                 );
                             })}
 
@@ -326,6 +348,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                                 compact
                                                 dim={focus !== null && entry.kind !== focus}
                                                 onOpen={onOpenEntry}
+                                                onMenu={onMenu}
                                                 onPointerDown={
                                                     drag && canMoveEntry(entry)
                                                         ? (e) => drag.startEntry(e, entry, date)
@@ -334,7 +357,6 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                                 swallowClick={drag?.swallowClick}
                                             />
                                         ))}
-
                                     </div>
                                 );
                             })}
@@ -342,6 +364,18 @@ export const MonthGrid: FC<MonthGridProps> = ({
                     );
                 })}
             </div>
+
+            {fold && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__fold"
+                    onClick={fold.toggle}
+                    aria-label={t(fold.folded ? 'calendar.fold.month' : 'calendar.fold.week')}
+                    title={t(fold.folded ? 'calendar.fold.month' : 'calendar.fold.week')}
+                >
+                    {fold.folded ? <ChevronDown size={ICON.sm} /> : <ChevronUp size={ICON.sm} />}
+                </button>
+            )}
 
             {drag?.ghost && (
                 <div
@@ -387,12 +421,58 @@ const Dots: FC<{
                     />
                 ))}
                 {over && (
-                    <span className="zenith-tcal__dots-more">
-                        +{entries.length - shown.length}
-                    </span>
+                    <span className="zenith-tcal__dots-more">+{entries.length - shown.length}</span>
                 )}
             </span>
             {running && <span className="zenith-tcal__dots-run" />}
         </div>
     );
 };
+
+/** Travel that makes a sideways touch a turn of the page. */
+const PAGE_SWIPE_PX = 56;
+
+/**
+ * A finger drawn sideways across the grid turns the page — the month, or the
+ * week when the month is folded. Touch only, claimed from Obsidian's own
+ * sidebar swipe except at the window's edges; up and down stay a scroll.
+ */
+function usePageSwipe(onSwipe?: (delta: number) => void) {
+    const release = useRef<(() => void) | null>(null);
+    const start = useRef<{ x: number; y: number; id: number } | null>(null);
+    const swallowUntil = useRef(0);
+    const latest = useRef(onSwipe);
+    latest.current = onSwipe;
+    const enabled = !!onSwipe;
+
+    useEffect(() => () => release.current?.(), []);
+
+    return {
+        ref: (el: HTMLElement | null) => {
+            release.current?.();
+            release.current = el && enabled ? claimSwipes(el) : null;
+        },
+        swallowClick: () => Date.now() < swallowUntil.current,
+        handlers: enabled
+            ? {
+                  onPointerDown: (e: React.PointerEvent) => {
+                      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+                      start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+                  },
+                  onPointerUp: (e: React.PointerEvent) => {
+                      const s = start.current;
+                      start.current = null;
+                      if (!s || s.id !== e.pointerId) return;
+                      const dx = e.clientX - s.x;
+                      const dy = e.clientY - s.y;
+                      if (Math.abs(dx) < PAGE_SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 2) return;
+                      swallowUntil.current = Date.now() + 400;
+                      latest.current?.(dx < 0 ? 1 : -1);
+                  },
+                  onPointerCancel: () => {
+                      start.current = null;
+                  },
+              }
+            : {},
+    };
+}

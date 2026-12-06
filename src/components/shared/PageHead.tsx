@@ -30,7 +30,9 @@ interface PageHeadProps {
  * module's name in bold and a row of bordered buttons.
  */
 export const PageHead: FC<PageHeadProps> = ({ title, tally, beside, children }) => {
-    const figures = (tally ?? []).filter((item) => item !== null && item !== undefined && item !== false);
+    const figures = (tally ?? []).filter(
+        (item) => item !== null && item !== undefined && item !== false
+    );
     return (
         <header className="zenith-phead">
             <div className="zenith-phead__top">

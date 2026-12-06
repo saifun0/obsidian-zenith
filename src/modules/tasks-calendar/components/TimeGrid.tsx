@@ -29,6 +29,7 @@ interface TimeGridProps {
     slotAtRef?: MutableRefObject<SlotAt | null>;
     /** The Study timetable per date, drawn behind the tasks; absent while off. */
     classes?: Map<string, CalendarClass[]> | null;
+    onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
 /**
@@ -61,6 +62,7 @@ export const TimeGrid: FC<TimeGridProps> = ({
     drag,
     slotAtRef,
     classes,
+    onMenu,
 }) => {
     const now = useNow();
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -218,6 +220,7 @@ export const TimeGrid: FC<TimeGridProps> = ({
                                 onOpen={onOpenEntry}
                                 drag={drag}
                                 moving={drag?.ghost?.taskId === block.item.task.id}
+                                onMenu={onMenu}
                             />
                         ))}
 

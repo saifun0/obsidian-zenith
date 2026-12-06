@@ -45,6 +45,7 @@ interface WeekGridProps {
     classes?: Map<string, CalendarClass[]> | null;
     /** Writes a move made on the grid. */
     onShift: ScheduleShift;
+    onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
 /**
@@ -76,6 +77,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
     onOpenSpan,
     classes,
     onShift,
+    onMenu,
 }) => {
     const locale = intlLocale(t.locale);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -175,6 +177,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
                                 compact={days.length > 1}
                                 dim={focus !== null && entry.kind !== focus}
                                 onOpen={onOpenEntry}
+                                onMenu={onMenu}
                                 onPointerDown={
                                     drag && canPlace(entry.task, date)
                                         ? (e) => drag.startChip(e, entry, date)
@@ -199,6 +202,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
                 drag={drag}
                 slotAtRef={slotAt}
                 classes={classes}
+                onMenu={onMenu}
             />
         </div>
     );

@@ -706,6 +706,8 @@ export interface CalendarViewState {
      * made before stays in `data.json` untouched.
      */
     columns?: number;
+    /** The phone's month folded to the selected week, giving the day's list the screen. */
+    folded?: boolean;
 }
 
 // ── Settings Slice ───────────────────────────────────

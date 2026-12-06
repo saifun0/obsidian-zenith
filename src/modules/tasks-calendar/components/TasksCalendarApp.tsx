@@ -38,6 +38,7 @@ import { quickParse } from '../../tasks/services/quickParse';
 import { draftOf } from '../../tasks/components/TaskQuickLine';
 import { TaskEditorModal } from '../../tasks/components/TaskEditorModal';
 import { listedTasks } from '../../tasks/services/goalTree';
+import { plainTitle } from '../../tasks/services/titleLinks';
 import { useCalendarClasses } from '../../study/calendarClasses';
 import {
     buildCalendar,
@@ -49,13 +50,19 @@ import {
     type EntryKind,
     type SpanSegment,
 } from '../services/calendarTasks';
-import { moveEntryPatch, moveSpanPatch } from '../services/calendarMove';
+import {
+    clearTimePatch,
+    moveEntryPatch,
+    moveSpanPatch,
+    unsetEntryPatch,
+} from '../services/calendarMove';
+import { showEntryMenu } from './entryMenu';
 import { formatMinutes } from '../services/calendarTime';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
 import { WeekGrid } from './WeekGrid';
 import { AgendaList } from './AgendaList';
-import { DaySheet, type DayAdd } from './DaySheet';
+import { DaySheet, type DayAdd, type EntryMenuOpener } from './DaySheet';
 import { useMonthDrag } from './useMonthDrag';
 import { useFeature } from '../../../core/useFeature';
 
@@ -182,6 +189,8 @@ export const TasksCalendarApp: FC = () => {
     );
     const [selected, setSelected] = useState(today);
     const [focus, setFocus] = useState<EntryKind | null>(null);
+    /** A task waiting for the day it goes to, picked next on the month. */
+    const [picking, setPicking] = useState<CalendarEntry | null>(null);
     const addRef = useRef<HTMLInputElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -219,14 +228,24 @@ export const TasksCalendarApp: FC = () => {
 
     const monthStart = `${selected.slice(0, 7)}-01`;
 
+    // A phone: the month in dots, folded to its week on request, and the
+    // week as the three days from the selected one — seven columns there are
+    // forty pixels each, which holds no hour and no word.
+    const narrow = layout === 'dots';
+    const folded = narrow && !!saved.folded;
+    const weekSpan = narrow ? 3 : 7;
+
     // Which dates the current view counts: the week, the day, or the month the
     // title names — never the neighbouring months' days its first and last
     // weeks carry.
     const days = useMemo(() => {
         if (mode === 'day') return [selected];
-        if (mode === 'week') return weekGrid(selected, weekStart);
+        if (mode === 'week')
+            return narrow
+                ? Array.from({ length: 3 }, (_, i) => addDays(selected, i))
+                : weekGrid(selected, weekStart);
         return monthGrid(monthStart, weekStart).filter((date) => sameMonth(date, monthStart));
-    }, [mode, selected, weekStart, monthStart]);
+    }, [mode, selected, weekStart, monthStart, narrow]);
 
     // Only the hour grid has a place for them: a class is a stretch of hours.
     const classes = useCalendarClasses(days, classesOn && (mode === 'week' || mode === 'day'));
@@ -236,27 +255,40 @@ export const TasksCalendarApp: FC = () => {
     const title =
         mode === 'day'
             ? dayLabel(selected, locale)
-            : mode === 'week'
-              ? t('calendar.weekTitle', {
-                    week: isoWeek(selected).week,
-                    month: monthLabel(selected, locale),
-                })
-              : monthHeading(monthStart, locale);
+            : mode === 'week' && narrow
+              ? [days[0], days[days.length - 1]]
+                    .map((d) =>
+                        new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
+                            isoToDate(d)
+                        )
+                    )
+                    .join(' – ')
+              : mode === 'week'
+                ? t('calendar.weekTitle', {
+                      week: isoWeek(selected).week,
+                      month: monthLabel(selected, locale),
+                  })
+                : monthHeading(monthStart, locale);
 
     /** Whether the title is naming the day, week or month we are living in. */
     const atCurrent =
         mode === 'day'
             ? selected === today
             : mode === 'week'
-              ? startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
-              : sameMonth(selected, today);
+              ? narrow
+                  ? selected === today
+                  : startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
+              : folded
+                ? startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
+                : sameMonth(selected, today);
 
     // The arrows move by whatever the view is a view *of*, and the day goes
     // with them: a month on, the same date of the next month.
     const step = (delta: number) =>
         setSelected((current) => {
             if (mode === 'day') return addDays(current, delta);
-            if (mode === 'week') return addDays(current, delta * 7);
+            if (mode === 'week') return addDays(current, delta * weekSpan);
+            if (folded) return addDays(current, delta * 7);
             return addMonths(current, delta);
         });
 
@@ -515,6 +547,10 @@ export const TasksCalendarApp: FC = () => {
      * is on it.
      */
     const pickDay = (date: string) => {
+        if (picking) {
+            moveEntry(picking, date);
+            setPicking(null);
+        }
         setSelected(date);
         if (layout !== 'stack') return;
         window.setTimeout(
@@ -539,7 +575,12 @@ export const TasksCalendarApp: FC = () => {
         // Keys of a dialog this view opened reach it through React's tree.
         if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
         if (isTyping(e.target)) return;
-        const onButton = e.target instanceof HTMLButtonElement;
+        if (e.key === 'Escape' && picking) {
+            e.preventDefault();
+            setPicking(null);
+            return;
+        }
+        const onButton = e.target.instanceOf(HTMLButtonElement);
 
         const days: Record<string, number> =
             mode === 'month'
@@ -571,6 +612,30 @@ export const TasksCalendarApp: FC = () => {
         }
         if (handled) e.preventDefault();
     };
+
+    /** A task's menu: the days it is put off to, any other, no day, its note. */
+    const openMenu: EntryMenuOpener = (entry, at) =>
+        showEntryMenu(t, entry, at, today, weekStart, {
+            onMove: (e, to) => {
+                if (to) {
+                    moveEntry(e, to);
+                    return;
+                }
+                const change = unsetEntryPatch(e);
+                if (change)
+                    void shiftDates([{ task: e.task, ...change }], t('calendar.unscheduled'));
+            },
+            onPick: (e) => {
+                setPicking(e);
+                if (mode !== 'month') changeMode('month');
+            },
+            onClearTime: (e) => {
+                const change = clearTimePatch(e.task);
+                if (change)
+                    void shiftDates([{ task: e.task, ...change }], t('calendar.timeCleared'));
+            },
+            onOpenNote: (e) => void openFileAtLine(app, e.task.filePath, e.task.lineNumber - 1),
+        });
 
     const dayEntries = calendar.byDate.get(selected) ?? [];
 
@@ -608,8 +673,23 @@ export const TasksCalendarApp: FC = () => {
                 onFocus={setFocus}
             />
 
+            {picking && mode === 'month' && (
+                <div className="zenith-tcal__picking" role="status">
+                    <span className="zenith-tcal__picking-words">
+                        {t('calendar.pick.hint', { title: plainTitle(picking.task.title) })}
+                    </span>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link"
+                        onClick={() => setPicking(null)}
+                    >
+                        {t('common.cancel')}
+                    </button>
+                </div>
+            )}
+
             {mode === 'month' && (
-                <div className="zenith-tcal__page">
+                <div className={`zenith-tcal__page${picking ? ' is-picking' : ''}`}>
                     <MonthGrid
                         t={t}
                         month={monthStart}
@@ -625,6 +705,19 @@ export const TasksCalendarApp: FC = () => {
                         onAdd={addTo}
                         onOpenEntry={openEntry}
                         onOpenSpan={openSpan}
+                        onMenu={openMenu}
+                        fold={
+                            narrow
+                                ? {
+                                      folded,
+                                      toggle: () =>
+                                          updateSettings({
+                                              calendarView: { ...saved, folded: !folded },
+                                          }),
+                                  }
+                                : undefined
+                        }
+                        onSwipe={narrow ? step : undefined}
                     />
                     <div className="zenith-tcal__sheet-wrap" ref={sheetRef}>
                         <DaySheet
@@ -643,6 +736,7 @@ export const TasksCalendarApp: FC = () => {
                             onBring={bring}
                             onOpenNote={openDay ? () => openDay(selected) : undefined}
                             onOpenWeek={openWeekOf ? () => openWeekOf(selected) : undefined}
+                            onMenu={openMenu}
                         />
                     </div>
                 </div>
@@ -662,6 +756,7 @@ export const TasksCalendarApp: FC = () => {
                     onOpenEntry={openEntry}
                     onOpenSpan={openSpan}
                     classes={classes}
+                    onMenu={openMenu}
                     onShift={(task, patch, undo, to) =>
                         void shiftDates(
                             [{ task, patch, undo }],
@@ -682,6 +777,7 @@ export const TasksCalendarApp: FC = () => {
                     focus={focus}
                     onOpenEntry={openEntry}
                     onStatus={(entry, status) => void changeStatus(entry, status)}
+                    onMenu={openMenu}
                 />
             )}
         </div>

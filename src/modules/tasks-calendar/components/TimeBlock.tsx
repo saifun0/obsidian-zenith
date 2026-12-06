@@ -30,6 +30,8 @@ interface TimeBlockProps {
     drag?: ScheduleDrag | null;
     /** This block is being moved: the ghost shows where it goes. */
     moving?: boolean;
+    /** The right-click: the task's menu. */
+    onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
 /**
@@ -56,6 +58,7 @@ export const TimeBlock: FC<TimeBlockProps> = ({
     date,
     drag,
     moving,
+    onMenu,
 }) => {
     const { item: entry, start, end, stated, column, columns } = block;
     const { task, kind } = entry;
@@ -93,6 +96,15 @@ export const TimeBlock: FC<TimeBlockProps> = ({
             data-task={task.id}
             onPointerDown={movable ? (e) => drag.startBlock(e, block, 'move') : undefined}
             onKeyDown={movable ? (e) => drag.keyBlock(e, block, date) : undefined}
+            onContextMenu={
+                onMenu
+                    ? (e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onMenu(entry, e.nativeEvent);
+                      }
+                    : undefined
+            }
             onClick={(e) => {
                 e.stopPropagation();
                 if (drag?.swallowClick()) return;

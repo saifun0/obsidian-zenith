@@ -22,6 +22,7 @@ interface AgendaListProps {
     focus: EntryKind | null;
     onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
+    onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
 /**
@@ -40,6 +41,7 @@ export const AgendaList: FC<AgendaListProps> = ({
     focus,
     onOpenEntry,
     onStatus,
+    onMenu,
 }) => {
     const locale = intlLocale(t.locale);
     const groups = agenda(calendar, days);
@@ -68,6 +70,14 @@ export const AgendaList: FC<AgendaListProps> = ({
                                     .filter(Boolean)
                                     .join(' ')}
                                 key={entry.key}
+                                onContextMenu={
+                                    onMenu
+                                        ? (e) => {
+                                              e.preventDefault();
+                                              onMenu(entry, e.nativeEvent);
+                                          }
+                                        : undefined
+                                }
                             >
                                 <TaskStatusControl
                                     status={entry.task.status}
