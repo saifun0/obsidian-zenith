@@ -164,91 +164,99 @@ export const DayPanel: FC<DayPanelProps> = ({
                 </div>
             )}
 
-            <div className="zenith-jday__section">
-                <span className="zenith-jday__section-title">{t('journal.trackers')}</span>
-                {trackers.length === 0 ? (
-                    <p className="zenith-jday__empty">{t('journal.noTrackers')}</p>
-                ) : (
-                    /* A row per tracker: name on the left, control on the right,
+            {/* Check-in on one side, the tasks and the note on the other
+                when the page is wide enough: the day under the month is the
+                month's width, and a single column of it left a row of dots at
+                the far end of every line. */}
+            <div className="zenith-jday__body">
+                <div className="zenith-jday__section zenith-jday__checkin">
+                    <span className="zenith-jday__section-title">{t('journal.trackers')}</span>
+                    {trackers.length === 0 ? (
+                        <p className="zenith-jday__empty">{t('journal.noTrackers')}</p>
+                    ) : (
+                        /* A row per tracker: name on the left, control on the right,
                        every control on one axis. The wrapping rail this replaced
                        interleaved names and controls differently at every width,
                        so no two panes read the same. */
-                    <div className="zenith-jday__trackers">
-                        {trackers.map((tracker) => (
-                            <div
-                                key={tracker.id}
-                                className="zenith-jday__tracker"
-                                style={{ ['--jday-color' as string]: tracker.color }}
-                            >
-                                <span className="zenith-jday__tracker-name">
-                                    <DynamicIcon name={tracker.icon} size={ICON.md} />
-                                    <span>{tracker.label}</span>
-                                </span>
-                                <TrackerControl
-                                    tracker={tracker}
-                                    value={entry?.values[tracker.id]}
-                                    onChange={(next) => onTrackerChange(tracker, next)}
-                                    variant="row"
-                                />
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            <div className="zenith-jday__section">
-                <span className="zenith-jday__section-title">
-                    {t('journal.dayTasks')}
-                    {tasks.length > 0 && <span className="zenith-jday__count">{tasks.length}</span>}
-                </span>
-                {tasks.length === 0 ? (
-                    <p className="zenith-jday__empty">{t('journal.noTasks')}</p>
-                ) : (
-                    <ul className="zenith-jday__tasks">
-                        {tasks.map((task) => (
-                            <li key={task.id} className="zenith-jday__task">
-                                <TaskStatusControl
-                                    status={task.status}
-                                    onChange={(status) => void changeStatus(task, status)}
-                                    size={ICON.md}
-                                />
-                                <span
-                                    className={`zenith-jday__task-title ${
-                                        task.status === 'done' || task.status === 'cancelled'
-                                            ? 'is-done'
-                                            : ''
-                                    }`}
+                        <div className="zenith-jday__trackers">
+                            {trackers.map((tracker) => (
+                                <div
+                                    key={tracker.id}
+                                    className="zenith-jday__tracker"
+                                    style={{ ['--jday-color' as string]: tracker.color }}
                                 >
-                                    {/* Rendered as the task list renders it: as
+                                    <span className="zenith-jday__tracker-name">
+                                        <DynamicIcon name={tracker.icon} size={ICON.md} />
+                                        <span>{tracker.label}</span>
+                                    </span>
+                                    <TrackerControl
+                                        tracker={tracker}
+                                        value={entry?.values[tracker.id]}
+                                        onChange={(next) => onTrackerChange(tracker, next)}
+                                        variant="row"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                <div className="zenith-jday__section">
+                    <span className="zenith-jday__section-title">
+                        {t('journal.dayTasks')}
+                        {tasks.length > 0 && (
+                            <span className="zenith-jday__count">{tasks.length}</span>
+                        )}
+                    </span>
+                    {tasks.length === 0 ? (
+                        <p className="zenith-jday__empty">{t('journal.noTasks')}</p>
+                    ) : (
+                        <ul className="zenith-jday__tasks">
+                            {tasks.map((task) => (
+                                <li key={task.id} className="zenith-jday__task">
+                                    <TaskStatusControl
+                                        status={task.status}
+                                        onChange={(status) => void changeStatus(task, status)}
+                                        size={ICON.md}
+                                    />
+                                    <span
+                                        className={`zenith-jday__task-title ${
+                                            task.status === 'done' || task.status === 'cancelled'
+                                                ? 'is-done'
+                                                : ''
+                                        }`}
+                                    >
+                                        {/* Rendered as the task list renders it: as
                                         raw text, `[[Website Redesign]]` showed
                                         its brackets. */}
-                                    <TaskTitle title={task.title} sourcePath={task.filePath} />
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </div>
+                                        <TaskTitle title={task.title} sourcePath={task.filePath} />
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
 
-            {/* The note, as what was written rather than as the file. Printing
+                {/* The note, as what was written rather than as the file. Printing
                 the body verbatim meant the template itself — a code fence, three
                 empty headings, a stray dash — was the largest thing on the panel
                 on precisely the days that had nothing in them. Only the section
                 the word count is taken from is shown, so the two agree. */}
-            <div className="zenith-jday__section">
-                <span className="zenith-jday__section-title">{t('journal.preview')}</span>
-                {prose ? (
-                    <p className="zenith-jday__note" onClick={entry ? onOpen : onCreate}>
-                        {prose}
-                    </p>
-                ) : (
-                    <button
-                        className="zenith-jday__note zenith-jday__note--empty"
-                        onClick={entry ? onOpen : onCreate}
-                    >
-                        {t('journal.writeInvite')}
-                    </button>
-                )}
+                <div className="zenith-jday__section">
+                    <span className="zenith-jday__section-title">{t('journal.preview')}</span>
+                    {prose ? (
+                        <p className="zenith-jday__note" onClick={entry ? onOpen : onCreate}>
+                            {prose}
+                        </p>
+                    ) : (
+                        <button
+                            className="zenith-jday__note zenith-jday__note--empty"
+                            onClick={entry ? onOpen : onCreate}
+                        >
+                            {t('journal.writeInvite')}
+                        </button>
+                    )}
+                </div>
             </div>
         </div>
     );

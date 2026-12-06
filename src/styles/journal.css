@@ -46,31 +46,23 @@ body.is-phone .zenith-journal {
         calc(var(--zenith-space-32) + var(--zenith-inset-bottom, 0px));
 }
 
-/* Two columns when the pane allows it, stacked when it doesn't. `auto-fit`
-   rather than a media query: what matters is the pane's width, and a viewport
-   query would keep two cramped columns in a narrow sidebar.
-
-   `start`, not `stretch`: the day panel is nearly always the taller of the
-   two, and a calendar stretched to match it opened a gap between its last
-   week and its footer that looked like a missing row.
-
-   A rule over the two, and one between them — the lines the habits' figures
-   above are divided by, carried on down the page. */
-.zenith-journal__body {
+/* The day is under the month, the month's width, with a rule between them —
+   the line the habits' figures above are divided by, carried on down. */
+.zenith-jday {
     container-type: inline-size;
-    container-name: zenith-jbody;
-    display: grid;
-    gap: var(--zenith-space-24) 0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    align-items: start;
+    container-name: zenith-jday;
     padding-top: var(--zenith-space-24);
     border-top: 1px solid var(--zenith-line);
 }
 
-/* Stacked, the day is under the month, and the rule between them lies flat. */
-.zenith-jday {
-    padding-top: var(--zenith-space-24);
-    border-top: 1px solid var(--zenith-line);
+/* The calendar and the year stand where the habit grid would, and neither
+   needs the page's whole width: seven columns of 160px are not a calendar. */
+.zenith-journal > .zenith-jcal {
+    width: 100%;
+    max-width: 560px;
+}
+.zenith-journal > .zenith-jyear {
+    max-width: 880px;
 }
 
 /* ── Calendar ─────────────────────────────────────── */
@@ -79,28 +71,6 @@ body.is-phone .zenith-journal {
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-8);
-}
-
-/* Side by side (two 320px columns), the calendar stays in view while the day
-   beside it scrolls: it is how you move to another day, and the day panel is
-   where the scrolling happens. Stacked, it must not — it would pin itself over
-   the panel it sits above.
-
-   The rule between the two stands on the day's side and runs the height of
-   the row, whichever of the two is the taller. */
-@container zenith-jbody (min-width: 640px) {
-    .zenith-jcal {
-        position: sticky;
-        top: var(--zenith-space-16);
-        padding-right: var(--zenith-space-32);
-    }
-    .zenith-jday {
-        align-self: stretch;
-        padding-top: 0;
-        padding-left: var(--zenith-space-32);
-        border-top: none;
-        border-left: 1px solid var(--zenith-line);
-    }
 }
 
 .zenith-jcal__head {
@@ -314,6 +284,28 @@ body.is-phone .zenith-journal {
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-20);
+}
+
+.zenith-jday__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-20);
+}
+
+/* Wide, the check-in takes the left half and the tasks and the note share the
+   right: the day is the month's width now, and one column of it put every
+   tracker's control a page's width from its name. */
+@container zenith-jday (min-width: 720px) {
+    .zenith-jday__body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        align-items: start;
+        gap: var(--zenith-space-24) var(--zenith-space-48);
+    }
+    .zenith-jday__checkin {
+        grid-row: 1 / span 2;
+    }
 }
 
 .zenith-jday__head {
@@ -907,13 +899,15 @@ body.is-phone .zenith-journal {
        right; the columns now share that room out, up to the width the narrow
        layout already uses. The marks keep their size; only the gap between
        them widens, and never further than a narrow pane already shows it. */
-    --hmon-col-max: 30px;
+    --hmon-col-max: 36px;
     --hmon-label-w: 168px;
     /* What the chain's colour drifts towards across the month. White on both
        themes: a pale tint of the habit's own colour reads as "further along"
        on a dark ground and as a pastel on a light one, whereas fading towards
        the background would read as "missing". */
     --hmon-fade: #fff;
+    /* The open day's column, from its number down through every habit. */
+    --hmon-band: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
     position: relative;
     display: flex;
     flex-direction: column;
@@ -921,7 +915,13 @@ body.is-phone .zenith-journal {
 }
 
 .zenith-hmon__title {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    align-self: stretch;
+    display: flex;
+    align-items: flex-end;
     margin: 0;
+    padding-bottom: var(--zenith-space-12);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-4xl);
     font-weight: 400;
@@ -956,30 +956,108 @@ body.is-phone .zenith-journal {
     min-width: min-content;
 }
 
-.zenith-hmon__day {
+/* The week numbers sit over the days they cover, with a hairline running out
+   to the next week: thirty-one equal columns read as five groups. */
+.zenith-hmon__grid .zenith-hmon__week {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-4);
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 var(--zenith-space-4) var(--zenith-space-4);
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-2xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-tight);
+}
+.zenith-hmon__grid .zenith-hmon__week::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--zenith-line);
+}
+.zenith-hmon__grid .zenith-hmon__week.is-link {
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .zenith-hmon__grid .zenith-hmon__week.is-link:hover {
+        background: none;
+        box-shadow: none;
+        color: var(--zenith-accent);
+    }
+}
+
+/* The day's head is the month's calendar: chosen here, it lights its column
+   down through every habit to the totals. */
+.zenith-hmon__grid .zenith-hmon__day {
+    grid-row: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1px;
-    padding-bottom: var(--zenith-space-6);
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: var(--zenith-space-4) 0 var(--zenith-space-2);
+    border: none;
+    border-radius: var(--zenith-radius-sm) var(--zenith-radius-sm) 0 0;
+    background: transparent;
+    box-shadow: none;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-2xs);
+    font-weight: 400;
     line-height: var(--zenith-lh-tight);
     font-variant-numeric: tabular-nums;
 }
+.zenith-hmon__grid .zenith-hmon__day.is-link {
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .zenith-hmon__grid .zenith-hmon__day.is-link:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
+}
+.zenith-hmon__grid .zenith-hmon__day.is-selected,
+.zenith-hmon__grid .zenith-hmon__day.is-selected:hover {
+    background: var(--hmon-band);
+}
 
+/* A day with a note is written in the text's colour; one without, and every
+   day still to come, in the faint one — what the calendar's "written" dot
+   said, said by the number itself. */
 .zenith-hmon__daynum {
-    color: var(--zenith-text-muted);
+    color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
 }
-.zenith-hmon__day.is-weekend .zenith-hmon__daynum {
-    color: var(--zenith-text-faint);
+.zenith-hmon__day.is-written .zenith-hmon__daynum {
+    color: var(--zenith-text-normal);
 }
 .zenith-hmon__day.is-today .zenith-hmon__daynum,
 .zenith-hmon__day.is-today .zenith-hmon__weekday {
     color: var(--zenith-accent);
     font-weight: 700;
+}
+
+/* A task due that day: a dot under its number, as the calendar had it. The
+   space is kept on every day so the numbers stay on one line. */
+.zenith-hmon__due {
+    width: 4px;
+    height: 4px;
+    margin-top: 1px;
+    border-radius: 50%;
+}
+.zenith-hmon__due.is-on {
+    background: color-mix(in srgb, var(--zenith-accent) 75%, transparent);
 }
 
 /* The label column stays put while the days scroll under it. Without this a
@@ -996,7 +1074,8 @@ body.is-phone .zenith-journal {
    scroll UNDER this column, and one surfacing on top of a label would look
    like a rendering fault rather than a hover. */
 .zenith-hmon__label,
-.zenith-hmon__corner {
+.zenith-hmon__corner,
+.zenith-hmon__title {
     position: sticky;
     left: 0;
     z-index: 4;
@@ -1043,6 +1122,16 @@ body.is-phone .zenith-journal {
     position: relative;
     height: 26px;
     min-width: 0;
+}
+
+/* The open day's slice of its column. Under the chain and the marks, which
+   come after it. */
+.zenith-hmon__band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--hmon-band);
+    pointer-events: none;
 }
 
 /* The layer a streak is fused on. The filter is what turns a bar plus its
@@ -1153,8 +1242,15 @@ body.is-phone .zenith-journal {
     border: 2px solid color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
 }
 
+/* A day still to come is a point, not a ring: the dashed rings made the rest
+   of the month as loud as the part already lived. The point keeps the column
+   and stays a target — a day off can be planned ahead. */
 .zenith-hmon__cell.is-future .zenith-hmon__mark {
-    border: 1px dashed color-mix(in srgb, var(--zenith-text-faint) 40%, transparent);
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--zenith-text-faint) 70%, transparent) 0 1.5px,
+        transparent 2px
+    );
 }
 
 /* A planned day off: a bar across the mark rather than a ring, so it reads as
@@ -1171,16 +1267,28 @@ body.is-phone .zenith-journal {
 }
 
 .zenith-hmon__total {
-    padding-top: var(--zenith-space-6);
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-2xs);
-    text-align: center;
-    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-self: stretch;
+    align-items: flex-end;
+    justify-content: center;
+    box-sizing: border-box;
+    height: 34px;
+    padding: var(--zenith-space-8) 0 var(--zenith-space-4);
+    border-radius: 0 0 var(--zenith-radius-sm) var(--zenith-radius-sm);
+}
+.zenith-hmon__total.is-selected {
+    background: var(--hmon-band);
 }
 
-.zenith-hmon__total.is-full {
-    color: var(--zenith-accent);
-    font-weight: 700;
+.zenith-hmon__total-bar {
+    display: block;
+    width: 6px;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--zenith-text-muted) 45%, transparent);
+}
+
+.zenith-hmon__total.is-full .zenith-hmon__total-bar {
+    background: var(--zenith-accent);
 }
 
 /* ── Value picker ─────────────────────────────────────
@@ -1502,6 +1610,11 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
     .zenith-hmon__label-rate {
         display: none;
     }
+    /* No room for the word in a 34px corner; it stays for a screen reader,
+       and the corner stays as the pinned column's top. */
+    .zenith-hmon__title {
+        font-size: 0;
+    }
     .zenith-hmon__cell,
     .zenith-hmon__blob {
         width: 16px;
@@ -1513,18 +1626,23 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
         margin-top: -4.5px;
     }
 
-    /* The summary becomes a list: three columns of 100px wrap every label. */
-    .zenith-hcards {
-        grid-auto-flow: row;
-        padding-top: 0;
+    /* Three narrow columns, not a list: stacked, the three figures took a
+       screen of their own between the month and the day. The habit's name
+       goes under its figure instead of beside it. */
+    .zenith-hcard {
+        padding: 0 var(--zenith-space-8);
     }
-    .zenith-hcard,
-    .zenith-hcard:first-child {
-        padding: var(--zenith-space-8) 0;
-        border-left: none;
+    .zenith-hcard__figure {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--zenith-space-2);
     }
-    .zenith-hcard + .zenith-hcard {
-        border-top: 1px solid var(--zenith-line);
+    .zenith-hcard__value {
+        font-size: var(--zenith-fs-4xl);
+    }
+    .zenith-hcard__who {
+        max-width: 100%;
+        font-size: var(--zenith-fs-sm);
     }
 }
 
@@ -2582,4 +2700,13 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     .zenith-review-settings__path {
         grid-column: auto;
     }
+}
+
+/* A phone scrolls the month with a thumb; the bar under it was a second,
+   smaller copy of the grid's edge. */
+body.is-mobile .zenith-hmon__scroll {
+    scrollbar-width: none;
+}
+body.is-mobile .zenith-hmon__scroll::-webkit-scrollbar {
+    display: none;
 }

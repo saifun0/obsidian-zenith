@@ -140,6 +140,10 @@ export const JournalApp: FC = () => {
         void setTrackerValue(app, settings, date, tracker.id, next);
 
     const showYear = yearPixelsOn && scale === 'year';
+    const openDay = (date: string) => void openDailyNote(app, settings, date);
+    const openWeek = reviewsOn
+        ? (date: string) => void openReviewNote(app, settings, 'week', date)
+        : undefined;
 
     return (
         <div className="zenith-journal">
@@ -207,13 +211,33 @@ export const JournalApp: FC = () => {
                 {statsOn && <CoverageStrip stats={stats} today={today} height={3} />}
             </div>
 
-            {/* Always on screen. It used to hide behind a toggle, which meant
-                the month you are actually keeping was one click further away
-                than the month you are only looking at.
+            {/* The month, once. It used to be drawn twice — the habit grid,
+                then a calendar under it answering the same "which days" — and
+                the day you open the journal to record sat under both, two
+                screens down on a phone. The grid's header is the calendar now:
+                a day is chosen there, its week opened there, its column lit
+                through every habit. The calendar stays for a journal the grid
+                has nothing to show for — switched off, or without trackers.
 
                 The wrapper is the container the grid's narrow layout asks the
                 width of. */}
-            {monthOn && (
+            {showYear ? (
+                <YearPixels
+                    year={pixelYear}
+                    byDate={byDate}
+                    trackers={trackers}
+                    tracker={pixelTracker}
+                    selected={selected}
+                    today={today}
+                    onSelect={(date) => {
+                        setSelected(date);
+                        setMonthAnchor(date);
+                    }}
+                    onYear={setPixelYear}
+                    onTracker={setPixelTrackerId}
+                    onMonth={() => setScale('month')}
+                />
+            ) : monthOn && trackers.length > 0 ? (
                 <div className="zenith-jstats">
                     <HabitMonth
                         byDate={byDate}
@@ -223,59 +247,40 @@ export const JournalApp: FC = () => {
                         animate={settings.uiAnimations}
                         replay={replay}
                         onSetValue={setHabit}
+                        selected={selected}
+                        onSelectDay={selectDate}
+                        onOpenDay={openDay}
+                        onWeek={openWeek}
+                        taskDays={taskDays}
                     />
                 </div>
+            ) : (
+                <JournalCalendar
+                    monthAnchor={monthAnchor}
+                    selected={selected}
+                    today={today}
+                    byDate={byDate}
+                    weekStart={settings.journalWeekStart}
+                    colorBy={colorBy}
+                    trackers={trackers}
+                    taskDays={taskDays}
+                    onSelect={selectDate}
+                    onOpen={openDay}
+                    onWeek={openWeek}
+                />
             )}
 
-            <div className="zenith-journal__body">
-                {showYear ? (
-                    <YearPixels
-                        year={pixelYear}
-                        byDate={byDate}
-                        trackers={trackers}
-                        tracker={pixelTracker}
-                        selected={selected}
-                        today={today}
-                        onSelect={(date) => {
-                            setSelected(date);
-                            setMonthAnchor(date);
-                        }}
-                        onYear={setPixelYear}
-                        onTracker={setPixelTrackerId}
-                        onMonth={() => setScale('month')}
-                    />
-                ) : (
-                    <JournalCalendar
-                        monthAnchor={monthAnchor}
-                        selected={selected}
-                        today={today}
-                        byDate={byDate}
-                        weekStart={settings.journalWeekStart}
-                        colorBy={colorBy}
-                        trackers={trackers}
-                        taskDays={taskDays}
-                        onSelect={selectDate}
-                        onOpen={(date) => void openDailyNote(app, settings, date)}
-                        onWeek={
-                            reviewsOn
-                                ? (date) => void openReviewNote(app, settings, 'week', date)
-                                : undefined
-                        }
-                    />
-                )}
-
-                <DayPanel
-                    date={selected}
-                    today={today}
-                    entry={entry}
-                    trackers={trackers}
-                    tasks={dayTasks}
-                    onOpen={() => void openDailyNote(app, settings, selected)}
-                    onCreate={() => void createDailyNote(app, settings, selected)}
-                    onTrackerChange={changeTracker}
-                    onShiftDay={(delta) => selectDate(addDays(selected, delta))}
-                />
-            </div>
+            <DayPanel
+                date={selected}
+                today={today}
+                entry={entry}
+                trackers={trackers}
+                tasks={dayTasks}
+                onOpen={() => void openDailyNote(app, settings, selected)}
+                onCreate={() => void createDailyNote(app, settings, selected)}
+                onTrackerChange={changeTracker}
+                onShiftDay={(delta) => selectDate(addDays(selected, delta))}
+            />
         </div>
     );
 };

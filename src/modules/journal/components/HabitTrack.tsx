@@ -8,6 +8,8 @@ interface HabitTrackProps {
     /** Which row this is, for the entrance stagger. */
     index: number;
     t: Translator;
+    /** The column of the day open below the grid, or -1. */
+    selectedDay?: number;
     /**
      * The date just recorded in this row, so its mark and its run can react.
      * `nonce` rises with every write, which is what lets the same cell animate
@@ -51,7 +53,14 @@ export function valueLabel(row: HabitRow, cell: HabitCell, t: Translator): strin
  * centre of their day's column, computed as a percentage, so they stay lined up
  * with the headers above and the totals below at any width.
  */
-export const HabitTrack: FC<HabitTrackProps> = ({ row, index, t, pulse, onPick }) => {
+export const HabitTrack: FC<HabitTrackProps> = ({
+    row,
+    index,
+    t,
+    selectedDay = -1,
+    pulse,
+    onPick,
+}) => {
     const step = 100 / row.cells.length;
     const rtl = t.locale === 'ar';
     const centre = (day: number) => step * (day - 0.5);
@@ -85,6 +94,21 @@ export const HabitTrack: FC<HabitTrackProps> = ({ row, index, t, pulse, onPick }
             data-at={index}
             style={{ '--hmon-color': row.tracker.color } as CSSProperties}
         >
+            {/* The open day's column, a row's height of it: the rows stand on
+                each other with no gap, so the slices join into one band from
+                the header down to the totals. */}
+            {selectedDay >= 0 && (
+                <span
+                    className="zenith-hmon__band"
+                    aria-hidden="true"
+                    style={{
+                        ...(rtl
+                            ? { right: `${step * selectedDay}%` }
+                            : { left: `${step * selectedDay}%` }),
+                        width: `${step}%`,
+                    }}
+                />
+            )}
             {/* The chain: the streak bars and a disc under every kept day, on
                 one filtered layer. The filter (see {@link GooeyDefs}) sharpens
                 alpha after a blur, which fuses shapes that touch and leaves a

@@ -1,4 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FC } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type CSSProperties,
+    type FC,
+} from 'react';
+import { Platform } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
@@ -7,6 +16,9 @@ import type { JournalTracker } from '../../../core/journalConfig';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import type { JournalEntry, TrackerValue } from '../../../store/journalSlice';
 import { habitMonth, summarize, type HabitCell, type HabitRow } from '../services/habitMonth';
+import { isJournalled } from '../services/journalStats';
+import { weekOfRange } from '../services/reviewPeriods';
+import { addDays } from '../services/journalDates';
 import { HabitTrack } from './HabitTrack';
 import { HabitSummary } from './HabitSummary';
 import { HabitValuePicker, type PickerAnchor } from './HabitValuePicker';
@@ -26,6 +38,26 @@ interface HabitMonthProps {
     replay: number;
     /** Absent for a read-only grid. */
     onSetValue?: (tracker: JournalTracker, date: string, next: TrackerValue | null) => void;
+    /** The day open below the grid; its column is drawn as a band. */
+    selected?: string;
+    /** Choosing a day from the header. Absent, the header is only read. */
+    onSelectDay?: (date: string) => void;
+    /** Opening a day's note: a double click, or a second tap on a phone. */
+    onOpenDay?: (date: string) => void;
+    /** Opening a week's review note; absent while reviews are off. */
+    onWeek?: (date: string) => void;
+    /** Dates with a task due, marked under the day's number. */
+    taskDays?: Set<string>;
+}
+
+/** A run of the month's days that belong to one week, for the header. */
+interface WeekSpan {
+    /** Its first day in this month, the date its review note is found by. */
+    date: string;
+    week: number;
+    /** Index of its first day in the month. */
+    from: number;
+    length: number;
 }
 
 /**
@@ -73,6 +105,11 @@ export const HabitMonth: FC<HabitMonthProps> = ({
     animate,
     replay,
     onSetValue,
+    selected,
+    onSelectDay,
+    onOpenDay,
+    onWeek,
+    taskDays,
 }) => {
     const { app } = useApp();
     const t = useTranslation();
@@ -105,6 +142,32 @@ export const HabitMonth: FC<HabitMonthProps> = ({
     );
     const summary = useMemo(() => summarize(month.rows), [month.rows]);
     const monthKey = anchor.slice(0, 7);
+
+    /**
+     * The month's weeks, as spans over the day columns. They are what the
+     * calendar used to give the month — a shape to read thirty-one columns
+     * by — and the way into each week's review.
+     */
+    const weeks = useMemo(() => {
+        const first = weekStart === 'sun' ? 0 : 1;
+        const spans: WeekSpan[] = [];
+        month.days.forEach((date, i) => {
+            if (i === 0 || isoToDate(date).getDay() === first) {
+                // The week's own first day, which may lie in the month before.
+                const back = (isoToDate(date).getDay() - first + 7) % 7;
+                spans.push({
+                    date,
+                    week: weekOfRange(addDays(date, -back)).week,
+                    from: i,
+                    length: 1,
+                });
+            } else {
+                spans[spans.length - 1].length += 1;
+            }
+        });
+        return spans;
+    }, [month.days, weekStart]);
+    const selectedDay = selected ? month.days.indexOf(selected) : -1;
 
     /**
      * Play the entrance when the panel is actually on screen.
@@ -249,10 +312,7 @@ export const HabitMonth: FC<HabitMonthProps> = ({
         const maxScroll = Math.max(0, node.scrollWidth - node.clientWidth);
         const wantedLeft = Math.max(
             0,
-            Math.min(
-                maxScroll,
-                marker.offsetLeft - node.clientWidth / 2 + marker.offsetWidth / 2
-            )
+            Math.min(maxScroll, marker.offsetLeft - node.clientWidth / 2 + marker.offsetWidth / 2)
         );
         // Chromium's RTL scroll model starts at zero on the right edge.
         node.scrollLeft = document.body.classList.contains('zenith-rtl')
@@ -337,37 +397,100 @@ export const HabitMonth: FC<HabitMonthProps> = ({
         >
             <GooeyDefs />
 
-            {/* Its name and nothing else. The month is the page's title, and
-                "click a day to record it" was a sentence about a grid of
-                buttons. */}
-            <h2 className="zenith-hmon__title">{t('habits.title')}</h2>
-
             <div className="zenith-hmon__scroll" ref={scrollRef}>
                 <div className="zenith-hmon__grid" key={monthKey}>
-                    <span className="zenith-hmon__corner" aria-hidden="true" />
-                    {month.days.map((date, i) => {
-                        const weekdayIndex = isoToDate(date).getDay();
-                        const isToday = date === today;
-                        return (
-                            <div
-                                className={[
-                                    'zenith-hmon__day',
-                                    weekdayIndex === 0 || weekdayIndex === 6 ? 'is-weekend' : '',
-                                    isToday ? 'is-today' : '',
-                                ]
-                                    .filter(Boolean)
-                                    .join(' ')}
-                                key={date}
-                                // What the view scrolls to. Today when the month
-                                // has one; the 1st otherwise, so a month you're
-                                // only browsing opens at its beginning.
-                                data-hmon-focus={isToday || (i === 0 && today < date) ? '1' : undefined}
-                                style={{ '--hmon-at': i } as CSSProperties}
+                    {/* Its name, in the corner the label column leaves above
+                        itself: a heading over the grid was a whole line spent
+                        on one word. */}
+                    <h2 className="zenith-hmon__title">{t('habits.title')}</h2>
+
+                    {weeks.map((span) => {
+                        const label = t('review.week.open', { week: span.week });
+                        const place = {
+                            gridColumn: `${span.from + 2} / span ${span.length}`,
+                        } as CSSProperties;
+                        return onWeek ? (
+                            <button
+                                key={span.date}
+                                type="button"
+                                className="zenith-hmon__week is-link"
+                                style={place}
+                                title={label}
+                                aria-label={label}
+                                onClick={() => onWeek(span.date)}
                             >
+                                {span.week}
+                            </button>
+                        ) : (
+                            <span key={span.date} className="zenith-hmon__week" style={place}>
+                                {span.week}
+                            </span>
+                        );
+                    })}
+
+                    {month.days.map((date, i) => {
+                        const isToday = date === today;
+                        const entry = byDate.get(date);
+                        const due = taskDays?.has(date);
+                        const classes = [
+                            'zenith-hmon__day',
+                            isToday ? 'is-today' : '',
+                            i === selectedDay ? 'is-selected' : '',
+                            isJournalled(entry) ? 'is-written' : '',
+                            date > today ? 'is-future' : '',
+                        ]
+                            .filter(Boolean)
+                            .join(' ');
+                        const common = {
+                            className: classes,
+                            // What the view scrolls to. Today when the month
+                            // has one; the 1st otherwise, so a month you're
+                            // only browsing opens at its beginning.
+                            'data-hmon-focus':
+                                isToday || (i === 0 && today < date) ? '1' : undefined,
+                            'data-at': i,
+                            style: { gridColumn: i + 2 } as CSSProperties,
+                        };
+                        const body = (
+                            <>
                                 <span className="zenith-hmon__weekday">
                                     {weekday.format(isoToDate(date))}
                                 </span>
                                 <span className="zenith-hmon__daynum">{i + 1}</span>
+                                <span
+                                    className={`zenith-hmon__due ${due ? 'is-on' : ''}`}
+                                    aria-hidden="true"
+                                />
+                            </>
+                        );
+                        // The header is the month's calendar: a day is chosen
+                        // here, and opened with a second press — a phone has
+                        // no double click to do it with.
+                        return onSelectDay ? (
+                            <button
+                                {...common}
+                                className={`${classes} is-link`}
+                                key={date}
+                                type="button"
+                                aria-pressed={i === selectedDay}
+                                aria-current={isToday ? 'date' : undefined}
+                                title={
+                                    date +
+                                    (due ? ` · ${t('journal.dayTasks')}` : '') +
+                                    (entry ? '' : ` · ${t('journal.noNote')}`)
+                                }
+                                onClick={() =>
+                                    Platform.isMobile && i === selectedDay
+                                        ? onOpenDay?.(date)
+                                        : onSelectDay(date)
+                                }
+                                onDoubleClick={() => onOpenDay?.(date)}
+                            >
+                                {body}
+                            </button>
+                        ) : (
+                            <div {...common} key={date}>
+                                {body}
                             </div>
                         );
                     })}
@@ -394,6 +517,7 @@ export const HabitMonth: FC<HabitMonthProps> = ({
                                 row={row}
                                 index={index}
                                 t={t}
+                                selectedDay={selectedDay}
                                 pulse={
                                     pulse?.cell.startsWith(`${row.tracker.id}:`)
                                         ? {
@@ -408,20 +532,36 @@ export const HabitMonth: FC<HabitMonthProps> = ({
                     ))}
 
                     <span className="zenith-hmon__corner" aria-hidden="true" />
-                    {month.totals.map((count, i) => (
-                        <span
-                            className={`zenith-hmon__total ${
-                                count === month.rows.length ? 'is-full' : ''
-                            }`}
-                            key={month.days[i]}
-                            style={{ '--hmon-at': i } as CSSProperties}
-                            title={t('habits.dayTotal', { count, total: month.rows.length })}
-                        >
-                            {/* Days still to come are blank rather than a row of
-                                zeroes — nothing failed there yet. */}
-                            {month.days[i] > today && count === 0 ? '' : count}
-                        </span>
-                    ))}
+                    {/* How full each day was, as a bar rather than a figure: a
+                        row of "3 6 3 7" had to be read number by number, where
+                        heights are seen at once. The figure is in the title. */}
+                    {month.totals.map((count, i) => {
+                        const future = month.days[i] > today;
+                        const share = month.rows.length > 0 ? count / month.rows.length : 0;
+                        return (
+                            <span
+                                className={[
+                                    'zenith-hmon__total',
+                                    count === month.rows.length ? 'is-full' : '',
+                                    i === selectedDay ? 'is-selected' : '',
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')}
+                                key={month.days[i]}
+                                data-at={i}
+                                title={t('habits.dayTotal', { count, total: month.rows.length })}
+                            >
+                                {/* Days still to come carry nothing — nothing
+                                    failed there yet. */}
+                                {!future && (
+                                    <i
+                                        className="zenith-hmon__total-bar"
+                                        style={{ height: `${Math.max(share, 0.08) * 100}%` }}
+                                    />
+                                )}
+                            </span>
+                        );
+                    })}
                 </div>
             </div>
 
