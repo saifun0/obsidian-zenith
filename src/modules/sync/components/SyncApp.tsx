@@ -190,7 +190,7 @@ export const SyncApp: React.FC = () => {
                     groups.length > HISTORY_PREVIEW ? (
                         <button
                             type="button"
-                            className="zenith-sync__more"
+                            className="zenith-btn zenith-btn--link zenith-sync__more"
                             onClick={() => setExpanded((v) => !v)}
                             aria-expanded={expanded}
                         >
@@ -246,7 +246,7 @@ const HistoryRow: React.FC<{
             {group.undoable && (
                 <button
                     type="button"
-                    className="zenith-sync__undo"
+                    className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-sync__undo"
                     onClick={() => void onUndo(group.latest)}
                     title={t('sync.undo')}
                 >

@@ -213,7 +213,7 @@ export const SubtasksDialog: FC<SubtasksDialogProps> = ({ taskId, onClose }) => 
             {header}
             <button
                 type="button"
-                className="zenith-dialog__close zenith-subdlg__open"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-subdlg__open"
                 aria-label={t('tasks.subtasks.openInList')}
                 title={t('tasks.subtasks.openInList')}
                 onClick={openInList}

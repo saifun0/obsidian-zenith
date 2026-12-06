@@ -244,29 +244,9 @@
     color: var(--zenith-text-faint);
 }
 
-.zenith-root button.zenith-panel__add {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--zenith-space-6);
+.zenith-panel__add {
     width: 100%;
-    height: auto;
     margin-top: var(--zenith-space-4);
-    padding: var(--zenith-space-6) var(--zenith-space-8);
-    border: 1px dashed var(--zenith-line);
-    border-radius: var(--zenith-radius-xs);
-    background: transparent;
-    color: var(--zenith-text-muted);
-    font-size: var(--font-ui-small);
-    box-shadow: none;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-panel__add:hover {
-        color: var(--zenith-text-normal);
-        border-color: var(--zenith-text-faint);
-    }
 }
 
 .zenith-panel__hint,

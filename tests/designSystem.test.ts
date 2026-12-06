@@ -367,7 +367,9 @@ describe('one corner scale', () => {
     const radii = () => declarations(/^border(-(top|bottom)-(left|right))?-radius$/);
 
     it('finds the corners', () => {
-        expect(radii().length).toBeGreaterThan(400);
+        // A floor for the scanner, not a quota: the bespoke buttons that
+        // moved onto the vocabulary took their own corners with them.
+        expect(radii().length).toBeGreaterThan(300);
     });
 
     it('rounds every corner from the scale, not by hand', () => {
@@ -547,7 +549,7 @@ describe('four icon sizes', () => {
  * stylesheet; the count here may go down and never up.
  */
 describe('buttons from the vocabulary', () => {
-    const BESPOKE_BUDGET = 561;
+    const BESPOKE_BUDGET = 427;
 
     it('adds no button styled from scratch', () => {
         let count = 0;
@@ -561,6 +563,21 @@ describe('buttons from the vocabulary', () => {
             count,
             `${count} selectors style a bespoke button.zenith-*. Use a zenith-btn kind (ui.css); if this went DOWN, lower BESPOKE_BUDGET to ${count}.`
         ).toBeLessThanOrEqual(BESPOKE_BUDGET);
+    });
+
+    // The settings tab, a popover and the lightbox live outside every
+    // `.zenith-root`; `.zenith-surface` is what lets the vocabulary (and its
+    // tokens) reach them. Without it their zenith-btn buttons draw as bare
+    // Obsidian buttons — which is how each of them had grown its own.
+    it.each([
+        ['settings/ZenithSettingTab.ts', /createDiv\('zenith-settings-wrapper zenith-surface'\)/],
+        ['components/shared/Popover.tsx', /className=\{`zenith-pop zenith-surface /],
+        [
+            'modules/tasks/components/ImageLightbox.tsx',
+            /className=\{`zenith-lightbox zenith-surface/,
+        ],
+    ])('%s marks itself a surface', (file, mark) => {
+        expect(readFileSync(join(SRC, file), 'utf8')).toMatch(mark);
     });
 });
 

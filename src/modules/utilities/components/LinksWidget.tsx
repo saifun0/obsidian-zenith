@@ -309,7 +309,7 @@ export const LinksSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         />
                         <button
                             type="button"
-                            className="zenith-util-settings__icon"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
                             aria-label={t('utilities.links.remove')}
                             title={t('utilities.links.remove')}
                             onClick={() => setConfig({ links: links.filter((_, j) => j !== i) })}
@@ -320,13 +320,17 @@ export const LinksSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                 );
             })}
             <div className="zenith-ulinks-settings__add">
-                <button type="button" className="zenith-util-settings__add" onClick={pickScreen}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--sm"
+                    onClick={pickScreen}
+                >
                     <LayoutGrid size={ICON.xs} />
                     {t('utilities.links.addScreen')}
                 </button>
                 <button
                     type="button"
-                    className="zenith-util-settings__add"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--sm"
                     onClick={() =>
                         pickVaultFile(app, t('utilities.pick.file'), (path) => add(path))
                     }
@@ -334,7 +338,11 @@ export const LinksSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                     <FolderOpen size={ICON.xs} />
                     {t('utilities.links.addNote')}
                 </button>
-                <button type="button" className="zenith-util-settings__add" onClick={() => add()}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--sm"
+                    onClick={() => add()}
+                >
                     <Plus size={ICON.xs} />
                     {t('utilities.links.addLink')}
                 </button>

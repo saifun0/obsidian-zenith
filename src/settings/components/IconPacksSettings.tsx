@@ -51,7 +51,7 @@ export const IconPacksSettings: React.FC = () => {
                 </div>
                 <div className="zenith-settings__item-control">
                     <button
-                        className="zenith-settings__inline-btn"
+                        className="zenith-btn zenith-btn--outline"
                         disabled={reloading}
                         onClick={() => void reload()}
                     >

@@ -12,15 +12,23 @@ interface IconButtonProps {
     className?: string;
 }
 
+/** The vocabulary's own steps (ui.css): 24, 28 and 32px, each with its glyph. */
 const SIZES = {
-    sm: { button: 28, icon: ICON.md },
-    md: { button: 34, icon: ICON.lg },
-    // An icon this large is an illustration rather than a step of the scale.
-    lg: { button: 40, icon: 24 },
+    sm: { kind: ' zenith-btn--sm', icon: ICON.sm },
+    md: { kind: ' zenith-btn--md', icon: ICON.md },
+    lg: { kind: '', icon: ICON.lg },
+} as const;
+
+/** "default" is the one meant to look like a control rather than a glyph. */
+const VARIANTS = {
+    default: 'zenith-btn--outline',
+    ghost: 'zenith-btn--ghost',
+    danger: 'zenith-btn--danger',
 } as const;
 
 /**
- * Icon-only button with lucide-react icon, tooltip, and variant styles.
+ * Icon-only button with a lucide-react icon and a tooltip: a `zenith-btn`
+ * glyph, so it is drawn by the same rules as every other one.
  */
 export const IconButton: React.FC<IconButtonProps> = ({
     icon: Icon,
@@ -31,18 +39,18 @@ export const IconButton: React.FC<IconButtonProps> = ({
     disabled = false,
     className = '',
 }) => {
-    const dims = SIZES[size];
+    const step = SIZES[size];
 
     return (
         <button
-            className={`zenith-icon-btn zenith-icon-btn--${variant} zenith-icon-btn--${size} ${className}`}
+            type="button"
+            className={`zenith-btn ${VARIANTS[variant]} zenith-btn--icon${step.kind} ${className}`}
             onClick={onClick}
             disabled={disabled}
             aria-label={tooltip}
             title={tooltip}
-            style={{ width: dims.button, height: dims.button }}
         >
-            <Icon size={dims.icon} />
+            <Icon size={step.icon} />
         </button>
     );
 };

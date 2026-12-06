@@ -152,7 +152,7 @@ export const JournalStatsWidget: FC<DashboardWidgetProps> = () => {
                     </span>
                 )}
                 <button
-                    className="zenith-jw__open"
+                    className="zenith-btn zenith-btn--fine zenith-jw__open"
                     onClick={openJournal}
                     aria-label={t('journal.widget.openJournal')}
                     title={t('journal.widget.openJournal')}

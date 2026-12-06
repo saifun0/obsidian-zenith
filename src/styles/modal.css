@@ -111,47 +111,16 @@
     color: var(--zenith-text-normal);
 }
 
-.zenith-dialog .zenith-dialog__close,
-.zenith-dialog button.zenith-dialog__close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.zenith-dialog__close {
     flex-shrink: 0;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    transition:
-        background var(--zenith-transition-fast),
-        color var(--zenith-transition-fast);
 }
 
-@media (hover: hover) {
-    .zenith-dialog button.zenith-dialog__close:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
-.zenith-dialog button.zenith-dialog__close--floating {
+/* Over the cover, at its corner. */
+.zenith-dialog__close--floating {
     position: absolute;
     top: 10px;
     right: 10px;
     z-index: 3;
-    background: var(--zenith-veil);
-    color: var(--zenith-on-fill);
-}
-
-@media (hover: hover) {
-    .zenith-dialog button.zenith-dialog__close--floating:hover {
-        background: var(--zenith-veil-strong);
-        color: var(--zenith-on-fill);
-    }
 }
 
 .zenith-dialog__body {

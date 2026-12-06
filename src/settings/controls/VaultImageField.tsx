@@ -57,7 +57,7 @@ export function vaultImageField(
                         placeholder={t('settings.vaultImage.placeholder')}
                         onChange={(e) => set({ [key]: e.target.value })}
                     />
-                    <button className="zenith-settings__inline-btn" onClick={pick}>
+                    <button className="zenith-btn zenith-btn--outline" onClick={pick}>
                         <Image size={ICON.sm} />
                         {t('settings.vaultImage.pick')}
                     </button>

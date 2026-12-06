@@ -279,7 +279,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
                 </p>
                 <button
                     type="button"
-                    className="zenith-sync__btn is-dangerGhost"
+                    className="zenith-btn zenith-btn--danger"
                     onClick={disconnect}
                 >
                     <LogOut size={ICON.sm} />
@@ -316,7 +316,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
                     <div className="zenith-sync__actions">
                         <button
                             type="button"
-                            className="zenith-sync__btn"
+                            className="zenith-btn zenith-btn--outline"
                             onClick={() => {
                                 plugin.oauthPending.cancel();
                                 setAwaiting(null);
@@ -332,7 +332,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
                             back on screen where it can be copied. */}
                         <button
                             type="button"
-                            className="zenith-sync__btn"
+                            className="zenith-btn zenith-btn--outline"
                             onClick={() => void startDropbox(false)}
                             disabled={busy}
                         >
@@ -361,7 +361,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
                     />
                     <button
                         type="button"
-                        className="zenith-sync__btn is-primary"
+                        className="zenith-btn zenith-btn--cta"
                         onClick={() => void finishDropbox()}
                         disabled={busy || !codeDraft.trim()}
                     >
@@ -373,7 +373,7 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
             {!device && !awaiting && (
                 <button
                     type="button"
-                    className="zenith-sync__btn is-primary"
+                    className="zenith-btn zenith-btn--cta"
                     onClick={() =>
                         void (provider === 'dropbox' ? startDropbox(true) : startOneDrive())
                     }

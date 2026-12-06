@@ -1181,27 +1181,6 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     color: color-mix(in srgb, var(--zenith-on-fill) 75%, transparent);
 }
 
-button.zenith-lightbox__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    flex: 0 0 auto;
-    border: none;
-    border-radius: var(--zenith-radius-md);
-    background: color-mix(in srgb, var(--zenith-on-fill) 12%, transparent);
-    color: var(--zenith-on-fill);
-    cursor: pointer;
-    transition: background var(--zenith-dur-fast) var(--zenith-ease-standard);
-    box-shadow: none;
-}
-@media (hover: hover) {
-    .zenith-lightbox__btn:hover {
-        background: color-mix(in srgb, var(--zenith-on-fill) 22%, transparent);
-    }
-}
-
 /* Phones and tablets: the picture takes the screen, and the controls grow to
    something a thumb can hit. */
 @media (max-width: 700px), (pointer: coarse) {
@@ -1212,10 +1191,6 @@ button.zenith-lightbox__btn {
         top: 10px;
         inset-inline-end: 10px;
         inset-inline-start: 10px;
-    }
-    .zenith-lightbox__btn {
-        width: 44px;
-        height: 44px;
     }
     /* The name would eat the row on a narrow screen, and the two buttons are
        what the bar is for. */

@@ -305,7 +305,11 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
                             </div>
                         );
                     })}
-                    <button type="button" className="zenith-study-editor__add" onClick={addLesson}>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--outline"
+                        onClick={addLesson}
+                    >
                         <Plus size={ICON.sm} />
                         {t('study.addLesson')}
                     </button>
@@ -408,7 +412,7 @@ const BellsEditor: FC<{ bells: StudyBell[]; onChange: (bells: StudyBell[]) => vo
                     </button>
                 </div>
             ))}
-            <button type="button" className="zenith-study-editor__add" onClick={add}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={add}>
                 <Plus size={ICON.sm} />
                 {t('study.addBell')}
             </button>

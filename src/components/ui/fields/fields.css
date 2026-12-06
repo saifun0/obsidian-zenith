@@ -249,17 +249,12 @@ input.zenith-input[type='number']::-webkit-outer-spin-button,
     margin: 0;
 }
 
-/* The pickers' own buttons — calendar days, clock cells, presets — share one
+/* The pickers' own cells — calendar days, clock cells — share one
    quiet look: no fill until hovered or focused, a hover only where there is
    one, and a keyboard focus that is always drawn. Scoped under the popover
    for the same (0,1,1) reason as the fields. */
-.zenith-datepick button.zenith-datepick__nav,
 .zenith-datepick button.zenith-datepick__day,
-.zenith-datepick button.zenith-datepick__link,
-.zenith-timepick button.zenith-timepick__cell,
-.zenith-timepick button.zenith-timepick__clear,
-.zenith-colorpick button.zenith-colorpick__tool,
-.zenith-colorpick button.zenith-colorpick__reset {
+.zenith-timepick button.zenith-timepick__cell {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -276,24 +271,14 @@ input.zenith-input[type='number']::-webkit-outer-spin-button,
 }
 
 @media (hover: hover) {
-    .zenith-datepick button.zenith-datepick__nav:hover,
     .zenith-datepick button.zenith-datepick__day:hover,
-    .zenith-datepick button.zenith-datepick__link:hover,
-    .zenith-timepick button.zenith-timepick__cell:hover,
-    .zenith-timepick button.zenith-timepick__clear:hover,
-    .zenith-colorpick button.zenith-colorpick__tool:hover,
-    .zenith-colorpick button.zenith-colorpick__reset:hover {
+    .zenith-timepick button.zenith-timepick__cell:hover {
         background: var(--background-modifier-hover, #2f2f2f);
     }
 }
 
-.zenith-datepick button.zenith-datepick__nav:focus-visible,
 .zenith-datepick button.zenith-datepick__day:focus-visible,
-.zenith-datepick button.zenith-datepick__link:focus-visible,
-.zenith-timepick button.zenith-timepick__cell:focus-visible,
-.zenith-timepick button.zenith-timepick__clear:focus-visible,
-.zenith-colorpick button.zenith-colorpick__tool:focus-visible,
-.zenith-colorpick button.zenith-colorpick__reset:focus-visible {
+.zenith-timepick button.zenith-timepick__cell:focus-visible {
     background: var(--background-modifier-hover, #2f2f2f);
 }
 
@@ -407,12 +392,6 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
     text-align: center;
 }
 
-.zenith-datepick button.zenith-datepick__nav {
-    width: 28px;
-    height: 28px;
-    color: var(--text-muted, #999);
-}
-
 .zenith-datepick__grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -459,24 +438,10 @@ div.zenith-datefield button.zenith-datefield__open:disabled {
     border-top: 1px solid var(--zenith-line);
 }
 
-.zenith-datepick button.zenith-datepick__link {
-    height: 28px;
-    padding: 0 var(--zenith-space-8);
-    color: var(--interactive-accent, #8b5cf6);
-    font-size: var(--zenith-fs-md);
-    font-weight: 500;
-}
-
 @media (pointer: coarse) {
     .zenith-datepick button.zenith-datepick__day {
         height: 40px;
         font-size: var(--zenith-fs-xl);
-    }
-
-    .zenith-datepick button.zenith-datepick__nav,
-    .zenith-datepick button.zenith-datepick__link {
-        height: 40px;
-        min-width: 40px;
     }
 }
 
@@ -521,8 +486,7 @@ div.zenith-timefield > input {
     text-transform: uppercase;
 }
 
-.zenith-timepick button.zenith-timepick__cell,
-.zenith-timepick button.zenith-timepick__clear {
+.zenith-timepick button.zenith-timepick__cell {
     height: 30px;
     font-size: var(--zenith-fs-lg);
     font-variant-numeric: tabular-nums;
@@ -534,15 +498,8 @@ div.zenith-timefield > input {
     font-weight: 600;
 }
 
-.zenith-timepick button.zenith-timepick__clear {
-    color: var(--interactive-accent, #8b5cf6);
-    font-size: var(--zenith-fs-md);
-    font-weight: 500;
-}
-
 @media (pointer: coarse) {
-    .zenith-timepick button.zenith-timepick__cell,
-    .zenith-timepick button.zenith-timepick__clear {
+    .zenith-timepick button.zenith-timepick__cell {
         height: 40px;
         font-size: var(--zenith-fs-xl);
     }
@@ -667,12 +624,6 @@ button.zenith-input.zenith-colorfield {
     box-shadow: inset 0 0 0 1px var(--zenith-edge);
 }
 
-.zenith-colorpick button.zenith-colorpick__tool {
-    width: var(--zenith-field-h-sm);
-    height: var(--zenith-field-h-sm);
-    color: var(--text-muted, #999);
-}
-
 .zenith-colorpick__grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
@@ -713,12 +664,8 @@ button.zenith-input.zenith-colorfield {
         0 0 0 4px var(--interactive-accent, #8b5cf6);
 }
 
-.zenith-colorpick button.zenith-colorpick__reset {
+.zenith-colorpick__reset {
     align-self: flex-start;
-    height: var(--zenith-field-h-sm);
-    padding: 0 var(--zenith-space-8);
-    color: var(--interactive-accent, #8b5cf6);
-    font-size: var(--zenith-fs-md);
 }
 
 /* A finger is wider than a cursor: a taller square, a thicker strip, bigger

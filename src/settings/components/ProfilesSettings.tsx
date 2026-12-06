@@ -229,7 +229,7 @@ export const ProfilesSettings: FC = () => {
                             />
                             <button
                                 type="button"
-                                className="zenith-settings__icon-btn"
+                                className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                                 aria-label={t('profiles.more')}
                                 onClick={(e) => menu(p, e)}
                             >

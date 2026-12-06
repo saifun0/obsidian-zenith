@@ -183,7 +183,7 @@ export const AttachmentField: FC<AttachmentFieldProps> = ({ value, onChange, exc
                                 )}
                                 <button
                                     type="button"
-                                    className="zenith-icon-ghost"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                                     onClick={() => remove(i)}
                                     aria-label={t('common.remove')}
                                 >

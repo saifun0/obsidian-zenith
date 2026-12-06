@@ -276,7 +276,7 @@ export const QuickAddForm: FC<{
             </label>
 
             <div className="zenith-quick-add__actions">
-                <button type="submit" className="mod-cta" disabled={busy}>
+                <button type="submit" className="zenith-btn zenith-btn--cta" disabled={busy}>
                     {t('tasks.addTask')}
                 </button>
             </div>

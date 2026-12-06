@@ -300,7 +300,7 @@ export const ComponentGallery: React.FC = () => {
                 <Demo label="hint--warn" wide>
                     <div className="zenith-settings__hint zenith-settings__hint--warn">
                         <span>Something went wrong.</span>
-                        <button className="zenith-settings__inline-btn">Fix it</button>
+                        <button className="zenith-btn zenith-btn--outline">Fix it</button>
                     </div>
                 </Demo>
                 <Demo label="empty-note" wide>

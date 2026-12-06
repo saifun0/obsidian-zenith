@@ -184,11 +184,11 @@ export const StudySetup: FC<{
             <b>{t('study.empty.title')}</b>
             <p>{t('study.empty.body')}</p>
             <div className="zenith-study-setup__actions">
-                <button type="button" className="mod-cta" onClick={onImport}>
+                <button type="button" className="zenith-btn zenith-btn--cta" onClick={onImport}>
                     <ClipboardPaste size={ICON.sm} />
                     {t('study.import')}
                 </button>
-                <button type="button" onClick={onEdit}>
+                <button type="button" className="zenith-btn zenith-btn--outline" onClick={onEdit}>
                     <PencilLine size={ICON.sm} />
                     {t('settings.studyEdit')}
                 </button>

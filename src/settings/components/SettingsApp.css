@@ -112,26 +112,6 @@
 .zenith-settings__back-btn {
     position: absolute;
     left: 0;
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-6); /* Force override Obsidian button styles */
-    cursor: pointer;
-}
-.zenith-settings__back-btn:not(#_) {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: var(--zenith-space-4) var(--zenith-space-8) var(--zenith-space-4) 0;
-    margin: 0;
-    color: var(--text-muted);
-    transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
-}
-
-@media (hover: hover) {
-    .zenith-settings__back-btn:hover:not(#_) {
-        color: var(--text-normal);
-        background: transparent; /* Ensure no background on hover */
-    }
 }
 
 .zenith-settings__back-text:not(#_) {
@@ -581,38 +561,6 @@ label.zenith-settings__item-name {
     min-width: 0;
 }
 
-button.zenith-settings__reveal {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 32px;
-    /* Same tie, same answer: at (0,1,1) this only DRAWS with Obsidian's own
-       button height, and a tie is decided by load order rather than by us. */
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zs-radius-control);
-    background: var(--background-secondary);
-    color: var(--text-muted);
-    cursor: pointer;
-    box-shadow: none;
-}
-button.zenith-settings__reveal:not(#_) {
-    height: 32px;
-    padding: 0;
-}
-
-@media (hover: hover) {
-    .zenith-settings__reveal:hover:not(:disabled) {
-        color: var(--text-normal);
-        background: var(--background-modifier-hover);
-    }
-}
-
-.zenith-settings__reveal:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
 /* ── Notes ──
    A caveat lives behind a mark beside the label instead of taking a box on the
    page. Errors are not notes and stay where they are — see `SettingRow`. */
@@ -704,55 +652,6 @@ button.zenith-settings__noteMark:not(#_) {
 .zenith-settings__hint--info {
     background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--interactive-accent) 30%, transparent);
-}
-
-/* Half of these buttons carry an icon before their label, and the class never
-   said how the two should sit — so the glyph landed on the text's baseline with
-   nothing between them, reading as one smudged word. A flex row with a gap is
-   the fix, and it costs the icon-only ones nothing: centring is what they
-   wanted anyway. */
-.zenith-settings__inline-btn {
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-6);
-    cursor: pointer;
-    white-space: nowrap;
-}
-.zenith-settings__inline-btn:not(#_) {
-    display: inline-flex;
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    font-size: var(--zenith-fs-md);
-    border-radius: var(--zs-radius-control);
-    border: 1px solid var(--zenith-frame);
-    background: var(--background-primary);
-    color: var(--text-normal);
-}
-
-/* Standing next to an input or a select, it matches their height. A 26px
-   button beside a 32px field is the kind of half-pixel mismatch that reads as
-   broken without anyone being able to say why. Scoped to the control cell so
-   the small clear buttons tucked inside other rows stay small. */
-.zenith-settings__item-control > .zenith-settings__inline-btn {
-    min-height: 32px;
-}
-
-@media (hover: hover) {
-    .zenith-settings__inline-btn:hover:not(#_) {
-        background: var(--background-modifier-hover);
-    }
-}
-
-/* Several of these disable themselves while they work — locating, reloading,
-   installing — and looked exactly as clickable as before. */
-.zenith-settings__inline-btn:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
-@media (hover: hover) {
-    .zenith-settings__inline-btn:disabled:hover:not(#_) {
-        background: var(--background-primary);
-    }
 }
 
 /* ── Color control ── */
@@ -905,35 +804,6 @@ button.zenith-settings__noteMark:not(#_) {
     gap: var(--zenith-space-6);
 }
 
-button.zenith-settings__icon-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: var(--zs-radius-control);
-    border: 1px solid var(--zenith-frame);
-    background: var(--background-primary);
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-        background var(--zenith-dur-fast) var(--zenith-ease-standard),
-        color var(--zenith-dur-fast) var(--zenith-ease-standard);
-    box-shadow: none;
-}
-
-@media (hover: hover) {
-    .zenith-settings__icon-btn:hover:not(:disabled) {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
-}
-
-.zenith-settings__icon-btn:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
 .zenith-settings__empty-note {
     padding: var(--zenith-space-16);
     border-radius: var(--zenith-radius-md);
@@ -943,20 +813,7 @@ button.zenith-settings__icon-btn {
     text-align: center;
 }
 
-/* ── Vault settings: CTA button + icon rows ── */
-.zenith-settings__inline-btn--cta {
-    font-weight: 500;
-}
-.zenith-settings__inline-btn--cta:not(#_) {
-    background: var(--interactive-accent);
-    color: var(--text-on-accent, #fff);
-    border-color: transparent;
-}
-@media (hover: hover) {
-    .zenith-settings__inline-btn--cta:hover:not(#_) {
-        background: var(--interactive-accent-hover);
-    }
-}
+/* ── Vault settings: icon rows ── */
 
 .zenith-settings__icon-row-left {
     display: flex;
@@ -1269,27 +1126,6 @@ button.zenith-settings__icon-btn {
     color: var(--text-normal);
 }
 
-.zenith-about__section-link:not(#_) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    padding: var(--zenith-space-2) var(--zenith-space-4);
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    font-size: var(--zenith-fs-md);
-    font-weight: 500;
-    color: var(--text-muted);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-about__section-link:hover:not(#_) {
-        color: var(--interactive-accent);
-        background: transparent;
-    }
-}
-
 .zenith-about__chips {
     display: flex;
     flex-wrap: wrap;
@@ -1590,19 +1426,6 @@ button.zenith-settings__icon-btn {
     border-color: var(--interactive-accent);
     background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
     color: var(--text-normal);
-}
-
-/* Muted until hovered — a destructive button that shouts from the resting state
-   makes every settings page feel dangerous. */
-.zenith-settings__inline-btn--danger:not(#_) {
-    color: var(--text-muted);
-}
-
-@media (hover: hover) {
-    .zenith-settings__inline-btn--danger:hover:not(#_) {
-        border-color: var(--text-error, #e05252);
-        color: var(--text-error, #e05252);
-    }
 }
 
 .zenith-settings__media-preview {

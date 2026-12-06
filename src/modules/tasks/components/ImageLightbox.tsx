@@ -71,7 +71,7 @@ export const ImageLightbox: FC<ImageLightboxProps> = ({ attachment, src, onClose
 
     const lightbox = (
         <div
-            className={`zenith-lightbox${inline ? ' zenith-lightbox--inline' : ''}`}
+            className={`zenith-lightbox zenith-surface${inline ? ' zenith-lightbox--inline' : ''}`}
             role="dialog"
             aria-modal={!inline}
             aria-label={attachment.label ?? attachment.target}
@@ -93,7 +93,7 @@ export const ImageLightbox: FC<ImageLightboxProps> = ({ attachment, src, onClose
                 </span>
                 <button
                     type="button"
-                    className="zenith-lightbox__btn"
+                    className="zenith-btn zenith-btn--veil zenith-btn--icon"
                     onClick={openSource}
                     title={t(isUrl ? 'tasks.image.openLink' : 'tasks.image.openInVault')}
                     aria-label={t(isUrl ? 'tasks.image.openLink' : 'tasks.image.openInVault')}
@@ -102,7 +102,7 @@ export const ImageLightbox: FC<ImageLightboxProps> = ({ attachment, src, onClose
                 </button>
                 <button
                     type="button"
-                    className="zenith-lightbox__btn"
+                    className="zenith-btn zenith-btn--veil zenith-btn--icon"
                     onClick={onClose}
                     title={t('common.close')}
                     aria-label={t('common.close')}

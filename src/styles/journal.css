@@ -1602,35 +1602,11 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     opacity: 0.75;
 }
 
-/* Ghost, and pushed to the end of the line. It was a bordered square in the
-   header and read as the card's primary action, which it is not — the card is
-   read-only, and this is the way out of it. */
-.zenith-root button.zenith-jw__open {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
+/* Pushed to the end of the line. It was a bordered square in the header and
+   read as the card's primary action, which it is not — the card is read-only,
+   and this is the way out of it. */
+.zenith-jw__open {
     margin-left: auto;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-jw__open:hover {
-        color: var(--zenith-accent);
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
 }
 
 /* Three figures that earn their place on a tall card: how long the run is,

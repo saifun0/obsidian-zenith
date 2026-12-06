@@ -263,7 +263,7 @@ const TimePicker: FC<{
             {value && (
                 <button
                     type="button"
-                    className="zenith-timepick__clear"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--md"
                     onClick={() => onChange('', true)}
                 >
                     {t('common.clear')}

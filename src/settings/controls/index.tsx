@@ -514,7 +514,7 @@ export const TextInput: React.FC<{
             {input}
             <button
                 type="button"
-                className="zenith-settings__reveal"
+                className="zenith-btn zenith-btn--outline zenith-btn--icon"
                 onClick={() => setRevealed((on) => !on)}
                 disabled={disabled}
                 aria-label={label}
@@ -587,7 +587,7 @@ export const ColorInput: React.FC<{
             {allowEmpty && (
                 <button
                     type="button"
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     disabled={disabled}
                     onClick={() => onChange('')}
                 >
@@ -648,9 +648,8 @@ export const ActionButton: React.FC<{
         <button
             type="button"
             className={[
-                'zenith-settings__inline-btn',
-                cta ? 'zenith-settings__inline-btn--cta' : '',
-                danger ? 'zenith-settings__inline-btn--danger' : '',
+                'zenith-btn',
+                cta ? 'zenith-btn--cta' : danger ? 'zenith-btn--danger' : 'zenith-btn--outline',
             ]
                 .filter(Boolean)
                 .join(' ')}

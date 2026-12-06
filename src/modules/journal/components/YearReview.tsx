@@ -300,7 +300,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
                     </div>
                     <button
                         type="button"
-                        className="mod-cta"
+                        className="zenith-btn zenith-btn--cta"
                         disabled={saving || !figures.some((f) => picture.includes(f.section))}
                         onClick={() => void savePicture()}
                     >

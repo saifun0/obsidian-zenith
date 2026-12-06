@@ -238,7 +238,7 @@ export const TextSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
                         onPointerDown={stop}
                     />
                     <button
-                        className="zenith-util-settings__browse"
+                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                         onClick={pick}
                         aria-label={t('utilities.pick.note')}
                         title={t('utilities.pick.note')}

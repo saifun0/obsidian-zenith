@@ -104,7 +104,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                 {(state.kind === 'held' || state.kind === 'done') && (
                     <button
                         type="button"
-                        className="zenith-wact zenith-wact--quiet"
+                        className="zenith-btn zenith-btn--outline zenith-btn--icon"
                         aria-label={t('utilities.timer.reset')}
                         title={t('utilities.timer.reset')}
                         onClick={() => setConfig(TIMER_CLEARED)}
@@ -115,7 +115,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                 {state.kind === 'idle' && (
                     <button
                         type="button"
-                        className="zenith-wact"
+                        className="zenith-btn zenith-btn--cta zenith-btn--icon"
                         aria-label={t('utilities.timer.start')}
                         title={t('utilities.timer.start')}
                         onClick={() => setConfig(timerStart(config, Date.now()))}
@@ -126,7 +126,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                 {state.kind === 'running' && (
                     <button
                         type="button"
-                        className="zenith-wact zenith-wact--quiet"
+                        className="zenith-btn zenith-btn--outline zenith-btn--icon"
                         aria-label={t('utilities.timer.pause')}
                         title={t('utilities.timer.pause')}
                         onClick={() => setConfig(timerHold(config, Date.now()))}
@@ -137,7 +137,7 @@ export const TimerWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.ti
                 {state.kind === 'held' && (
                     <button
                         type="button"
-                        className="zenith-wact"
+                        className="zenith-btn zenith-btn--cta zenith-btn--icon"
                         aria-label={t('utilities.timer.resume')}
                         title={t('utilities.timer.resume')}
                         onClick={() => setConfig(timerResume(config, Date.now()))}

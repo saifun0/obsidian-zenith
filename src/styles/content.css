@@ -835,19 +835,6 @@ button.zenith-content-modal__chip {
     align-items: center;
     gap: var(--zenith-space-8);
 }
-button.zenith-ctype__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    flex-shrink: 0;
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zenith-radius-md);
-    background: var(--background-secondary);
-    cursor: pointer;
-    box-shadow: none;
-}
 .zenith-ctype__icon .zenith-obsidian-icon {
     display: inline-flex;
 }
@@ -857,26 +844,6 @@ input.zenith-input.zenith-ctype__label {
     flex: 1;
     min-width: 0;
     font-weight: 600;
-}
-button.zenith-ctype__remove {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    box-shadow: none;
-}
-@media (hover: hover) {
-    .zenith-ctype__remove:hover {
-        background: var(--background-modifier-hover);
-        color: var(--color-red, #e5534b);
-    }
 }
 .zenith-ctype__row {
     display: flex;
@@ -923,26 +890,6 @@ button.zenith-ctype__chip {
     background: color-mix(in srgb, var(--interactive-accent) 20%, transparent);
     border-color: var(--interactive-accent);
     color: var(--text-normal);
-}
-button.zenith-ctype__add {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-8);
-    border: 1px dashed var(--zenith-frame);
-    border-radius: var(--zenith-radius-md);
-    background: transparent;
-    color: var(--text-muted);
-    cursor: pointer;
-    font-size: var(--zenith-fs-lg);
-    box-shadow: none;
-}
-@media (hover: hover) {
-    .zenith-ctype__add:hover {
-        color: var(--text-normal);
-        border-color: var(--zenith-text-faint);
-    }
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -2038,33 +1985,6 @@ svg.zenith-rating-star {
 .zenith-ctype.is-hidden .zenith-ctype__row,
 .zenith-ctype.is-hidden .zenith-ctype__fields {
     opacity: 0.5;
-}
-
-.zenith-settings button.zenith-ctype__show {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-}
-
-.zenith-settings button.zenith-ctype__show.is-on {
-    color: var(--text-muted);
-}
-
-@media (hover: hover) {
-    .zenith-settings button.zenith-ctype__show:hover {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
 }
 
 /* ─────────────────────────────────────────────────────────────

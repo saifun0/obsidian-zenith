@@ -59,7 +59,7 @@ export const PrayerAdjustField: React.FC = () => {
                             <span className="zenith-prayer-adjust__stepper">
                                 <button
                                     type="button"
-                                    className="zenith-prayer-adjust__btn"
+                                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--sm"
                                     onClick={() => nudge(id, -1)}
                                     disabled={value <= -LIMIT}
                                     aria-label={`${t(`prayer.${id}`)} −1`}
@@ -73,7 +73,7 @@ export const PrayerAdjustField: React.FC = () => {
                                 </span>
                                 <button
                                     type="button"
-                                    className="zenith-prayer-adjust__btn"
+                                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--sm"
                                     onClick={() => nudge(id, 1)}
                                     disabled={value >= LIMIT}
                                     aria-label={`${t(`prayer.${id}`)} +1`}
@@ -89,7 +89,7 @@ export const PrayerAdjustField: React.FC = () => {
             {touched && (
                 <button
                     type="button"
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => updateSettings({ prayerAdjustments: {} })}
                 >
                     <RotateCcw size={ICON.sm} />

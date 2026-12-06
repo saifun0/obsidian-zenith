@@ -15,7 +15,10 @@
    control it wants rather than what it looks like.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-.zenith-root {
+/* On every surface the vocabulary reaches: a view or dialog (`.zenith-root`)
+   and what lives outside every root — the settings tab, a popover, the
+   lightbox — which carry `.zenith-surface` to say so. */
+:is(.zenith-root, .zenith-surface) {
     /* ── Target sizes ────────────────────────────────
        WCAG 2.2 SC 2.5.8 puts the floor at 24×24 CSS px, which is `sm` — that
        is a floor, not a size to design at, so it is for a glyph inside a dense
@@ -34,7 +37,7 @@
 }
 
 @media (pointer: coarse) {
-    .zenith-root {
+    :is(.zenith-root, .zenith-surface) {
         --zenith-ctl-sm: 36px;
         --zenith-ctl-md: 40px;
         --zenith-ctl-lg: 44px;
@@ -51,11 +54,15 @@
      ghost    a quiet action inside a row or a footer
      icon     a glyph on its own, square
 
-   Scoped `.zenith-root button.zenith-btn` throughout, because Obsidian styles
+   Scoped `<surface> button.zenith-btn` throughout, because Obsidian styles
    bare `button` at (0,1,1) and a lone class loses to it — which is why so many
-   of the rules being replaced here were a stack of `!important`.
+   of the rules being replaced here were a stack of `!important`. A surface is
+   a view or dialog (`.zenith-root`) or a `.zenith-surface` — the settings
+   tab, a popover, the lightbox — outside every root. While the words stopped
+   at a root's edge, each of those had grown its own buttons: 22 "inline"
+   ones in settings alone.
    ══════════════════════════════════════════════════════ */
-.zenith-root button.zenith-btn {
+:is(.zenith-root, .zenith-surface) button.zenith-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -160,14 +167,14 @@
     outline-offset: var(--zenith-focus-offset, 2px);
 }
 
-.zenith-root button.zenith-btn:disabled {
+:is(.zenith-root, .zenith-surface) button.zenith-btn:disabled {
     opacity: var(--zenith-disabled);
     cursor: not-allowed;
 }
 
 /* The primary action. One per surface — two of these on a card is a card with
    no primary action. */
-.zenith-root button.zenith-btn--cta {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--cta {
     background: var(--zenith-accent);
     border-color: transparent;
     color: var(--text-on-accent, #fff);
@@ -175,44 +182,44 @@
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--cta:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--cta:hover:not(:disabled) {
         background: var(--zenith-accent-hover);
         color: var(--text-on-accent, #fff);
     }
 }
 
-.zenith-root button.zenith-btn--outline {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--outline {
     border-color: var(--zenith-line);
     color: var(--zenith-text-muted);
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--outline:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--outline:hover:not(:disabled) {
         border-color: color-mix(in srgb, var(--zenith-accent) 50%, var(--zenith-line));
         background: var(--zenith-bg-hover);
         color: var(--zenith-text-normal);
     }
 }
 
-.zenith-root button.zenith-btn--ghost {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--ghost {
     border-color: transparent;
     color: var(--zenith-text-muted);
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--ghost:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--ghost:hover:not(:disabled) {
         background: var(--zenith-bg-hover);
         color: var(--zenith-text-normal);
     }
 }
 
-.zenith-root button.zenith-btn--danger {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--danger {
     border-color: transparent;
     color: var(--zenith-text-muted);
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--danger:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--danger:hover:not(:disabled) {
         background: var(--zenith-danger-bg);
         color: var(--zenith-danger);
     }
@@ -220,7 +227,7 @@
 
 /* A glyph on its own: square, and sized by the target scale rather than by
    whatever padding happened to sit around the icon. */
-.zenith-root button.zenith-btn--icon {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--icon {
     width: var(--zenith-ctl-lg);
     height: var(--zenith-ctl-lg);
     min-height: 0;
@@ -229,25 +236,25 @@
     border-radius: var(--zenith-radius-sm);
 }
 
-.zenith-root button.zenith-btn--sm {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--sm {
     min-height: var(--zenith-ctl-sm);
     padding: 0 var(--zenith-space-8);
     font-size: var(--zenith-ctl-font-sm);
     border-radius: var(--zenith-radius-sm);
 }
 
-.zenith-root button.zenith-btn--sm.zenith-btn--icon {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--sm.zenith-btn--icon {
     width: var(--zenith-ctl-sm);
     height: var(--zenith-ctl-sm);
     padding: 0;
 }
 
-.zenith-root button.zenith-btn--md {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--md {
     min-height: var(--zenith-ctl-md);
     padding: 0 var(--zenith-space-8);
 }
 
-.zenith-root button.zenith-btn--md.zenith-btn--icon {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--md.zenith-btn--icon {
     width: var(--zenith-ctl-md);
     height: var(--zenith-ctl-md);
     padding: 0;
@@ -256,19 +263,78 @@
 /* A ghost button that has to line up with the text beside or above it: the
    side padding is what a control needs to look like a control, and what a
    label in a column of figures cannot afford. The target keeps its height. */
-.zenith-root button.zenith-btn--flush {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--flush {
     padding-left: 0;
     padding-right: 0;
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--flush:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--flush:hover:not(:disabled) {
         background: transparent;
         color: var(--zenith-accent);
     }
 }
 
-.zenith-root button.zenith-btn--active {
+/* A glyph drawn small on purpose, in a card's head or beside a line it serves:
+   the card's ⋯, "open" on the journal, prayer and study cards, the weather's
+   refresh, a project's menu and "+". Five drawings of one thing — 24×22,
+   20×20 at 55% ink, 24×24, a glyph with 4px around it — and it is one size
+   now, faint until pointed at. It does not grow under a finger (a 36px circle
+   in every card head would shout); it gets a finger's box instead, below. */
+:is(.zenith-root, .zenith-surface) button.zenith-btn--fine {
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    gap: 0;
+    border: none;
+    border-radius: var(--zenith-radius-sm);
+    color: var(--zenith-text-faint);
+}
+
+@media (hover: hover) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--fine:hover:not(:disabled) {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
+}
+
+/* A glyph over a picture, where the theme's paper is not behind it: a
+   dialog's close over its cover, "keep" on a media tile, the lightbox's
+   arrows. A dark veil under it, a faint light ring around it so it is found
+   on black as well as on a photograph. Three drawings, one kind. */
+:is(.zenith-root, .zenith-surface) button.zenith-btn--veil {
+    border-color: transparent;
+    background: var(--zenith-veil);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zenith-on-fill) 14%, transparent);
+    color: var(--zenith-on-fill);
+}
+
+@media (hover: hover) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--veil:hover:not(:disabled) {
+        background: var(--zenith-veil-strong);
+        color: var(--zenith-on-fill);
+    }
+}
+
+/* A control standing over an edge rather than on a surface — the badges at a
+   card's corners while the board is being arranged. It brings its own paper
+   and a shadow, or the card's border would run through it. */
+:is(.zenith-root, .zenith-surface) button.zenith-btn--float {
+    border-color: var(--zenith-line);
+    background: var(--zenith-bg-primary);
+    box-shadow: var(--zenith-elev-1);
+}
+
+@media (hover: hover) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--float:hover:not(:disabled) {
+        border-color: color-mix(in srgb, var(--zenith-accent) 50%, var(--zenith-line));
+        background: var(--zenith-bg-primary);
+        color: var(--zenith-text-normal);
+    }
+}
+
+:is(.zenith-root, .zenith-surface) button.zenith-btn--active {
     color: var(--zenith-accent);
     border-color: color-mix(in srgb, var(--zenith-accent) 50%, transparent);
     background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
@@ -284,7 +350,7 @@
    `--inline` is a word inside a sentence: the sentence's own size and ink,
    and a dotted underline that says it can be pressed without a pointer to
    hover over it. */
-.zenith-root button.zenith-btn--link {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--link {
     height: auto;
     min-height: 0;
     padding: 0;
@@ -298,14 +364,14 @@
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--link:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--link:hover:not(:disabled) {
         background: none;
         color: var(--zenith-text-normal);
         text-decoration: underline;
     }
 }
 
-.zenith-root button.zenith-btn--inline {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--inline {
     color: inherit;
     font-size: inherit;
     line-height: inherit;
@@ -317,7 +383,7 @@
    a report's range, a choice in the task sheet. The underline is there from
    the start, a pixel thick and unseen, so choosing a word does not move the
    line it stands on. Three of these were drawn the same way three times. */
-.zenith-root button.zenith-btn--word {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--word {
     gap: var(--zenith-space-6);
     height: auto;
     min-height: 0;
@@ -334,13 +400,13 @@
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-btn--word:hover:not(:disabled) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--word:hover:not(:disabled) {
         background: none;
         color: var(--zenith-text-normal);
     }
 }
 
-.zenith-root button.zenith-btn--word.is-on {
+:is(.zenith-root, .zenith-surface) button.zenith-btn--word.is-on {
     color: var(--zenith-text-normal);
     --zenith-underline: underline 1px currentColor;
 }
@@ -349,8 +415,8 @@
    until lately) throws the whole value away: there the underline is the plain
    one, where one is shown at all. */
 @supports not (text-decoration: underline dotted) {
-    .zenith-root button.zenith-btn--inline,
-    .zenith-root button.zenith-btn--word.is-on {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--inline,
+    :is(.zenith-root, .zenith-surface) button.zenith-btn--word.is-on {
         text-decoration: underline;
     }
 }
@@ -362,10 +428,10 @@
 /* ══════════════════════════════════════════════════════
    A finger's target
    ──────────────────────────────────────────────────────
-   On a touch screen every `zenith-btn` grows with the target scale. These do
-   not, because they are drawn small on purpose — a card's ⋯, a task's tick in
-   a card, the weather's refresh beside the place name, a project's menu — and
-   a 36px circle for each would shout. Measured in the phone layout they were
+   On a touch screen every `zenith-btn` grows with the target scale. `--fine`
+   does not, because it is drawn small on purpose — a card's ⋯, the weather's
+   refresh beside the place name, a project's menu — and neither does a task's
+   tick in a card; a 36px circle for each would shout. Measured in the phone layout they were
    17 to 30px. Each gets an invisible box the size of a small control centred
    on it: where the finger lands, not how much ink there is.
 
@@ -376,13 +442,9 @@
    together than the box (a tracker's steps, a habit's days) would steal each
    other's taps; those are content, and are sized as content. */
 @media (pointer: coarse) {
-    .zenith-root
+    :is(.zenith-root, .zenith-surface)
         :is(
-            button.zenith-widget-card__more,
-            button.zenith-weather__refresh,
-            button.zenith-jw__open,
-            button.zenith-project-card__menu,
-            button.zenith-project-card__add,
+            button.zenith-btn--fine,
             .zenith-tw button.zenith-status__btn,
             button.zenith-btn--word,
             button.zenith-btn--link
@@ -390,13 +452,9 @@
         position: relative;
     }
 
-    .zenith-root
+    :is(.zenith-root, .zenith-surface)
         :is(
-            button.zenith-widget-card__more,
-            button.zenith-weather__refresh,
-            button.zenith-jw__open,
-            button.zenith-project-card__menu,
-            button.zenith-project-card__add,
+            button.zenith-btn--fine,
             .zenith-tw button.zenith-status__btn,
             button.zenith-btn--word,
             button.zenith-btn--link
@@ -425,7 +483,7 @@
    invisible box the size of a control is centred on it. A 44px circle in a
    40px row would be the loudest thing on the card, and the guidance is about
    where a finger lands, not about how much ink there is. */
-.zenith-root button.zenith-bump {
+:is(.zenith-root, .zenith-surface) button.zenith-bump {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -448,14 +506,14 @@
         background var(--zenith-transition-fast);
 }
 
-.zenith-root button.zenith-bump.is-open {
+:is(.zenith-root, .zenith-surface) button.zenith-bump.is-open {
     color: var(--zenith-accent);
     border-color: var(--zenith-accent);
     background: var(--zenith-bg-hover);
 }
 
 @media (hover: hover) {
-    .zenith-root button.zenith-bump:hover {
+    :is(.zenith-root, .zenith-surface) button.zenith-bump:hover {
         color: var(--zenith-accent);
         border-color: var(--zenith-accent);
         background: var(--zenith-bg-hover);
@@ -463,7 +521,7 @@
 }
 
 @media (pointer: coarse) {
-    .zenith-root button.zenith-bump::after {
+    :is(.zenith-root, .zenith-surface) button.zenith-bump::after {
         content: '';
         position: absolute;
         top: 50%;

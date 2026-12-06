@@ -123,7 +123,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
     const openFull = (
         <button
             type="button"
-            className={`zenith-prayer__open${chosen ? '' : ' is-attention'}`}
+            className={`zenith-btn zenith-btn--fine zenith-prayer__open${chosen ? '' : ' is-attention'}`}
             onClick={() => new PrayerModal(app, plugin).open()}
             title={openLabel}
             aria-label={openLabel}

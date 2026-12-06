@@ -335,41 +335,21 @@ button.zenith-media-tile__pick:focus-visible {
 /* The bookmark: in the picture's corner, out of the way until the pointer is
    on the picture — except on one that is saved, where it is the mark that says
    so, and on a touch screen, where there is no pointer to wait for. */
-button.zenith-media-tile__keep {
+.zenith-media-tile__keep {
     position: absolute;
     top: 6px;
     right: 6px;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--zenith-veil);
-    box-shadow: none;
-    color: var(--zenith-on-fill);
-    cursor: pointer;
     opacity: 0;
-    transition: opacity var(--zenith-transition-fast);
 }
 
 .zenith-media-tile:hover > .zenith-media-tile__keep,
 .zenith-media-tile.is-saved > .zenith-media-tile__keep,
-button.zenith-media-tile__keep:focus-visible {
+.zenith-media-tile__keep:focus-visible {
     opacity: 1;
 }
 
-@media (hover: hover) {
-    button.zenith-media-tile__keep:hover {
-        background: var(--zenith-veil-strong);
-        box-shadow: none;
-        color: var(--zenith-on-fill);
-    }
-}
-
 @media (hover: none) {
-    button.zenith-media-tile__keep {
+    .zenith-media-tile__keep {
         opacity: 1;
     }
 }

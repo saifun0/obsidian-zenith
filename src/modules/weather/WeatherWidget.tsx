@@ -44,7 +44,7 @@ const LocationLine: React.FC<{
         <MapPin size={ICON.xs} />
         <span>{location}</span>
         <button
-            className="zenith-weather__refresh"
+            className="zenith-btn zenith-btn--fine zenith-weather__refresh"
             onClick={(e) => {
                 // Never let a click on the button reach the card, which opens
                 // the expanded panel.

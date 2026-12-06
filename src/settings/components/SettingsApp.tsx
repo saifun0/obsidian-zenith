@@ -213,7 +213,7 @@ export const SettingsApp: React.FC = () => {
                     </div>
                     <div className="zenith-settings__item-control">
                         <button
-                            className="zenith-settings__inline-btn zenith-settings__inline-btn--cta"
+                            className="zenith-btn zenith-btn--cta"
                             onClick={() => new VaultScaffoldModal(app).open()}
                         >
                             {t('settings.scaffold.button')}
@@ -243,7 +243,7 @@ export const SettingsApp: React.FC = () => {
                                 </span>
                                 <div className="zenith-settings__widget-actions">
                                     <button
-                                        className="zenith-settings__icon-btn"
+                                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                                         aria-label={t('a11y.changeIcon')}
                                         onClick={() =>
                                             pickIcon(plugin, iconId, (id) =>
@@ -254,7 +254,7 @@ export const SettingsApp: React.FC = () => {
                                         <Pencil size={ICON.sm} />
                                     </button>
                                     <button
-                                        className="zenith-settings__icon-btn"
+                                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                                         aria-label={t('a11y.removeIcon')}
                                         onClick={() => plugin.folderIconService.removeIcon(path)}
                                     >
@@ -361,7 +361,7 @@ export const SettingsApp: React.FC = () => {
                 }`}
             >
                 {activeModuleId ? (
-                    <button className="zenith-settings__back-btn" onClick={() => setActiveModuleId(null)}>
+                    <button className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-settings__back-btn" onClick={() => setActiveModuleId(null)}>
                         <ArrowLeft size={ICON.md} />
                         <span className="zenith-settings__back-text">
                             {availableModules.find((m) => m.id === activeModuleId)?.name ?? t('settings.modules')}
@@ -369,7 +369,7 @@ export const SettingsApp: React.FC = () => {
                     </button>
                 ) : activeCategory ? (
                     <button
-                        className="zenith-settings__back-btn"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-settings__back-btn"
                         // Debug is reached from About, so back goes there and
                         // not to the root — the way in is the way out.
                         onClick={() =>

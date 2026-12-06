@@ -40,7 +40,7 @@ export class ZenithSettingTab extends PluginSettingTab {
         containerEl.toggleClass('is-mobile-settings', Platform.isMobile);
 
         // Create a wrapper for our React settings
-        const wrapper = containerEl.createDiv('zenith-settings-wrapper');
+        const wrapper = containerEl.createDiv('zenith-settings-wrapper zenith-surface');
 
         // Mount React, providing the Obsidian App + plugin via context so
         // components never reach for the `window.app` global.

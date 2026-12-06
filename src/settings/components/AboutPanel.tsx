@@ -148,7 +148,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
             return (
                 <button
                     type="button"
-                    className="zenith-settings__inline-btn zenith-settings__inline-btn--cta"
+                    className="zenith-btn zenith-btn--cta"
                     onClick={() =>
                         window.open(`obsidian://show-plugin?id=${encodeURIComponent(m.id)}`)
                     }
@@ -180,7 +180,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
             return (
                 <button
                     type="button"
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => void handleCheckUpdates()}
                 >
                     <RefreshCw size={ICON.xs} />
@@ -191,7 +191,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
         return (
             <button
                 type="button"
-                className="zenith-settings__inline-btn"
+                className="zenith-btn zenith-btn--outline"
                 onClick={() => void handleCheckUpdates()}
             >
                 <RefreshCw size={ICON.xs} />
@@ -330,7 +330,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     </span>
                     <button
                         type="button"
-                        className="zenith-about__section-link"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--flush"
                         onClick={onOpenModules}
                     >
                         <span>
@@ -398,13 +398,17 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
             <div className="zenith-about__actions">
                 <button
                     type="button"
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => void handleCopyDiagnostics()}
                 >
                     {copiedDiag ? <Check size={ICON.sm} /> : <Copy size={ICON.sm} />}
                     {t('settings.about.copyDiag')}
                 </button>
-                <button type="button" className="zenith-settings__inline-btn" onClick={onOpenDebug}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--outline"
+                    onClick={onOpenDebug}
+                >
                     <Bug size={ICON.sm} />
                     {t('settings.about.debug')}
                 </button>

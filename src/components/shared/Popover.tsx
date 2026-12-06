@@ -301,7 +301,7 @@ export const Popover: FC<PopoverProps> = ({
     return createPortal(
         <div
             ref={menuRef}
-            className={`zenith-pop ${className}${leaving ? ' is-leaving' : ''}`}
+            className={`zenith-pop zenith-surface ${className}${leaving ? ' is-leaving' : ''}`}
             data-side={box.side}
             data-align={align}
             role={role}

@@ -41,14 +41,14 @@ export const MediaSettings: React.FC = () => {
 
             <div className="zenith-settings__color-control">
                 <button
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => openMediaPicker(plugin)}
                 >
                     {selected ? t('settings.mediaChange') : t('settings.mediaChoose')}
                 </button>
                 {selected && (
                     <button
-                        className="zenith-settings__inline-btn"
+                        className="zenith-btn zenith-btn--outline"
                         onClick={() => updateSettings({ mediaSelected: '' })}
                     >
                         {t('settings.reset')}

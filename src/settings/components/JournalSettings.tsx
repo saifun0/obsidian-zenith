@@ -167,7 +167,7 @@ export const JournalSettings: React.FC = () => {
                 <div className="zenith-ctype__head">
                     <button
                         type="button"
-                        className="zenith-ctype__icon"
+                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-ctype__icon"
                         style={{ color: tracker.color }}
                         aria-label={t('a11y.changeIcon')}
                         onClick={() =>
@@ -193,7 +193,7 @@ export const JournalSettings: React.FC = () => {
                         keeps that history reachable in a way deleting cannot. */}
                     <button
                         type="button"
-                        className="zenith-ctype__remove"
+                        className="zenith-btn zenith-btn--danger zenith-btn--icon zenith-btn--md"
                         aria-label={t(
                             tracker.disabled
                                 ? 'settings.journalTrackers.enable'
@@ -211,7 +211,7 @@ export const JournalSettings: React.FC = () => {
                     </button>
                     <button
                         type="button"
-                        className="zenith-ctype__remove"
+                        className="zenith-btn zenith-btn--danger zenith-btn--icon zenith-btn--md"
                         aria-label={t('common.remove')}
                         onClick={() => remove(index)}
                     >
@@ -439,7 +439,7 @@ export const JournalSettings: React.FC = () => {
                 {folderMissing && (
                     <div className="zenith-settings__hint zenith-settings__hint--warn">
                         <span>{t('settings.folderMissing')}</span>
-                        <button className="zenith-settings__inline-btn" onClick={() => void createFolder()}>
+                        <button className="zenith-btn zenith-btn--outline" onClick={() => void createFolder()}>
                             {t('settings.createFolder')}
                         </button>
                     </div>
@@ -608,12 +608,12 @@ export const JournalSettings: React.FC = () => {
 
             <div className="zenith-settings__color-control">
                 {TRACKER_KINDS.map((kind) => (
-                    <button key={kind} className="zenith-settings__inline-btn" onClick={() => add(kind)}>
+                    <button key={kind} className="zenith-btn zenith-btn--outline" onClick={() => add(kind)}>
                         <Plus size={ICON.sm} /> {t(`journal.kind.${kind}`)}
                     </button>
                 ))}
                 <button
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => commit(DEFAULT_TRACKERS.map((tr) => ({ ...tr })))}
                 >
                     {t('settings.journalTrackers.reset')}

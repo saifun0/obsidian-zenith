@@ -213,7 +213,7 @@ const Calendar: FC<{ value: string; clearable: boolean; onPick: (iso: string) =>
             <div className="zenith-datepick__head">
                 <button
                     type="button"
-                    className="zenith-datepick__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     aria-label={t('fields.date.prevMonth')}
                     onClick={() => setFocus(addMonths(focus, -1))}
                 >
@@ -224,7 +224,7 @@ const Calendar: FC<{ value: string; clearable: boolean; onPick: (iso: string) =>
                 </span>
                 <button
                     type="button"
-                    className="zenith-datepick__nav"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     aria-label={t('fields.date.nextMonth')}
                     onClick={() => setFocus(addMonths(focus, 1))}
                 >
@@ -271,7 +271,7 @@ const Calendar: FC<{ value: string; clearable: boolean; onPick: (iso: string) =>
             <div className="zenith-datepick__foot">
                 <button
                     type="button"
-                    className="zenith-datepick__link"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--md"
                     onClick={() => onPick(today)}
                 >
                     {t('fields.date.today')}
@@ -279,7 +279,7 @@ const Calendar: FC<{ value: string; clearable: boolean; onPick: (iso: string) =>
                 {clearable && value && (
                     <button
                         type="button"
-                        className="zenith-datepick__link"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--md"
                         onClick={() => onPick('')}
                     >
                         {t('common.clear')}

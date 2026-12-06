@@ -208,7 +208,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                             "open this project" into a choice. */}
                         <button
                             type="button"
-                            className="zenith-project-card__add"
+                            className="zenith-btn zenith-btn--fine zenith-project-card__add"
                             onClick={onAddTask}
                             title={t('projects.card.addTask')}
                             aria-label={t('projects.card.addTask')}
@@ -274,7 +274,7 @@ const ProjectMenu: FC<{
             <button
                 {...menu.anchorProps}
                 type="button"
-                className="zenith-project-card__menu"
+                className="zenith-btn zenith-btn--fine zenith-project-card__menu"
                 onClick={menu.toggle}
                 aria-label={t('projects.menu.label')}
                 title={t('projects.menu.label')}

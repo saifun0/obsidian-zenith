@@ -124,7 +124,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                         <div className="zenith-cwp__stepper">
                             <button
                                 type="button"
-                                className="zenith-cwp__step"
+                                className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                                 aria-label={t('content.progress.less', { unit })}
                                 disabled={current <= 0}
                                 onClick={() => step(-1)}
@@ -157,7 +157,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
 
                             <button
                                 type="button"
-                                className="zenith-cwp__step"
+                                className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                                 aria-label={t('content.progress.more', { unit })}
                                 disabled={total !== undefined && current >= total}
                                 onClick={() => step(1)}
@@ -175,7 +175,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                                 <button
                                     key={n}
                                     type="button"
-                                    className="zenith-cwp__jump"
+                                    className="zenith-btn zenith-btn--outline zenith-btn--md zenith-cwp__jump"
                                     style={{ ['--cwp-color' as string]: color }}
                                     onClick={() => step(n)}
                                 >
@@ -187,7 +187,7 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
                         {canFinish && (
                             <button
                                 type="button"
-                                className="zenith-cwp__finish"
+                                className="zenith-btn zenith-btn--outline zenith-btn--md"
                                 onClick={() => step((total) - current)}
                             >
                                 <Check size={ICON.sm} />

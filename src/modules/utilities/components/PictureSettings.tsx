@@ -86,7 +86,7 @@ export const PictureSettings: React.FC<WidgetSettingsProps> = ({ instanceId }) =
                 />
                 {vault && (
                     <button
-                        className="zenith-util-settings__browse"
+                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                         onClick={pick}
                         aria-label={t('settings.vaultImage.pick')}
                         title={t('settings.vaultImage.pick')}

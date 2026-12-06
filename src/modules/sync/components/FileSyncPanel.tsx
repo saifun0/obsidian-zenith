@@ -112,7 +112,7 @@ export const FileSyncPanel: React.FC = () => {
                     <div className="zenith-sync__footActions">
                         <button
                             type="button"
-                            className="zenith-sync__btn"
+                            className="zenith-btn zenith-btn--outline"
                             onClick={() => void test()}
                             disabled={busy}
                         >
@@ -121,7 +121,7 @@ export const FileSyncPanel: React.FC = () => {
                         </button>
                         <button
                             type="button"
-                            className="zenith-sync__quietBtn"
+                            className="zenith-btn zenith-btn--link"
                             onClick={() => void forget()}
                             disabled={busy}
                         >

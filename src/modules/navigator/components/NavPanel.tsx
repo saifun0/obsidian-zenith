@@ -373,7 +373,7 @@ const PanelEditor: React.FC<EditorProps> = ({
                     );
                 })}
             </div>
-            <button type="button" className="zenith-panel__add" onClick={addCommand}>
+            <button type="button" className="zenith-btn zenith-btn--outline zenith-btn--md zenith-panel__add" onClick={addCommand}>
                 <ObsidianIcon name="plus" size={ICON.sm} />
                 <span>{t('navigator.panel.add')}</span>
             </button>

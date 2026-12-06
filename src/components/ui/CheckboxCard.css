@@ -104,33 +104,6 @@
    the checkbox sideways. */
 .zenith-checkbox-card__settings {
     margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    cursor: pointer;
-    transition:
-        opacity var(--zenith-dur-fast) var(--zenith-ease-standard),
-        background var(--zenith-dur-fast) var(--zenith-ease-standard),
-        color var(--zenith-dur-fast) var(--zenith-ease-standard);
-}
-.zenith-checkbox-card__settings:not(#_) {
-    padding: 0;
-    border-radius: var(--zenith-radius-sm);
-    border: 1px solid var(--zenith-frame);
-    background: var(--background-primary);
-    box-shadow: none;
-    color: var(--text-muted);
-}
-
-@media (hover: hover) {
-    .zenith-checkbox-card__settings:hover:not(#_) {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-        border-color: var(--interactive-accent);
-    }
 }
 
 /* Hidden until the tile is hovered — but ONLY where hovering exists. On a

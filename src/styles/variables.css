@@ -3,7 +3,7 @@
    Bridges Obsidian theme variables for consistent styling.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* Declared on two hosts, not one.
+/* Declared on three hosts, not one.
  *
  * `.zenith-root` is every view, code block and modal. The settings tab is the
  * exception: it mounts React into Obsidian's own dialog and deliberately does
@@ -16,9 +16,15 @@
  * nothing until something references it. So the settings wrapper gets the
  * declarations and none of the layout. Without this, any Zenith component
  * embedded in settings — the sync page is the one that does it — resolves
- * every colour, radius and gap to nothing and renders as unstyled markup. */
+ * every colour, radius and gap to nothing and renders as unstyled markup.
+ *
+ * The third is `.zenith-surface`: what is portalled onto <body> and so is
+ * outside every root — a popover, the lightbox. It had native theme colours
+ * with fallbacks written out, and could not use a button of the vocabulary,
+ * whose colours are these. */
 .zenith-root,
-.zenith-settings-wrapper {
+.zenith-settings-wrapper,
+.zenith-surface {
     /* ── Surface Colors ─────────────────────────── */
     --zenith-bg-primary: var(--background-primary);
     --zenith-bg-secondary: var(--background-secondary);
@@ -473,7 +479,8 @@ body.zenith-no-motion {
 /* On a light card the same trick inverts: daylight is already the paper, so the
    readable signal is a cool tint over the night hours instead. */
 .theme-light .zenith-root,
-.theme-light .zenith-settings-wrapper {
+.theme-light .zenith-settings-wrapper,
+.theme-light .zenith-surface {
     --zenith-sky-day: rgba(255, 186, 60, 0.1);
     --zenith-sky-night: rgba(40, 60, 120, 0.1);
     --zenith-star: #7385b5;
@@ -532,7 +539,8 @@ body.zenith-density-spacious {
    its animation reaches (a tick drawn by a dash offset, a strike drawn
    across) gives that state under `body.zenith-no-motion` beside its rule. */
 body.zenith-no-motion .zenith-root,
-body.zenith-no-motion .zenith-settings-wrapper {
+body.zenith-no-motion .zenith-settings-wrapper,
+body.zenith-no-motion .zenith-surface {
     --zenith-transition-fast: 0s;
     --zenith-transition: 0s;
     --zenith-transition-slow: 0s;

@@ -233,7 +233,9 @@ export const DashboardApp: React.FC = () => {
                         rather than a quarter of the rail. */}
                         <div className="zenith-dashboard__group">
                             <button
-                                className={`zenith-dashboard__action ${editing ? 'is-active' : ''}`}
+                                className={`zenith-btn zenith-btn--ghost zenith-btn--icon${
+                                    editing ? ' zenith-btn--active' : ''
+                                }`}
                                 onClick={() => setEditing((v) => !v)}
                                 aria-pressed={editing}
                                 aria-label={
@@ -249,34 +251,38 @@ export const DashboardApp: React.FC = () => {
                         {/* What arranging needs besides the board: the gallery, the grid,
                             the saved arrangements. */}
                         {editing && (
-                            <button
-                                className={`zenith-dashboard__action zenith-dashboard__action--lone ${
-                                    panelOpen ? 'is-active' : ''
-                                }`}
-                                onClick={() => setPanelOpen((v) => !v)}
-                                aria-pressed={panelOpen}
-                                aria-label={t('dashboard.panel')}
-                                title={t('dashboard.panel')}
-                            >
-                                <Plus size={ICON.md} />
-                            </button>
+                            <div className="zenith-dashboard__group">
+                                <button
+                                    className={`zenith-btn zenith-btn--ghost zenith-btn--icon${
+                                        panelOpen ? ' zenith-btn--active' : ''
+                                    }`}
+                                    onClick={() => setPanelOpen((v) => !v)}
+                                    aria-pressed={panelOpen}
+                                    aria-label={t('dashboard.panel')}
+                                    title={t('dashboard.panel')}
+                                >
+                                    <Plus size={ICON.md} />
+                                </button>
+                            </div>
                         )}
                         {/* Only once there is something in it: a bell over an empty
                             center is a control that has nothing to say. */}
                         {bell && (
-                            <button
-                                className="zenith-dashboard__action zenith-dashboard__action--lone zenith-dashboard__bell"
-                                onClick={() => new NotificationCenterModal(plugin).open()}
-                                aria-label={t('notify.title')}
-                                title={t('notify.title')}
-                            >
-                                <Bell size={ICON.md} />
+                            <div className="zenith-dashboard__group zenith-dashboard__bell">
+                                <button
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                                    onClick={() => new NotificationCenterModal(plugin).open()}
+                                    aria-label={t('notify.title')}
+                                    title={t('notify.title')}
+                                >
+                                    <Bell size={ICON.md} />
+                                </button>
                                 {unread > 0 && (
-                                    <span className="zenith-dashboard__badge">
+                                    <span className="zenith-dashboard__badge" aria-hidden="true">
                                         {unread > 99 ? '99+' : unread}
                                     </span>
                                 )}
-                            </button>
+                            </div>
                         )}
                     </div>
                 </div>

@@ -824,26 +824,6 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-autocomplete {
     position: relative;
 }
-button.zenith-icon-ghost {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    border-radius: var(--zenith-radius-sm);
-    cursor: pointer;
-    box-shadow: none;
-}
-@media (hover: hover) {
-    .zenith-icon-ghost:hover {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
-}
 button.zenith-add-row {
     display: inline-flex;
     align-items: center;

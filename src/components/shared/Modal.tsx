@@ -285,7 +285,7 @@ export const Modal: React.FC<ModalProps> = ({
                     {header === null ? (
                         <button
                             type="button"
-                            className="zenith-dialog__close zenith-dialog__close--floating"
+                            className="zenith-btn zenith-btn--veil zenith-btn--icon zenith-btn--md zenith-dialog__close zenith-dialog__close--floating"
                             onClick={requestClose}
                             aria-label={translateNow('a11y.close')}
                         >
@@ -296,7 +296,7 @@ export const Modal: React.FC<ModalProps> = ({
                             {header ?? <h2 className="zenith-dialog__title">{title}</h2>}
                             <button
                                 type="button"
-                                className="zenith-dialog__close"
+                                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dialog__close"
                                 onClick={requestClose}
                                 aria-label={translateNow('a11y.close')}
                             >

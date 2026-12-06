@@ -400,50 +400,9 @@
     gap: var(--zenith-space-6);
 }
 
-/* The way into the full tracker, sitting at the end of the summary line. It
-   stays quiet until the pointer is over the widget: the widget's job is the
-   countdown, and a lit control competing with it would be the wrong emphasis. */
-.zenith-prayer button.zenith-prayer__open {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 20px;
-    height: 20px;
+/* The way into the full tracker, at the end of the summary line. */
+.zenith-prayer__open {
     margin-left: auto;
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: var(--zenith-radius-xs);
-    background: transparent;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-    box-shadow: none;
-    opacity: 0.55;
-    transition:
-        opacity var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
-}
-
-.zenith-prayer--widget:hover .zenith-prayer__open {
-    opacity: 1;
-}
-
-.zenith-prayer button.zenith-prayer__open:hover {
-    background: var(--zenith-bg-hover);
-    border-color: var(--zenith-line);
-    color: var(--zenith-text-normal);
-    opacity: 1;
-}
-
-.zenith-prayer button.zenith-prayer__open:focus-visible {
-    opacity: 1;
-}
-
-/* No hover on a phone — the control has to be visible without one. */
-@media (pointer: coarse) {
-    .zenith-prayer button.zenith-prayer__open {
-        opacity: 1;
-    }
 }
 
 /* ── Widget frame ────────────────────────────────── */
@@ -1344,34 +1303,6 @@
     gap: var(--zenith-space-2);
 }
 
-.zenith-prayer-adjust button.zenith-prayer-adjust__btn {
-    width: 20px;
-    height: 20px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-xs);
-    background: transparent;
-    color: var(--zenith-text-muted);
-    font-family: var(--zenith-font);
-    line-height: var(--zenith-lh-none);
-    cursor: pointer;
-    box-shadow: none;
-}
-
-@media (hover: hover) {
-    .zenith-prayer-adjust button.zenith-prayer-adjust__btn:hover:not(:disabled) {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-    }
-}
-
-.zenith-prayer-adjust button.zenith-prayer-adjust__btn:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
 .zenith-prayer-adjust__value {
     min-width: 30px;
     text-align: center;
@@ -1640,12 +1571,12 @@
 }
 
 /* The widget's way into the view, marked while the question is open. */
-.zenith-prayer button.zenith-prayer__open.is-attention {
+/* `::before`: under a finger `::after` is the control's touch box. */
+.zenith-prayer__open.is-attention {
     position: relative;
-    opacity: 1;
 }
 
-.zenith-prayer button.zenith-prayer__open.is-attention::after {
+.zenith-prayer__open.is-attention::before {
     content: '';
     position: absolute;
     top: 1px;

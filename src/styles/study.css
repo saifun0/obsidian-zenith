@@ -86,35 +86,8 @@
     cursor: pointer;
 }
 
-/* Quiet until the pointer is over the card, like the prayer card's: the card's
-   job is what is on now, and a lit control would compete with it. */
-.zenith-study button.zenith-study__open {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
+.zenith-study__open {
     margin-left: auto;
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: var(--zenith-radius-xs);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    opacity: 0.55;
-    cursor: pointer;
-    transition: opacity var(--zenith-transition-fast);
-}
-
-.zenith-study--widget:hover .zenith-study__open,
-.zenith-study button.zenith-study__open:focus-visible {
-    opacity: 1;
-}
-
-@media (pointer: coarse) {
-    .zenith-study button.zenith-study__open {
-        opacity: 1;
-    }
 }
 
 .zenith-study__split {
@@ -1238,23 +1211,6 @@
     display: inline-flex;
     align-items: center;
     gap: var(--zenith-space-6);
-}
-
-.zenith-study .zenith-study-editor__add,
-.zenith-study-editor .zenith-study-editor__add,
-.zenith-study-bells .zenith-study-editor__add {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-6);
-    height: auto;
-    min-height: 40px;
-    border: 1px dashed var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
 }
 
 .zenith-study-editor__warnings {

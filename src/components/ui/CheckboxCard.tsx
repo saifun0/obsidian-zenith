@@ -52,7 +52,7 @@ export const CheckboxCard: React.FC<CheckboxCardProps> = ({
             {onSettings && (
                 <button
                     type="button"
-                    className="zenith-checkbox-card__settings"
+                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md zenith-checkbox-card__settings"
                     aria-label={t('checkboxCard.settings', { name: title })}
                     title={t('checkboxCard.settings', { name: title })}
                     onClick={(e) => {

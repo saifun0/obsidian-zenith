@@ -304,19 +304,6 @@
     min-width: 0;
 }
 
-/* The panel styles every button as a pill in a group; this one stands alone
-   beside a field and takes the field's shape instead. */
-.zenith-widget-settings button.zenith-util-settings__browse {
-    flex: none;
-    width: 26px;
-    height: 26px;
-    min-width: 0;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-primary);
-}
-
 .zenith-root textarea.zenith-util-settings__text {
     flex: none;
     width: 100%;
@@ -325,12 +312,6 @@
     font-size: var(--zenith-fs-md);
     line-height: var(--zenith-lh-text);
     resize: vertical;
-}
-
-.zenith-widget-settings button.zenith-util-settings__add {
-    gap: var(--zenith-space-4);
-    height: auto;
-    min-height: 26px;
 }
 
 .zenith-ulinks-settings {

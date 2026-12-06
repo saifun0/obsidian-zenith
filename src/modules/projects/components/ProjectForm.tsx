@@ -331,7 +331,7 @@ const IconField: FC<{ value: string; onChange: (v: string) => void }> = ({ value
         <div className="zenith-project-form__icon">
             <button
                 type="button"
-                className="zenith-settings__inline-btn"
+                className="zenith-btn zenith-btn--outline"
                 onClick={() => pickIcon(plugin, value || undefined, onChange)}
             >
                 {value ? <DynamicIcon name={value} size={ICON.md} /> : null}
@@ -340,7 +340,7 @@ const IconField: FC<{ value: string; onChange: (v: string) => void }> = ({ value
             {value && (
                 <button
                     type="button"
-                    className="zenith-settings__inline-btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => onChange('')}
                 >
                     {t('settings.reset')}

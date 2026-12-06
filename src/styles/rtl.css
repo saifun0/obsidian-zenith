@@ -129,7 +129,6 @@ body.zenith-rtl .zenith-settings__back-btn {
     left: auto;
     right: 0;
     text-align: right;
-    padding: var(--zenith-space-4) 0 var(--zenith-space-4) var(--zenith-space-8);
 }
 
 body.zenith-rtl .zenith-settings__menu-icon {
@@ -295,7 +294,6 @@ body.zenith-rtl .zenith-settings__back-btn:not(#_) {
     direction: ltr;
     flex-direction: row;
     text-align: right;
-    padding: var(--zenith-space-4) 0 var(--zenith-space-4) var(--zenith-space-8);
 }
 body.zenith-rtl .zenith-settings__back-text {
     direction: rtl;

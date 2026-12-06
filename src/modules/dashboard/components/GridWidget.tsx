@@ -316,7 +316,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                 in the add panel, so there's nothing to confirm. */}
             {editing && !dragging && !flipped && (
                 <button
-                    className="zenith-grid__remove"
+                    className="zenith-btn zenith-btn--float zenith-btn--icon zenith-btn--sm zenith-grid__remove"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={onRemove}
                     aria-label={t('dashboard.widget.removeFromDashboard')}
@@ -330,7 +330,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                 is what a keyboard can reach. */}
             {editing && !dragging && !flipped && (
                 <button
-                    className="zenith-grid__configure"
+                    className="zenith-btn zenith-btn--float zenith-btn--icon zenith-btn--sm zenith-grid__configure"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => onFlip?.(true)}
                     aria-label={t('dashboard.widget.settings', { name: title })}
@@ -368,7 +368,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                         {!editing && onFlip && (
                             <button
                                 type="button"
-                                className="zenith-widget-card__more"
+                                className="zenith-btn zenith-btn--fine zenith-widget-card__more"
                                 onClick={() => onFlip(true)}
                                 aria-label={t('dashboard.widget.settings', { name: title })}
                                 title={t('dashboard.widget.settings', { name: title })}
@@ -450,7 +450,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                         <div className="zenith-widget-settings__foot">
                             <button
                                 type="button"
-                                className="zenith-widget-settings__remove"
+                                className="zenith-btn zenith-btn--danger zenith-btn--sm zenith-widget-settings__remove"
                                 onClick={onRemove}
                             >
                                 <Trash2 size={ICON.xs} />
@@ -463,7 +463,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
                             {onModuleSettings && (
                                 <button
                                     type="button"
-                                    className="zenith-widget-settings__module"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-widget-settings__module"
                                     onClick={onModuleSettings}
                                 >
                                     <Settings2 size={ICON.xs} />

@@ -81,7 +81,7 @@ export const ContentTypesSettings: React.FC = () => {
                         <div className="zenith-ctype__head">
                             <button
                                 type="button"
-                                className="zenith-ctype__icon"
+                                className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-ctype__icon"
                                 style={{ color: type.color }}
                                 aria-label={t('a11y.changeIcon')}
                                 onClick={() =>
@@ -104,7 +104,7 @@ export const ContentTypesSettings: React.FC = () => {
                             />
                             <button
                                 type="button"
-                                className={`zenith-ctype__show${type.hidden ? '' : ' is-on'}`}
+                                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                                 aria-pressed={!type.hidden}
                                 aria-label={t(type.hidden ? 'ctypes.show' : 'ctypes.hide')}
                                 title={t(type.hidden ? 'ctypes.show' : 'ctypes.hide')}
@@ -114,7 +114,7 @@ export const ContentTypesSettings: React.FC = () => {
                             </button>
                             <button
                                 type="button"
-                                className="zenith-ctype__remove"
+                                className="zenith-btn zenith-btn--danger zenith-btn--icon zenith-btn--md"
                                 aria-label={t('ctypes.removeType')}
                                 onClick={() => remove(type.id)}
                             >
@@ -170,7 +170,7 @@ export const ContentTypesSettings: React.FC = () => {
                 );
             })}
 
-            <button type="button" className="zenith-ctype__add" onClick={addType}>
+            <button type="button" className="zenith-btn zenith-btn--outline" onClick={addType}>
                 <Plus size={ICON.md} /> {t('ctypes.addType')}
             </button>
         </div>

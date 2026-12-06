@@ -83,7 +83,7 @@ const Tile: FC<{
             </button>
             <button
                 type="button"
-                className="zenith-media-tile__keep"
+                className="zenith-btn zenith-btn--veil zenith-btn--icon zenith-btn--sm zenith-media-tile__keep"
                 onClick={onToggleSaved}
                 title={keep}
                 aria-label={`${keep}: ${name}`}

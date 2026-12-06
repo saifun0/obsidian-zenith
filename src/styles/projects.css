@@ -572,33 +572,9 @@
     white-space: nowrap;
 }
 
-/* ── The menu ──
-   Scoped through the card, like every other button in this plugin: Obsidian
-   styles bare `button:not(.clickable-icon)` at (0,1,1), which a lone class
-   only ties with. */
-.zenith-project-card button.zenith-project-card__menu {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
+/* ── The menu ── */
+.zenith-project-card__menu {
     align-self: center;
-}
-
-@media (hover: hover) {
-    .zenith-project-card button.zenith-project-card__menu:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-        box-shadow: none;
-    }
 }
 
 /* A heading inside the menu, above the five statuses. Not a menu item: it is
@@ -631,30 +607,6 @@
     flex: 1;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-sm);
-}
-
-.zenith-project-card button.zenith-project-card__add {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-project-card button.zenith-project-card__add:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-text-normal);
-        box-shadow: none;
-    }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

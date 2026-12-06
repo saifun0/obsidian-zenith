@@ -305,48 +305,6 @@
     font-weight: 600;
 }
 
-/* A round button with one glyph: start, stop, send. The card's one action. */
-.zenith-root button.zenith-wact {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: var(--zenith-accent);
-    box-shadow: none;
-    color: var(--text-on-accent, #fff);
-    cursor: pointer;
-    transition:
-        transform var(--zenith-w-quick) var(--zenith-ease-out),
-        background var(--zenith-w-quick) var(--zenith-ease-out),
-        color var(--zenith-w-quick) var(--zenith-ease-out);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-wact:hover {
-        background: var(--zenith-accent-hover);
-    }
-}
-.zenith-root button.zenith-wact:active {
-    transform: scale(0.94);
-}
-.zenith-root button.zenith-wact--quiet {
-    background: var(--zenith-w-plate);
-    color: var(--zenith-text-normal);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-wact--quiet:hover {
-        background: var(--zenith-bg-hover);
-    }
-}
-.zenith-root button.zenith-wact:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
 @media (pointer: coarse) {
     .zenith-root {
         --zenith-w-row: 36px;
@@ -354,10 +312,6 @@
     .zenith-root button.zenith-wpick__item {
         height: 32px;
         min-width: 36px;
-    }
-    .zenith-root button.zenith-wact {
-        width: 40px;
-        height: 40px;
     }
 }
 

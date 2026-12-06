@@ -116,7 +116,7 @@ export const ConflictInboxPanel: React.FC = () => {
                                 {entry.originalExists && (
                                     <button
                                         type="button"
-                                        className="zenith-sync__btn is-primary"
+                                        className="zenith-btn zenith-btn--cta"
                                         onClick={() => void act(entry, 'reconcile')}
                                     >
                                         <Merge size={ICON.sm} />
@@ -126,7 +126,7 @@ export const ConflictInboxPanel: React.FC = () => {
                                 {entry.originalExists && (
                                     <button
                                         type="button"
-                                        className="zenith-sync__btn"
+                                        className="zenith-btn zenith-btn--outline"
                                         onClick={() => void act(entry, 'copy')}
                                     >
                                         {t('inbox.keepCopy')}
@@ -134,7 +134,7 @@ export const ConflictInboxPanel: React.FC = () => {
                                 )}
                                 <button
                                     type="button"
-                                    className="zenith-sync__btn"
+                                    className="zenith-btn zenith-btn--outline"
                                     onClick={() => void act(entry, 'original')}
                                 >
                                     <Trash2 size={ICON.sm} />
@@ -149,7 +149,7 @@ export const ConflictInboxPanel: React.FC = () => {
             <div className="zenith-sync__actions">
                 <button
                     type="button"
-                    className="zenith-sync__btn"
+                    className="zenith-btn zenith-btn--outline"
                     onClick={() => void scan()}
                     disabled={scanning}
                 >

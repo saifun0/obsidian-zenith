@@ -142,41 +142,19 @@
 }
 
 /* ── Remove badge (edit mode) ────────────────────── */
-.zenith-grid__item button.zenith-grid__remove {
+/* Centred on a point just inside the corner, whatever size the target scale
+   makes it: `translate` rather than a negative offset tuned to 24px, which a
+   finger's 36px would have pushed off the card. */
+.zenith-grid__remove,
+.zenith-grid__configure {
     position: absolute;
-    top: -9px;
-    left: -9px;
+    top: 3px;
     z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: 50%;
-    background: var(--zenith-bg-primary);
-    box-shadow: var(--zenith-elev-1);
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast);
+    translate: -50% -50%;
 }
 
-@media (hover: hover) {
-    .zenith-grid__item button.zenith-grid__remove:hover {
-        background: var(--zenith-danger);
-        border-color: var(--zenith-danger);
-        color: var(--zenith-on-fill);
-        box-shadow: var(--zenith-elev-1);
-    }
-}
-
-.zenith-grid__item button.zenith-grid__remove:focus,
-.zenith-grid__item button.zenith-grid__remove:active {
-    outline: none;
+.zenith-grid__remove {
+    left: 3px;
 }
 
 /* ── The cell has two faces ──────────────────────────
@@ -319,8 +297,10 @@
     border: 1px solid var(--zenith-line);
 }
 
-/* Scoped with the tag so it out-specifies Obsidian's default button box. */
-.zenith-widget-settings button {
+/* The back's own choices — a row of words in a pill — are drawn here; a
+   button of the vocabulary on the back draws itself. Scoped with the tag so
+   it out-specifies Obsidian's default button box. */
+.zenith-widget-settings button:not(.zenith-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -342,20 +322,20 @@
 }
 
 @media (hover: hover) {
-    .zenith-widget-settings button:hover:not(:disabled) {
+    .zenith-widget-settings button:not(.zenith-btn):hover:not(:disabled) {
         color: var(--zenith-text-normal);
         background: var(--zenith-bg-hover);
         box-shadow: none;
     }
 }
 
-.zenith-widget-settings button:disabled {
+.zenith-widget-settings button:not(.zenith-btn):disabled {
     opacity: var(--zenith-disabled);
     cursor: default;
 }
 
-.zenith-widget-settings button:focus,
-.zenith-widget-settings button:active {
+.zenith-widget-settings button:not(.zenith-btn):focus,
+.zenith-widget-settings button:not(.zenith-btn):active {
     outline: none;
     box-shadow: none;
 }
@@ -405,68 +385,21 @@
     margin-top: auto;
 }
 
-.zenith-widget-settings button.zenith-widget-settings__remove,
-.zenith-widget-settings button.zenith-widget-settings__module {
-    gap: var(--zenith-space-6);
-    height: auto;
-    min-height: 26px;
-    padding: 0 var(--zenith-space-8);
-    color: var(--zenith-text-faint);
-}
-
-.zenith-widget-settings button.zenith-widget-settings__remove {
+.zenith-widget-settings__remove {
     margin-left: -8px;
 }
 
-.zenith-widget-settings button.zenith-widget-settings__module {
+.zenith-widget-settings__module {
     margin-right: -8px;
-}
-
-@media (hover: hover) {
-    .zenith-widget-settings button.zenith-widget-settings__remove:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--zenith-danger) 14%, transparent);
-        color: var(--zenith-danger);
-    }
 }
 
 /* ── Configure badge (edit mode) ─────────────────── */
 /* Mirrors the remove badge across the card: one corner takes the widget off the
    dashboard, the other turns it over. */
-.zenith-grid__item button.zenith-grid__configure {
-    position: absolute;
-    top: -9px;
-    right: -9px;
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: 50%;
-    background: var(--zenith-bg-primary);
-    box-shadow: var(--zenith-elev-1);
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-grid__item button.zenith-grid__configure:hover {
-        background: var(--zenith-accent);
-        border-color: var(--zenith-accent);
-        color: var(--text-on-accent);
-        box-shadow: var(--zenith-elev-1);
-    }
-}
-
-.zenith-grid__item button.zenith-grid__configure:focus,
-.zenith-grid__item button.zenith-grid__configure:active {
-    outline: none;
+.zenith-grid__configure {
+    left: auto;
+    right: 3px;
+    translate: 50% -50%;
 }
 
 /* Landing spot for the dragged widget. */

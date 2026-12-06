@@ -72,7 +72,7 @@ const PopScope: React.FC<{ className: string; children: React.ReactNode }> = ({
     children,
 }) => (
     <RootScope>
-        <div className={`zenith-pop zenith-debug__pop ${className}`}>{children}</div>
+        <div className={`zenith-pop zenith-surface zenith-debug__pop ${className}`}>{children}</div>
     </RootScope>
 );
 
@@ -657,7 +657,7 @@ const ProgressStepper: React.FC = () => {
             <div className="zenith-cwp__stepper">
                 <button
                     type="button"
-                    className="zenith-cwp__step"
+                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                     aria-label={t('content.progress.less', { unit })}
                     disabled={current <= 0}
                     onClick={() => step(-1)}
@@ -681,7 +681,7 @@ const ProgressStepper: React.FC = () => {
                 </span>
                 <button
                     type="button"
-                    className="zenith-cwp__step"
+                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
                     aria-label={t('content.progress.more', { unit })}
                     disabled={current >= total}
                     onClick={() => step(1)}

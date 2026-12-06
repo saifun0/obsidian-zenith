@@ -52,7 +52,7 @@ export const FolderInput: React.FC<{
                     <span>{t('settings.folderMissing')}</span>
                     <button
                         type="button"
-                        className="zenith-settings__inline-btn"
+                        className="zenith-btn zenith-btn--outline"
                         onClick={() => void create()}
                     >
                         {t('settings.createFolder')}

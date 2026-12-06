@@ -89,7 +89,7 @@ export const WeatherExpanded: React.FC<Props> = ({
                     <MapPin size={ICON.sm} />
                     <span>{data.location}</span>
                     <button
-                        className="zenith-weather__refresh"
+                        className="zenith-btn zenith-btn--fine zenith-weather__refresh"
                         onClick={onRefresh}
                         aria-label={t('weather.refresh')}
                         title={t('weather.refresh')}

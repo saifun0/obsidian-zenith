@@ -205,7 +205,7 @@ export function createPlaceField(config: PlaceFieldConfig): React.FC {
                     )}
                     {place && (
                         <button
-                            className="zenith-settings__inline-btn"
+                            className="zenith-btn zenith-btn--outline"
                             onClick={() => choose(null)}
                             aria-label={t(clearKey)}
                             title={t(clearKey)}
@@ -230,7 +230,7 @@ export function createPlaceField(config: PlaceFieldConfig): React.FC {
                         aria-activedescendant={hits.length ? `${listId}-${active}` : undefined}
                     />
                     <button
-                        className="zenith-settings__inline-btn"
+                        className="zenith-btn zenith-btn--outline"
                         onClick={() => void detect()}
                         disabled={status === 'locating'}
                     >

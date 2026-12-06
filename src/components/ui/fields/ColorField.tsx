@@ -343,7 +343,7 @@ const ColorPicker: FC<{
                 {dropper && (
                     <button
                         type="button"
-                        className="zenith-colorpick__tool"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                         aria-label={t('fields.color.eyedropper')}
                         title={t('fields.color.eyedropper')}
                         onClick={() => {
@@ -375,7 +375,11 @@ const ColorPicker: FC<{
             </div>
 
             {resetLabel && (
-                <button type="button" className="zenith-colorpick__reset" onClick={onReset}>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--md zenith-colorpick__reset"
+                    onClick={onReset}
+                >
                     {resetLabel}
                 </button>
             )}

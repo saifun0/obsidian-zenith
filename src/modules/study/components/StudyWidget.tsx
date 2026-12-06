@@ -157,7 +157,7 @@ export const StudyWidget: FC<DashboardWidgetProps> = () => {
             {preview && <PreviewBadge now={now} />}
             <button
                 type="button"
-                className="zenith-study__open"
+                className="zenith-btn zenith-btn--fine zenith-study__open"
                 onClick={openFull}
                 title={t('study.openFull')}
                 aria-label={t('study.openFull')}
