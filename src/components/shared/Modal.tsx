@@ -129,6 +129,10 @@ export const Modal: React.FC<ModalProps> = ({
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 
+    // The dialog's key handler, for the dialog's own root as well as the
+    // window: see the root's `onKeyDown`.
+    const keyRef = useRef<((e: KeyboardEvent) => void) | null>(null);
+
     // Leaving takes a moment when the dialog is the one that ends itself: the
     // cross, Escape, a click on the scrim. It fades and sinks (a sheet on the
     // phone drops back down) and only then tells the caller, which unmounts it.
@@ -207,7 +211,10 @@ export const Modal: React.FC<ModalProps> = ({
         // Bubble phase, not capture: a control inside the dialog (an open
         // dropdown) can then take Escape for itself via stopPropagation. In
         // capture phase the dialog would always win and close out from under it.
+        // This hears only keys pressed outside the dialog; its own root hands
+        // it the rest (`keyRef`).
         win.addEventListener('keydown', onKey);
+        keyRef.current = onKey;
 
         // Obsidian hears a key before the page does, and gives it to whatever is
         // on top of its own stack — which this dialog was not on. So Escape
@@ -234,6 +241,7 @@ export const Modal: React.FC<ModalProps> = ({
 
         return () => {
             win.removeEventListener('keydown', onKey);
+            keyRef.current = null;
             if (scope) keymap?.popScope(scope);
             host.body.setCssStyles({ overflow: prevOverflow });
             win.clearTimeout(timer);
@@ -251,7 +259,20 @@ export const Modal: React.FC<ModalProps> = ({
                 style={!inline && depth > 0 ? { zIndex: 100 + depth * 10 } : undefined}
                 role="presentation"
                 onMouseDown={inline ? undefined : requestClose}
-                onKeyDown={inline ? undefined : (e) => e.stopPropagation()}
+                // A key pressed in the dialog stops here, so it does not bubble
+                // through React to whatever drew the dialog — a task's row,
+                // whose own keys would answer it. React stops the page's copy
+                // of the event with it, here, short of the window the dialog
+                // listens on: Escape stopped closing any dialog at all. So it
+                // is handled here first.
+                onKeyDown={
+                    inline
+                        ? undefined
+                        : (e) => {
+                              keyRef.current?.(e.nativeEvent);
+                              e.stopPropagation();
+                          }
+                }
             >
                 <div
                     ref={panelRef}

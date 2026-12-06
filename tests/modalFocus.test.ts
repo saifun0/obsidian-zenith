@@ -88,6 +88,45 @@ describe('Modal', () => {
         expect(latest).toHaveBeenCalledTimes(1);
         expect(first).not.toHaveBeenCalled();
     });
+
+    // The dialog stops its keys at its root so they do not bubble through
+    // React to whatever drew it. That stopped the page's copy too, short of the
+    // window the dialog listened on: Escape pressed in a field closed nothing.
+    it('closes on Escape pressed in one of its fields', async () => {
+        const onClose = vi.fn();
+        act(() => root.render(dialog(onClose)));
+        await settle();
+
+        act(() => {
+            field('title')?.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+            );
+        });
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps its keys from whatever drew it', async () => {
+        const rowKey = vi.fn();
+        act(() =>
+            root.render(
+                React.createElement(
+                    'div',
+                    { onKeyDown: rowKey },
+                    dialog(() => {})
+                )
+            )
+        );
+        await settle();
+
+        act(() => {
+            field('tag')?.dispatchEvent(
+                new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+            );
+        });
+
+        expect(rowKey).not.toHaveBeenCalled();
+    });
 });
 
 /**
