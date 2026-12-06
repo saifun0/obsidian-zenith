@@ -65,6 +65,7 @@ import { isFiltering, parseSearch } from '../../tasks/services/taskSearch';
 import { queryTasks } from '../../tasks/services/taskFilter';
 import { SearchField } from '../../../components/ui/fields';
 import { CalendarKeysModal } from './keysModal';
+import { useCalendarPrayers } from './useCalendarPrayers';
 import { formatDuration } from '../../tasks/services/taskFormat';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
@@ -152,6 +153,7 @@ export const TasksCalendarApp: FC = () => {
     const allHoursOn = useFeature('calendar.allHours');
     const dragScheduleOn = useFeature('calendar.dragSchedule');
     const classesOn = useFeature('calendar.classes');
+    const prayersOn = useFeature('calendar.prayers');
     const naturalOn = useFeature('tasks.naturalInput');
     const goalsOn = useFeature('tasks.goals');
     const modes = useMemo(() => calendarModes(timeViewsOn, agendaOn), [timeViewsOn, agendaOn]);
@@ -331,6 +333,12 @@ export const TasksCalendarApp: FC = () => {
         days,
         classesOn && ((mode === 'week' && weekHours) || mode === 'day')
     );
+
+    // The prayers: lines on the hour grid, and what "after asr" in the add
+    // line is read against wherever it is typed.
+    const hourView = (mode === 'week' && weekHours) || mode === 'day';
+    const noDays = useMemo<string[]>(() => [], []);
+    const { lines: prayerLines, timesOn } = useCalendarPrayers(hourView ? days : noDays, prayersOn);
 
     const counts = useMemo(() => countEntries(calendar, days), [calendar, days]);
 
@@ -591,7 +599,7 @@ export const TasksCalendarApp: FC = () => {
      * day. Asked for the full sheet, the words go there instead.
      */
     const parseLine = (text: string) =>
-        naturalOn && text.trim() ? quickParse(text, today, undefined, weekStart) : null;
+        naturalOn && text.trim() ? quickParse(text, today, undefined, weekStart, timesOn) : null;
 
     /** The day, the hour and the length the words would give, as a short line. */
     const readLine = (text: string, on: string = selected): string => {
@@ -1041,6 +1049,7 @@ export const TasksCalendarApp: FC = () => {
                     classes={classes}
                     onMenu={openMenu}
                     undated={undatedList}
+                    prayers={prayerLines}
                     onCreate={(slot, text, ranged) =>
                         void addOnDay({ text, expand: false, literal: false }, slot.date, {
                             dueTime: formatMinutes(slot.start),

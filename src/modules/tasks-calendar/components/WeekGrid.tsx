@@ -16,6 +16,7 @@ import { TimeGrid } from './TimeGrid';
 import { useSpotlight } from './useSpotlight';
 import { canPlace, type GridSlot } from '../services/calendarDrag';
 import type { Task } from '../../../store/taskSlice';
+import type { PrayerLine } from './useCalendarPrayers';
 import { useScheduleDrag, type ScheduleShift, type SlotAt } from './useScheduleDrag';
 import type { CalendarClass } from '../../study/calendarClasses';
 
@@ -49,6 +50,7 @@ interface WeekGridProps {
     onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
     /** The tasks with no day, offered for an empty hour. */
     undated: Task[];
+    prayers?: Map<string, PrayerLine[]> | null;
     /** A new task written at a stretch of the grid. */
     onCreate: (slot: GridSlot, text: string, ranged: boolean) => void;
 }
@@ -85,6 +87,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
     onMenu,
     undated,
     onCreate,
+    prayers,
 }) => {
     const locale = intlLocale(t.locale);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -236,6 +239,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
                 drag={drag}
                 slotAtRef={slotAt}
                 classes={classes}
+                prayers={prayers}
                 onMenu={onMenu}
             />
         </div>

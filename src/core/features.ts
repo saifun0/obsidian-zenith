@@ -152,6 +152,7 @@ export const FEATURES = [
         requires: ['calendar.timeViews'],
         requiresModules: ['study'],
     }),
+    feature('calendar.prayers', 'tasks-calendar', { requiresModules: ['prayer'] }),
     feature('calendar.agenda', 'tasks-calendar'),
     feature('calendar.spans', 'tasks-calendar'),
     feature('calendar.dailyNotes', 'tasks-calendar', { requiresModules: ['journal'] }),

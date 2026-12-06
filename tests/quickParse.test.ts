@@ -375,3 +375,36 @@ describe('quickParse — how long', () => {
         expect([r.dueTime, r.dueEndTime, r.durationMinutes]).toEqual(['23:00', undefined, 120]);
     });
 });
+
+describe('by a prayer', () => {
+    const times = (date: string) =>
+        date === '2026-09-25'
+            ? { asr: 15 * 60 + 47, maghrib: 18 * 60 + 52 }
+            : { asr: 15 * 60 + 50, maghrib: 18 * 60 + 55 };
+
+    it('reads "after asr" as the hour after it, on the day said', () => {
+        const p = quickParse(
+            'позвонить маме завтра после асра',
+            '2026-09-24',
+            new Set(),
+            'mon',
+            times
+        );
+        expect(p.title).toBe('позвонить маме');
+        expect(p.dueDate).toBe('2026-09-25');
+        expect(p.dueTime).toBe('16:10');
+    });
+
+    it('reads "before maghrib" as done by then', () => {
+        const p = quickParse('walk before maghrib 45m', '2026-09-24', new Set(), 'mon', times);
+        expect(p.dueTime).toBe('18:10');
+        expect(p.dueEndTime).toBe('18:55');
+        expect(p.dueDate).toBe('2026-09-24');
+    });
+
+    it('leaves the words alone when no one can say when the prayers are', () => {
+        const p = quickParse('позвонить после асра', '2026-09-24');
+        expect(p.title).toBe('позвонить после асра');
+        expect(p.dueTime).toBeUndefined();
+    });
+});

@@ -3,6 +3,7 @@ import type { Translator } from '../../../core/i18n';
 import { useNow } from '../../../core/useNow';
 import type { CalendarEntry, EntryKind } from '../services/calendarTasks';
 import type { CalendarClass } from '../../study/calendarClasses';
+import type { PrayerLine } from './useCalendarPrayers';
 import { formatMinutes, hourWindow, layoutDay, type TimedBlock } from '../services/calendarTime';
 import { TimeBlock } from './TimeBlock';
 import type { ScheduleDrag, SlotAt } from './useScheduleDrag';
@@ -29,6 +30,8 @@ interface TimeGridProps {
     slotAtRef?: MutableRefObject<SlotAt | null>;
     /** The Study timetable per date, drawn behind the tasks; absent while off. */
     classes?: Map<string, CalendarClass[]> | null;
+    /** The prayers per date, as lines across the day; absent while off. */
+    prayers?: Map<string, PrayerLine[]> | null;
     onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
@@ -62,6 +65,7 @@ export const TimeGrid: FC<TimeGridProps> = ({
     drag,
     slotAtRef,
     classes,
+    prayers,
     onMenu,
 }) => {
     const now = useNow();
@@ -219,6 +223,30 @@ export const TimeGrid: FC<TimeGridProps> = ({
                                 )}
                             </div>
                         ))}
+
+                        {/* The day's frame: a prayer is a line it is planned around,
+                            not a block — what is before it and after it is
+                            the question, not the ten minutes it takes. */}
+                        {(prayers?.get(date) ?? [])
+                            .filter(
+                                (p) =>
+                                    p.minutes >= originMinutes &&
+                                    p.minutes < originMinutes + hours.length * 60
+                            )
+                            .map((p) => (
+                                <div
+                                    key={p.id}
+                                    className={`zenith-tcal__prayer is-${p.id}`}
+                                    style={{
+                                        top: `${(p.minutes - originMinutes) * pixelsPerMinute}px`,
+                                    }}
+                                    aria-hidden="true"
+                                >
+                                    <span className="zenith-tcal__prayer-name">
+                                        {t(`prayer.${p.id}`)} {formatMinutes(p.minutes)}
+                                    </span>
+                                </div>
+                            ))}
 
                         {blocks.map((block: TimedBlock<CalendarEntry>) => (
                             <TimeBlock

@@ -2070,6 +2070,8 @@ export const AR: Record<string, string> = {
     'calendar.day.until': 'حتى {day}',
     'calendar.overdue.bring': 'انقل إلى {day}',
     'calendar.overdue.bringAll': 'الكل إلى {day}',
+    'feature.calendar.prayers': 'الصلوات في التقويم',
+    'feature.calendar.prayers.desc': 'الصلوات الخمس خطوطًا على شبكة الساعات، وتُقرأ «بعد العصر» أو «قبل المغرب» وقتًا عند كتابة المهمة.',
     'calendar.lens': 'ابحث في التقويم',
     'calendar.lens.placeholder': 'كلمات، ‎#وسم، ‎!عالية',
     'calendar.lens.count.one': 'مهمة واحدة ({count})',

@@ -1091,6 +1091,8 @@ export const ZH: Record<string, string> = {
     'calendar.day.until': '至 {day}',
     'calendar.overdue.bring': '移到 {day}',
     'calendar.overdue.bringAll': '全部移到 {day}',
+    'feature.calendar.prayers': '日历中的礼拜',
+    'feature.calendar.prayers.desc': '五次礼拜以横线显示在小时网格上；写任务时，“晡礼后”或“昏礼前”会被读作时间。',
     'calendar.lens': '搜索日历',
     'calendar.lens.placeholder': '关键词、#标签、!高',
     'calendar.lens.count.other': '{count} 个任务',

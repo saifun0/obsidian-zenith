@@ -2284,3 +2284,25 @@ body.zenith-tcal-carrying {
     color: var(--zenith-danger);
     font-size: var(--zenith-fs-sm);
 }
+
+/* A prayer: a line across the day, named at its start. Behind the tasks and
+   in the way of nothing, as the classes are. */
+.zenith-tcal__prayer {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 0;
+    height: 0;
+    border-top: 1px dashed color-mix(in srgb, var(--zenith-success) 60%, transparent);
+    pointer-events: none;
+}
+
+.zenith-tcal__prayer-name {
+    position: absolute;
+    top: 1px;
+    inset-inline-start: var(--zenith-space-4);
+    color: color-mix(in srgb, var(--zenith-success) 85%, var(--zenith-text-muted));
+    font-size: var(--zenith-fs-2xs);
+    line-height: var(--zenith-lh-tight);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

@@ -63,6 +63,11 @@ export interface QuickParse {
      */
     durationMinutes?: number;
     /**
+     * Said by a prayer — "после асра", "before maghrib" — rather than by the
+     * clock: the hour it stands for, worked out once the day is known.
+     */
+    prayer?: { id: string; after: boolean };
+    /**
      * The date was not said but is needed — a time or a repeat means nothing
      * without one — so today was assumed.
      */
@@ -581,6 +586,47 @@ const RULES: Rule[] = [
     }),
 ];
 
+// ── Prayers ──────────────────────────────────────────
+
+/** The prayer a word names, from its first letters, in any of the languages. */
+const PRAYER_STEMS: Array<[RegExp, string]> = [
+    [/^(фадж|fajr|فجر|晨礼)/iu, 'fajr'],
+    [/^(зух|dhuhr|zuhr|ظهر|晌礼)/iu, 'dhuhr'],
+    [/^(аср|asr|عصر|晡礼)/iu, 'asr'],
+    [/^(магр|maghrib|مغرب|昏礼)/iu, 'maghrib'],
+    [/^(иш|isha|عشاء|宵礼)/iu, 'isha'],
+];
+
+const prayerNamed = (word: string): string | undefined =>
+    PRAYER_STEMS.find(([re]) => re.test(word))?.[1];
+
+const setPrayer = (out: QuickParse, word: string, after: boolean): boolean => {
+    const id = prayerNamed(word);
+    if (!id) return false;
+    out.prayer = { id, after };
+    return true;
+};
+
+const AFTER = /^(после|after|بعد|后)$/iu;
+
+/** Read only when the caller can say when the prayers are. */
+const PRAYER_RULES: Rule[] = [
+    rule(
+        'time',
+        String.raw`(после|до|перед|after|before)\s+(фаджра?|зухра?|асра?|магриба?|иш[аиы]|fajr|dhuhr|zuhr|asr|maghrib|isha)`,
+        (m, out) => setPrayer(out, m[2], AFTER.test(m[1]))
+    ),
+    rule('time', String.raw`(بعد|قبل)\s+(?:صلاة\s+)?(?:ال)?(فجر|ظهر|عصر|مغرب|عشاء)`, (m, out) =>
+        setPrayer(out, m[2], AFTER.test(m[1]))
+    ),
+    zhRule('time', String.raw`(晨礼|晌礼|晡礼|昏礼|宵礼)(后|前)`, (m, out) =>
+        setPrayer(out, m[1], m[2] === '后')
+    ),
+];
+
+/** How long after a prayer "after it" starts: the prayer itself, and a breath. */
+const AFTER_PRAYER = 20;
+
 /** What "ignore this chip" remembers: the kind and the words, not the position. */
 export function pieceKey(kind: QuickPieceKind, text: string): string {
     return `${kind}:${text.toLowerCase().replace(/\s+/g, ' ')}`;
@@ -594,12 +640,14 @@ export function quickParse(
     text: string,
     today: string,
     ignore: ReadonlySet<string> = new Set(),
-    weekStart: WeekStart = 'mon'
+    weekStart: WeekStart = 'mon',
+    /** A day's prayer times, minutes from midnight, by id — absent, prayers are words. */
+    prayerTimes?: (date: string) => Partial<Record<string, number>> | null
 ): QuickParse {
     const out: QuickParse = { title: '', impliedDate: false, pieces: [] };
 
     const candidates: Candidate[] = [];
-    RULES.forEach((r) => {
+    (prayerTimes ? [...RULES, ...PRAYER_RULES] : RULES).forEach((r) => {
         r.re.lastIndex = 0;
         let m: RegExpExecArray | null;
         while ((m = r.re.exec(text))) {
@@ -667,6 +715,24 @@ export function quickParse(
         title += HAN.test(title.slice(-1)) && HAN.test(part.charAt(0)) ? part : ` ${part}`;
     }
     out.title = title.replace(/\s+/g, ' ').trim();
+
+    // "After asr" is an hour once the day is known.
+    if (out.prayer && !out.dueTime && prayerTimes) {
+        const at = prayerTimes(out.dueDate ?? today)?.[out.prayer.id];
+        if (at !== undefined && Number.isFinite(at)) {
+            const clock = (min: number) => `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+            if (out.prayer.after) {
+                const start = Math.ceil((at + AFTER_PRAYER) / 5) * 5;
+                if (start < 24 * 60) out.dueTime = clock(start);
+            } else {
+                // Before it: done by then — the length, or half an hour, ending there.
+                const end = Math.floor(at / 5) * 5;
+                const start = Math.max(0, end - (out.durationMinutes ?? 30));
+                out.dueTime = clock(start);
+                out.dueEndTime = clock(end);
+            }
+        }
+    }
 
     // A length after an hour is where it ends.
     if (out.durationMinutes && out.dueTime && !out.dueEndTime) {
