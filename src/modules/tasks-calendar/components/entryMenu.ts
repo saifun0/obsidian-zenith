@@ -14,6 +14,8 @@ export interface EntryMenuActions {
     onOpenNote: (entry: CalendarEntry) => void;
     /** Close it, or open it again. */
     onDone: (entry: CalendarEntry, done: boolean) => void;
+    /** Pick it, to be done something to with others. */
+    onSelect: (entry: CalendarEntry) => void;
 }
 
 /**
@@ -35,6 +37,19 @@ export function showEntryMenu(
     const menu = new Menu();
     const { task } = entry;
     const closed = task.status === 'done' || task.status === 'cancelled';
+
+    // A repeat still to come is written nowhere: there is only its note.
+    if (entry.ghost) {
+        menu.addItem((item) =>
+            item
+                .setTitle(t('calendar.menu.openNote'))
+                .setIcon('file-text')
+                .onClick(() => actions.onOpenNote(entry))
+        );
+        if (at instanceof MouseEvent) menu.showAtMouseEvent(at);
+        else menu.showAtPosition(at);
+        return;
+    }
 
     // Closing comes first: a block on the hour grid has no circle of its own.
     menu.addItem((item) =>
@@ -69,6 +84,12 @@ export function showEntryMenu(
                 .setTitle(t('calendar.menu.pick'))
                 .setIcon('calendar-search')
                 .onClick(() => actions.onPick(entry))
+        );
+        menu.addItem((item) =>
+            item
+                .setTitle(t(entry.picked ? 'calendar.menu.unselect' : 'calendar.menu.select'))
+                .setIcon('list-checks')
+                .onClick(() => actions.onSelect(entry))
         );
         menu.addSeparator();
         if (task.dueTime && entry.kind !== 'start' && entry.kind !== 'scheduled') {

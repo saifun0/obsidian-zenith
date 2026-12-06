@@ -2187,3 +2187,100 @@ body.zenith-tcal-carrying {
 .zenith-tcal__paper.is-stacked .zenith-tcal__paper-num {
     font-size: var(--zenith-fs-3xl);
 }
+
+/* ── A repeat still to come, and what is picked ──────
+   A ghost is written nowhere: faint, dashed, its circle not a circle. A
+   picked task wears the accent until it is moved or let go. */
+.zenith-tcal .is-ghost {
+    opacity: 0.45;
+}
+
+.zenith-tcal__chip.is-ghost,
+.zenith-tcal__event.is-ghost {
+    border-style: dashed;
+    background: transparent;
+}
+
+.zenith-tcal__srow.is-ghost .zenith-tcal__srow-under,
+.zenith-tcal__srow.is-ghost .zenith-check {
+    pointer-events: none;
+}
+
+.zenith-tcal__dot.is-ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.zenith-tcal .is-picked {
+    outline: 2px solid var(--zenith-accent);
+    outline-offset: -2px;
+    background-color: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
+}
+
+.zenith-tcal__dot.is-picked {
+    outline-offset: 1px;
+}
+
+/* The lens: a field under the title, and how many tasks it lets through. */
+.zenith-tcal__lens {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-12);
+}
+
+.zenith-tcal__lens-field {
+    flex: 0 1 360px;
+}
+
+.zenith-tcal__lens-count {
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+/* What can be done to the picked tasks together, at the foot of the view. */
+.zenith-tcal__batch {
+    position: sticky;
+    bottom: var(--zenith-space-12);
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    align-self: center;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
+    max-width: 100%;
+    padding: var(--zenith-space-8) var(--zenith-space-16);
+    border: 1px solid var(--zenith-line);
+    border-radius: var(--zenith-radius-pill);
+    background: var(--background-primary);
+    box-shadow: var(--zenith-elev-2);
+}
+
+.zenith-tcal__batch-count {
+    color: var(--zenith-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+/* `?`: the keys, two columns. */
+.zenith-tcal-keys {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--zenith-space-8) var(--zenith-space-16);
+    margin: 0;
+}
+
+.zenith-tcal-keys dt {
+    text-align: end;
+}
+
+.zenith-tcal-keys dd {
+    margin: 0;
+    color: var(--text-muted);
+}
+
+/* The overdue on today's band, folded to a line of their own. */
+.zenith-root .zenith-btn.zenith-tcal__band-late {
+    justify-content: flex-start;
+    color: var(--zenith-danger);
+    font-size: var(--zenith-fs-sm);
+}

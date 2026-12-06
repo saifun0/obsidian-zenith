@@ -54,6 +54,10 @@ export interface CalendarEntry {
     startMinutes?: number;
     /** Minutes from midnight it ends at, when the note stated one. */
     endMinutes?: number;
+    /** A repeat still to come, worked out from `🔁` — written nowhere. */
+    ghost?: boolean;
+    /** Picked, with others, to be done something to together. */
+    picked?: boolean;
 }
 
 /**
@@ -136,7 +140,10 @@ function spansDays(task: Task, opts: CalendarOptions): boolean {
  * task from three weeks ago belongs where you'll see it, so the caller pins
  * overdue entries to today (see {@link buildCalendar}).
  */
-function entriesForTask(task: Task, opts: CalendarOptions): Array<{ date: string; entry: CalendarEntry }> {
+function entriesForTask(
+    task: Task,
+    opts: CalendarOptions
+): Array<{ date: string; entry: CalendarEntry }> {
     const out: Array<{ date: string; entry: CalendarEntry }> = [];
 
     // The hour, and the one date it describes. An overdue entry never takes it:

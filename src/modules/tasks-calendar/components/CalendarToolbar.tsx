@@ -5,6 +5,7 @@ import {
     CalendarHeart,
     ChevronLeft,
     ChevronRight,
+    Search,
     Settings2,
 } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
@@ -19,6 +20,9 @@ interface ToolbarProps {
     t: Translator;
     /** The week by the hour, rather than as a diary's spread. */
     weekHours?: boolean;
+    /** The lens is open, or narrowing. */
+    lensOn?: boolean;
+    onLens?: () => void;
     onWeekHours?: () => void;
     mode: CalendarViewMode;
     title: string;
@@ -90,6 +94,8 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
     onFocus,
     weekHours,
     onWeekHours,
+    lensOn,
+    onLens,
 }) => {
     const stats = usePopover();
     const opts = usePopover();
@@ -190,6 +196,14 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                     )),
             ]}
         >
+            {onLens && (
+                <PageHeadButton
+                    icon={Search}
+                    label={`${t('calendar.lens')} (/)`}
+                    pressed={!!lensOn}
+                    onClick={onLens}
+                />
+            )}
             <PageHeadButton
                 icon={CalendarCheck}
                 label={t('calendar.today')}

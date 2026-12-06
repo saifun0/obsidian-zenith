@@ -12,6 +12,7 @@ import {
     type EntryKind,
     type SpanSegment,
 } from '../services/calendarTasks';
+import { entryMarks } from '../services/calendarGhosts';
 import { canMoveEntry } from '../services/calendarMove';
 import { TaskChip } from './TaskChip';
 import { SpanRibbon } from './SpanRibbon';
@@ -405,7 +406,7 @@ const Dots: FC<{
                 {shown.map((entry) => (
                     <span
                         key={entry.key}
-                        className={`zenith-tcal__dot is-${entry.kind}${
+                        className={`zenith-tcal__dot is-${entry.kind} ${entryMarks(entry)}${
                             focus !== null && entry.kind !== focus ? ' is-dim' : ''
                         }`}
                     />

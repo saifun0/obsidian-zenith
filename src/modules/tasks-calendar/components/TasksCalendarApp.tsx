@@ -54,11 +54,17 @@ import {
     clearTimePatch,
     moveEntryPatch,
     moveSpanPatch,
+    moveTargets,
     unsetEntryPatch,
 } from '../services/calendarMove';
 import { showEntryMenu } from './entryMenu';
 import { formatMinutes } from '../services/calendarTime';
 import { dayLoad, undatedTasks } from '../services/calendarPlan';
+import { withPicked, withRecurrences } from '../services/calendarGhosts';
+import { isFiltering, parseSearch } from '../../tasks/services/taskSearch';
+import { queryTasks } from '../../tasks/services/taskFilter';
+import { SearchField } from '../../../components/ui/fields';
+import { CalendarKeysModal } from './keysModal';
 import { formatDuration } from '../../tasks/services/taskFormat';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
@@ -192,8 +198,34 @@ export const TasksCalendarApp: FC = () => {
     );
     const [selected, setSelected] = useState(today);
     const [focus, setFocus] = useState<EntryKind | null>(null);
-    /** A task waiting for the day it goes to, picked next on the month. */
-    const [picking, setPicking] = useState<CalendarEntry | null>(null);
+    /** Tasks waiting for the day they go to, picked next on the month. */
+    const [picking, setPicking] = useState<CalendarEntry[] | null>(null);
+    /** Tasks picked to be done something to together, by id. */
+    const [picked, setPicked] = useState<ReadonlyMap<string, CalendarEntry>>(new Map());
+    /** The lens: words, `#tags` and `!priority` that narrow what is drawn. */
+    const [lens, setLens] = useState('');
+    const [lensOpen, setLensOpen] = useState(false);
+    const query = useMemo(() => parseSearch(lens), [lens]);
+    const lensOn = isFiltering(query);
+    // What the lens lets through — hidden, not dimmed: a calendar of a
+    // hundred tasks with one lit is still a hundred tasks to read past.
+    const seen = useMemo(
+        () =>
+            lensOn
+                ? queryTasks(tasks, {
+                      tab: 'all',
+                      priority: query.priority ?? 'all',
+                      minPriority: query.minPriority,
+                      tag: '',
+                      tags: query.tags,
+                      search: query.text,
+                      sort: 'manual',
+                      due: query.due,
+                      today,
+                  })
+                : tasks,
+        [lensOn, tasks, query, today]
+    );
     const addRef = useRef<HTMLInputElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
 
@@ -217,7 +249,7 @@ export const TasksCalendarApp: FC = () => {
     const pinOverdue = mode !== 'month';
     const calendar = useMemo(
         () =>
-            buildCalendar(tasks, {
+            buildCalendar(seen, {
                 today,
                 spanDays: view.spanDays,
                 showDailyNotes: view.showDailyNotes,
@@ -225,7 +257,7 @@ export const TasksCalendarApp: FC = () => {
                 dailyNoteDate,
                 pinOverdue,
             }),
-        [tasks, today, view.spanDays, view.showDailyNotes, view.hideDone, dailyNoteDate, pinOverdue]
+        [seen, today, view.spanDays, view.showDailyNotes, view.hideDone, dailyNoteDate, pinOverdue]
     );
     const overdue = useMemo(() => overdueEntries(calendar), [calendar]);
 
@@ -234,12 +266,12 @@ export const TasksCalendarApp: FC = () => {
     const undatedList = useMemo(
         () =>
             undatedTasks(
-                tasks,
+                seen,
                 view.showDailyNotes && dailyNoteDate
                     ? (task) => dailyNoteDate(task.filePath) !== null
                     : undefined
             ),
-        [tasks, view.showDailyNotes, dailyNoteDate]
+        [seen, view.showDailyNotes, dailyNoteDate]
     );
     const undated = useMemo(
         () =>
@@ -247,8 +279,9 @@ export const TasksCalendarApp: FC = () => {
                 key: `undated:${task.id}`,
                 task,
                 kind: 'due',
+                picked: picked.has(task.id) || undefined,
             })),
-        [undatedList]
+        [undatedList, picked]
     );
 
     const monthStart = `${selected.slice(0, 7)}-01`;
@@ -261,7 +294,10 @@ export const TasksCalendarApp: FC = () => {
     // The week is a diary's spread unless asked for by the hour.
     const weekHours = !!saved.weekHours;
     const paper = mode === 'week' && !weekHours;
-    const threeDays = narrow && mode === 'week' && weekHours;
+    // The hour grid's width: a phone has room for three days.
+    const span = narrow ? 3 : (saved.span ?? 7);
+    const threeDays = mode === 'week' && weekHours && span === 3;
+    const workWeek = mode === 'week' && weekHours && span === 5;
     const weekSpan = threeDays ? 3 : 7;
 
     // Which dates the current view counts: the week, the day, or the month the
@@ -272,9 +308,23 @@ export const TasksCalendarApp: FC = () => {
         if (mode === 'week')
             return threeDays
                 ? Array.from({ length: 3 }, (_, i) => addDays(selected, i))
-                : weekGrid(selected, weekStart);
+                : weekGrid(selected, weekStart).filter(
+                      (date) => !workWeek || isoToDate(date).getDay() % 6 !== 0
+                  );
         return monthGrid(monthStart, weekStart).filter((date) => sameMonth(date, monthStart));
-    }, [mode, selected, weekStart, monthStart, threeDays]);
+    }, [mode, selected, weekStart, monthStart, threeDays, workWeek]);
+
+    // What is drawn: the calendar, the repeats still to come on the days in
+    // view, and what is picked. The counts are the real calendar's.
+    const ghostDays = useMemo(
+        () => (mode === 'month' ? monthGrid(monthStart, weekStart) : days),
+        [mode, monthStart, weekStart, days]
+    );
+    const pickedIds = useMemo(() => new Set(picked.keys()), [picked]);
+    const shown = useMemo(
+        () => withPicked(withRecurrences(calendar, seen, ghostDays, today), pickedIds),
+        [calendar, seen, ghostDays, today, pickedIds]
+    );
 
     // Only the hour grid has a place for them: a class is a stretch of hours.
     const classes = useCalendarClasses(
@@ -348,9 +398,28 @@ export const TasksCalendarApp: FC = () => {
         [app, plugin, reload]
     );
 
+    /** Pick a task to do something to with others, or put it back. */
+    const togglePick = useCallback((entry: CalendarEntry) => {
+        if (entry.ghost) return;
+        setPicked((cur) => {
+            const next = new Map(cur);
+            if (next.has(entry.task.id)) next.delete(entry.task.id);
+            else next.set(entry.task.id, entry);
+            return next;
+        });
+    }, []);
+
+    // With Shift held a click picks; once anything is picked, every click
+    // does — a phone has no Shift.
     const openEntry = useCallback(
-        (entry: CalendarEntry, event?: React.MouseEvent) => openTask(entry.task, event),
-        [openTask]
+        (entry: CalendarEntry, event?: React.MouseEvent) => {
+            if (!entry.ghost && (event?.shiftKey || picked.size > 0)) {
+                togglePick(entry);
+                return;
+            }
+            openTask(entry.task, event);
+        },
+        [openTask, picked.size, togglePick]
     );
     const openSpan = useCallback(
         (segment: SpanSegment, event?: React.MouseEvent) => openTask(segment.span.task, event),
@@ -373,6 +442,8 @@ export const TasksCalendarApp: FC = () => {
 
     /** Optimistic status change, rolled back if the write fails. */
     const changeStatus = async (entry: CalendarEntry, status: TaskStatus) => {
+        // A repeat still to come is written nowhere: there is nothing to tick.
+        if (entry.ghost) return;
         const { task } = entry;
         const previous = task.status;
         setTaskStatus(task.id, status);
@@ -470,6 +541,15 @@ export const TasksCalendarApp: FC = () => {
 
     const shortDay = (iso: string) =>
         new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(isoToDate(iso));
+
+    /** Several tasks to one day, as one move with one way back. */
+    const moveMany = (entries: CalendarEntry[], to: string) => {
+        const moves = entries.flatMap((entry) => {
+            const change = moveEntryPatch(entry, to);
+            return change ? [{ task: entry.task, ...change }] : [];
+        });
+        void shiftDates(moves, t.plural('calendar.movedMany', moves.length, { day: shortDay(to) }));
+    };
 
     const moveEntry = (entry: CalendarEntry, to: string) => {
         const change = moveEntryPatch(entry, to);
@@ -617,7 +697,8 @@ export const TasksCalendarApp: FC = () => {
      */
     const pickDay = (date: string) => {
         if (picking) {
-            moveEntry(picking, date);
+            if (picking.length === 1) moveEntry(picking[0], date);
+            else moveMany(picking, date);
             setPicking(null);
         }
         setSelected(date);
@@ -644,9 +725,34 @@ export const TasksCalendarApp: FC = () => {
         // Keys of a dialog this view opened reach it through React's tree.
         if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
         if (isTyping(e.target)) return;
-        if (e.key === 'Escape' && picking) {
+        if (e.key === 'Escape' && (picking || picked.size > 0 || lensOn)) {
             e.preventDefault();
-            setPicking(null);
+            if (picking) setPicking(null);
+            else if (picked.size > 0) setPicked(new Map());
+            else closeLens();
+            return;
+        }
+        if (e.key === '/') {
+            e.preventDefault();
+            openLens();
+            return;
+        }
+        if (e.key === '?') {
+            e.preventDefault();
+            new CalendarKeysModal(app, t).open();
+            return;
+        }
+        const spans: Record<string, 3 | 5 | 7> = { Digit3: 3, Digit5: 5, Digit7: 7 };
+        if (e.code === 'Digit1' && modes.includes('day')) {
+            e.preventDefault();
+            changeMode('day');
+            return;
+        }
+        if (e.code in spans && modes.includes('week') && !narrow) {
+            e.preventDefault();
+            updateSettings({
+                calendarView: { ...saved, view: 'week', weekHours: true, span: spans[e.code] },
+            });
             return;
         }
         const onButton = e.target.instanceOf(HTMLButtonElement);
@@ -695,9 +801,10 @@ export const TasksCalendarApp: FC = () => {
                     void shiftDates([{ task: e.task, ...change }], t('calendar.unscheduled'));
             },
             onPick: (e) => {
-                setPicking(e);
+                setPicking([e]);
                 if (mode !== 'month') changeMode('month');
             },
+            onSelect: togglePick,
             onClearTime: (e) => {
                 const change = clearTimePatch(e.task);
                 if (change)
@@ -708,6 +815,29 @@ export const TasksCalendarApp: FC = () => {
         });
 
     const dayEntries = useMemo(() => calendar.byDate.get(selected) ?? [], [calendar, selected]);
+    const shownDay = useMemo(() => shown.byDate.get(selected) ?? [], [shown, selected]);
+
+    const openLens = () => {
+        setLensOpen(true);
+        window.setTimeout(
+            () =>
+                rootRef.current
+                    ?.querySelector<HTMLInputElement>('.zenith-tcal__lens input')
+                    ?.focus(),
+            0
+        );
+    };
+    const closeLens = () => {
+        setLens('');
+        setLensOpen(false);
+    };
+
+    const pickedList = [...picked.values()];
+    const targets = moveTargets(today, weekStart);
+    const batchMove = (to: string) => {
+        moveMany(pickedList, to);
+        setPicked(new Map());
+    };
     const selectedDays = useMemo(() => [selected], [selected]);
     const dayClasses = useCalendarClasses(selectedDays, classesOn && mode === 'month');
     const load = useMemo(
@@ -760,12 +890,43 @@ export const TasksCalendarApp: FC = () => {
                 onWeekHours={() =>
                     updateSettings({ calendarView: { ...saved, weekHours: !weekHours } })
                 }
+                lensOn={lensOpen || lensOn}
+                onLens={() => (lensOpen || lensOn ? closeLens() : openLens())}
             />
+
+            {(lensOpen || lensOn) && (
+                <div className="zenith-tcal__lens">
+                    <SearchField
+                        value={lens}
+                        onChange={setLens}
+                        size="sm"
+                        autoFocus
+                        className="zenith-tcal__lens-field"
+                        placeholder={t('calendar.lens.placeholder')}
+                        aria-label={t('calendar.lens')}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                closeLens();
+                                rootRef.current?.focus();
+                            }
+                        }}
+                    />
+                    {lensOn && (
+                        <span className="zenith-tcal__lens-count">
+                            {t.plural('calendar.lens.count', seen.length)}
+                        </span>
+                    )}
+                </div>
+            )}
 
             {picking && mode === 'month' && (
                 <div className="zenith-tcal__picking" role="status">
                     <span className="zenith-tcal__picking-words">
-                        {t('calendar.pick.hint', { title: plainTitle(picking.task.title) })}
+                        {picking.length === 1
+                            ? t('calendar.pick.hint', { title: plainTitle(picking[0].task.title) })
+                            : t.plural('calendar.pick.hintMany', picking.length)}
                     </span>
                     <button
                         type="button"
@@ -785,7 +946,7 @@ export const TasksCalendarApp: FC = () => {
                         today={today}
                         selected={selected}
                         weekStart={weekStart}
-                        calendar={calendar}
+                        calendar={shown}
                         focus={focus}
                         compact={layout === 'dots'}
                         fill={layout === 'side'}
@@ -814,7 +975,7 @@ export const TasksCalendarApp: FC = () => {
                             t={t}
                             date={selected}
                             today={today}
-                            entries={dayEntries}
+                            entries={shownDay}
                             running={spansOn(calendar, selected)}
                             overdue={overdue}
                             focus={focus}
@@ -850,7 +1011,7 @@ export const TasksCalendarApp: FC = () => {
                     today={today}
                     selected={selected}
                     days={days}
-                    calendar={calendar}
+                    calendar={shown}
                     focus={focus}
                     stacked={narrow}
                     drag={drag}
@@ -869,7 +1030,7 @@ export const TasksCalendarApp: FC = () => {
                     t={t}
                     today={today}
                     days={days}
-                    calendar={calendar}
+                    calendar={shown}
                     focus={focus}
                     defaultSlot={settings.calendarSlotMinutes}
                     allHours={view.allHours}
@@ -902,12 +1063,71 @@ export const TasksCalendarApp: FC = () => {
                     t={t}
                     today={today}
                     days={days}
-                    calendar={calendar}
+                    calendar={shown}
                     focus={focus}
                     onOpenEntry={openEntry}
                     onStatus={(entry, status) => void changeStatus(entry, status)}
                     onMenu={openMenu}
                 />
+            )}
+
+            {picked.size > 0 && (
+                <div
+                    className="zenith-surface zenith-tcal__batch"
+                    role="toolbar"
+                    aria-label={t('calendar.batch')}
+                >
+                    <span className="zenith-tcal__batch-count">
+                        {t.plural('calendar.batch.count', picked.size)}
+                    </span>
+                    {(
+                        [
+                            ['tasks.menu.today', targets.today],
+                            ['tasks.menu.tomorrow', targets.tomorrow],
+                            ['calendar.menu.weekend', targets.weekend],
+                            ['calendar.menu.nextWeek', targets.nextWeek],
+                        ] as const
+                    ).map(([key, to]) => (
+                        <button
+                            key={key}
+                            type="button"
+                            className="zenith-btn zenith-btn--word"
+                            onClick={() => batchMove(to)}
+                        >
+                            {t(key)}
+                        </button>
+                    ))}
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word"
+                        onClick={() => {
+                            setPicking(pickedList);
+                            setPicked(new Map());
+                            if (mode !== 'month') changeMode('month');
+                        }}
+                    >
+                        {t('calendar.menu.pick')}
+                    </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word"
+                        onClick={() => {
+                            void (async () => {
+                                for (const entry of pickedList) await changeStatus(entry, 'done');
+                            })();
+                            setPicked(new Map());
+                        }}
+                    >
+                        {t('calendar.menu.done')}
+                    </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-tcal__batch-clear"
+                        onClick={() => setPicked(new Map())}
+                    >
+                        {t('common.cancel')}
+                    </button>
+                </div>
             )}
 
             {drag?.ghost && (

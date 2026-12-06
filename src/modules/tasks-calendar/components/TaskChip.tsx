@@ -4,6 +4,7 @@ import type { Translator } from '../../../core/i18n';
 import { formatMinutes } from '../services/calendarTime';
 import { KindIcon, kindKey } from './kindUi';
 import { plainTitle } from '../../tasks/services/titleLinks';
+import { entryMarks } from '../services/calendarGhosts';
 
 /** The Tasks-plugin marker each kind comes from, for the tooltip. */
 const KIND_MARKER: Record<string, string> = {
@@ -73,6 +74,7 @@ export const TaskChip: FC<TaskChipProps> = ({
             className={[
                 'zenith-tcal__chip',
                 `is-${kind}`,
+                entryMarks(entry),
                 dim ? 'is-dim' : '',
                 task.priority !== 'none' && !finished(task) ? `is-priority-${task.priority}` : '',
                 onPointerDown ? 'is-placeable' : '',

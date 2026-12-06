@@ -715,6 +715,8 @@ export interface CalendarViewState {
     folded?: boolean;
     /** The week drawn as the hour grid rather than as a diary's spread. */
     weekHours?: boolean;
+    /** How many days the hour grid shows as its week: three from the day, the working five, or seven. */
+    span?: 3 | 5 | 7;
 }
 
 // ── Settings Slice ───────────────────────────────────

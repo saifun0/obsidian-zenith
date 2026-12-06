@@ -29,7 +29,7 @@ const FIELD: Partial<Record<EntryKind, 'dueDate' | 'startDate' | 'scheduledDate'
 export function canMoveEntry(entry: CalendarEntry): boolean {
     // A goal's habit is under today because its week is not done, not because
     // it has a date: there is none to move.
-    return FIELD[entry.kind] !== undefined && !entry.task.habit;
+    return FIELD[entry.kind] !== undefined && !entry.task.habit && !entry.ghost;
 }
 
 /** The date the chip stands for — what moving it changes. */

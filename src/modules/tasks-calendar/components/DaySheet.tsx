@@ -8,6 +8,7 @@ import type { TaskStatus } from '../../../core/constants';
 import { TaskStatusControl } from '../../tasks/components/taskStatusUi';
 import { plainTitle } from '../../tasks/services/titleLinks';
 import type { CalendarEntry, CalendarSpan, EntryKind } from '../services/calendarTasks';
+import { entryMarks } from '../services/calendarGhosts';
 import { formatMinutes } from '../services/calendarTime';
 import { spanColor } from '../services/spanColor';
 import { KindIcon, kindKey } from './kindUi';
@@ -414,6 +415,7 @@ export const EntryRow: FC<{
                 'zenith-tcal__srow',
                 'is-entry',
                 `is-${kind}`,
+                entryMarks(entry),
                 dim ? 'is-dim' : '',
                 (task.priority === 'high' || task.priority === 'urgent') && !finished(task)
                     ? `is-priority-${task.priority}`

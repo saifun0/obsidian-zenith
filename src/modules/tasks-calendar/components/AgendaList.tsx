@@ -5,6 +5,7 @@ import { dayLabel } from '../../../core/calendarDates';
 import type { TaskStatus } from '../../../core/constants';
 import { TaskStatusControl } from '../../tasks/components/taskStatusUi';
 import type { Calendar, CalendarEntry, EntryKind } from '../services/calendarTasks';
+import { entryMarks } from '../services/calendarGhosts';
 import { agenda } from '../services/calendarTasks';
 import { formatMinutes } from '../services/calendarTime';
 import { KindIcon, kindKey } from './kindUi';
@@ -65,6 +66,7 @@ export const AgendaList: FC<AgendaListProps> = ({
                                 className={[
                                     'zenith-tcal__row-item',
                                     `is-${entry.kind}`,
+                                    entryMarks(entry),
                                     focus !== null && entry.kind !== focus ? 'is-dim' : '',
                                 ]
                                     .filter(Boolean)

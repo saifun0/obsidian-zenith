@@ -1,4 +1,5 @@
 import React, { type FC } from 'react';
+import { entryMarks } from '../services/calendarGhosts';
 import type { Translator } from '../../../core/i18n';
 import type { CalendarEntry } from '../services/calendarTasks';
 import { formatMinutes, type TimedBlock } from '../services/calendarTime';
@@ -68,13 +69,14 @@ export const TimeBlock: FC<TimeBlockProps> = ({
     const label = `${formatMinutes(start)}${stated ? `–${formatMinutes(end)}` : ''}`;
     const kindLabel = t(kindKey(kind));
     // A finished task stays where it happened.
-    const movable = !!drag && kind !== 'done' && kind !== 'cancelled';
+    const movable = !!drag && kind !== 'done' && kind !== 'cancelled' && !block.item.ghost;
 
     return (
         <button
             className={[
                 'zenith-tcal__event',
                 `is-${kind}`,
+                entryMarks(block.item),
                 dim ? 'is-dim' : '',
                 stated ? '' : 'is-open-end',
                 minutes < COMPACT_MINUTES ? 'is-compact' : '',

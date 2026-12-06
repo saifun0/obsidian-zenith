@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, type FC } from 'react';
+import React, { useMemo, useRef, type FC, useState } from 'react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import { isoToDate } from '../../../core/calendarDates';
@@ -105,6 +105,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
     }, [days, calendar]);
 
     const slotAt = useRef<SlotAt | null>(null);
+    const [lateOpen, setLateOpen] = useState(false);
     const drag = useScheduleDrag({
         enabled: dragSchedule,
         t,
@@ -178,23 +179,47 @@ export const WeekGrid: FC<WeekGridProps> = ({
                         key={`band-${date}`}
                         style={{ gridColumn: DAY_COLUMN_OFFSET + i, gridRow: lanes + 1 }}
                     >
-                        {(split.allDay.get(date) ?? []).map((entry) => (
-                            <TaskChip
-                                key={entry.key}
-                                entry={entry}
-                                t={t}
-                                compact={days.length > 1}
-                                dim={focus !== null && entry.kind !== focus}
-                                onOpen={onOpenEntry}
-                                onMenu={onMenu}
-                                onPointerDown={
-                                    drag && canPlace(entry.task, date)
-                                        ? (e) => drag.startChip(e, entry, date)
-                                        : undefined
-                                }
-                                swallowClick={drag?.swallowClick}
-                            />
-                        ))}
+                        {(() => {
+                            const all = split.allDay.get(date) ?? [];
+                            const late = all.filter((e) => e.kind === 'overdue');
+                            // Two or more overdue fold into a line of their own,
+                            // so the day's own tasks are not under them.
+                            const fold = late.length >= 2 && !lateOpen;
+                            return (
+                                <>
+                                    {late.length >= 2 && (
+                                        <button
+                                            type="button"
+                                            className="zenith-btn zenith-btn--word zenith-tcal__band-late"
+                                            aria-expanded={lateOpen}
+                                            onClick={() => setLateOpen((v) => !v)}
+                                        >
+                                            {lateOpen ? '▾' : '▸'}{' '}
+                                            {t('calendar.widget.overdue', { count: late.length })}
+                                        </button>
+                                    )}
+                                    {(fold ? all.filter((e) => e.kind !== 'overdue') : all).map(
+                                        (entry) => (
+                                            <TaskChip
+                                                key={entry.key}
+                                                entry={entry}
+                                                t={t}
+                                                compact={days.length > 1}
+                                                dim={focus !== null && entry.kind !== focus}
+                                                onOpen={onOpenEntry}
+                                                onMenu={onMenu}
+                                                onPointerDown={
+                                                    drag && canPlace(entry.task, date)
+                                                        ? (e) => drag.startChip(e, entry, date)
+                                                        : undefined
+                                                }
+                                                swallowClick={drag?.swallowClick}
+                                            />
+                                        )
+                                    )}
+                                </>
+                            );
+                        })()}
                     </div>
                 ))}
             </div>
