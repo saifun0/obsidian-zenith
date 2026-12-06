@@ -6,7 +6,13 @@ import {
     quickDeadline,
 } from '../src/modules/projects/services/projectSheet';
 import { startLabel } from '../src/modules/projects/services/projectStats';
-import { sortProjects } from '../src/modules/projects/components/ProjectsApp';
+import {
+    FOLDED_GROUPS,
+    groupProjects,
+    sortProjects,
+} from '../src/modules/projects/components/ProjectsApp';
+import { nextStep } from '../src/modules/projects/components/ProjectCard';
+import type { Task } from '../src/store/taskSlice';
 import {
     registerTranslations,
     translate,
@@ -207,5 +213,59 @@ describe('the sheet: first steps become tasks', () => {
             '## Tasks\n- [ ] Measure\n- [ ] Order\n'
         );
         expect(projectBody([])).toContain('## Tasks\n- [ ] Work out the first step\n');
+    });
+});
+
+describe('the page reads by status', () => {
+    const p = (title: string, status: Project['status'], daysRemaining?: number, mtime = 0) =>
+        project({
+            id: title,
+            title,
+            status,
+            mtime,
+            stats: { ...project().stats, daysRemaining },
+        });
+
+    it('puts what is under way first, a finished project never above it', () => {
+        const groups = groupProjects([
+            p('Marathon', 'completed', -80),
+            p('Flat', 'active', 7),
+            p('Site', 'in-progress', 21),
+            p('Tax', 'paused', 98),
+        ]);
+        expect(groups.map((g) => g.id)).toEqual(['doing', 'paused', 'completed']);
+        expect(groups[0].projects.map((x) => x.title)).toEqual(['Flat', 'Site']);
+    });
+
+    it('orders what is over by when it was last touched', () => {
+        const groups = groupProjects([
+            p('Old', 'archived', undefined, 100),
+            p('Recent', 'archived', undefined, 900),
+        ]);
+        expect(groups[0].projects.map((x) => x.title)).toEqual(['Recent', 'Old']);
+    });
+
+    it('starts the finished and the archived folded, and nothing else', () => {
+        expect([...FOLDED_GROUPS].sort()).toEqual(['archived', 'completed']);
+    });
+});
+
+describe('the next step on a card', () => {
+    const task = (title: string, status: Task['status']) => ({ id: title, title, status }) as Task;
+
+    it('is the task already started, wherever it is in the note', () => {
+        expect(
+            nextStep([task('A', 'done'), task('B', 'todo'), task('C', 'in-progress')])?.title
+        ).toBe('C');
+    });
+
+    it('is otherwise the first not done, in the note’s order', () => {
+        expect(nextStep([task('A', 'done'), task('B', 'todo'), task('C', 'todo')])?.title).toBe(
+            'B'
+        );
+    });
+
+    it('is nothing once every task is done or dropped', () => {
+        expect(nextStep([task('A', 'done'), task('B', 'cancelled')])).toBeUndefined();
     });
 });

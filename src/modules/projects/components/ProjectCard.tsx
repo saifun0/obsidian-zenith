@@ -76,6 +76,14 @@ export const ProjectCard: FC<ProjectCardProps> = ({
         project.files > 0 && t.plural('projects.card.files', project.files),
     ].filter(Boolean);
 
+    const next = nextStep(tasks);
+    // Behind "N more": what is still open, in the note's order, then what is
+    // done — a finished task is not where the eye should land first.
+    const isOver = (task: Task) => task.status === 'done' || task.status === 'cancelled';
+    const rest = [
+        ...tasks.filter((task) => task !== next && !isOver(task)),
+        ...tasks.filter(isOver),
+    ];
     const due = dueLabel(project, t);
     const starts = startLabel(project, t);
     const loud = LOUD_PRIORITIES.has(project.priority);
@@ -171,23 +179,35 @@ export const ProjectCard: FC<ProjectCardProps> = ({
 
             {showTasks && (
                 <div className="zenith-project-card__tasks">
-                    <div className="zenith-project-card__tasksHead">
-                        {tasks.length > 0 ? (
-                            <button
-                                type="button"
-                                className={`zenith-project-card__toggle ${expanded ? 'is-open' : ''}`}
-                                aria-expanded={expanded}
-                                onClick={onToggleTasks}
-                            >
-                                <ChevronDown size={ICON.sm} />
-                                {t('projects.card.tasksN', { count: tasks.length })}
-                            </button>
-                        ) : (
+                    {/* What to do next, as a task that can be ticked where it
+                        stands; the rest behind "N more". The line used to be
+                        "⌄ 6 tasks" — the count the meter above already gave,
+                        with the one thing worth knowing a click away. */}
+                    <div className="zenith-project-card__next">
+                        {next && <TaskRow task={next} onTaskStatus={onTaskStatus} next />}
+                        {!next && tasks.length === 0 && (
                             <span className="zenith-project-card__noTasks">
                                 {t('projects.tasks.noTasks')}
                             </span>
                         )}
-                        {/* Beside the count rather than up in the header. The
+                        {/* With nothing left open, "every task is done" is
+                            itself the way to see them. */}
+                        {rest.length > 0 && (
+                            <button
+                                type="button"
+                                className={`zenith-project-card__toggle ${expanded ? 'is-open' : ''}${
+                                    next ? '' : ' is-all'
+                                }`}
+                                aria-expanded={expanded}
+                                onClick={onToggleTasks}
+                            >
+                                {next
+                                    ? t('projects.card.moreN', { count: rest.length })
+                                    : t('projects.card.allDone')}
+                                <ChevronDown size={ICON.sm} />
+                            </button>
+                        )}
+                        {/* Beside the tasks rather than up in the header. The
                             header's one control is the title, which opens the
                             note; a second thing to press next to it turns
                             "open this project" into a choice. */}
@@ -202,31 +222,58 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                         </button>
                     </div>
 
-                    {expanded && tasks.length > 0 && (
+                    {expanded && rest.length > 0 && (
                         <ul className="zenith-project-card__task-list">
-                            {tasks.map((task) => (
-                                <li
-                                    key={task.id}
-                                    className={`zenith-project-task-item ${task.status === 'done' ? 'is-done' : ''}`}
-                                >
-                                    {/* The same control the tasks module draws,
-                                        menu and all, so one glyph means one
-                                        thing everywhere and one click does. */}
-                                    <TaskStatusControl
-                                        status={task.status}
-                                        size={ICON.md}
-                                        onChange={(next) => onTaskStatus?.(task, next)}
-                                    />
-                                    <span className="zenith-project-task-text">
-                                        <TaskTitle title={task.title} sourcePath={task.filePath} />
-                                    </span>
-                                </li>
+                            {rest.map((task) => (
+                                <TaskRow key={task.id} task={task} onTaskStatus={onTaskStatus} />
                             ))}
                         </ul>
                     )}
                 </div>
             )}
         </article>
+    );
+};
+
+/**
+ * The task to do next: the one already started, or else the first not done,
+ * in the order the note lists them — which is the order the author wrote the
+ * steps in.
+ */
+export function nextStep(tasks: readonly Task[]): Task | undefined {
+    return (
+        tasks.find((task) => task.status === 'in-progress') ??
+        tasks.find((task) => task.status === 'todo')
+    );
+}
+
+/** One task on the card, with the tasks module's own control, menu and all. */
+const TaskRow: FC<{
+    task: Task;
+    onTaskStatus?: (task: Task, next: TaskStatus) => void;
+    /** The next step, drawn in the text's colour rather than muted. */
+    next?: boolean;
+}> = ({ task, onTaskStatus, next = false }) => {
+    const Row = next ? 'div' : 'li';
+    return (
+        <Row
+            className={[
+                'zenith-project-task-item',
+                task.status === 'done' || task.status === 'cancelled' ? 'is-done' : '',
+                next ? 'is-next' : '',
+            ]
+                .filter(Boolean)
+                .join(' ')}
+        >
+            <TaskStatusControl
+                status={task.status}
+                size={ICON.md}
+                onChange={(status) => onTaskStatus?.(task, status)}
+            />
+            <span className="zenith-project-task-text">
+                <TaskTitle title={task.title} sourcePath={task.filePath} />
+            </span>
+        </Row>
     );
 };
 
@@ -238,10 +285,9 @@ export const ProjectCard: FC<ProjectCardProps> = ({
  * because this view opens on a phone too and there is no hover there; a menu
  * rather than a right-click, because nothing on screen would say so.
  *
- * Deleting is deliberately absent. A project is a note, notes are deleted in
- * the file tree, and that path already has a trash setting and a confirmation
- * the user chose. A second route to an irreversible act, in a card, to save
- * two clicks, is not a bargain.
+ * Deleting is not here: it is in the project's sheet, at the bottom, behind a
+ * question, and to the trash the vault is set to use. A menu item one slip
+ * away from "Edit" is the wrong place for it.
  */
 const ProjectMenu: FC<{
     project: Project;

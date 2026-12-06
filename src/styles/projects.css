@@ -25,10 +25,9 @@
    sit across the top of this view are gone, and so is this module's private
    copy of a header. */
 
-/* ── Statuses and search ─────────────────────────────
-   One line on the page, not a bar with a surface of its own: the search, and
-   the statuses as words — the one shown in the text's colour and underlined,
-   the way the Tasks page turns between "active" and "done". */
+/* ── Search ──────────────────────────────────────────
+   One line on the page, not a bar with a surface of its own. The six status
+   tabs that shared it are the groups below now. */
 .zenith-projects__controls {
     display: flex;
     align-items: center;
@@ -45,15 +44,66 @@
     max-width: 380px;
 }
 
-.zenith-projects__status-tabs {
+/* ── The groups ──────────────────────────────────────
+   Under way, paused, finished, archived — each named once, as a heading in
+   the planner's hand, the way the prayer page and the journal name their
+   parts. The two that are over start folded: the heading is then the button,
+   with how many are behind it. */
+.zenith-projects__group + .zenith-projects__group {
+    margin-top: var(--zenith-space-48);
+}
+
+.zenith-projects__group-title {
     display: flex;
-    font-size: var(--zenith-fs-lg);
-    align-items: center;
-    gap: var(--zenith-space-2) var(--zenith-space-16);
-    /* A box that scrolls sideways clips up and down as well: the room for the
-       chosen word's underline, which hangs below its letters. */
-    padding-block: var(--zenith-space-8);
-    overflow-x: auto;
+    align-items: baseline;
+    gap: var(--zenith-space-8);
+    margin: 0 0 var(--zenith-space-16);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+    color: var(--text-normal);
+}
+
+.zenith-projects__group-count {
+    font-family: var(--font-interface);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.zenith-projects .zenith-projects__fold {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zenith-space-8);
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: var(--text-muted);
+    font: inherit;
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .zenith-projects .zenith-projects__fold:hover {
+        background: none;
+        box-shadow: none;
+        color: var(--text-normal);
+    }
+}
+.zenith-projects__fold-mark {
+    align-self: center;
+    color: var(--zenith-text-faint);
+    transform: rotate(-90deg);
+    transition: transform var(--zenith-transition-fast);
+}
+.zenith-projects__fold[aria-expanded='true'] .zenith-projects__fold-mark {
+    transform: none;
+}
+/* A folded group has nothing under its heading. */
+.zenith-projects__group.is-folded .zenith-projects__group-title {
+    margin-bottom: 0;
 }
 
 /* ── The grid ────────────────────────────────────── */
@@ -490,22 +540,6 @@
         max-width: none;
         flex-basis: 100%;
     }
-
-    /* The strip scrolls instead of wrapping into three rows of pills, and it
-       stops at a tab rather than between two. */
-    .zenith-projects__status-tabs {
-        flex-basis: 100%;
-        scroll-snap-type: x proximity;
-        scrollbar-width: none;
-    }
-
-    .zenith-projects__status-tabs::-webkit-scrollbar {
-        display: none;
-    }
-
-    .zenith-projects__tab {
-        scroll-snap-align: start;
-    }
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -588,19 +622,31 @@
     text-transform: uppercase;
 }
 
-/* ── The tasks line ──
-   The count and the way to add one, on the same row: "6 tasks" and a plus
-   beside it read as one statement about the project's tasks, where a plus up
-   in the header would have been a second thing to press next to the title. */
-.zenith-project-card__tasksHead {
+/* ── The next step ──
+   The task to do next, tickable where it stands; "N more" and the way to add
+   one at the end of the same line. The next step is in the text's colour: of
+   everything on the card it is the one line that asks for something. */
+.zenith-project-card__next {
     display: flex;
     align-items: center;
     gap: var(--zenith-space-8);
+    min-width: 0;
 }
 
-.zenith-project-card__tasksHead .zenith-project-card__toggle {
+.zenith-project-card__next .zenith-project-task-item {
     flex: 1;
-    min-width: 0;
+}
+
+.zenith-project-task-item.is-next .zenith-project-task-text {
+    color: var(--text-normal);
+}
+
+.zenith-project-card__next .zenith-project-card__toggle {
+    flex: none;
+}
+.zenith-project-card__next .zenith-project-card__toggle.is-all {
+    flex: 1;
+    justify-content: flex-start;
 }
 
 .zenith-project-card__noTasks {
@@ -805,7 +851,7 @@
 }
 .zenith-psheet__hint {
     font-size: var(--zenith-fs-sm);
-    line-height: var(--zenith-lh-normal);
+    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
 }
 

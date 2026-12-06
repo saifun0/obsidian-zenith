@@ -27,7 +27,7 @@ export function projectsSearchSource(plugin: ZenithPlugin): SearchSource {
                     id: `projects:${project.filePath}`,
                     title: project.title,
                     tags: project.tags,
-                    detail: project.status === 'paused' ? t('projects.status.paused') : undefined,
+                    detail: project.status === 'paused' ? t('projects.state.paused') : undefined,
                     icon: project.icon || undefined,
                     note: project.filePath,
                     run: () => void plugin.app.workspace.openLinkText(project.filePath, '', false),

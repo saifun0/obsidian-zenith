@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState, type FC } from 'react';
-import { Plus } from 'lucide-react';
+import { ChevronDown, Plus } from 'lucide-react';
+import { ICON } from '../../../components/shared/iconSize';
 import { Notice, TFile } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
@@ -39,6 +40,46 @@ export function sortProjects(projects: Project[]): Project[] {
     });
 }
 
+/** The groups the page is read in, top to bottom. */
+export type ProjectGroupId = 'doing' | 'paused' | 'completed' | 'archived';
+
+const GROUPS: ReadonlyArray<{ id: ProjectGroupId; statuses: readonly ProjectStatus[] }> = [
+    { id: 'doing', statuses: ['active', 'in-progress'] },
+    { id: 'paused', statuses: ['paused'] },
+    { id: 'completed', statuses: ['completed'] },
+    { id: 'archived', statuses: ['archived'] },
+];
+
+/** Groups that start folded: what is over is there to be found, not read. */
+export const FOLDED_GROUPS: ReadonlySet<ProjectGroupId> = new Set(['completed', 'archived']);
+
+/**
+ * The projects by where they stand: under way, paused, finished, archived.
+ *
+ * The page was one grid sorted by deadline with six status tabs over it, and
+ * the deadline sort knew nothing of status — on "All", a marathon run in
+ * September sat first because its date was the earliest. Grouping says the
+ * status once, as a heading, and lets the deadline order only what is still
+ * being done; what is over is ordered by when it was last touched, the most
+ * recent first. Empty groups are left out.
+ */
+export function groupProjects(
+    projects: Project[]
+): Array<{ id: ProjectGroupId; projects: Project[] }> {
+    return GROUPS.map((group) => {
+        const mine = projects.filter((p) => group.statuses.includes(p.status));
+        const over = FOLDED_GROUPS.has(group.id);
+        return {
+            id: group.id,
+            projects: over
+                ? [...mine].sort(
+                      (a, b) => (b.mtime ?? 0) - (a.mtime ?? 0) || a.title.localeCompare(b.title)
+                  )
+                : sortProjects(mine),
+        };
+    }).filter((group) => group.projects.length > 0);
+}
+
 export const ProjectsApp: FC = () => {
     const t = useTranslation();
     const { app, plugin } = useApp();
@@ -46,26 +87,29 @@ export const ProjectsApp: FC = () => {
     const projects = useZenithStore((s) => s.projects);
     const tasks = useZenithStore((s) => s.tasks);
     const linksOn = useFeature('projects.taskLinks');
-    const statusFilter = useZenithStore((s) => s.projectStatusFilter);
     const searchQuery = useZenithStore((s) => s.projectSearchQuery);
-    const setStatusFilter = useZenithStore((s) => s.setProjectStatusFilter);
     const setSearchQuery = useZenithStore((s) => s.setProjectSearchQuery);
     const setTaskStatus = useZenithStore((s) => s.setTaskStatus);
 
     const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
-    const filtered = useMemo(() => {
+    const searching = searchQuery.trim().length > 0;
+    const groups = useMemo(() => {
         const q = searchQuery.trim().toLowerCase();
-        const matching = projects.filter((p) => {
-            if (statusFilter !== 'all' && p.status !== statusFilter) return false;
-            if (!q) return true;
-            return (
+        const matching = projects.filter(
+            (p) =>
+                !q ||
                 p.title.toLowerCase().includes(q) ||
+                (p.description ?? '').toLowerCase().includes(q) ||
                 p.tags.some((tag) => tag.toLowerCase().includes(q))
-            );
-        });
-        return sortProjects(matching);
-    }, [projects, statusFilter, searchQuery]);
+        );
+        return groupProjects(matching);
+    }, [projects, searchQuery]);
+
+    // Which groups are open, where the reader has said; the rest as they start.
+    const [opened, setOpened] = useState<Partial<Record<ProjectGroupId, boolean>>>({});
+    // A search opens everything: a match folded away is a match not found.
+    const isOpen = (id: ProjectGroupId) => searching || (opened[id] ?? !FOLDED_GROUPS.has(id));
 
     const summary = useMemo(() => {
         const active = projects.filter(
@@ -177,15 +221,6 @@ export const ProjectsApp: FC = () => {
         [app, setTaskStatus, t]
     );
 
-    const statusTabs: Array<{ id: ProjectStatus | 'all'; label: string }> = [
-        { id: 'all', label: t('projects.status.all') },
-        { id: 'active', label: t('projects.status.active') },
-        { id: 'in-progress', label: t('projects.status.in-progress') },
-        { id: 'paused', label: t('projects.status.paused') },
-        { id: 'completed', label: t('projects.status.completed') },
-        { id: 'archived', label: t('projects.status.archived') },
-    ];
-
     return (
         // The shell exists only to be measured: a container query cannot size
         // the element that declares the container, so the padding that has to
@@ -222,49 +257,85 @@ export const ProjectsApp: FC = () => {
                         onChange={setSearchQuery}
                         placeholder={t('projects.search')}
                     />
-
-                    <div className="zenith-projects__status-tabs">
-                        {statusTabs.map((tab) => (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                className={`zenith-btn zenith-btn--word zenith-projects__tab ${statusFilter === tab.id ? 'is-on' : ''}`}
-                                aria-pressed={statusFilter === tab.id}
-                                onClick={() => setStatusFilter(tab.id)}
-                            >
-                                {tab.label}
-                            </button>
-                        ))}
-                    </div>
                 </div>
 
-                {filtered.length === 0 ? (
+                {groups.length === 0 ? (
                     <PageEmpty lead={t('projects.empty.title')} hint={t('projects.empty.desc')} />
                 ) : (
-                    <div className="zenith-projects__grid">
-                        {filtered.map((project) => (
-                            <ProjectCard
-                                key={project.id}
-                                project={project}
-                                tasks={filterTasksForProject(project, tasks)}
-                                showTasks={linksOn}
-                                expanded={expanded[project.id] ?? false}
-                                onToggleTasks={() =>
-                                    setExpanded((prev) => ({
-                                        ...prev,
-                                        [project.id]: !(prev[project.id] ?? false),
-                                    }))
-                                }
-                                onOpenNote={() => openNote(project)}
-                                onEdit={() => openForm(project)}
-                                onStatus={(s) => void changeProjectStatus(project, s)}
-                                onAddTask={() => void addTask(project)}
-                                onReveal={() => reveal(project)}
-                                onMoveToFolder={() => void moveProjectIntoFolder(plugin, project)}
-                                onTaskStatus={(task, next) => void changeTaskStatus(task, next)}
-                            />
-                        ))}
-                    </div>
+                    groups.map((group) => {
+                        const open = isOpen(group.id);
+                        const folds = FOLDED_GROUPS.has(group.id) && !searching;
+                        return (
+                            <section
+                                key={group.id}
+                                className={`zenith-projects__group${open ? '' : ' is-folded'}`}
+                            >
+                                <h2 className="zenith-projects__group-title">
+                                    {folds ? (
+                                        <button
+                                            type="button"
+                                            className="zenith-projects__fold"
+                                            aria-expanded={open}
+                                            onClick={() =>
+                                                setOpened((prev) => ({
+                                                    ...prev,
+                                                    [group.id]: !open,
+                                                }))
+                                            }
+                                        >
+                                            {t(`projects.group.${group.id}`)}
+                                            <span className="zenith-projects__group-count">
+                                                {group.projects.length}
+                                            </span>
+                                            <ChevronDown
+                                                size={ICON.sm}
+                                                className="zenith-projects__fold-mark"
+                                            />
+                                        </button>
+                                    ) : (
+                                        <>
+                                            {t(`projects.group.${group.id}`)}
+                                            <span className="zenith-projects__group-count">
+                                                {group.projects.length}
+                                            </span>
+                                        </>
+                                    )}
+                                </h2>
+                                {open && (
+                                    <div className="zenith-projects__grid">
+                                        {group.projects.map((project) => (
+                                            <ProjectCard
+                                                key={project.id}
+                                                project={project}
+                                                tasks={filterTasksForProject(project, tasks)}
+                                                showTasks={linksOn}
+                                                expanded={expanded[project.id] ?? false}
+                                                onToggleTasks={() =>
+                                                    setExpanded((prev) => ({
+                                                        ...prev,
+                                                        [project.id]: !(prev[project.id] ?? false),
+                                                    }))
+                                                }
+                                                onOpenNote={() => openNote(project)}
+                                                onEdit={() => openForm(project)}
+                                                onStatus={(s) =>
+                                                    void changeProjectStatus(project, s)
+                                                }
+                                                onAddTask={() => void addTask(project)}
+                                                onReveal={() => reveal(project)}
+                                                onMoveToFolder={() =>
+                                                    void moveProjectIntoFolder(plugin, project)
+                                                }
+                                                onTaskStatus={(task, next) =>
+                                                    void changeTaskStatus(task, next)
+                                                }
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </section>
+                        );
+                    })
                 )}
             </div>
         </div>
