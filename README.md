@@ -9,7 +9,7 @@ An all-in-one life organizer for [Obsidian](https://obsidian.md): a **Dashboard*
 shows, games…), built on a modular architecture so features can be toggled on and off without leaving your
 vault.
 
-![The dashboard: a clock, the weather, countdowns, tasks, the journal, the library and projects on one board](docs/images/screenshots/desktop-1-dashboard.png)
+![The dashboard: a clock and its month, the weather, the day's tasks and countdowns](docs/images/screenshots/dashboard.png)
 
 Your data stays as plain Markdown in your vault. Zenith reads and writes ordinary `.md`
 files; there is no hidden database.
@@ -22,22 +22,36 @@ right to left. The Arabic translation is by [Majd Bokhari](https://github.com/mj
 
 ## Screenshots
 
-| Tasks, beside their calendar | The journal |
+| Tasks, by when they are due | The journal: habits and the day |
 | --- | --- |
-| ![The task list, grouped by when things are due, next to the month's calendar](docs/images/screenshots/desktop-2-tasks.png) | ![The journal: a month of habits, the calendar and today's check-in](docs/images/screenshots/desktop-3-journal.png) |
+| ![The task list: overdue, today and tomorrow, with goals and times in the margin](docs/images/screenshots/tasks.png) | ![The journal: a month of habits as dots and bars, the day's check-in and tasks](docs/images/screenshots/journal.png) |
 
-| The library | Arranging the board |
+| The calendar's month, beside the chosen day | The week as a diary spread |
 | --- | --- |
-| ![The content library as a grid of covers](docs/images/screenshots/desktop-4-library.png) | ![The board being arranged, with the list of widgets beside it](docs/images/screenshots/desktop-5-arrange.png) |
+| ![The month as a page, every task on its day, and the day's sheet with its classes and free stretches](docs/images/screenshots/calendar-month.png) | ![A week as seven ruled pages, today's the fullest](docs/images/screenshots/calendar-week.png) |
+
+| The week by the hour, with a frame for deep work | The year, a day to a square |
+| --- | --- |
+| ![The week on an hour grid, a hatched frame for deep work each morning and the line for now](docs/images/screenshots/calendar-hours.png) | ![A year of days, coloured by what was done and planned, with projects' deadlines ringed](docs/images/screenshots/calendar-year.png) |
+
+| Projects | The library |
+| --- | --- |
+| ![Projects under way and paused, with progress, deadlines and the next step](docs/images/screenshots/projects.png) | ![The content library: what is in progress, then a grid of covers](docs/images/screenshots/library.png) |
 
 On a phone:
 
-| | | | | |
-| --- | --- | --- | --- | --- |
-| ![The dashboard on a phone](docs/images/screenshots/mobile-1-dashboard.png) | ![Tasks on a phone](docs/images/screenshots/mobile-2-tasks.png) | ![The journal on a phone](docs/images/screenshots/mobile-3-journal.png) | ![The library on a phone](docs/images/screenshots/mobile-4-library.png) | ![Further down the board on a phone](docs/images/screenshots/mobile-5-board.png) |
+![The dashboard, tasks, the calendar's month, the week and the journal on a phone](docs/images/screenshots/phone.png)
 
 Everything in the pictures is made up: they are of the demo vault that comes with each
 [release](https://github.com/saifun0/obsidian-zenith/releases).
+
+### Prayer
+
+For those who keep it, the Prayer module shows the day's times and what was prayed, and the
+calendar draws the prayers across its hours — a task can be written as "after asr". The module
+is off unless you turn it on.
+
+![Today's prayers, the last thirty days and fasting, beside the calendar's day with the prayers drawn across it](docs/images/screenshots/prayer.png)
 
 ---
 
@@ -50,7 +64,7 @@ Everything in the pictures is made up: they are of the demo vault that comes wit
 | **Search** | One line to find any view, action, task, project, library item or day's note, and to add a task. |
 | **Editor** | Code blocks with the language's icon and name, a stripe in its colour, line numbers and a copy button. |
 | **Tasks** | Parse, filter, search, group, create, edit, complete and delete tasks, with goals, subtasks, attachments and a timer. |
-| **Tasks Calendar** | Tasks laid out on a month, week, day or agenda calendar, with hour-grid drag-and-drop. |
+| **Tasks Calendar** | Tasks on a year, a month, a week (a diary spread or by the hour), a day or an agenda: drag to move or to make a slot, free stretches and frames, a day rebuilt when it slips, repeats shown ahead. |
 | **Projects** | Projects as notes or folders, aggregating related tasks with progress tracking and deadlines. |
 | **Journal** | Daily notes on a calendar, with configurable habit / scale / number tracking, rituals, reviews and the day's tasks. |
 | **Content** | A library of what you read, watch and play: a list by status or a grid, series, favourites, half-star ratings, progress, covers from the vault or a link, stats, and import from MyAnimeList / Goodreads / Letterboxd / Anixart. Works offline. |
