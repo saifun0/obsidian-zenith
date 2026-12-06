@@ -56,25 +56,6 @@ function ymd(d: Date): string {
     return `${d.getFullYear()}-${padTwo(d.getMonth() + 1)}-${padTwo(d.getDate())}`;
 }
 
-const HOURS = Array.from({ length: 24 }, (_, h) => h);
-
-/**
- * How brightly an hour that has already passed still burns.
- *
- * A flat fill tells you how much of the day is gone, which the percentage under
- * the strip already says in words. Fading with distance says something the
- * number cannot: where you have just been. The recent hours stay bright and the
- * morning dims behind them, so the strip carries a tail pointing at now.
- *
- * It bottoms out rather than reaching zero — an hour that has passed is still
- * an hour that happened, and a strip whose left end disappears reads as broken
- * rather than as old.
- */
-function hourGlow(hour: number, currentHour: number): number {
-    if (hour >= currentHour) return 1;
-    return Math.max(0.3, 1 - (currentHour - hour) * 0.055);
-}
-
 /** Monday-first weekday labels (Jan 1 2024 was a Monday). */
 function weekdayLabels(locale: string): string[] {
     return Array.from({ length: 7 }, (_, i) =>
@@ -332,8 +313,8 @@ MiniCalendar.displayName = 'MiniCalendar';
 const MONTH_BELOW_PX = 380;
 
 /**
- * The time, the date, the day as a ruled strip with a needle on the present
- * minute — and the calendar the date belongs to.
+ * The time, the date, how much of the day is gone — and the calendar the
+ * date belongs to.
  *
  * How much calendar depends on the room, and all of it is in view at once:
  * the month beside the clock where the card is wide enough for both, the
@@ -356,7 +337,6 @@ export const TimeWidget: React.FC<DashboardWidgetProps> = () => {
     const hours = padTwo(now.getHours());
     const minutes = padTwo(now.getMinutes());
     const seconds = padTwo(now.getSeconds());
-    const currentHour = now.getHours();
     const progress = dayProgress(now);
     const locale = dateLocale(t);
     const weekday = now.toLocaleDateString(locale, { weekday: 'long' });
@@ -384,39 +364,16 @@ export const TimeWidget: React.FC<DashboardWidgetProps> = () => {
                     </div>
 
                     <div className="zenith-clock__day">
-                        {/* Two instruments, not one. The hours are the ruler —
-                            fixed, countable, with a taller mark every six so the
-                            day has landmarks to read against. The needle is the
-                            reading, and it moves every minute rather than once
-                            an hour, which is the whole difference between a
-                            clock and a progress bar. */}
-                        <div
-                            className="zenith-clock__strip"
+                        {/* How much of the day is gone, drawn as the Progress
+                            card draws a period: one bar for one share. */}
+                        <span
+                            className="zenith-wbar"
                             role="img"
                             aria-label={t('clock.dayLabel', { percent: Math.round(progress) })}
+                            style={{ '--zenith-wbar': `${progress}%` } as CSSProperties}
                         >
-                            <div className="zenith-clock__hours">
-                                {HOURS.map((h) => (
-                                    <span
-                                        key={h}
-                                        className={`zenith-clock__tick ${
-                                            h < currentHour ? 'is-past' : ''
-                                        } ${h % 6 === 0 ? 'is-mark' : ''}`}
-                                        style={
-                                            {
-                                                '--i': h,
-                                                '--glow': hourGlow(h, currentHour),
-                                            } as CSSProperties
-                                        }
-                                    />
-                                ))}
-                            </div>
-                            <span
-                                className="zenith-clock__needle"
-                                style={{ left: `${progress}%` }}
-                                aria-hidden="true"
-                            />
-                        </div>
+                            <span className="zenith-wbar__fill" />
+                        </span>
                         <div className="zenith-clock__meta">
                             <span>{t('clock.dayElapsed', { percent: Math.round(progress) })}</span>
                             <span>{formatRemaining(t, now)}</span>
