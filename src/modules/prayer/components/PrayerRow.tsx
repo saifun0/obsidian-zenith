@@ -9,11 +9,9 @@ import { ICON } from '../../../components/shared/iconSize';
 /**
  * A row in the day's list.
  *
- * The three answers are not three identical buttons. One of them — "I prayed
- * it" — is what happens nearly every time, so it is a wide labelled button that
- * also *reports* the current answer; the other two are icons beside it. Giving
- * them all the same weight produced a wall of indistinguishable controls down
- * the page.
+ * The three answers are three round marks at the end of the row; the one a
+ * tap would most likely be (on time while the prayer's time is open, late
+ * after) is ringed in its colour, so the usual answer is still found first.
  */
 
 interface PrayerRowProps {
@@ -43,16 +41,15 @@ export const PrayerRow: FC<PrayerRowProps> = ({
     const state = markState(status, entered, Number.isFinite(at));
     const editable = isActionable(state) && !locked;
 
-    // The primary button says what the answer *is*, and only says "mark it"
-    // when there isn't one — so the row reads as a statement, not a form.
-    const primaryLabel = status ? t(`prayer.status.${status}`) : t('prayer.mark');
-
-    // The two answers the primary button does not give. Once a prayer's time
-    // has passed — every prayer of a past day — the primary records "late",
-    // so "on time" has to be offered here, or a prayer prayed on time could
-    // never be recorded as such after the fact.
-    const secondary: Array<{ value: PrayerStatus; icon: string }> = [
-        tapStatus === 'late' ? { value: 'ontime', icon: 'check' } : { value: 'late', icon: 'clock' },
+    // The three answers as three round marks, in the order they are given —
+    // on time, late, missed — the chosen one filled in its colour. There used
+    // to be a wide labelled button for the likely answer and two icons for the
+    // others, and once answered the label and its icon both lit up: one answer
+    // said twice, in a row that was half buttons. The mark a tap would record
+    // anyway (`tapStatus`) is the one that leads.
+    const options: Array<{ value: PrayerStatus; icon: string }> = [
+        { value: 'ontime', icon: 'check' },
+        { value: 'late', icon: 'clock' },
         { value: 'missed', icon: 'x' },
     ];
 
@@ -74,22 +71,14 @@ export const PrayerRow: FC<PrayerRowProps> = ({
             </span>
 
             {editable ? (
-                <span className="zenith-prayer__row-actions">
-                    <button
-                        type="button"
-                        className={`zenith-prayer__primary is-${status ?? 'none'}`}
-                        onClick={() => onSet(prayer, status ? null : tapStatus)}
-                        aria-pressed={!!status}
-                    >
-                        {primaryLabel}
-                    </button>
-                    {secondary.map((option) => (
+                <span className="zenith-prayer__row-actions" role="group">
+                    {options.map((option) => (
                         <button
                             key={option.value}
                             type="button"
-                            className={`zenith-prayer__pick is-${option.value} ${
+                            className={`zenith-prayer__answer is-${option.value} ${
                                 status === option.value ? 'is-active' : ''
-                            }`}
+                            } ${!status && tapStatus === option.value ? 'is-likely' : ''}`}
                             onClick={() =>
                                 onSet(prayer, status === option.value ? null : option.value)
                             }
