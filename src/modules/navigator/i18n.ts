@@ -13,7 +13,7 @@ export const navigatorTranslations: TranslationTable = {
     en: {
         'module.navigator.name': 'Navigation',
         'module.navigator.desc':
-            'A launcher on the dashboard and a side panel, with a button for every Zenith view.',
+            'A side panel with a button for every Zenith view.',
         'module.navigator.command.open-side-panel': 'Open the side panel',
 
         'navigator.panel.edit': 'Arrange the panel',
@@ -69,7 +69,7 @@ export const navigatorTranslations: TranslationTable = {
     ru: {
         'module.navigator.name': 'Навигация',
         'module.navigator.desc':
-            'Панель запуска на дашборде и боковая панель: кнопка на каждый экран Zenith.',
+            'Боковая панель: кнопка на каждый экран Zenith.',
         'module.navigator.command.open-side-panel': 'Открыть боковую панель',
 
         'navigator.panel.edit': 'Настроить панель',
@@ -122,7 +122,7 @@ export const navigatorTranslations: TranslationTable = {
     },
     zh: {
         'module.navigator.name': '导航',
-        'module.navigator.desc': '仪表盘上的启动器和侧边面板，为每个 Zenith 视图提供一个按钮。',
+        'module.navigator.desc': '侧边面板，为每个 Zenith 视图提供一个按钮。',
         'module.navigator.command.open-side-panel': '打开侧边面板',
         'navigator.panel.edit': '调整面板',
         'navigator.panel.done': '完成',

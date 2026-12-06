@@ -310,9 +310,12 @@ export interface ZenithSettings {
      */
     widgetConfig: Record<string, Record<string, unknown>>;
 
-    /** Navigation launcher: button grid, or a labelled list. */
+    /**
+     * The navigation launcher's grid or list, and its labels. No longer read:
+     * the launcher is drawn as the links card now. Kept for a downgrade to
+     * 0.7.0, the way `dashboardGrid` is.
+     */
     navigatorLayout: NavigatorLayout;
-    /** Show the label under each button in the grid layout. */
     navigatorShowLabels: boolean;
     /**
      * Nav action ids the user has switched off. A hide list rather than a show
@@ -321,8 +324,8 @@ export interface ZenithSettings {
      */
     navigatorHiddenActions: string[];
     /**
-     * Nav action ids in the order the user dragged them into, shared by the
-     * dashboard launcher and the side panel. Ones it doesn't name follow in
+     * Nav action ids in the order the user dragged them into in the side
+     * panel; a links card never set up shows the screens in it too. Ones it doesn't name follow in
      * their own order — see `applyOrder`.
      */
     navigatorOrder: string[];

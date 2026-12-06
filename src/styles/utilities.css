@@ -186,6 +186,10 @@
 .zenith-ulinks__row.is-dead .zenith-wline__name {
     text-decoration: line-through;
 }
+/* A screen that is open already: a press goes to its tab. */
+.zenith-ulinks__row.is-open .zenith-wline__icon {
+    color: var(--zenith-accent);
+}
 
 /* ── Timer ──────────────────────────────────────── */
 /* The number, what it counts in or towards, and the one thing to do next —
@@ -348,6 +352,24 @@
 .zenith-root input.zenith-ulinks-settings__label {
     flex: 2 1 6rem;
     min-width: 0;
+}
+/* A screen is chosen, not typed: its name where an address would be. */
+.zenith-ulinks-settings__screen {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-6);
+    flex: 3 1 9rem;
+    min-width: 0;
+    min-height: 26px;
+    padding: 0 var(--zenith-space-6);
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-sm);
+}
+.zenith-ulinks-settings__screen > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .zenith-ulinks-settings__add {
     display: flex;

@@ -186,11 +186,6 @@ export const ZH: Record<string, string> = {
     'settings.navPanelReset': '默认按钮',
     'settings.navPanelReset.desc': '把面板的按钮恢复为初始的那些。',
     'settings.navPanelReset.button': '重置',
-    'settings.navWidget': '仪表盘卡片',
-    'settings.navLayout': '布局',
-    'settings.navLayout.grid': '网格',
-    'settings.navLayout.list': '列表',
-    'settings.navLabels': '按钮文字',
     'settings.navButtons': '按钮',
     'settings.navButtons.desc': '每个启用的模块都会提供自己的按钮。选择要隐藏的。',
     'settings.navHidden': '隐藏的按钮',
@@ -2466,7 +2461,7 @@ export const ZH: Record<string, string> = {
     'widget.utilities.text.desc': '你自己的文字，或仓库里一篇笔记的开头。',
     'widget.picture.desc': '一张照片或 GIF，来自链接或仓库。',
     'widget.utilities.links': '链接',
-    'widget.utilities.links.desc': '常回去看的笔记和网址，点一下就到。',
+    'widget.utilities.links.desc': 'Zenith 的各个视图、常回去看的笔记和网址，点一下就到。',
     'widget.utilities.timer': '计时器',
     'widget.utilities.timer.desc': '倒计时，时间到了会告诉你。',
 
@@ -2499,6 +2494,7 @@ export const ZH: Record<string, string> = {
     'utilities.links.remove': '移除链接',
     'utilities.links.addNote': '从仓库选',
     'utilities.links.addLink': '链接',
+    'utilities.links.addScreen': '视图',
 
 
 

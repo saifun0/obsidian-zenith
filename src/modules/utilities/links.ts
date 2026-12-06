@@ -1,25 +1,33 @@
 /**
  * The links widget, as data.
  *
- * A short list of the places a day goes back to: notes in the vault and
- * addresses on the web. What the user types is free text, so reading it is
- * done here, where it can be tested — which line is an address, which is a
- * note, and which is neither and must not be opened at all.
+ * A short list of the places a day goes back to: Zenith's own screens, notes
+ * in the vault and addresses on the web. What the user types is free text, so
+ * reading it is done here, where it can be tested — which line is an address,
+ * which is a note, and which is neither and must not be opened at all.
+ *
+ * The card took over from the navigation launcher, which was the same list
+ * with only the screens in it. A card nobody has set up is that launcher:
+ * the screens, in the side panel's order.
  */
 
 /** One row, as typed on the back of the card. */
 export interface LinkItem {
-    /** A vault path, a `[[wikilink]]`, or an address. */
+    /** A vault path, a `[[wikilink]]`, an address, or a screen (`zenith:tasks.view`). */
     target: string;
     /** The user's own name for it. Empty means one is made from the target. */
     label: string;
 }
 
 export interface LinksSettings extends Record<string, unknown> {
-    links: LinkItem[];
+    /**
+     * The rows, or `null` for a card that was never set up: it shows Zenith's
+     * screens (`linksShown`). An empty list is a card emptied on purpose.
+     */
+    links: LinkItem[] | null;
 }
 
-export const DEFAULT_LINKS_SETTINGS: LinksSettings = { links: [] };
+export const DEFAULT_LINKS_SETTINGS: LinksSettings = { links: null };
 
 /** Coerce a stored bucket; anything that is not a row is dropped. */
 export function normalizeLinksSettings(raw: Record<string, unknown> | undefined): LinksSettings {
@@ -36,6 +44,8 @@ export function normalizeLinksSettings(raw: Record<string, unknown> | undefined)
 export type ParsedLink =
     /** A row still being typed. Not drawn. */
     | { kind: 'empty' }
+    /** One of Zenith's screens, by the id of its nav action. */
+    | { kind: 'screen'; id: string }
     /** An address in a scheme this opens. */
     | { kind: 'url'; href: string }
     /** A note, a heading in one, or any other file — as Obsidian's link text. */
@@ -55,6 +65,22 @@ const OPENABLE = /^(?:https?:\/\/|mailto:|obsidian:\/\/)/i;
 /** Anything that reads as `scheme:`. A Windows drive letter is one letter, so it is not. */
 const SCHEME = /^[a-z][a-z0-9+.-]+:/i;
 
+/** How a row names a screen: `zenith:` and the id of its nav action. */
+const SCREEN = 'zenith:';
+
+/** The row that opens a screen. */
+export function screenTarget(id: string): string {
+    return SCREEN + id;
+}
+
+/**
+ * The rows a card shows: its own, or — for a card never set up — the screens
+ * it is given, which are the side panel's in its order.
+ */
+export function linksShown(links: LinkItem[] | null, screens: readonly string[]): LinkItem[] {
+    return links ?? screens.map((id) => ({ target: screenTarget(id), label: '' }));
+}
+
 export function parseLink(target: string): ParsedLink {
     const raw = target.trim();
     if (!raw) return { kind: 'empty' };
@@ -66,6 +92,10 @@ export function parseLink(target: string): ParsedLink {
         return linktext ? { kind: 'vault', linktext } : { kind: 'empty' };
     }
 
+    if (raw.toLowerCase().startsWith(SCREEN)) {
+        const id = raw.slice(SCREEN.length).trim();
+        return id ? { kind: 'screen', id } : { kind: 'empty' };
+    }
     if (OPENABLE.test(raw)) return { kind: 'url', href: raw };
     if (SCHEME.test(raw)) return { kind: 'refused' };
     return { kind: 'vault', linktext: raw };

@@ -283,11 +283,16 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
      */
     const available = useMemo<WidgetSizeInfo[]>(() => {
         const rank = new Map(widgetOrder.map((id, i) => [id, i]));
-        const ordered = [...registered].sort((a, b) => {
-            const ra = rank.get(a.id) ?? Number.MAX_SAFE_INTEGER;
-            const rb = rank.get(b.id) ?? Number.MAX_SAFE_INTEGER;
-            return ra - rb;
-        });
+        // A retired widget goes on working where it stands, and is never put
+        // on a board that does not have it: another card does its work there.
+        const onBoard = new Set(board.map((item) => item.id));
+        const ordered = registered
+            .filter((def) => !def.retired || onBoard.has(def.id))
+            .sort((a, b) => {
+                const ra = rank.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+                const rb = rank.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+                return ra - rb;
+            });
         return [
             ...ordered.map((def) => ({ id: def.id, ...widgetSizes(def) })),
             // Copies are never auto-placed — they exist only because someone
@@ -300,7 +305,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                 })
                 .filter((info): info is WidgetSizeInfo => !!info),
         ];
-    }, [registered, widgetOrder, copyIds, sizesById]);
+    }, [registered, board, widgetOrder, copyIds, sizesById]);
 
     const layout = useMemo(
         () => reconcileLayout(board, available, hiddenWidgetIds, cfg.columns),

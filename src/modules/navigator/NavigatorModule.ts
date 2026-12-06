@@ -2,7 +2,7 @@ import { BaseModule } from '../../core/IModule';
 import { VIEW_TYPE_DASHBOARD, VIEW_TYPE_NAV_PANEL } from '../../core/constants';
 import { useZenithStore } from '../../store';
 import { navigatorSettingsSchema } from './settings.schema';
-import { NavWidget } from './components/NavWidget';
+import { LinksSettings, LinksWidget } from '../utilities/components/LinksWidget';
 import { NavPanelView } from './NavPanelView';
 import { openNavPanel } from './openNavPanel';
 import type { SettingsSchema } from '../../settings/schema/types';
@@ -12,21 +12,23 @@ import type { TranslationTable } from '../../core/i18n';
 import { translateNow } from '../../core/i18n';
 
 /**
- * NavigatorModule — the launcher widget and the side panel: one button per
- * Zenith view, in both.
+ * NavigatorModule — the side panel: one button per Zenith view.
  *
- * Owns the widget and the panel, not the buttons. Each module registers its
- * own nav action (see `navigation.ts`), so both list what is actually loaded
- * and never have to be edited when a module is added or removed.
+ * Owns the panel, not the buttons. Each module registers its own nav action
+ * (see `navigation.ts`), so it lists what is actually loaded and never has to
+ * be edited when a module is added or removed.
+ *
+ * The launcher card it had is the links card now (`picture.links`), which
+ * shows the same screens until it is set up. A launcher still on a board is
+ * drawn as one, under its own id and settings, and is no longer offered.
  *
  * The panel lives in the sidebar, not the main area, so "activate" still opens
- * the dashboard, where the widget is.
+ * the dashboard.
  */
 export class NavigatorModule extends BaseModule {
     readonly id = 'navigator';
     readonly name = 'Navigation';
-    readonly description =
-        'A launcher on the dashboard and a side panel, with a button for every Zenith view.';
+    readonly description = 'A side panel with a button for every Zenith view.';
     readonly icon = 'compass';
 
     getTranslations(): TranslationTable {
@@ -49,10 +51,12 @@ export class NavigatorModule extends BaseModule {
                 description: 'Jump to any Zenith view — and anywhere a module adds a button.',
                 sizes: ['sm'],
                 defaultSize: 'sm',
-                rows: 2,
+                rows: 4,
                 autoHeight: true,
                 order: 5,
-                component: NavWidget,
+                retired: true,
+                settings: LinksSettings,
+                component: LinksWidget,
             })
         );
 

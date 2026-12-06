@@ -265,11 +265,6 @@ const EN: Dict = {
     'settings.navPanelReset.desc':
         "Replaces the panel's buttons with the ones it started with.",
     'settings.navPanelReset.button': 'Reset',
-    'settings.navWidget': 'Dashboard card',
-    'settings.navLayout': 'Layout',
-    'settings.navLayout.grid': 'Grid',
-    'settings.navLayout.list': 'List',
-    'settings.navLabels': 'Button labels',
     'settings.navButtons': 'Buttons',
     'settings.navButtons.desc':
         'Every active module contributes its own. Pick the ones to leave out.',
@@ -2095,11 +2090,6 @@ const RU: Dict = {
     'settings.navPanelReset.desc':
         'Заменяет кнопки панели теми, с которых она начиналась.',
     'settings.navPanelReset.button': 'Сбросить',
-    'settings.navWidget': 'Карточка на дашборде',
-    'settings.navLayout': 'Раскладка',
-    'settings.navLayout.grid': 'Сетка',
-    'settings.navLayout.list': 'Список',
-    'settings.navLabels': 'Подписи кнопок',
     'settings.navButtons': 'Кнопки',
     'settings.navButtons.desc':
         'Каждый активный модуль добавляет свою. Отметьте те, которые не нужны.',

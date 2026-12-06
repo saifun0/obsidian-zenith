@@ -91,12 +91,16 @@ export class UtilitiesModule extends BaseModule {
                 title: 'Links',
                 titleKey: 'widget.utilities.links',
                 icon: 'link',
-                description: 'Notes and addresses you go back to, a tap away.',
+                description: 'Zenith’s screens, notes and addresses, a tap away.',
                 descriptionKey: 'widget.utilities.links.desc',
-                sizes: ['sm', 'md'],
+                // Rows in as many columns as fit: at full width the same rows,
+                // spread thinner.
+                sizes: ['sm'],
                 defaultSize: 'sm',
                 rows: 4,
-                order: 82,
+                // First on a new board, where the navigation launcher it took
+                // over from stood.
+                order: 5,
                 multiple: true,
                 settings: LinksSettings,
                 autoHeight: true,

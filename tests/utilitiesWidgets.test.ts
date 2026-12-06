@@ -10,8 +10,10 @@ import {
 import {
     linkLabel,
     linkPath,
+    linksShown,
     normalizeLinksSettings,
     parseLink,
+    screenTarget,
 } from '../src/modules/utilities/links';
 import {
     DEFAULT_TIMER_SETTINGS,
@@ -207,9 +209,37 @@ describe('links card — settings read back from data.json', () => {
         ]);
     });
 
-    it('is an empty list for anything that is not one', () => {
-        expect(normalizeLinksSettings(undefined).links).toEqual([]);
-        expect(normalizeLinksSettings({ links: 'A, B' }).links).toEqual([]);
+    it('is a card never set up for anything that is not a list', () => {
+        expect(normalizeLinksSettings(undefined).links).toBeNull();
+        expect(normalizeLinksSettings({ links: 'A, B' }).links).toBeNull();
+    });
+
+    it('keeps a list emptied on purpose empty', () => {
+        expect(normalizeLinksSettings({ links: [] }).links).toEqual([]);
+    });
+});
+
+describe('links card — the screens it took over from the launcher', () => {
+    it('reads a screen by the id of its nav action', () => {
+        expect(parseLink(screenTarget('tasks.view'))).toEqual({ kind: 'screen', id: 'tasks.view' });
+        expect(parseLink(' Zenith:journal.today ')).toEqual({
+            kind: 'screen',
+            id: 'journal.today',
+        });
+        expect(parseLink('zenith:')).toEqual({ kind: 'empty' });
+    });
+
+    it('shows the screens it is given on a card never set up, in their order', () => {
+        expect(linksShown(null, ['dashboard.view', 'tasks.view'])).toEqual([
+            { target: 'zenith:dashboard.view', label: '' },
+            { target: 'zenith:tasks.view', label: '' },
+        ]);
+    });
+
+    it('shows its own rows once set up, an empty list included', () => {
+        const own = [{ target: 'Inbox.md', label: '' }];
+        expect(linksShown(own, ['tasks.view'])).toBe(own);
+        expect(linksShown([], ['tasks.view'])).toEqual([]);
     });
 });
 

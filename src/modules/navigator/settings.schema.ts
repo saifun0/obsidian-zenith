@@ -42,31 +42,6 @@ export const navigatorSettingsSchema = coreSchema({
             ],
         },
         {
-            id: 'appearance',
-            titleKey: 'settings.navWidget',
-            fields: [
-                {
-                    type: 'segmented',
-                    key: 'navigatorLayout',
-                    labelKey: 'settings.navLayout',
-                    default: 'grid',
-                    options: [
-                        { value: 'grid', labelKey: 'settings.navLayout.grid' },
-                        { value: 'list', labelKey: 'settings.navLayout.list' },
-                    ],
-                },
-                {
-                    type: 'toggle',
-                    key: 'navigatorShowLabels',
-                    labelKey: 'settings.navLabels',
-                    default: true,
-                    // The list layout is nothing but labels, so the switch only
-                    // means something for the grid.
-                    showIf: (v) => v.navigatorLayout !== 'list',
-                },
-            ],
-        },
-        {
             id: 'buttons',
             titleKey: 'settings.navButtons',
             descKey: 'settings.navButtons.desc',

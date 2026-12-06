@@ -12,7 +12,7 @@ export const UTILITIES_STRINGS: { en: Record<string, string>; ru: Record<string,
         'widget.utilities.text.desc': 'Your own words, or the top of a note from the vault.',
         'widget.picture.desc': 'A photo or a GIF, from a link or from the vault.',
         'widget.utilities.links': 'Links',
-        'widget.utilities.links.desc': 'Notes and addresses you go back to, a tap away.',
+        'widget.utilities.links.desc': 'Zenith’s screens, notes and addresses, a tap away.',
         'widget.utilities.timer': 'Timer',
         'widget.utilities.timer.desc': 'A countdown that tells you when the time is up.',
 
@@ -45,6 +45,7 @@ export const UTILITIES_STRINGS: { en: Record<string, string>; ru: Record<string,
         'utilities.links.remove': 'Remove the link',
         'utilities.links.addNote': 'From the vault',
         'utilities.links.addLink': 'Link',
+        'utilities.links.addScreen': 'Screen',
 
 
 
@@ -67,7 +68,7 @@ export const UTILITIES_STRINGS: { en: Record<string, string>; ru: Record<string,
         'widget.utilities.text.desc': 'Свой текст или начало заметки из хранилища.',
         'widget.picture.desc': 'Фото или GIF — по ссылке или из хранилища.',
         'widget.utilities.links': 'Ссылки',
-        'widget.utilities.links.desc': 'Заметки и адреса, к которым вы возвращаетесь.',
+        'widget.utilities.links.desc': 'Экраны Zenith, заметки и адреса — в одно касание.',
         'widget.utilities.timer': 'Таймер',
         'widget.utilities.timer.desc': 'Обратный отсчёт, который скажет, когда время вышло.',
 
@@ -101,6 +102,7 @@ export const UTILITIES_STRINGS: { en: Record<string, string>; ru: Record<string,
         'utilities.links.remove': 'Убрать ссылку',
         'utilities.links.addNote': 'Из хранилища',
         'utilities.links.addLink': 'Ссылка',
+        'utilities.links.addScreen': 'Экран',
 
 
 
