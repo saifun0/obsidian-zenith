@@ -25,11 +25,13 @@
  * Zenith's own Dropbox app key.
  *
  * Empty means "no registration ships with this build", and the settings ask for
- * one instead of offering to fall back — which is the honest state until the
- * app has been registered and, if it is going to be used by more than a handful
- * of people, taken through Dropbox's production review.
+ * one instead of offering to fall back. The key that used to sit here was the
+ * owner's personal development app, which every install then shared — its
+ * linked-account cap, its throttling and its name on the consent screen. Until
+ * a registration exists that has been taken through Dropbox's production
+ * review for everyone, each person brings their own.
  */
-export const SHIPPED_DROPBOX_CLIENT_ID: string = 'wkfvqxma6g5rllf';
+export const SHIPPED_DROPBOX_CLIENT_ID: string = '';
 
 /**
  * The `obsidian://` action Dropbox sends the user back to.
