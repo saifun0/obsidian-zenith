@@ -59,13 +59,16 @@ export function projectFileName(title: string, fallback: string): string {
  * No `# Title` any more. It repeated the file name and the `title:` field, and
  * Obsidian already draws the note's name above the note.
  */
-function projectBody(): string {
+export function projectBody(steps: readonly string[] = []): string {
+    // The first steps typed into the sheet, when there are any; otherwise the
+    // one task that says what the heading is for.
+    const tasks = steps.length > 0 ? steps : [translateNow('projects.template.firstTask')];
     return [
         `## ${translateNow('projects.template.about')}`,
         translateNow('projects.template.aboutHint'),
         '',
         `## ${translateNow('projects.template.tasks')}`,
-        `- [ ] ${translateNow('projects.template.firstTask')}`,
+        ...tasks.map((step) => `- [ ] ${step}`),
         '',
     ].join('\n');
 }
@@ -97,7 +100,12 @@ export class ProjectWriter {
      * and editing one are the same code path — and a bug in how a colour is
      * serialised cannot exist in one and not the other.
      */
-    async create(folderPath: string, input: ProjectInput): Promise<TFile> {
+    async create(
+        folderPath: string,
+        input: ProjectInput,
+        /** The first steps, written as tasks under the tasks heading. */
+        steps: readonly string[] = []
+    ): Promise<TFile> {
         const root = normalizePath((folderPath || '').trim().replace(/\/+$/, ''));
         if (root && !this.app.vault.getAbstractFileByPath(root)) {
             await this.app.vault.createFolder(root);
@@ -119,7 +127,7 @@ export class ProjectWriter {
         for (let n = 2; taken(name); n++) name = `${base} ${n}`;
 
         await this.app.vault.createFolder(within(name));
-        const file = await this.app.vault.create(within(`${name}/${name}.md`), projectBody());
+        const file = await this.app.vault.create(within(`${name}/${name}.md`), projectBody(steps));
         await this.update(file, input);
         return file;
     }

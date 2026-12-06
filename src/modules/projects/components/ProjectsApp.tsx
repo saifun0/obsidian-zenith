@@ -9,7 +9,7 @@ import type { Project, ProjectStatus } from '../projectsTypes';
 import { filterTasksForProject } from '../services/projectParser';
 import { ProjectWriter } from '../services/projectWriter';
 import { moveProjectIntoFolder, revealFolder } from '../services/projectFolders';
-import { ProjectFormModal } from '../ProjectFormModal';
+import { openProjectSheet } from '../openProjectSheet';
 import { ProjectCard } from './ProjectCard';
 import { TaskWriter } from '../../tasks/services/taskWriter';
 import { useFeature } from '../../../core/useFeature';
@@ -92,8 +92,8 @@ export const ProjectsApp: FC = () => {
     );
 
     const openForm = useCallback(
-        (project?: Project) => new ProjectFormModal(app, plugin, project).open(),
-        [app, plugin]
+        (project?: Project) => openProjectSheet(plugin, project),
+        [plugin]
     );
 
     const changeProjectStatus = useCallback(

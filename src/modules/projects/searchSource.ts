@@ -1,7 +1,7 @@
 import { useZenithStore } from '../../store';
 import { translatorNow } from '../../core/i18n';
 import type { SearchSource } from '../search/searchSources';
-import { ProjectFormModal } from './ProjectFormModal';
+import { openProjectSheet } from './openProjectSheet';
 import type ZenithPlugin from '../../main';
 
 /**
@@ -40,7 +40,7 @@ export function projectsSearchSource(plugin: ZenithPlugin): SearchSource {
                     title: text,
                     label: translatorNow()('search.create.project'),
                     icon: 'folder-plus',
-                    run: () => new ProjectFormModal(plugin.app, plugin, undefined, text).open(),
+                    run: () => openProjectSheet(plugin, undefined, text),
                 }),
             },
         ],

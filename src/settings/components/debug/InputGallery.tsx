@@ -302,7 +302,7 @@ const SettingsFields: React.FC = () => {
             <Demo label="Slider">
                 <Slider value={level} min={0} max={240} step={8} unit="px" onChange={setLevel} />
             </Demo>
-            <Demo label="DateField · zenith-settings__picker" source="ProjectForm">
+            <Demo label="DateField · zenith-settings__picker" source="JournalSettings">
                 <DateField className="zenith-settings__picker" value={date} onChange={setDate} />
             </Demo>
             <Demo label="FolderInput">

@@ -32,15 +32,6 @@ export interface ProjectCardProps {
     /** Give a project that is a note by itself a folder of its own. */
     onMoveToFolder?: () => void;
     /**
-     * Drawn as an example of itself, inside the form.
-     *
-     * The same component rather than a second one that resembles it: the form
-     * exists to choose an icon and a colour, and neither choice can be judged
-     * from the words `truck` and `#ef4444` sitting in two text fields. A
-     * lookalike preview would start lying the first time the real card changed.
-     */
-    preview?: boolean;
-    /**
      * Draw the tasks: the meter, the count and the list. Off when projects
      * are not linked to tasks at all — progress is counted in tasks, so there
      * would be nothing to measure.
@@ -53,7 +44,8 @@ export interface ProjectCardProps {
  *
  * Lifted out of `ProjectsApp`, where it was ninety lines of JSX inside a
  * `.map()`, for two reasons that arrived together: it needed a menu of its
- * own, and the form needed to draw one as a preview.
+ * own, and the form needed to draw one as a preview (it no longer does: the
+ * sheet that replaced the form is drawn as the card is).
  *
  * Four fields the note has always carried are finally on it. `icon`, `color`,
  * `description` and `startDate` were parsed, typed and stored, and rendered by
@@ -75,7 +67,6 @@ export const ProjectCard: FC<ProjectCardProps> = ({
     onTaskStatus,
     onReveal,
     onMoveToFolder,
-    preview = false,
     showTasks = true,
 }) => {
     const t = useTranslation();
@@ -91,7 +82,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
 
     return (
         <article
-            className={`zenith-project-card${preview ? ' is-preview' : ''}`}
+            className="zenith-project-card"
             // Undefined rather than an empty string: an unset custom property
             // falls through to the stylesheet's own default, an empty one
             // resolves to nothing and takes the stripe with it.
@@ -110,34 +101,28 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                     />
                 )}
 
-                {preview ? (
-                    <span className="zenith-project-card__title">{project.title}</span>
-                ) : (
-                    <a
-                        className="zenith-project-card__title"
-                        href="#"
-                        title={t('projects.card.openNote')}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            onOpenNote?.();
-                        }}
-                    >
-                        {project.title}
-                    </a>
-                )}
+                <a
+                    className="zenith-project-card__title"
+                    href="#"
+                    title={t('projects.card.openNote')}
+                    onClick={(e) => {
+                        e.preventDefault();
+                        onOpenNote?.();
+                    }}
+                >
+                    {project.title}
+                </a>
 
                 {due && <span className={`zenith-project-due ${due.tone}`}>{due.text}</span>}
 
-                {!preview && (
-                    <ProjectMenu
-                        project={project}
-                        onEdit={onEdit}
-                        onOpenNote={onOpenNote}
-                        onStatus={onStatus}
-                        onReveal={onReveal}
-                        onMoveToFolder={onMoveToFolder}
-                    />
-                )}
+                <ProjectMenu
+                    project={project}
+                    onEdit={onEdit}
+                    onOpenNote={onOpenNote}
+                    onStatus={onStatus}
+                    onReveal={onReveal}
+                    onMoveToFolder={onMoveToFolder}
+                />
             </div>
 
             {project.description && (
@@ -163,7 +148,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                 ))}
                 {/* The way into the folder, said as what is in it. An empty
                     folder says nothing here; the menu still shows it. */}
-                {!preview && project.folderPath && stuff.length > 0 && (
+                {project.folderPath && stuff.length > 0 && (
                     <button
                         type="button"
                         className="zenith-project-card__stuff"
@@ -184,7 +169,7 @@ export const ProjectCard: FC<ProjectCardProps> = ({
                 </div>
             )}
 
-            {!preview && showTasks && (
+            {showTasks && (
                 <div className="zenith-project-card__tasks">
                     <div className="zenith-project-card__tasksHead">
                         {tasks.length > 0 ? (

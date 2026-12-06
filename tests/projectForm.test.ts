@@ -1,5 +1,10 @@
 import { describe, it, expect, beforeAll } from 'vitest';
-import { projectFileName } from '../src/modules/projects/services/projectWriter';
+import { projectBody, projectFileName } from '../src/modules/projects/services/projectWriter';
+import {
+    cleanSteps,
+    daysBetween,
+    quickDeadline,
+} from '../src/modules/projects/services/projectSheet';
 import { startLabel } from '../src/modules/projects/services/projectStats';
 import { sortProjects } from '../src/modules/projects/components/ProjectsApp';
 import {
@@ -151,5 +156,56 @@ describe('the grid sorts the way the widget already did', () => {
         const input = [withDays('b', 9), withDays('a', 1)];
         sortProjects(input);
         expect(input.map((p) => p.title)).toEqual(['b', 'a']);
+    });
+});
+
+describe('the sheet: deadlines in one tap', () => {
+    it('counts from today for a project with no start', () => {
+        expect(quickDeadline('week', '2026-09-24')).toBe('2026-10-01');
+        expect(quickDeadline('month', '2026-09-24')).toBe('2026-10-24');
+        expect(quickDeadline('quarter', '2026-09-24')).toBe('2026-12-24');
+    });
+
+    it('counts from a start still ahead — a month-long project in November ends in December', () => {
+        expect(quickDeadline('month', '2026-09-24', '2026-11-02')).toBe('2026-12-02');
+    });
+
+    it('counts from today once the start is behind', () => {
+        expect(quickDeadline('week', '2026-09-24', '2026-03-01')).toBe('2026-10-01');
+    });
+
+    it('keeps the 31st inside a shorter month', () => {
+        expect(quickDeadline('month', '2026-01-31')).toBe('2026-02-28');
+    });
+
+    it('measures whole days, across a clock change', () => {
+        expect(daysBetween('2026-03-01', '2026-09-06')).toBe(189);
+        expect(daysBetween('2026-10-20', '2026-10-30')).toBe(10);
+        expect(daysBetween('2026-09-24', '2026-09-15')).toBe(-9);
+    });
+});
+
+describe('the sheet: first steps become tasks', () => {
+    it('drops blanks and the markers of a pasted list', () => {
+        expect(
+            cleanSteps([
+                '- Measure the walls\n- [ ] Pick the tiles\n\n3. Call the electrician',
+                '  ',
+            ])
+        ).toEqual(['Measure the walls', 'Pick the tiles', 'Call the electrician']);
+    });
+
+    it('leaves a step that only starts with a number alone', () => {
+        expect(cleanSteps(['2026 budget', '* [x] Order paint'])).toEqual([
+            '2026 budget',
+            'Order paint',
+        ]);
+    });
+
+    it('writes them under the tasks heading, and the one placeholder without them', () => {
+        expect(projectBody(['Measure', 'Order'])).toContain(
+            '## Tasks\n- [ ] Measure\n- [ ] Order\n'
+        );
+        expect(projectBody([])).toContain('## Tasks\n- [ ] Work out the first step\n');
     });
 });

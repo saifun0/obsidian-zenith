@@ -17,7 +17,7 @@ import { QuickAddForm, type QuickAddDraft } from './components/QuickAddForm';
  * is on) or the configured tasks folder; the DataService picks up the file
  * change and refreshes the store automatically.
  *
- * The form is React, mounted into the modal the way `ProjectFormModal` does
+ * The form is React, mounted into the modal the way `SyncQuickModal` does
  * it, so its fields are the plugin's own rather than Obsidian's `Setting`
  * controls — see {@link QuickAddForm}.
  */

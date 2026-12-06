@@ -610,92 +610,234 @@
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   The form
+   The sheet (ProjectSheet) — the task sheet's shape, with the project's mark
+   beside its name. Everything not here comes from `.zenith-tsheet`.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-.zenith-project-modal .modal-content {
-    /* The settings controls bring their own page padding; inside a modal the
-       modal has already paid for it. */
-    padding: 0;
+.zenith-psheet__head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zenith-space-16);
 }
 
-.zenith-project-modal .zenith-settings {
+/* The mark: the icon in the project's colour on a tint of it, or the name's
+   first letter while there is no icon. It is also the way to change both. */
+.zenith-psheet .zenith-psheet__mark {
+    --zp-mark: var(--project-color, var(--zenith-text-muted));
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin-top: var(--zenith-space-2);
     padding: 0;
-    max-width: none;
+    border: 1.5px dashed var(--zenith-line);
+    border-radius: var(--zenith-radius-lg);
+    background: transparent;
+    box-shadow: none;
+    color: var(--zp-mark);
+    cursor: pointer;
+    transition:
+        background var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast);
+}
+.zenith-psheet .zenith-psheet__mark.has-color {
+    border: none;
+    background: color-mix(in srgb, var(--zp-mark) 16%, transparent);
+}
+@media (hover: hover) {
+    .zenith-psheet .zenith-psheet__mark:hover {
+        border-color: var(--zenith-frame);
+        background: color-mix(in srgb, var(--zp-mark) 10%, transparent);
+        box-shadow: none;
+    }
+    .zenith-psheet .zenith-psheet__mark.has-color:hover {
+        background: color-mix(in srgb, var(--zp-mark) 24%, transparent);
+    }
+}
+.zenith-psheet .zenith-psheet__mark.is-open {
+    outline: 2px solid color-mix(in srgb, var(--zp-mark) 50%, transparent);
+    outline-offset: 2px;
+}
+.zenith-psheet__initial {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-4xl);
 }
 
-.zenith-project-form {
+.zenith-psheet__names {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--zenith-space-4);
+    min-width: 0;
+}
+/* The kicker's own negative margin pulls the title up to it; beside the mark
+   there is no kicker directly above, so the title sits where it falls. */
+.zenith-dialog .zenith-psheet textarea.zenith-tsheet__title {
+    margin: 0;
+}
+.zenith-dialog input.zenith-psheet__summary {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--zenith-fs-lg);
+    color: var(--text-muted);
+}
+.zenith-dialog input.zenith-psheet__summary::placeholder {
+    color: var(--zenith-text-faint);
+}
+.zenith-dialog input.zenith-psheet__summary:focus {
+    box-shadow: none;
+}
+.zenith-psheet__error {
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-danger);
+}
+
+/* Colours as round swatches, the chosen one ringed; icons as a grid. */
+.zenith-psheet__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-6);
+}
+.zenith-psheet .zenith-psheet__swatch {
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--zp-swatch);
+    box-shadow: none;
+    cursor: pointer;
+    transition: transform var(--zenith-transition-fast);
+}
+@media (hover: hover) {
+    .zenith-psheet .zenith-psheet__swatch:hover {
+        background: var(--zp-swatch);
+        box-shadow: none;
+        transform: scale(var(--zenith-hover-grow));
+    }
+}
+.zenith-psheet .zenith-psheet__swatch.is-on {
+    box-shadow:
+        0 0 0 2px var(--background-primary),
+        0 0 0 4px var(--zp-swatch);
+}
+/* "A colour of your own": the shared colour field, as one more swatch. Three
+   classes deep to outweigh the field's own `button.zenith-input` sizing. */
+.zenith-psheet .zenith-psheet__swatches .zenith-psheet__own {
+    width: 22px;
+    height: 22px;
+    min-height: 0;
+    margin-inline-start: var(--zenith-space-4);
+    padding: var(--zenith-space-2);
+    border-radius: 50%;
+}
+.zenith-psheet .zenith-psheet__own .zenith-colorfield__chip {
+    border-radius: 50%;
+}
+
+.zenith-psheet__icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: var(--zenith-space-4);
+}
+.zenith-psheet .zenith-psheet__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--zenith-radius-md);
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .zenith-psheet .zenith-psheet__icon:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+        color: var(--text-normal);
+    }
+}
+.zenith-psheet .zenith-psheet__icon.is-on,
+.zenith-psheet .zenith-psheet__icon.is-on:hover {
+    background: color-mix(in srgb, var(--project-color, var(--zenith-accent)) 18%, transparent);
+    color: var(--project-color, var(--zenith-accent));
+}
+
+/* How long the project has, under its dates. */
+.zenith-psheet__span {
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+.zenith-psheet__span.is-danger {
+    color: var(--zenith-danger);
+}
+
+/* A line of tags with its name before it: the project's own, then the ones
+   that bring tasks in. */
+.zenith-psheet__tagline {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--zenith-space-12);
+}
+.zenith-psheet__label {
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+.zenith-psheet__tagbody {
     display: flex;
     flex-direction: column;
+    gap: var(--zenith-space-6);
+    min-width: 0;
 }
-
-/* The form, set as the pages are: what it is for in the planner's hand, its
-   fields on ruled lines rather than in three boxes, "Cancel" a word and the
-   answer the one button. Scoped to this dialog — the same controls make the
-   settings page, which keeps its own look. */
-/* Named rather than `--zenith-font-ink`: the title is the modal's own, outside
-   the content where Zenith's tokens are declared. */
-.zenith-project-modal .modal-title {
-    font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
-    font-size: var(--zenith-fs-4xl);
-    font-weight: 400;
-    line-height: var(--zenith-lh-snug);
-    letter-spacing: var(--zenith-track-tight);
-}
-.zenith-project-modal .zenith-settings__card {
-    border: none;
-    border-top: 1px solid var(--zenith-line);
-    border-radius: 0;
-    background: none;
-}
-.zenith-project-modal .zenith-settings__card > .zenith-settings__item {
-    padding-right: 0;
-    padding-left: 0;
-}
-
-/* The card, as an example of itself. It sits above the fields rather than
-   beside them because the window is a column on a phone either way, and a
-   preview below the form it previews is a preview nobody scrolls back to. */
-.zenith-project-form__preview {
-    margin-bottom: var(--zs-gap-section, 24px);
-}
-
-/* "Preview" is a caption over an example, not a section of the settings: no
-   capitals, no rule in the accent under it. */
-.zenith-project-form__preview .zenith-settings__section-label {
-    display: block;
-    margin: 0 0 var(--zs-gap-label, 8px);
-}
-.zenith-project-modal .zenith-project-form__preview .zenith-settings__section-label:not(#_) {
-    border: none;
-    box-shadow: none;
-    font-size: var(--zenith-fs-md);
-    font-weight: 400;
-    letter-spacing: 0;
-    text-transform: none;
+.zenith-psheet__hint {
+    font-size: var(--zenith-fs-sm);
+    line-height: var(--zenith-lh-normal);
     color: var(--zenith-text-faint);
 }
 
-/* Nothing in it is live, so nothing in it should invite a press. */
-.zenith-project-card.is-preview {
-    cursor: default;
-}
-
-@media (hover: hover) {
-    .zenith-project-card.is-preview .zenith-project-card__title:hover {
-        text-decoration: none;
-    }
-}
-
-.zenith-project-form__icon {
+/* Where the project lives, and the ways to it. */
+.zenith-psheet__where {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--zenith-space-8);
+    justify-content: space-between;
+    gap: var(--zenith-space-8) var(--zenith-space-16);
+    padding-top: var(--zenith-space-12);
+    border-top: 1px solid var(--zenith-line);
+}
+.zenith-psheet__file {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-monospace);
+    font-size: var(--zenith-fs-xs);
+    color: var(--zenith-text-faint);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.zenith-psheet__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-4);
+}
+.zenith-dialog .zenith-psheet__actions .zenith-psheet__delete {
+    color: var(--zenith-danger);
 }
 
-.zenith-project-form__actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--zenith-space-8);
-    margin-top: var(--zs-gap-section, 24px);
+body.is-phone .zenith-psheet__tagline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zenith-space-4);
 }

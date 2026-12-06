@@ -27,7 +27,7 @@ import { ContentImportModal } from '../../../modules/content/components/ContentI
 import { SeriesModal } from '../../../modules/content/components/SeriesModal';
 import { SeriesSuggestModal } from '../../../modules/content/components/SeriesSuggestModal';
 import { groupSeries } from '../../../modules/content/services/series';
-import { ProjectFormModal } from '../../../modules/projects/ProjectFormModal';
+import { ProjectSheet } from '../../../modules/projects/components/ProjectSheet';
 import { SyncQuickModal } from '../../../modules/sync/SyncQuickModal';
 import { MediaPicker } from '../../../modules/media/components/MediaPicker';
 import { WeatherExpanded } from '../../../modules/weather/components/WeatherExpanded';
@@ -479,11 +479,11 @@ export const MODAL_CATALOG: readonly ModalEntry[] = [
     },
     {
         id: 'projectForm',
-        name: 'ProjectFormModal',
+        name: 'ProjectSheet',
         owner: 'projects',
-        kind: 'obsidian',
+        kind: 'react',
         writes: true,
-        create: ({ app, plugin }) => new ProjectFormModal(app, plugin),
+        render: (_ctx, onClose) => <ProjectSheet onClose={onClose} />,
     },
     {
         id: 'syncQuick',

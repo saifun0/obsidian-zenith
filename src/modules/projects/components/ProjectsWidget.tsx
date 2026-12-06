@@ -9,7 +9,7 @@ import type { Project } from '../projectsTypes';
 import { dueLabel } from '../services/projectStats';
 import { useFeature } from '../../../core/useFeature';
 import { Meter } from '../../../components/shared';
-import { ProjectFormModal } from '../ProjectFormModal';
+import { openProjectSheet } from '../openProjectSheet';
 
 import { ICON } from '../../../components/shared/iconSize';
 /**
@@ -146,7 +146,7 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
                 <button
                     type="button"
                     className="zenith-btn zenith-btn--ghost zenith-btn--sm"
-                    onClick={() => new ProjectFormModal(app, plugin).open()}
+                    onClick={() => openProjectSheet(plugin)}
                     title={t('projects.new')}
                     aria-label={t('projects.new')}
                 >
