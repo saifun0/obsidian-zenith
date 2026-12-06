@@ -60,7 +60,9 @@ export class UtilitiesModule extends BaseModule {
                 icon: 'letter-text',
                 description: 'Your own words, or the top of a note from the vault.',
                 descriptionKey: 'widget.utilities.text.desc',
-                sizes: ['sm', 'md'],
+                // Half the board is a reading measure already; the whole of it
+                // is a line too long to read.
+                sizes: ['sm'],
                 defaultSize: 'sm',
                 rows: 4,
                 order: 78,
@@ -113,7 +115,8 @@ export class UtilitiesModule extends BaseModule {
                 icon: 'timer',
                 description: 'A countdown that tells you when the time is up.',
                 descriptionKey: 'widget.utilities.timer.desc',
-                sizes: ['sm', 'md'],
+                // A number and its buttons: at full width, the same with air.
+                sizes: ['sm'],
                 defaultSize: 'sm',
                 rows: 2,
                 autoHeight: true,
