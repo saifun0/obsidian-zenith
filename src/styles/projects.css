@@ -656,6 +656,266 @@
 }
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   The timeline (ProjectTimeline) — the projects on a line of months. Names in
+   a column that stays put, the line beside them; wider than the pane, it
+   scrolls sideways and the names stay.
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.zenith-ptl {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-16);
+}
+
+/* Names | the line. Both sides share the row heights, so they line up. */
+.zenith-ptl__frame {
+    --ptl-names: 220px;
+    --ptl-row: 40px;
+    display: grid;
+    grid-template-columns: var(--ptl-names) minmax(0, 1fr);
+}
+.zenith-ptl__names {
+    display: grid;
+    grid-template-rows: 32px repeat(var(--ptl-rows), var(--ptl-row));
+    min-width: 0;
+}
+
+.zenith-ptl__scroll {
+    overflow-x: auto;
+    padding-bottom: var(--zenith-space-8);
+    scrollbar-width: thin;
+}
+
+.zenith-ptl__grid {
+    display: grid;
+    grid-template-columns: minmax(calc(var(--ptl-months) * 52px), 1fr);
+    /* Room after the last month for a "98 d left" that falls near the end. */
+    padding-inline-end: var(--zenith-space-48);
+    grid-template-rows: 32px repeat(var(--ptl-rows), var(--ptl-row));
+    position: relative;
+}
+
+.zenith-ptl__corner {
+    border-bottom: 1px solid var(--zenith-line);
+}
+
+/* The months, and today, along the top. */
+.zenith-ptl__months {
+    position: relative;
+    grid-row: 1;
+    border-bottom: 1px solid var(--zenith-line);
+}
+.zenith-ptl__month {
+    position: absolute;
+    bottom: var(--zenith-space-6);
+    padding-inline-start: var(--zenith-space-6);
+    font-size: var(--zenith-fs-xs);
+    color: var(--zenith-text-faint);
+    white-space: nowrap;
+}
+.zenith-ptl__month.is-year {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+.zenith-ptl__today-label {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 0 var(--zenith-space-4);
+    border-radius: var(--zenith-radius-sm);
+    background: var(--background-primary);
+    font-size: var(--zenith-fs-xs);
+    font-weight: 600;
+    color: var(--zenith-accent);
+    white-space: nowrap;
+}
+
+/* The rules: a hairline at each month, a stronger one at each year, and
+   today's line in the accent — down through every row. */
+.zenith-ptl__rules {
+    position: relative;
+    grid-row: 2 / -1;
+    grid-column: 1;
+    pointer-events: none;
+}
+.zenith-ptl__rule,
+.zenith-ptl__now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--zenith-line) 60%, transparent);
+}
+.zenith-ptl__rule.is-year {
+    background: var(--zenith-line);
+}
+.zenith-ptl__now {
+    top: calc(-1 * var(--zenith-space-12));
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--zenith-accent);
+    z-index: 2;
+}
+
+/* A name: the project's icon in its colour and its title. Opens the note. */
+.zenith-ptl .zenith-ptl__name {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    justify-content: flex-start;
+    padding: 0 var(--zenith-space-12) 0 0;
+    border: none;
+    border-radius: 0;
+    background: var(--background-primary);
+    box-shadow: none;
+    color: var(--text-normal);
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+    text-align: start;
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .zenith-ptl .zenith-ptl__name:hover {
+        background: var(--background-primary);
+        box-shadow: none;
+    }
+    .zenith-ptl .zenith-ptl__name:hover .zenith-ptl__title {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+}
+.zenith-ptl__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--project-color, var(--zenith-accent));
+}
+.zenith-ptl__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.zenith-ptl .zenith-ptl__name.is-completed {
+    color: var(--zenith-text-faint);
+}
+
+.zenith-ptl__track {
+    position: relative;
+    grid-column: 1;
+}
+
+/* The bar: start to deadline, a tint of the project's colour, filled with it
+   as far as its tasks are done. */
+.zenith-ptl .zenith-ptl__bar {
+    --ptl-c: var(--project-color, var(--zenith-accent));
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    height: 14px;
+    min-height: 0;
+    margin-top: -7px;
+    padding: 0;
+    overflow: hidden;
+    border: none;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--ptl-c) 26%, transparent);
+    box-shadow: none;
+    cursor: pointer;
+    transition: transform var(--zenith-transition-fast);
+}
+@media (hover: hover) {
+    .zenith-ptl .zenith-ptl__bar:hover {
+        background: color-mix(in srgb, var(--ptl-c) 36%, transparent);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--ptl-c) 40%, transparent);
+    }
+}
+.zenith-ptl__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--ptl-c);
+}
+.zenith-ptl .zenith-ptl__bar.is-cut-start {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+}
+.zenith-ptl .zenith-ptl__bar.is-cut-end {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+/* No deadline: it runs on to the edge, fading as it goes. */
+.zenith-ptl .zenith-ptl__bar.is-open {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    mask-image: linear-gradient(to right, #000 60%, transparent);
+}
+/* Paused: hatched. Finished: faint. */
+.zenith-ptl .zenith-ptl__bar.is-paused {
+    background: repeating-linear-gradient(
+        -45deg,
+        color-mix(in srgb, var(--ptl-c) 30%, transparent) 0 4px,
+        transparent 4px 8px
+    );
+}
+.zenith-ptl .zenith-ptl__bar.is-completed {
+    opacity: 0.45;
+}
+/* A deadline with no start: the deadline alone, as a diamond. */
+.zenith-ptl .zenith-ptl__bar.is-point {
+    width: 12px;
+    height: 12px;
+    margin-top: -6px;
+    margin-inline-start: -6px;
+    border-radius: var(--zenith-radius-sm);
+    background: var(--ptl-c);
+    transform: rotate(45deg);
+}
+
+/* Late: from the deadline to today, in red. */
+.zenith-ptl__late {
+    position: absolute;
+    top: 50%;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 0 var(--zenith-radius-pill) var(--zenith-radius-pill) 0;
+    background: var(--zenith-danger);
+}
+
+/* What the card says of the deadline, just past the bar's end. */
+.zenith-ptl .zenith-ptl__due {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding-inline-start: var(--zenith-space-8);
+    font-size: var(--zenith-fs-md);
+    white-space: nowrap;
+}
+
+.zenith-ptl__undated {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zenith-space-4) var(--zenith-space-12);
+    margin: 0;
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+.zenith-ptl__empty {
+    margin: 0;
+    color: var(--zenith-text-faint);
+}
+
+body.is-phone .zenith-ptl__frame {
+    --ptl-names: 132px;
+    --ptl-row: 44px;
+}
+body.is-phone .zenith-ptl__grid {
+    grid-template-columns: calc(var(--ptl-months) * 56px);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    The sheet (ProjectSheet) — the task sheet's shape, with the project's mark
    beside its name. Everything not here comes from `.zenith-tsheet`.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */

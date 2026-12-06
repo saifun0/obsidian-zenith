@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState, type FC } from 'react';
-import { ChevronDown, Plus } from 'lucide-react';
+import { ChartGantt, ChevronDown, Plus } from 'lucide-react';
 import { ICON } from '../../../components/shared/iconSize';
 import { Notice, TFile } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
@@ -12,6 +12,7 @@ import { ProjectWriter } from '../services/projectWriter';
 import { moveProjectIntoFolder, revealFolder } from '../services/projectFolders';
 import { openProjectSheet } from '../openProjectSheet';
 import { ProjectCard } from './ProjectCard';
+import { ProjectTimeline } from './ProjectTimeline';
 import { TaskWriter } from '../../tasks/services/taskWriter';
 import { useFeature } from '../../../core/useFeature';
 import { PageHead, PageHeadButton } from '../../../components/shared';
@@ -105,6 +106,9 @@ export const ProjectsApp: FC = () => {
         );
         return groupProjects(matching);
     }, [projects, searchQuery]);
+
+    // The same projects on a line of months, in place of the cards.
+    const [timeline, setTimeline] = useState(false);
 
     // Which groups are open, where the reader has said; the rest as they start.
     const [opened, setOpened] = useState<Partial<Record<ProjectGroupId, boolean>>>({});
@@ -244,6 +248,12 @@ export const ProjectsApp: FC = () => {
                     ]}
                 >
                     <PageHeadButton
+                        icon={ChartGantt}
+                        label={t('projects.timeline.toggle')}
+                        pressed={timeline}
+                        onClick={() => setTimeline((on) => !on)}
+                    />
+                    <PageHeadButton
                         icon={Plus}
                         label={t('projects.new')}
                         onClick={() => openForm()}
@@ -259,7 +269,13 @@ export const ProjectsApp: FC = () => {
                     />
                 </div>
 
-                {groups.length === 0 ? (
+                {timeline && groups.length > 0 ? (
+                    <ProjectTimeline
+                        projects={groups.flatMap((group) => group.projects)}
+                        onOpenNote={openNote}
+                        onEdit={(project) => openForm(project)}
+                    />
+                ) : groups.length === 0 ? (
                     <PageEmpty lead={t('projects.empty.title')} hint={t('projects.empty.desc')} />
                 ) : (
                     groups.map((group) => {
