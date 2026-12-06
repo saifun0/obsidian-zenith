@@ -1418,6 +1418,13 @@
     display: flex;
     pointer-events: none;
 }
+/* On a card that follows its content the footer stands on the card's bottom
+   edge, the card's spare room above it (`--zenith-card-slack`). The columns go
+   down through that room to the footer: stopped at the last bar, today's tint
+   was a grey box cut off in the middle of the card. */
+.zenith-widget-card__body.is-fit .zenith-tcalw__grid {
+    bottom: calc(-1 * var(--zenith-card-slack, 0px));
+}
 
 .zenith-tcalw__column {
     flex: 1;
