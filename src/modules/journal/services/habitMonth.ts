@@ -384,6 +384,55 @@ export function recentHabits(
     return trackers.map((tracker) => habitRow(byDate, tracker, window, today, count, weekStart));
 }
 
+/** A habit's current run, as of one day. */
+export interface HabitStreak {
+    /** Consecutive kept days up to that day; rest days carry it, uncounted. */
+    days: number;
+    /**
+     * The run is alive only because the day isn't over: it reaches yesterday,
+     * and today is not kept yet. The one streak worth a word of warning.
+     */
+    atRisk: boolean;
+}
+
+/**
+ * The run a habit is on as of `date`.
+ *
+ * Counted back from the day itself when it is kept. When it isn't, an
+ * unfinished today does not break the run — it is counted from yesterday and
+ * flagged as at risk — but a past day that wasn't kept ended it, and so did a
+ * slip or a limit gone over today, which no later hour can take back. A habit with
+ * a weekly goal has no daily run, and reads as none.
+ */
+export function habitStreak(
+    byDate: Map<string, JournalEntry>,
+    tracker: JournalTracker,
+    date: string,
+    today: string,
+    limit = 366
+): HabitStreak {
+    if (tracker.goalPeriod === 'week' || date > today) return { days: 0, atRisk: false };
+
+    const kept = (day: string) => dayState(tracker, byDate.get(day), day, today);
+    const first = kept(date);
+    if (first !== 'done' && date !== today) return { days: 0, atRisk: false };
+    // A slip on a habit being quit, or a limit gone over, is final the moment
+    // it is written down: the rest of the day can't undo it.
+    const settled =
+        first === 'miss' &&
+        (tracker.mode === 'quit' || goalOn(tracker, date).goalDirection === 'atMost');
+    if (settled) return { days: 0, atRisk: false };
+
+    let days = 0;
+    let cursor = first === 'done' ? date : addDays(date, -1);
+    for (let i = 0; i < limit; i++, cursor = addDays(cursor, -1)) {
+        const state = kept(cursor);
+        if (state === 'done') days += 1;
+        else if (state !== 'rest') break;
+    }
+    return { days, atRisk: first !== 'done' && days > 0 };
+}
+
 /** Rank the rows. Ties break on the longer streak, then alphabetically. */
 export function summarize(rows: HabitRow[]): HabitSummary {
     if (rows.length === 0) {

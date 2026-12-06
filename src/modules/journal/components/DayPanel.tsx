@@ -1,6 +1,6 @@
 import React, { type FC } from 'react';
 import { Notice } from 'obsidian';
-import { Plus, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, ExternalLink, ChevronLeft, ChevronRight, Flame } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { coerceTrackerValue, type JournalTracker } from '../../../core/journalConfig';
@@ -12,7 +12,7 @@ import { TaskWriter } from '../../tasks/services/taskWriter';
 import { useZenithStore } from '../../../store';
 import { TaskStatusControl } from '../../tasks/components/taskStatusUi';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
-import { keptOn } from '../services/habitMonth';
+import { keptOn, type HabitStreak } from '../services/habitMonth';
 import { notesSection } from '../services/journalParser';
 import { TrackerControl } from './TrackerControl';
 import { dayTitle } from '../services/journalDates';
@@ -29,6 +29,8 @@ interface DayPanelProps {
     trackers: JournalTracker[];
     /** Tasks due on this day, or living in this day's note. */
     tasks: Task[];
+    /** Each habit's current run as of this day, by tracker id. */
+    streaks?: Map<string, HabitStreak>;
     onOpen: () => void;
     onCreate: () => void;
     onTrackerChange: (tracker: JournalTracker, next: TrackerValue | null) => void;
@@ -49,6 +51,7 @@ export const DayPanel: FC<DayPanelProps> = ({
     entry,
     trackers,
     tasks,
+    streaks,
     onOpen,
     onCreate,
     onTrackerChange,
@@ -180,10 +183,33 @@ export const DayPanel: FC<DayPanelProps> = ({
                        so no two panes read the same. */
                         <div className="zenith-jday__trackers">
                             {trackers.map((tracker) => {
+                                // The run the habit is on, from two days up: one
+                                // day is not yet a run. Lit when it is alive only
+                                // because today isn't over — the one thing on the
+                                // page that can still be saved today.
+                                const streak = streaks?.get(tracker.id);
+                                const run =
+                                    streak && streak.days >= 2 ? (
+                                        <span
+                                            className={`zenith-jday__streak ${
+                                                streak.atRisk ? 'is-at-risk' : ''
+                                            }`}
+                                            title={t(
+                                                streak.atRisk
+                                                    ? 'habits.streakAtRisk'
+                                                    : 'habits.streakNow',
+                                                { count: streak.days }
+                                            )}
+                                        >
+                                            <Flame size={ICON.xs} />
+                                            {streak.days}
+                                        </span>
+                                    ) : null;
                                 const name = (
                                     <span className="zenith-jday__tracker-name">
                                         <DynamicIcon name={tracker.icon} size={ICON.md} />
                                         <span>{tracker.label}</span>
+                                        {run}
                                     </span>
                                 );
                                 const style = { ['--jday-color' as string]: tracker.color };
@@ -203,9 +229,12 @@ export const DayPanel: FC<DayPanelProps> = ({
                                         <button
                                             key={tracker.id}
                                             type="button"
+                                            // A habit being quit records the slip, and
+                                            // a filled dot is "kept" everywhere else —
+                                            // so a slip is drawn as a crossed ring.
                                             className={`zenith-jday__tracker is-toggle ${
                                                 on ? 'is-on' : ''
-                                            }`}
+                                            } ${tracker.mode === 'quit' ? 'is-quit' : ''}`}
                                             style={style}
                                             aria-pressed={on}
                                             onClick={() =>

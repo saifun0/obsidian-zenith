@@ -129,10 +129,9 @@ export const HabitValuePicker: FC<HabitValuePickerProps> = ({ anchor, onPick, on
                                 // the only route back to "not recorded", and the
                                 // same gesture the day panel's steps use. A score
                                 // is a decision, so it also closes.
+                                title={String(score)}
                                 onClick={() => onPick(current === score ? null : score, false)}
-                            >
-                                {score}
-                            </button>
+                            />
                         );
                     })}
                 </div>

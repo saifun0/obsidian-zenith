@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     habitMonth,
+    habitStreak,
     keptOn,
     longestRun,
     monthDays,
@@ -23,8 +24,20 @@ import type { JournalEntry } from '../src/store/journalSlice';
 
 const TODAY = '2026-07-24';
 
-const CHECK: JournalTracker = { id: 'read', label: 'Read', icon: 'book', color: '#10b981', kind: 'check' };
-const SCALE: JournalTracker = { id: 'mood', label: 'Mood', icon: 'smile', color: '#eab308', kind: 'scale' };
+const CHECK: JournalTracker = {
+    id: 'read',
+    label: 'Read',
+    icon: 'book',
+    color: '#10b981',
+    kind: 'check',
+};
+const SCALE: JournalTracker = {
+    id: 'mood',
+    label: 'Mood',
+    icon: 'smile',
+    color: '#eab308',
+    kind: 'scale',
+};
 const NUMBER: JournalTracker = {
     id: 'water',
     label: 'Water',
@@ -328,7 +341,12 @@ describe('activeTrackers', () => {
         // Nothing about the entry changes — only which trackers are drawn — so
         // switching one back on finds its month exactly as it was.
         const entries = [entry('2026-07-01', { read: true, mood: 5 })];
-        const off = habitMonth(byDateOf(entries), activeTrackers([CHECK, { ...SCALE, disabled: true }]), '2026-07-10', TODAY);
+        const off = habitMonth(
+            byDateOf(entries),
+            activeTrackers([CHECK, { ...SCALE, disabled: true }]),
+            '2026-07-10',
+            TODAY
+        );
         const on = habitMonth(byDateOf(entries), [CHECK, SCALE], '2026-07-10', TODAY);
         expect(off.rows).toHaveLength(1);
         expect(on.rows[1].cells[0].state).toBe('done');
@@ -404,5 +422,52 @@ describe('runsOfFlags', () => {
         );
         const flags = month.rows[0].cells.map((cell) => cell.state === 'done');
         expect(runsOfFlags(flags)).toEqual(month.rows[0].runs);
+    });
+});
+
+describe('habitStreak', () => {
+    const days = (from: string, n: number) =>
+        Array.from({ length: n }, (_, i) => {
+            const d = new Date(`${from}T12:00:00`);
+            d.setDate(d.getDate() + i);
+            return d.toISOString().slice(0, 10);
+        });
+
+    it('counts back from a kept day', () => {
+        const map = byDateOf(days('2026-07-20', 5).map((d) => entry(d, { read: true })));
+        expect(habitStreak(map, CHECK, TODAY, TODAY)).toEqual({ days: 5, atRisk: false });
+    });
+
+    it('does not break the run on an unfinished today, and says it is at risk', () => {
+        const map = byDateOf(days('2026-07-20', 4).map((d) => entry(d, { read: true })));
+        expect(habitStreak(map, CHECK, TODAY, TODAY)).toEqual({ days: 4, atRisk: true });
+    });
+
+    it('is over on a past day that was not kept', () => {
+        const map = byDateOf([
+            ...days('2026-07-18', 3).map((d) => entry(d, { read: true })),
+            entry('2026-07-21', {}),
+        ]);
+        expect(habitStreak(map, CHECK, '2026-07-21', TODAY)).toEqual({ days: 0, atRisk: false });
+        expect(habitStreak(map, CHECK, '2026-07-20', TODAY)).toEqual({ days: 3, atRisk: false });
+    });
+
+    it('ends the run on a slip today when the habit is being quit', () => {
+        const QUIT: JournalTracker = { ...CHECK, id: 'sweets', mode: 'quit' };
+        const map = byDateOf([
+            ...days('2026-07-20', 4).map((d) => entry(d, {})),
+            entry(TODAY, { sweets: true }),
+        ]);
+        expect(habitStreak(map, QUIT, TODAY, TODAY)).toEqual({ days: 0, atRisk: false });
+        expect(habitStreak(map, QUIT, '2026-07-23', TODAY)).toEqual({ days: 4, atRisk: false });
+    });
+
+    it('has nothing at risk when there was no run to lose', () => {
+        expect(habitStreak(new Map(), CHECK, TODAY, TODAY)).toEqual({ days: 0, atRisk: false });
+    });
+
+    it('reads a weekly goal as no daily run', () => {
+        const map = byDateOf(days('2026-07-20', 5).map((d) => entry(d, { read: true })));
+        expect(habitStreak(map, { ...CHECK, goalPeriod: 'week' }, TODAY, TODAY).days).toBe(0);
     });
 });

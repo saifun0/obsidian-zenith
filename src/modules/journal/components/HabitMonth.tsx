@@ -168,6 +168,8 @@ export const HabitMonth: FC<HabitMonthProps> = ({
         return spans;
     }, [month.days, weekStart]);
     const selectedDay = selected ? month.days.indexOf(selected) : -1;
+    /** The month hasn't started: nothing in it can be rated yet. */
+    const ahead = month.days[0] > today;
 
     /**
      * Play the entrance when the panel is actually on screen.
@@ -319,6 +321,9 @@ export const HabitMonth: FC<HabitMonthProps> = ({
             ? -(maxScroll - wantedLeft)
             : wantedLeft;
     }, [monthKey, month.days.length]);
+
+    // The month it was opened on is gone: its cell is no longer on screen.
+    useEffect(() => setPicker(null), [monthKey]);
 
     // A popover anchored to a cell can't follow it; the honest thing is to go.
     useEffect(() => {
@@ -511,7 +516,12 @@ export const HabitMonth: FC<HabitMonthProps> = ({
                                     <DynamicIcon name={row.tracker.icon} size={ICON.sm} />
                                 </span>
                                 <span className="zenith-hmon__label-text">{row.tracker.label}</span>
-                                <span className="zenith-hmon__label-rate">{rowFigure(row)}</span>
+                                {/* Nothing to rate a month by before it starts. */}
+                                {!ahead && (
+                                    <span className="zenith-hmon__label-rate">
+                                        {rowFigure(row)}
+                                    </span>
+                                )}
                             </div>
                             <HabitTrack
                                 row={row}
@@ -583,7 +593,17 @@ export const HabitMonth: FC<HabitMonthProps> = ({
                 />
             )}
 
-            <HabitSummary summary={summary} animate={animate} />
+            <HabitSummary
+                summary={summary}
+                animate={animate}
+                state={
+                    ahead
+                        ? 'ahead'
+                        : month.rows.every((row) => row.recorded === 0 && row.done === 0)
+                          ? 'blank'
+                          : 'kept'
+                }
+            />
         </section>
     );
 };

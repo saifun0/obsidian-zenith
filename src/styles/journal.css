@@ -452,10 +452,29 @@ body.is-phone .zenith-journal {
     flex: none;
     color: var(--jday-color);
 }
-.zenith-jday__tracker-name span {
+.zenith-jday__tracker-name > span:not(.zenith-jday__streak) {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+/* The run a habit is on, after its name: faint, as a figure that only adds to
+   the row. At risk — kept up to yesterday, not yet today — it takes the
+   warning colour, the one figure on the page asking for something today. */
+.zenith-jday__streak {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--zenith-space-2);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-xs);
+    font-variant-numeric: tabular-nums;
+}
+.zenith-jday__tracker-name .zenith-jday__streak svg {
+    color: inherit;
+}
+.zenith-jday__streak.is-at-risk {
+    color: var(--zenith-warning);
 }
 
 /* A habit that is done or not: the whole row is the button, and its state is
@@ -502,6 +521,24 @@ body.is-phone .zenith-journal {
 .zenith-jday__tracker.is-on .zenith-jday__tick {
     border-color: transparent;
     background: var(--jday-color);
+}
+/* A slip on a habit being quit: the ring, crossed — the grid draws that day
+   as a miss, and the filled dot there means the day was kept. */
+.zenith-jday__tracker.is-quit.is-on .zenith-jday__tick {
+    border-color: var(--jday-color);
+    background:
+        linear-gradient(
+            45deg,
+            transparent calc(50% - 1px),
+            var(--jday-color) calc(50% - 1px) calc(50% + 1px),
+            transparent calc(50% + 1px)
+        ),
+        linear-gradient(
+            -45deg,
+            transparent calc(50% - 1px),
+            var(--jday-color) calc(50% - 1px) calc(50% + 1px),
+            transparent calc(50% + 1px)
+        );
 }
 body.is-mobile .zenith-jday__tick {
     width: 22px;
@@ -1359,46 +1396,53 @@ body.is-mobile .zenith-jday__tick {
 
 .zenith-hpick__steps {
     display: flex;
-    gap: var(--zenith-space-4);
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-2) 0;
 }
 
+/* Five dots, as the scale is drawn everywhere else on the page — in the day's
+   check-in and in the grid itself. They were numbered squares here, the one
+   place a score looked like a keypad. */
 .zenith-root button.zenith-hpick__step {
-    width: 26px;
-    height: 26px;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
     padding: 0;
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-secondary);
+    border: 2px solid color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
+    border-radius: 50%;
+    background: transparent;
     box-shadow: none;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-    font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition:
+        transform var(--zenith-transition-fast),
         background var(--zenith-transition-fast),
         border-color var(--zenith-transition-fast);
 }
 
 /* A chosen step is painted inline in the habit's colour; only the others
-   answer the pointer, with the frame the hovered row of any list gets. */
+   answer the pointer. */
 @media (hover: hover) {
     .zenith-root button.zenith-hpick__step:not(.is-on):hover {
         box-shadow: none;
-        border-color: var(--zenith-frame);
-        background: var(--zenith-bg-hover);
+        border-color: var(--hmon-color);
+        background: transparent;
+        transform: scale(var(--zenith-hover-grow));
     }
 }
 
-/* The step where the day starts counting is marked, so "good enough" is
-   visible while you pick rather than only afterwards in the grid. */
+/* The steps that count as done are ringed in the habit's colour, so "good
+   enough" is visible while you pick rather than only afterwards in the grid. */
 .zenith-root button.zenith-hpick__step.is-goal {
     border-color: color-mix(in srgb, var(--hmon-color) 55%, transparent);
 }
 
 .zenith-root button.zenith-hpick__step.is-on {
     border-color: transparent;
-    color: var(--text-on-accent, #fff);
-    font-weight: 700;
+}
+
+body.is-mobile .zenith-hpick .zenith-hpick__step {
+    width: 28px;
+    height: 28px;
 }
 
 .zenith-hpick__stepper {
@@ -1470,6 +1514,16 @@ body.is-mobile .zenith-jday__tick {
     grid-auto-columns: minmax(0, 1fr);
     padding-top: var(--zenith-space-12);
     border-top: 1px solid var(--zenith-line);
+}
+
+/* A month with nothing to rank: one quiet line where the figures stand. */
+.zenith-hcards--quiet {
+    display: block;
+    margin: 0;
+    color: var(--zenith-text-faint);
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    font-size: var(--zenith-fs-xl);
 }
 
 .zenith-hcard {

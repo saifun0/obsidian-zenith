@@ -8,6 +8,12 @@ import { ICON } from '../../../components/shared/iconSize';
 interface HabitSummaryProps {
     summary: Summary;
     animate: boolean;
+    /**
+     * `ahead` — the month hasn't started; `blank` — it has, and nothing in it
+     * was recorded. Either way there is no best or worst habit to name: three
+     * figures of 0% crowned whichever habit sorts first by name.
+     */
+    state?: 'kept' | 'ahead' | 'blank';
 }
 
 interface CardProps {
@@ -59,11 +65,19 @@ const HabitCard: FC<CardProps> = ({ labelKey, percent, row, foot, color, animate
  * next month can do anything about. It carries its longest streak alongside,
  * so a bad rate still shows what the habit is capable of.
  */
-export const HabitSummary: FC<HabitSummaryProps> = ({ summary, animate }) => {
+export const HabitSummary: FC<HabitSummaryProps> = ({ summary, animate, state = 'kept' }) => {
     const t = useTranslation();
     const { best, worst, average, totalDone } = summary;
 
     if (!best || !worst) return null;
+
+    if (state !== 'kept') {
+        return (
+            <p className="zenith-hcards zenith-hcards--quiet">
+                {t(state === 'ahead' ? 'habits.monthAhead' : 'habits.monthBlank')}
+            </p>
+        );
+    }
 
     // One tracker is its own best, worst AND average — three cards would be one
     // figure printed three times under headings that contradict each other.

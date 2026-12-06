@@ -20,6 +20,7 @@ import { YearPixels } from './YearPixels';
 import { DayPanel } from './DayPanel';
 import { CoverageStrip } from './CoverageStrip';
 import { HabitMonth } from './HabitMonth';
+import { habitStreak } from '../services/habitMonth';
 
 const WINDOW_DAYS = 30;
 
@@ -52,6 +53,12 @@ export const JournalApp: FC = () => {
     const stats = useMemo(
         () => journalStats(entries, trackers, today, WINDOW_DAYS, settings.journalWeekStart),
         [entries, trackers, today, settings.journalWeekStart]
+    );
+
+    /** Each habit's run as of the open day, for the check-in. */
+    const streaks = useMemo(
+        () => new Map(trackers.map((tr) => [tr.id, habitStreak(byDate, tr, selected, today)])),
+        [trackers, byDate, selected, today]
     );
 
     const statsOn = useFeature('journal.stats');
@@ -142,10 +149,20 @@ export const JournalApp: FC = () => {
 
     const showYear = yearPixelsOn && scale === 'year';
     /** The title's arrows: a month at a time, or a year in the year's view. */
-    const step = (delta: number) =>
-        showYear
-            ? setPixelYear((year) => year + delta)
-            : setMonthAnchor((a) => addMonths(`${a.slice(0, 7)}-01`, delta));
+    const step = (delta: number) => {
+        if (showYear) {
+            setPixelYear((year) => year + delta);
+            return;
+        }
+        // The day under the month goes with it, to the same date — the 31st
+        // to the last day of a shorter month. Left behind, the day sheet
+        // showed September under October's grid, with no column lit for it.
+        const first = addMonths(`${monthAnchor.slice(0, 7)}-01`, delta);
+        const length = new Date(Number(first.slice(0, 4)), Number(first.slice(5, 7)), 0).getDate();
+        const day = Math.min(Number(selected.slice(8, 10)), length);
+        setMonthAnchor(first);
+        setSelected(`${first.slice(0, 8)}${String(day).padStart(2, '0')}`);
+    };
     const openDay = (date: string) => void openDailyNote(app, settings, date);
     const openWeek = reviewsOn
         ? (date: string) => void openReviewNote(app, settings, 'week', date)
@@ -280,6 +297,7 @@ export const JournalApp: FC = () => {
                 entry={entry}
                 trackers={trackers}
                 tasks={dayTasks}
+                streaks={streaks}
                 onOpen={() => void openDailyNote(app, settings, selected)}
                 onCreate={() => void createDailyNote(app, settings, selected)}
                 onTrackerChange={changeTracker}
