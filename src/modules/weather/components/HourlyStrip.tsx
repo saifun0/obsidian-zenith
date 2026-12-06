@@ -7,7 +7,7 @@ import { describeWeather } from '../weatherService';
 import { precipitation, temperature, unitSystem, wind as windOf } from '../weatherFormat';
 import { clockLabel } from '../sun';
 import type { HourlyForecast } from '../weatherTypes';
-import { useHorizontalWheelRef } from './useHorizontalWheel';
+import { useHorizontalWheelRef } from '../../../components/shared/useHorizontalWheel';
 
 import { ICON } from '../../../components/shared/iconSize';
 /** Precipitation probability under which an hour reads as dry. */

@@ -36,6 +36,13 @@ const FURNITURE_PX = 66;
 const OVERDUE_PX = 30;
 /** The most lanes a card draws, however tall. */
 const MAX_LANES = 12;
+/**
+ * Width a bar needs for its title to say anything. A task that starts on the
+ * last day of a phone-wide card had one column for it — "Starts ne…" — while
+ * the six columns of its own lane to the left stood empty, so with less than
+ * this to the right the words go before the bar instead.
+ */
+const LABEL_MIN_PX = 140;
 
 /** A day of the axis, as the header and the labels render it. */
 interface Day {
@@ -325,9 +332,70 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
                     const openEnd = row.to > horizon - 1;
                     const priority = priorityColor(row.task);
                     const due = dueCountdown(row.task.dueDate, t, now);
+                    const start = Math.max(row.from, 0);
+                    const end = range ? Math.min(row.to, horizon - 1) : horizon - 1;
+                    const columnPx = room.width / horizon;
+                    const before =
+                        room.width > 0 &&
+                        (end - start + 1) * columnPx < LABEL_MIN_PX &&
+                        start > end - start + 1;
+                    const tip = `${row.task.title} — ${noteName(row.task.filePath)}`;
+
+                    const words = (
+                        <>
+                            {priority && (
+                                <span
+                                    className="zenith-tcalw__prio"
+                                    style={{ background: priority }}
+                                />
+                            )}
+                            <span
+                                className="zenith-tcalw__title"
+                                style={{ flex: range && !before ? '1 1 auto' : '0 1 auto' }}
+                            >
+                                {row.task.title}
+                            </span>
+                            {/* Near the right edge of a small card there is
+                                no room left for the label — unless the words
+                                stand before the bar, in the empty lane. */}
+                            {(before || !(compact && start >= 5)) && (
+                                <span className="zenith-tcalw__kind" style={{ color }}>
+                                    {t(kindKey(row.kind))}
+                                </span>
+                            )}
+                            {/* Time left, not where the task lives: the note
+                                    name was the same for nearly every row, while
+                                    the deadline is the thing the card exists to
+                                    answer. Short enough to survive the sm card,
+                                    so unlike the note name it isn't gated on
+                                    size; the note is still on the bar's tooltip. */}
+                            {due && showCountdown && (
+                                <span
+                                    className={`zenith-tcalw__due is-${due.tone}`}
+                                    title={due.title}
+                                >
+                                    {due.text}
+                                </span>
+                            )}
+                            {showNote && !compact && (
+                                <span className="zenith-tcalw__note">
+                                    {noteName(row.task.filePath)}
+                                </span>
+                            )}
+                        </>
+                    );
 
                     return (
                         <div className="zenith-tcalw__lane" key={row.task.id}>
+                            {before && (
+                                <div
+                                    className={`zenith-tcalw__label ${range ? 'is-range' : ''}`}
+                                    style={{ right: `${100 - start * column}%` }}
+                                    title={tip}
+                                >
+                                    {words}
+                                </div>
+                            )}
                             <div
                                 className={[
                                     'zenith-tcalw__bar',
@@ -337,53 +405,16 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
                                     .filter(Boolean)
                                     .join(' ')}
                                 style={{
-                                    left: `${Math.max(row.from, 0) * column}%`,
-                                    right: `${range ? (horizon - 1 - Math.min(row.to, horizon - 1)) * column : 0}%`,
+                                    left: `${start * column}%`,
+                                    right: `${(horizon - 1 - end) * column}%`,
                                     borderLeft: `2px ${openStart ? 'dashed' : 'solid'} ${color}`,
                                     background: range
                                         ? `color-mix(in oklab, ${color} 15%, var(--zenith-bg-primary))`
                                         : 'transparent',
                                 }}
-                                title={`${row.task.title} — ${noteName(row.task.filePath)}`}
+                                title={tip}
                             >
-                                {priority && (
-                                    <span
-                                        className="zenith-tcalw__prio"
-                                        style={{ background: priority }}
-                                    />
-                                )}
-                                <span
-                                    className="zenith-tcalw__title"
-                                    style={{ flex: range ? '1 1 auto' : '0 1 auto' }}
-                                >
-                                    {row.task.title}
-                                </span>
-                                {/* Near the right edge of a small card there is
-                                    no room left for the label. */}
-                                {!(compact && Math.max(row.from, 0) >= 5) && (
-                                    <span className="zenith-tcalw__kind" style={{ color }}>
-                                        {t(kindKey(row.kind))}
-                                    </span>
-                                )}
-                                {/* Time left, not where the task lives: the note
-                                    name was the same for nearly every row, while
-                                    the deadline is the thing the card exists to
-                                    answer. Short enough to survive the sm card,
-                                    so unlike the note name it isn't gated on
-                                    size; the note is still on the bar's tooltip. */}
-                                {due && showCountdown && (
-                                    <span
-                                        className={`zenith-tcalw__due is-${due.tone}`}
-                                        title={due.title}
-                                    >
-                                        {due.text}
-                                    </span>
-                                )}
-                                {showNote && !compact && (
-                                    <span className="zenith-tcalw__note">
-                                        {noteName(row.task.filePath)}
-                                    </span>
-                                )}
+                                {!before && words}
                                 {openEnd && (
                                     <span
                                         className="zenith-tcalw__tail"

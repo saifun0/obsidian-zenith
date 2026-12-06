@@ -1462,8 +1462,27 @@
     /* `border-left` and `background` come from the row's colour, inline. */
 }
 
-.zenith-tcalw__bar.is-range {
+.zenith-tcalw__bar.is-range,
+.zenith-tcalw__label.is-range {
     font-weight: 500;
+}
+
+/* A bar too near the right edge for its words: they stand in the empty lane
+   before it, ending at its day, and the bar keeps its true place. `right` is
+   inline — where the bar starts. */
+.zenith-tcalw__label {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--zenith-space-8);
+    padding-right: var(--zenith-space-6);
+    box-sizing: border-box;
+    color: var(--zenith-text-normal);
+    overflow: hidden;
 }
 
 /* Square right edge = the task continues past Sunday. */

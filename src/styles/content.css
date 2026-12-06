@@ -232,14 +232,18 @@
     margin: var(--zenith-space-16) 0 var(--zenith-space-24);
 }
 /* One line that scrolls sideways, however many are under way: ten wrapped
-   rows used to push the whole grid half a screen down. */
+   rows used to push the whole grid half a screen down. No scrollbar — the
+   system's grey bar was the only one on the page; the half-shown last row says
+   there is more, and the wheel moves the shelf (`useHorizontalWheelRef`). */
 .zenith-content-shelf__row {
     display: flex;
     gap: var(--zenith-space-8);
     overflow-x: auto;
-    scrollbar-width: thin;
-    padding-bottom: var(--zenith-space-4);
+    scrollbar-width: none;
     scroll-snap-type: x proximity;
+}
+.zenith-content-shelf__row::-webkit-scrollbar {
+    display: none;
 }
 .zenith-content-shelf__row > .zenith-resume {
     flex: 0 0 min(300px, 85%);

@@ -14,6 +14,7 @@ import {
     Trash2,
 } from 'lucide-react';
 import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
+import { useHorizontalWheelRef } from '../../../components/shared/useHorizontalWheel';
 import { useFeature } from '../../../core/useFeature';
 import type { ContentItem } from '../../../store/contentSlice';
 import { CONTENT_STATUSES } from '../../../core/constants';
@@ -98,6 +99,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({
     onCreateInSeries,
 }) => {
     const t = useTranslation();
+    const shelfRef = useHorizontalWheelRef();
     const { app } = useApp();
     const typeOf = types.typeOf;
     const patchContentItem = useZenithStore((s) => s.patchContentItem);
@@ -732,7 +734,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({
                     {/* Wide rows, not the grid's posters: a shelf item is something
                         you're partway through, and the useful surface for it is
                         progress plus a way to advance — not another cover. */}
-                    <div className="zenith-content-shelf__row">
+                    <div className="zenith-content-shelf__row" ref={shelfRef}>
                         {continueItems.map((item) => (
                             <ResumeRow
                                 key={item.id}
