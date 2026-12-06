@@ -2,13 +2,13 @@
 
 [← Documentation](../../README.md) · **English** · [Русский](../ru/dropbox.md)
 
-This build of Zenith ships with a Dropbox app registration, so there is nothing to set up
-on Dropbox's side: skip to step 8, leave **Dropbox app key** empty, and press Connect.
+Zenith connects to Dropbox through an app you register yourself; since 0.7.0 no app key
+ships with the plugin. It takes about two minutes — and note step 5: the app needs the
+redirect URI added, or authorization fails before it starts.
 
-Registering your own is worth it if you would rather have your own rate limits, your own
-name on the consent screen, and no dependence on a registration you do not control. It
-takes about two minutes — and note step 5: your own app needs the redirect URI added, or
-authorization fails before it starts.
+Coming from an earlier version with the **Dropbox app key** field left empty? Those builds
+used a shared registration that 0.7.0 no longer carries. Register an app below, put its key
+in the field, then disconnect and connect again.
 
 1. Open <https://www.dropbox.com/developers/apps> and choose **Create app**.
 2. Pick **Scoped access**.
