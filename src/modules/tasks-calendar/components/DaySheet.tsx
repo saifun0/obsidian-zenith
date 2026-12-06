@@ -64,6 +64,12 @@ interface DaySheetProps {
     /** The stretches of the day nothing holds, to put a task into. */
     windows?: Array<{ start: number; end: number }>;
     onWindow?: (window: { start: number; end: number }) => void;
+    /** The day's classes, as lines of their own. */
+    classes?: Array<{ key: string; start: number; end: number; subject: string; room: string }>;
+    /** Projects due on the day. */
+    milestones?: Array<{ title: string; open: () => void }>;
+    /** Today's morning or evening ritual, at the hour it belongs to. */
+    ritual?: { kind: 'morning' | 'evening'; open: () => void };
 }
 
 /** The windows named before the rest are left unsaid. */
@@ -123,6 +129,9 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
             onCarry,
             windows = [],
             onWindow,
+            classes = [],
+            milestones = [],
+            ritual,
         },
         ref
     ) => {
@@ -191,6 +200,19 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                         </p>
                     </div>
                     <div className="zenith-tcal__sheet-marks">
+                        {ritual && (
+                            <button
+                                type="button"
+                                className="zenith-btn zenith-btn--word zenith-tcal__ritual"
+                                onClick={ritual.open}
+                            >
+                                {t(
+                                    ritual.kind === 'morning'
+                                        ? 'calendar.ritual.morning'
+                                        : 'calendar.ritual.evening'
+                                )}
+                            </button>
+                        )}
                         {onOpenWeek && (
                             <button
                                 type="button"
@@ -223,6 +245,40 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                     onAdd={onAdd}
                     readLine={readLine}
                 />
+
+                {(milestones.length > 0 || classes.length > 0) && (
+                    <ul className="zenith-tcal__sheet-list zenith-tcal__sheet-fixed">
+                        {milestones.map((m) => (
+                            <li key={m.title} className="zenith-tcal__srow is-milestone">
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-tcal__srow-title"
+                                    onClick={m.open}
+                                >
+                                    <span className="zenith-tcal__milestone" aria-hidden="true">
+                                        ◆
+                                    </span>
+                                    <span className="zenith-tcal__srow-words">
+                                        {t('calendar.milestone', { project: m.title })}
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                        {classes.map((c) => (
+                            <li key={c.key} className="zenith-tcal__srow is-class">
+                                <span className="zenith-tcal__srow-time">
+                                    {formatMinutes(c.start)}–{formatMinutes(c.end)}
+                                </span>
+                                <span className="zenith-tcal__srow-words">
+                                    {c.subject}
+                                    {c.room && (
+                                        <span className="zenith-tcal__srow-room"> · {c.room}</span>
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
 
                 {onWindow && windows.length > 0 && (
                     <p className="zenith-tcal__windows">

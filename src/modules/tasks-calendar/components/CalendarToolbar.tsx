@@ -14,7 +14,7 @@ import { KindIcon, kindKey } from './kindUi';
 import { PageHead, PageHeadButton, Popover, usePopover } from '../../../components/shared';
 
 import { ICON } from '../../../components/shared/iconSize';
-export type CalendarViewMode = 'month' | 'week' | 'day' | 'list';
+export type CalendarViewMode = 'year' | 'month' | 'week' | 'day' | 'list';
 
 interface ToolbarProps {
     t: Translator;
@@ -59,6 +59,7 @@ export type CalendarToggle = 'hideDone' | 'spanDays' | 'showDailyNotes' | 'allHo
 
 // Widest range first, narrowest last: the words are a zoom.
 const MODES: Array<{ id: CalendarViewMode; key: string }> = [
+    { id: 'year', key: 'calendar.view.year' },
     { id: 'month', key: 'calendar.view.month' },
     { id: 'week', key: 'calendar.view.week' },
     { id: 'day', key: 'calendar.view.day' },

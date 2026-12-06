@@ -2400,3 +2400,108 @@ body.zenith-tcal-carrying {
 .zenith-root .zenith-btn.zenith-tcal__replan-word {
     color: var(--zenith-warning);
 }
+
+/* ── The year: twelve small months, a square a day ── */
+.zenith-tcal__year {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    align-content: start;
+    gap: var(--zenith-space-24) var(--zenith-space-32);
+    min-height: 0;
+    overflow-y: auto;
+    padding-top: var(--zenith-space-8);
+}
+
+.zenith-tcal__year-month {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-8);
+}
+
+.zenith-root .zenith-btn.zenith-tcal__year-name {
+    justify-content: flex-start;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-lg);
+    text-transform: capitalize;
+}
+
+.zenith-tcal__year-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    max-width: 240px;
+    gap: var(--zenith-space-2);
+}
+
+.zenith-tcal__year-days .zenith-tcal__year-day {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    border: none;
+    border-radius: var(--zenith-radius-xs);
+    background: color-mix(in srgb, var(--zenith-text-faint) 14%, transparent);
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.zenith-tcal__year-day.is-out {
+    background: transparent;
+    cursor: default;
+}
+
+/* Done, behind us: green as deep as the day was full. Waiting, ahead: the accent. */
+.zenith-tcal__year-day.is-past {
+    background: color-mix(
+        in srgb,
+        var(--zenith-success) calc(var(--year-level, 0) * 85%),
+        color-mix(in srgb, var(--zenith-text-faint) 14%, transparent)
+    );
+}
+
+.zenith-tcal__year-day.is-ahead {
+    background: color-mix(
+        in srgb,
+        var(--zenith-accent) calc(var(--year-level, 0) * 80%),
+        color-mix(in srgb, var(--zenith-text-faint) 14%, transparent)
+    );
+}
+
+.zenith-tcal__year-day.is-today {
+    outline: 2px solid var(--zenith-accent);
+    outline-offset: 1px;
+}
+
+.zenith-tcal__year-day.is-milestone {
+    box-shadow: inset 0 0 0 2px var(--zenith-warning);
+}
+
+.zenith-tcal__year-day:hover {
+    outline: 1px solid var(--zenith-text-muted);
+}
+
+/* A project due on the day: a diamond by its number, and a line in the sheet. */
+.zenith-tcal__milestone {
+    color: var(--zenith-warning);
+    font-size: var(--zenith-fs-2xs);
+    line-height: var(--zenith-lh-none);
+}
+
+.zenith-tcal__sheet-fixed .zenith-tcal__srow {
+    color: var(--zenith-text-muted);
+}
+
+.zenith-tcal__srow.is-class .zenith-tcal__srow-time {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.zenith-tcal__srow-room {
+    color: var(--zenith-text-faint);
+}
+
+/* The day's ritual, offered in the sheet's corner at its hour. */
+.zenith-root .zenith-btn.zenith-tcal__ritual {
+    color: var(--zenith-accent);
+}

@@ -68,6 +68,8 @@ interface MonthGridProps {
     fold?: { folded: boolean; toggle: () => void };
     /** A sideways swipe on the grid: the next period, or the one before. */
     onSwipe?: (delta: number) => void;
+    /** Dates a project is due on: a diamond by the day's number. */
+    milestones?: ReadonlyMap<string, string[]>;
 }
 
 /**
@@ -108,6 +110,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
     onMenu,
     fold,
     onSwipe,
+    milestones,
 }) => {
     const locale = intlLocale(t.locale);
     const weekdays = weekdayLabels(locale, weekStart);
@@ -267,6 +270,17 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                         <span className="zenith-tcal__daynum">
                                             {Number(date.slice(8, 10))}
                                         </span>
+                                        {milestones?.has(date) && (
+                                            <span
+                                                className="zenith-tcal__milestone"
+                                                title={milestones
+                                                    .get(date)!
+                                                    .map((p) => `◆ ${p}`)
+                                                    .join('\n')}
+                                            >
+                                                ◆
+                                            </span>
+                                        )}
                                         {hidden > 0 && (
                                             // On the number's line, so every line
                                             // under it is a chip.

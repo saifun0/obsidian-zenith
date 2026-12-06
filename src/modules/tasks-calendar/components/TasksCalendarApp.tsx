@@ -78,15 +78,18 @@ import { MonthGrid } from './MonthGrid';
 import { WeekGrid } from './WeekGrid';
 import { AgendaList } from './AgendaList';
 import { PaperWeek } from './PaperWeek';
+import { YearGrid } from './YearGrid';
+import { RitualModal } from '../../journal/RitualModal';
+import { ritualFor } from '../../journal/services/rituals';
 import { DaySheet, type DayAdd, type EntryMenuOpener } from './DaySheet';
 import { useMonthDrag } from './useMonthDrag';
 import { useFeature } from '../../../core/useFeature';
 
-const MODES: CalendarViewMode[] = ['month', 'week', 'day', 'list'];
+const MODES: CalendarViewMode[] = ['year', 'month', 'week', 'day', 'list'];
 
 /**
  * The views that are switched on. The month is always there: it is the
- * calendar, not a feature of it.
+ * calendar, not a feature of it; and so is the year, which is twelve of them.
  */
 export function calendarModes(timeViews: boolean, agenda: boolean): CalendarViewMode[] {
     return MODES.filter((m) => (m !== 'week' && m !== 'day') || timeViews).filter(
@@ -160,6 +163,7 @@ export const TasksCalendarApp: FC = () => {
     const dragScheduleOn = useFeature('calendar.dragSchedule');
     const classesOn = useFeature('calendar.classes');
     const prayersOn = useFeature('calendar.prayers');
+    const ritualsOn = useFeature('journal.rituals');
     const naturalOn = useFeature('tasks.naturalInput');
     const goalsOn = useFeature('tasks.goals');
     const modes = useMemo(() => calendarModes(timeViewsOn, agendaOn), [timeViewsOn, agendaOn]);
@@ -254,7 +258,7 @@ export const TasksCalendarApp: FC = () => {
     // The month keeps an overdue task on the day it was due — that is where it
     // can be dragged from — and lists them all in the sheet. The week and the
     // agenda have no such list, so there they stand on today.
-    const pinOverdue = mode !== 'month';
+    const pinOverdue = mode !== 'month' && mode !== 'year';
     const calendar = useMemo(
         () =>
             buildCalendar(seen, {
@@ -292,6 +296,21 @@ export const TasksCalendarApp: FC = () => {
         [undatedList, picked]
     );
 
+    // The projects' deadlines, as the calendar's milestones.
+    const projectsOn = useZenithStore((s) => s.loadedModuleIds).includes('projects');
+    const projects = useZenithStore((s) => s.projects);
+    const milestones = useMemo(() => {
+        const out = new Map<string, string[]>();
+        if (!projectsOn) return out;
+        for (const p of projects) {
+            if (!p.targetDate || p.status === 'completed' || p.status === 'archived') continue;
+            const list = out.get(p.targetDate);
+            if (list) list.push(p.title);
+            else out.set(p.targetDate, [p.title]);
+        }
+        return out;
+    }, [projectsOn, projects]);
+
     const monthStart = `${selected.slice(0, 7)}-01`;
 
     // A phone: the month in dots, folded to its week on request, and the
@@ -319,6 +338,13 @@ export const TasksCalendarApp: FC = () => {
                 : weekGrid(selected, weekStart).filter(
                       (date) => !workWeek || isoToDate(date).getDay() % 6 !== 0
                   );
+        if (mode === 'year') {
+            // Every day of the year, for the counts under the title.
+            const first = `${selected.slice(0, 4)}-01-01`;
+            const out: string[] = [];
+            for (let d = first; d.slice(0, 4) === first.slice(0, 4); d = addDays(d, 1)) out.push(d);
+            return out;
+        }
         return monthGrid(monthStart, weekStart).filter((date) => sameMonth(date, monthStart));
     }, [mode, selected, weekStart, monthStart, threeDays, workWeek]);
 
@@ -355,40 +381,46 @@ export const TasksCalendarApp: FC = () => {
     const counts = useMemo(() => countEntries(calendar, days), [calendar, days]);
 
     const title =
-        mode === 'day'
-            ? dayLabel(selected, locale)
-            : threeDays
-              ? [days[0], days[days.length - 1]]
-                    .map((d) =>
-                        new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
-                            isoToDate(d)
-                        )
-                    )
-                    .join(' – ')
-              : mode === 'week'
-                ? t('calendar.weekTitle', {
-                      week: isoWeek(selected).week,
-                      month: monthLabel(selected, locale),
-                  })
-                : monthHeading(monthStart, locale);
+        mode === 'year'
+            ? selected.slice(0, 4)
+            : mode === 'day'
+              ? dayLabel(selected, locale)
+              : threeDays
+                ? [days[0], days[days.length - 1]]
+                      .map((d) =>
+                          new Intl.DateTimeFormat(locale, {
+                              day: 'numeric',
+                              month: 'short',
+                          }).format(isoToDate(d))
+                      )
+                      .join(' – ')
+                : mode === 'week'
+                  ? t('calendar.weekTitle', {
+                        week: isoWeek(selected).week,
+                        month: monthLabel(selected, locale),
+                    })
+                  : monthHeading(monthStart, locale);
 
     /** Whether the title is naming the day, week or month we are living in. */
     const atCurrent =
-        mode === 'day'
-            ? selected === today
-            : mode === 'week'
-              ? threeDays
-                  ? selected === today
-                  : startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
-              : folded
-                ? startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
-                : sameMonth(selected, today);
+        mode === 'year'
+            ? selected.slice(0, 4) === today.slice(0, 4)
+            : mode === 'day'
+              ? selected === today
+              : mode === 'week'
+                ? threeDays
+                    ? selected === today
+                    : startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
+                : folded
+                  ? startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
+                  : sameMonth(selected, today);
 
     // The arrows move by whatever the view is a view *of*, and the day goes
     // with them: a month on, the same date of the next month.
     const step = (delta: number) =>
         setSelected((current) => {
             if (mode === 'day') return addDays(current, delta);
+            if (mode === 'year') return addMonths(current, delta * 12);
             if (mode === 'week') return addDays(current, delta * weekSpan);
             if (folded) return addDays(current, delta * 7);
             return addMonths(current, delta);
@@ -782,6 +814,7 @@ export const TasksCalendarApp: FC = () => {
                 ? { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
                 : { ArrowLeft: -1, ArrowRight: 1 };
         const views: Record<string, CalendarViewMode> = {
+            KeyY: 'year',
             KeyM: 'month',
             KeyW: 'week',
             KeyD: 'day',
@@ -1121,6 +1154,7 @@ export const TasksCalendarApp: FC = () => {
                                 : undefined
                         }
                         onSwipe={narrow ? step : undefined}
+                        milestones={milestones}
                     />
                     <div className="zenith-tcal__sheet-wrap" ref={sheetRef}>
                         <DaySheet
@@ -1145,6 +1179,32 @@ export const TasksCalendarApp: FC = () => {
                             load={load}
                             windows={windows}
                             onWindow={fillWindow}
+                            classes={dayClasses?.get(selected)}
+                            milestones={projects
+                                .filter(
+                                    (p) =>
+                                        projectsOn &&
+                                        p.targetDate === selected &&
+                                        p.status !== 'completed' &&
+                                        p.status !== 'archived'
+                                )
+                                .map((p) => ({
+                                    title: p.title,
+                                    open: () => void openFileAtLine(app, p.filePath, 0),
+                                }))}
+                            ritual={
+                                ritualsOn && selected === today
+                                    ? {
+                                          kind: ritualFor(now.getHours()),
+                                          open: () =>
+                                              new RitualModal(
+                                                  app,
+                                                  plugin,
+                                                  ritualFor(now.getHours())
+                                              ).open(),
+                                      }
+                                    : undefined
+                            }
                             onCarry={
                                 drag
                                     ? (e, entry) =>
@@ -1212,6 +1272,21 @@ export const TasksCalendarApp: FC = () => {
                             })
                         )
                     }
+                />
+            )}
+
+            {mode === 'year' && (
+                <YearGrid
+                    t={t}
+                    selected={selected}
+                    today={today}
+                    weekStart={weekStart}
+                    calendar={calendar}
+                    milestones={milestones}
+                    onPick={(date) => {
+                        setSelected(date);
+                        changeMode('month');
+                    }}
                 />
             )}
 

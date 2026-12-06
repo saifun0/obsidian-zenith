@@ -41,7 +41,8 @@ describe('the registry', () => {
 
     it('names only features and modules that exist', () => {
         for (const def of FEATURES) {
-            for (const id of def.requires ?? []) expect(getFeature(id), `${def.id} → ${id}`).toBeDefined();
+            for (const id of def.requires ?? [])
+                expect(getFeature(id), `${def.id} → ${id}`).toBeDefined();
             for (const m of def.requiresModules ?? []) expect(BUILT_IN_MODULES.has(m)).toBe(true);
             if (def.moduleId !== 'core' && def.moduleId !== 'notifications') {
                 expect(BUILT_IN_MODULES.has(def.moduleId)).toBe(true);
@@ -104,7 +105,10 @@ describe('whether a feature runs', () => {
             features: { 'tasks.timer': true },
         });
         expect(featureEnabled(settings, 'tasks.timer')).toBe(false);
-        expect(featureBlock(settings, 'tasks.timer')).toEqual({ kind: 'module', moduleId: 'tasks' });
+        expect(featureBlock(settings, 'tasks.timer')).toEqual({
+            kind: 'module',
+            moduleId: 'tasks',
+        });
     });
 
     it('is off without a feature it requires, and says which', () => {
@@ -128,7 +132,9 @@ describe('whether a feature runs', () => {
     });
 
     it('counts a feature outside every module as always there', () => {
-        expect(featureEnabled(settingsWith({ activeModuleIds: [] }), 'core.folderIcons')).toBe(true);
+        expect(featureEnabled(settingsWith({ activeModuleIds: [] }), 'core.folderIcons')).toBe(
+            true
+        );
     });
 
     it('is off for an id nobody registered', () => {
@@ -153,9 +159,11 @@ describe('a feature stored in its own setting', () => {
         expect(featurePatch(settingsWith(), 'weather.air', false)).toEqual({
             weatherShowAir: false,
         });
-        expect(featurePatch(settingsWith({ features: { a: true } }), 'tasks.timer', false)).toEqual({
-            features: { a: true, 'tasks.timer': false },
-        });
+        expect(featurePatch(settingsWith({ features: { a: true } }), 'tasks.timer', false)).toEqual(
+            {
+                features: { a: true, 'tasks.timer': false },
+            }
+        );
     });
 });
 
@@ -224,8 +232,8 @@ describe('views that depend on features', () => {
     });
 
     it('keeps the month whatever else is off', () => {
-        expect(calendarModes(true, true)).toEqual(['month', 'week', 'day', 'list']);
-        expect(calendarModes(false, true)).toEqual(['month', 'list']);
-        expect(calendarModes(false, false)).toEqual(['month']);
+        expect(calendarModes(true, true)).toEqual(['year', 'month', 'week', 'day', 'list']);
+        expect(calendarModes(false, true)).toEqual(['year', 'month', 'list']);
+        expect(calendarModes(false, false)).toEqual(['year', 'month']);
     });
 });
