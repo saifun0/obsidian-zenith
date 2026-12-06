@@ -1,366 +1,271 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type FC } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { Plus } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import {
     addDays,
-    monthHeading,
-    monthRows,
-    weekdayLabel,
+    isoToDate,
+    monthWeeks,
     weekdayLabels,
     type WeekStart,
 } from '../../../core/calendarDates';
 import {
     layoutSpans,
+    spansOn,
     type Calendar,
     type CalendarEntry,
     type EntryKind,
     type SpanSegment,
 } from '../services/calendarTasks';
+import { canMoveEntry } from '../services/calendarMove';
 import { TaskChip } from './TaskChip';
 import { SpanRibbon } from './SpanRibbon';
 import { useSpotlight } from './useSpotlight';
+import type { MonthDrag } from './useMonthDrag';
 
-/**
- * How many chips a day shows under its ribbons before collapsing into "+N".
- *
- * Four rather than three now that the rows scroll: the old grid had to fit six
- * weeks in the panel's height, so a busy Tuesday setting its row's height was a
- * real problem. A scrolling run has no such budget, and the only reason left to
- * cap a day at all is that one day with forty tasks should not push a fortnight
- * off the screen.
- */
-const CELL_BUDGET = 4;
+import { ICON } from '../../../components/shared/iconSize';
+
+/** A chip's height and the gap under it, as the stylesheet draws them. */
+const CHIP_H = 21;
+/** The space kept under the last chip of a day. */
+const ROW_PAD = 6;
+/** The day number's line. */
+const HEAD_H = 26;
+/** A ribbon lane (`--tcal-lane-h`). */
+const LANE_H = 18;
+/** Where the rows do not share a height: four chips and a "+N". */
+const NATURAL_BUDGET = 4;
+/** Dots a day shows on the small grid. */
+const DOTS = 4;
 
 interface MonthGridProps {
     t: Translator;
-    /** The month whose heading the view scrolls to. */
-    anchor: string;
+    /** `YYYY-MM-01` of the month on the page. */
+    month: string;
     today: string;
-    /** Whole weeks, possibly several months of them. */
-    days: string[];
+    /** The day the sheet beside the grid is about. */
+    selected: string;
     weekStart: WeekStart;
-    /** Days across a row: 7, or 3 where a week is too narrow to read. */
-    columns: number;
     calendar: Calendar;
     focus: EntryKind | null;
-    /** Set when the journal module is on: clicking a date opens its daily note. */
-    onOpenDay?: (date: string) => void;
-    onOpenEntry: (entry: CalendarEntry) => void;
-    onOpenSpan: (segment: SpanSegment) => void;
-    /** Jump into the week view at this date. */
-    /** Where "+N more" goes. Without it the count is only a count. */
-    onOpenWeek?: (date: string) => void;
-    /** The run has been scrolled near its end and wants later months. */
-    onReachEnd: () => void;
-    /** The run has been scrolled near its start and wants earlier months. */
-    onReachStart: () => void;
-    /** The `YYYY-MM` now at the top of the scroll — what the toolbar names. */
-    onVisibleMonth: (month: string) => void;
     /**
-     * Bumped to send the view back to the anchor month even when the anchor
-     * itself did not change — "back to today" from six months down the scroll
-     * is not a change of anchor, and without this it would do nothing.
+     * The phone's grid: a number and a few dots per day, the day's list under
+     * it. Seven columns of chips are forty pixels wide there — the first letter
+     * of each task, which says nothing.
      */
-    jumpTo: number;
+    compact: boolean;
+    /** The weeks share the height they are given rather than taking their own. */
+    fill: boolean;
+    /** Set while tasks can be carried from day to day. */
+    drag: MonthDrag | null;
+    onSelect: (date: string) => void;
+    /** A new task for this day — the sheet's line, focused. */
+    onAdd: (date: string) => void;
+    onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
+    onOpenSpan: (segment: SpanSegment) => void;
+    /** Keys on the grid: arrows move the day, PageUp/PageDown the month. */
+    onStepMonth: (delta: number) => void;
 }
 
 /**
- * The months, as one scroll.
+ * The month, one page of it.
  *
- * It used to be one month at a time, six weeks tall, with arrows to page
- * between them — which is the shape a paper calendar has because paper has
- * pages. The last week of August and the first of September are adjacent in
- * life, and a page turn between them is why "what is happening at the end of
- * next month" used to cost two clicks and a loss of place.
+ * It was a scroll of months for a while, on the argument that the end of
+ * August and the start of September are adjacent in life. They are, and the
+ * week the month starts in shows both. What the scroll cost was everything
+ * else: no month ever filled the screen, so the rows were a fixed height and
+ * mostly empty; the title followed the scroll and changed under the pointer;
+ * and the only way to see a busy day whole was to leave for the week view.
  *
- * So the weeks run on — in both directions, because last month is as real as
- * next one — and a month announces itself on its own first day: the name set
- * quietly above the "1", centred on that cell. It was a full-width band
- * between the rows for a while, which reads as a heading over everything
- * below it — a claim a whole week cannot honour, since the week a month starts
- * in begins in the month before. Sitting on the 1st it claims only the day it
- * is standing on, which is the only claim that is true.
- *
- * Those first days of the week that belong to the month before are not marked
- * at all. A wash behind them, a rule down the boundary and a quieter day number
- * were each tried, and each read as a mark dropped into the grid at random —
- * louder than the thing it marked. The week is drawn once, not cut, so those
- * days are as real and as readable as any other.
- *
- * The current month is marked by a wash behind its days, drawn per row over
- * exactly the columns the month occupies — so it begins and ends on the right
- * day rather than rounding to whole weeks.
+ * Now the page is the month's weeks, sharing the height between them, and the
+ * day is a thing you select: its sheet beside the grid holds every task on it,
+ * a line to add one, and the overdue to bring forward. A cell shows as many
+ * chips as it has room for and says how many more.
  *
  * A row is a single CSS grid, because that is what lets a multi-day ribbon
- * cross columns; a grid of independent day boxes cannot express "Monday
- * through Thursday" at all. The washes are grid items too, spanning every
- * track, laid down before the cells so they read as background.
+ * cross columns. The day itself is a cell laid under everything in its column
+ * — the click target, the drop target, the selection — and the number and the
+ * chips sit over it, letting empty clicks through.
  */
 export const MonthGrid: FC<MonthGridProps> = ({
     t,
-    anchor,
+    month,
     today,
-    days,
+    selected,
     weekStart,
-    columns,
     calendar,
     focus,
-    onOpenDay,
+    compact,
+    fill,
+    drag,
+    onSelect,
+    onAdd,
     onOpenEntry,
     onOpenSpan,
-    onOpenWeek,
-    onReachEnd,
-    onReachStart,
-    onVisibleMonth,
-    jumpTo,
+    onStepMonth,
 }) => {
     const locale = intlLocale(t.locale);
     const weekdays = weekdayLabels(locale, weekStart);
-    const rows = useMemo(() => monthRows(days, columns), [days, columns]);
-    /**
-     * Three days across is not a week, so its rows start on a different weekday
-     * every time and the header strip above them would name the wrong columns.
-     * Each day carries its own name instead.
-     */
-    const weekly = columns === 7;
-    /** The month we are actually living in — the one the grid tints. */
-    const currentMonth = today.slice(0, 7);
-
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const monthRefs = useRef(new Map<string, HTMLElement>());
-    // On the run rather than on a row: a bar crossing three weeks is three
-    // rows, and all three have to light together.
+    const weeks = useMemo(() => monthWeeks(month, weekStart), [month, weekStart]);
+    const monthKey = month.slice(0, 7);
     const spotlight = useSpotlight<HTMLDivElement>();
+    const longDay = useMemo(
+        () => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
+        [locale]
+    );
 
     /**
-     * Which run is on screen. Both ends ask for more months exactly once per
-     * run: a wheel gesture inside the last screenful fires dozens of scroll
-     * events, and an unguarded request would take the run to its cap in a
-     * single flick. The week count alone can no longer tell two runs apart now
-     * that the run grows upwards as well — prepending four months and
-     * appending four change it identically.
+     * How tall a week is, measured: a cell shows as many chips as fit in it.
+     * Only the answer is state, and only where the rows share the height.
      */
-    const runKey = `${days[0] ?? ''}+${days.length}`;
-    const grown = useRef({ top: '', bottom: '' });
-
-    /**
-     * Where the scroll stood just before months were prepended, so the same
-     * week can be put back under the pointer afterwards. Growing upwards
-     * inserts height *above* the reader; left alone the browser keeps
-     * `scrollTop` unchanged and the weeks appear to leap forwards by however
-     * much was added.
-     */
-    const keep = useRef<{ height: number; top: number } | null>(null);
-
-    /**
-     * The month at the top of the scroll, reported only when it changes.
-     *
-     * This is what the toolbar names. With the weeks running on there is no
-     * "current page" to take a title from, and a heading that says September
-     * while the reader is looking at October is the whole reason the month
-     * pager above the grid had nothing useful left to do.
-     */
-    const reported = useRef('');
-    const readMonth = useCallback(() => {
-        const box = scrollRef.current;
-        if (!box) return;
-        // `offsetTop` is measured against a shared offset parent, not the box.
-        const top = box.scrollTop + box.offsetTop + 1;
-        for (const row of Array.from(box.children) as HTMLElement[]) {
-            if (row.offsetTop + row.offsetHeight <= top) continue;
-            const month = row.dataset.month;
-            if (month && month !== reported.current) {
-                reported.current = month;
-                onVisibleMonth(month);
-            }
-            return;
-        }
-    }, [onVisibleMonth]);
-
-    /**
-     * Bring the anchor month's heading to the top, and only when the anchor
-     * month — or the jump token — is what changed.
-     *
-     * The run also grows as it is scrolled, and `weeks.length` changing was
-     * enough to re-run this in the first draft — so reaching the bottom
-     * appended four months and then threw the reader back to the heading they
-     * had started from. `useLayoutEffect` because the jump belongs in the same
-     * frame the run is rebuilt in: asking for a month and then watching the
-     * view slide to it is a different, worse gesture.
-     */
-    const month = anchor.slice(0, 7);
-    useLayoutEffect(() => {
-        const head = monthRefs.current.get(month);
-        const box = scrollRef.current;
-        // A deliberate jump outranks any scroll restoration still pending.
-        keep.current = null;
-        if (!head || !box) return;
-        box.scrollTop = head.offsetTop - box.offsetTop;
-        reported.current = month;
-        onVisibleMonth(month);
-    }, [month, jumpTo, onVisibleMonth]);
-
-    /**
-     * Put the reader back where they were once earlier months have been
-     * prepended. In the same frame as the new weeks and before anything is
-     * painted, so the leap the insertion would otherwise cause is never seen.
-     */
-    const firstDay = days[0];
-    useLayoutEffect(() => {
-        const box = scrollRef.current;
-        const held = keep.current;
-        keep.current = null;
-        if (!box || !held || box.scrollHeight <= held.height) return;
-        box.scrollTop = held.top + (box.scrollHeight - held.height);
-    }, [firstDay]);
-
-    /**
-     * Ask for more months before the scroll actually runs out at either end,
-     * so the run never visibly stops under the pointer — a calendar has no
-     * first day and no last one, and neither should this.
-     */
+    const weeksRef = useRef<HTMLDivElement>(null);
+    const [rowH, setRowH] = useState(0);
     useEffect(() => {
-        const box = scrollRef.current;
-        if (!box) return;
-        const onScroll = () => {
-            readMonth();
-            const screen = box.clientHeight;
-            if (
-                box.scrollHeight - box.scrollTop - screen < screen &&
-                grown.current.bottom !== runKey
-            ) {
-                grown.current.bottom = runKey;
-                onReachEnd();
-            }
-            if (box.scrollTop < screen && grown.current.top !== runKey) {
-                grown.current.top = runKey;
-                keep.current = { height: box.scrollHeight, top: box.scrollTop };
-                onReachStart();
-            }
+        const el = weeksRef.current;
+        if (!el || !fill || compact || typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(() => {
+            const first = el.firstElementChild as HTMLElement | null;
+            setRowH(first ? first.offsetHeight : 0);
+        });
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [fill, compact, weeks.length]);
+
+    /** Arrows walk the days, the page keys the months; Enter adds to the day. */
+    const onKeyDown = (e: React.KeyboardEvent) => {
+        const step: Record<string, number> = {
+            ArrowLeft: -1,
+            ArrowRight: 1,
+            ArrowUp: -7,
+            ArrowDown: 7,
         };
-        box.addEventListener('scroll', onScroll, { passive: true });
-        readMonth();
-        return () => box.removeEventListener('scroll', onScroll);
-    }, [onReachEnd, onReachStart, readMonth, runKey]);
+        if (e.key in step) {
+            e.preventDefault();
+            onSelect(addDays(selected, step[e.key]));
+        } else if (e.key === 'PageUp' || e.key === 'PageDown') {
+            e.preventDefault();
+            onStepMonth(e.key === 'PageUp' ? -1 : 1);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            onAdd(selected);
+        }
+    };
 
     return (
-        <div className="zenith-tcal__month">
-            {weekly && (
-                <div className="zenith-tcal__weekdays">
-                    {weekdays.map((label) => (
-                        <span key={label} className="zenith-tcal__weekday">
-                            {label}
-                        </span>
-                    ))}
-                </div>
-            )}
+        <div
+            className={[
+                'zenith-tcal__month',
+                compact ? 'is-compact' : '',
+                fill ? 'is-fill' : '',
+                drag?.ghost ? 'is-carrying' : '',
+            ]
+                .filter(Boolean)
+                .join(' ')}
+        >
+            <div className="zenith-tcal__weekdays" aria-hidden="true">
+                {weekdays.map((label) => (
+                    <span key={label} className="zenith-tcal__weekday">
+                        {label}
+                    </span>
+                ))}
+            </div>
 
-            <div className="zenith-tcal__run" ref={scrollRef} {...spotlight}>
-                {rows.map((row) => {
-                    const { segments, lanes } = layoutSpans(calendar.spans, row.dates);
-
-                    // The stretch of this row the current month occupies, as
-                    // columns. A month ends on the day it ends on, so the band
-                    // stops there rather than at the end of the week.
-                    let from = -1;
-                    let to = -1;
-                    row.dates.forEach((date, i) => {
-                        if (date.slice(0, 7) !== currentMonth) return;
-                        if (from < 0) from = i;
-                        to = i;
-                    });
-                    // The band's own edges, since nothing else draws them: the
-                    // month's name sits inside a cell now, not on a rule above
-                    // the row.
-                    const opens = from >= 0 && row.dates[from].endsWith('-01');
-                    const closes =
-                        to >= 0 && addDays(row.dates[to], 1).slice(0, 7) !== currentMonth;
+            <div
+                className="zenith-tcal__weeks"
+                ref={weeksRef}
+                role="grid"
+                aria-label={monthKey}
+                tabIndex={0}
+                onKeyDown={onKeyDown}
+                style={{ ['--tcal-weeks' as string]: weeks.length }}
+                {...spotlight}
+            >
+                {weeks.map((dates) => {
+                    const { segments, lanes } = compact
+                        ? { segments: [], lanes: 0 }
+                        : layoutSpans(calendar.spans, dates);
+                    const room = fill
+                        ? Math.max(
+                              1,
+                              Math.floor((rowH - ROW_PAD - HEAD_H - lanes * LANE_H) / CHIP_H)
+                          )
+                        : NATURAL_BUDGET + 1;
 
                     return (
                         <div
                             className="zenith-tcal__row"
-                            data-month={row.month}
-                            key={row.dates[0]}
-                            // The row a month starts in is what "go to August"
-                            // scrolls to, so the month's name lands at the top.
-                            ref={
-                                row.opens
-                                    ? (el) => {
-                                          if (el) monthRefs.current.set(row.month, el);
-                                          else monthRefs.current.delete(row.month);
-                                      }
-                                    : undefined
-                            }
+                            role="row"
+                            key={dates[0]}
                             style={{
                                 // Day numbers, a track per ribbon lane, then the
                                 // chips taking whatever height is left.
                                 gridTemplateRows: `auto ${'var(--tcal-lane-h) '.repeat(lanes)}1fr`,
                             }}
                         >
-                            {/* Laid down before the cells so it reads as
-                                    background: grid items paint in DOM order. */}
-                            {from >= 0 && (
-                                <div
-                                    className={`zenith-tcal__wash is-current ${
-                                        opens ? 'is-open' : ''
-                                    } ${closes ? 'is-close' : ''}`}
-                                    style={{
-                                        gridColumn: `${from + 1} / ${to + 2}`,
-                                        gridRow: '1 / -1',
-                                    }}
-                                    aria-hidden
-                                />
-                            )}
-
-                            {row.dates.map((date, i) => {
-                                // The 1st carries its month's name, centred
-                                // over the cell and above the number.
-                                const first = date.endsWith('-01');
-
+                            {dates.map((date, i) => {
+                                const out = !date.startsWith(monthKey);
+                                const weekend = isoToDate(date).getDay() % 6 === 0;
                                 return (
                                     <div
-                                        className={`zenith-tcal__daynum-cell ${
-                                            date === today ? 'is-today' : ''
-                                        } ${first ? 'is-month-start' : ''}`}
-                                        key={`num-${date}`}
-                                        style={{ gridColumn: i + 1, gridRow: 1 }}
-                                    >
-                                        {first && (
-                                            <span
-                                                className={`zenith-tcal__month-name ${
-                                                    date.slice(0, 7) === currentMonth
-                                                        ? 'is-current'
-                                                        : ''
-                                                }`}
-                                            >
-                                                {monthHeading(date, locale)}
-                                            </span>
-                                        )}
-                                        <span className="zenith-tcal__dayline">
-                                            {onOpenDay ? (
-                                                <button
-                                                    className={`zenith-tcal__daynum ${first ? 'is-first' : ''}`}
-                                                    onClick={() => onOpenDay(date)}
-                                                    title={t('calendar.openDailyNote')}
-                                                >
-                                                    {Number(date.slice(8, 10))}
-                                                </button>
-                                            ) : (
-                                                <span
-                                                    className={`zenith-tcal__daynum ${first ? 'is-first' : ''}`}
-                                                >
-                                                    {Number(date.slice(8, 10))}
-                                                </span>
-                                            )}
-                                            {!weekly && (
-                                                <span className="zenith-tcal__dayname">
-                                                    {weekdayLabel(date, locale)}
-                                                </span>
-                                            )}
-                                        </span>
-                                    </div>
+                                        key={`cell-${date}`}
+                                        role="gridcell"
+                                        aria-selected={date === selected}
+                                        aria-label={longDay.format(isoToDate(date))}
+                                        data-date={date}
+                                        className={[
+                                            'zenith-tcal__cell',
+                                            date === today ? 'is-today' : '',
+                                            date === selected ? 'is-selected' : '',
+                                            date < today ? 'is-past' : '',
+                                            out ? 'is-out' : '',
+                                            weekend ? 'is-weekend' : '',
+                                            drag?.over === date ? 'is-over' : '',
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' ')}
+                                        style={{ gridColumn: i + 1, gridRow: '1 / -1' }}
+                                        onClick={() => onSelect(date)}
+                                        onDoubleClick={() => onAdd(date)}
+                                    />
                                 );
                             })}
+
+                            {dates.map((date, i) => (
+                                <div
+                                    key={`head-${date}`}
+                                    className={[
+                                        'zenith-tcal__head',
+                                        date === today ? 'is-today' : '',
+                                        date === selected ? 'is-selected' : '',
+                                        date.startsWith(monthKey) ? '' : 'is-out',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' ')}
+                                    style={{ gridColumn: i + 1, gridRow: 1 }}
+                                    onClick={() => onSelect(date)}
+                                    onDoubleClick={() => onAdd(date)}
+                                >
+                                    <span className="zenith-tcal__daynum">
+                                        {Number(date.slice(8, 10))}
+                                    </span>
+                                    {!compact && (
+                                        <button
+                                            type="button"
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__add"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onAdd(date);
+                                            }}
+                                            onDoubleClick={(e) => e.stopPropagation()}
+                                            aria-label={t('calendar.day.add')}
+                                            title={t('calendar.day.add')}
+                                            tabIndex={-1}
+                                        >
+                                            <Plus size={ICON.sm} />
+                                        </button>
+                                    )}
+                                </div>
+                            ))}
 
                             {segments.map((segment) => (
                                 <SpanRibbon
@@ -371,17 +276,35 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                     columnOffset={1}
                                     rowOffset={2}
                                     onOpen={onOpenSpan}
+                                    onPointerDown={
+                                        drag ? (e) => drag.startSpan(e, segment.span) : undefined
+                                    }
+                                    swallowClick={drag?.swallowClick}
                                 />
                             ))}
 
-                            {row.dates.map((date, i) => {
+                            {dates.map((date, i) => {
                                 const entries = calendar.byDate.get(date) ?? [];
-                                const shown = entries.slice(0, CELL_BUDGET);
+                                if (compact) {
+                                    return (
+                                        <Dots
+                                            key={`dots-${date}`}
+                                            entries={entries}
+                                            running={spansOn(calendar, date).length > 0}
+                                            column={i + 1}
+                                        />
+                                    );
+                                }
+                                // The last line goes to "+N" only when something
+                                // would otherwise be cut.
+                                const fits = entries.length <= room;
+                                const shown = entries.slice(0, fits ? room : Math.max(0, room - 1));
                                 const hidden = entries.length - shown.length;
-
                                 return (
                                     <div
-                                        className={`zenith-tcal__stack ${date === today ? 'is-today' : ''}`}
+                                        className={`zenith-tcal__stack ${
+                                            date.startsWith(monthKey) ? '' : 'is-out'
+                                        }`}
                                         key={`stack-${date}`}
                                         style={{ gridColumn: i + 1, gridRow: lanes + 2 }}
                                     >
@@ -393,22 +316,27 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                                 compact
                                                 dim={focus !== null && entry.kind !== focus}
                                                 onOpen={onOpenEntry}
+                                                onPointerDown={
+                                                    drag && canMoveEntry(entry)
+                                                        ? (e) => drag.startEntry(e, entry, date)
+                                                        : undefined
+                                                }
+                                                swallowClick={drag?.swallowClick}
                                             />
                                         ))}
-                                        {hidden > 0 &&
-                                            (onOpenWeek ? (
-                                                <button
-                                                    className="zenith-tcal__more"
-                                                    onClick={() => onOpenWeek(date)}
-                                                    title={t('calendar.openWeek')}
-                                                >
-                                                    {t('calendar.more', { count: hidden })}
-                                                </button>
-                                            ) : (
-                                                <span className="zenith-tcal__more">
-                                                    {t('calendar.more', { count: hidden })}
-                                                </span>
-                                            ))}
+                                        {hidden > 0 && (
+                                            <button
+                                                type="button"
+                                                className="zenith-tcal__more"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    onSelect(date);
+                                                }}
+                                                tabIndex={-1}
+                                            >
+                                                {t('calendar.more', { count: hidden })}
+                                            </button>
+                                        )}
                                     </div>
                                 );
                             })}
@@ -416,6 +344,43 @@ export const MonthGrid: FC<MonthGridProps> = ({
                     );
                 })}
             </div>
+
+            {drag?.ghost && (
+                <div
+                    className="zenith-tcal__carry"
+                    style={{ left: drag.ghost.x + 12, top: drag.ghost.y + 10 }}
+                    aria-hidden="true"
+                >
+                    {drag.ghost.label}
+                </div>
+            )}
+        </div>
+    );
+};
+
+/**
+ * A day on the phone's grid: a dot per thing on it, in its kind's colour, and
+ * a line under them while a multi-day task runs through. The list under the
+ * month says what they are.
+ */
+const Dots: FC<{ entries: CalendarEntry[]; running: boolean; column: number }> = ({
+    entries,
+    running,
+    column,
+}) => {
+    if (entries.length === 0 && !running) return null;
+    return (
+        <div
+            className="zenith-tcal__dots"
+            style={{ gridColumn: column, gridRow: 2 }}
+            aria-hidden="true"
+        >
+            <span className="zenith-tcal__dots-row">
+                {entries.slice(0, DOTS).map((entry) => (
+                    <span key={entry.key} className={`zenith-tcal__dot is-${entry.kind}`} />
+                ))}
+            </span>
+            {running && <span className="zenith-tcal__dots-run" />}
         </div>
     );
 };

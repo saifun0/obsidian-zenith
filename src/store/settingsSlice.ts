@@ -699,13 +699,11 @@ export interface CalendarViewState {
     /** Draw all 24 hour rows instead of the waking-hours window. */
     allHours: boolean;
     /**
-     * Days across the month grid: 7, or 3 where a week will not fit.
+     * Days across the month grid, as it was once chosen: 7, or 3.
      *
-     * Unset until someone chooses, so the device decides — a phone opens on 3
-     * and everything else on 7. It has no entry in `DEFAULT_SETTINGS` for that
-     * reason: a default here would be a default for every device, and this one
-     * is about how wide the screen is. `calendarView` is device-scoped, so a
-     * choice made on the phone stays on the phone.
+     * No longer read — the month is seven columns everywhere, with dots and
+     * the day's list under it where chips would not fit. Kept so a choice
+     * made before stays in `data.json` untouched.
      */
     columns?: number;
 }

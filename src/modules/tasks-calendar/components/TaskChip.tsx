@@ -30,7 +30,8 @@ interface TaskChipProps {
     dim: boolean;
     /** Hide the note name — the compact month cells have no room for it. */
     compact?: boolean;
-    onOpen: (entry: CalendarEntry) => void;
+    /** The click itself is passed on: with Ctrl or Cmd held it means the note. */
+    onOpen: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     /** Pressed to be dragged onto the hour grid — set only where that is possible. */
     onPointerDown?: (e: React.PointerEvent) => void;
     /** A click that ends a drag is not a request to open. */
@@ -72,7 +73,7 @@ export const TaskChip: FC<TaskChipProps> = ({
             onClick={(e) => {
                 e.stopPropagation();
                 if (swallowClick?.()) return;
-                onOpen(entry);
+                onOpen(entry, e);
             }}
             title={`${marker} ${kindLabel} · ${noteName(task.filePath)}\n${plainTitle(task.title)}`}
         >

@@ -97,6 +97,13 @@ export interface CalendarOptions {
      * the daily-note placement is then simply off.
      */
     dailyNoteDate?: (path: string) => string | null;
+    /**
+     * Where an overdue task goes: onto today (the default — the week and the
+     * agenda have nowhere else to show it), or onto the day it was due. The
+     * month keeps it on its own day, where it can be dragged from, and lists
+     * every one of them beside the grid instead (see {@link overdueEntries}).
+     */
+    pinOverdue?: boolean;
 }
 
 const isOpen = (task: Task): boolean => task.status === 'todo' || task.status === 'in-progress';
@@ -170,7 +177,11 @@ function entriesForTask(task: Task, opts: CalendarOptions): Array<{ date: string
     if (!spansDays(task, opts)) {
         if (task.dueDate) {
             if (task.dueDate < opts.today) {
-                push(opts.today, 'overdue', daysBetween(task.dueDate, opts.today));
+                push(
+                    opts.pinOverdue === false ? task.dueDate : opts.today,
+                    'overdue',
+                    daysBetween(task.dueDate, opts.today)
+                );
             } else {
                 push(task.dueDate, task.recurrence ? 'recurrence' : 'due');
             }
@@ -385,4 +396,33 @@ export function agenda(
             ),
         }))
         .filter((day) => day.entries.length > 0);
+}
+
+/**
+ * Every overdue entry on the calendar, most overdue first — the month's tray.
+ * One per task: an overdue task has one deadline however it was placed.
+ */
+export function overdueEntries(calendar: Calendar): CalendarEntry[] {
+    const seen = new Set<string>();
+    const out: CalendarEntry[] = [];
+    for (const list of calendar.byDate.values()) {
+        for (const entry of list) {
+            if (entry.kind !== 'overdue' || seen.has(entry.task.id)) continue;
+            seen.add(entry.task.id);
+            out.push(entry);
+        }
+    }
+    return out.sort(
+        (a, b) =>
+            (b.overdueBy ?? 0) - (a.overdueBy ?? 0) ||
+            PRIORITY_WEIGHT[b.task.priority] - PRIORITY_WEIGHT[a.task.priority] ||
+            a.task.title.localeCompare(b.task.title)
+    );
+}
+
+/** The bars running over `date`, longest-lived first. */
+export function spansOn(calendar: Calendar, date: string): CalendarSpan[] {
+    return calendar.spans
+        .filter((span) => span.from <= date && span.to >= date)
+        .sort((a, b) => a.to.localeCompare(b.to) || a.task.title.localeCompare(b.task.title));
 }

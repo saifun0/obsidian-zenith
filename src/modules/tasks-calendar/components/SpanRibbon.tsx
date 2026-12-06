@@ -18,6 +18,10 @@ interface SpanRibbonProps {
      */
     rowOffset: number;
     onOpen: (segment: SpanSegment) => void;
+    /** Pressed to be carried to other days — set only where that is possible. */
+    onPointerDown?: (e: React.PointerEvent) => void;
+    /** A click that ends a drag is not a request to open. */
+    swallowClick?: () => boolean;
 }
 
 /**
@@ -35,6 +39,8 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
     columnOffset,
     rowOffset,
     onOpen,
+    onPointerDown,
+    swallowClick,
 }) => {
     const { span, from, to, clippedStart, clippedEnd, lane } = segment;
 
@@ -44,6 +50,7 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
                 'zenith-tcal__ribbon',
                 'is-process',
                 dim ? 'is-dim' : '',
+                onPointerDown ? 'is-movable' : '',
                 clippedStart ? 'is-clipped-start' : '',
                 clippedEnd ? 'is-clipped-end' : '',
                 span.task.priority === 'urgent' || span.task.priority === 'high'
@@ -62,8 +69,10 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
             // The same id in every row the bar crosses, which is what lets a
             // hover light the whole bar rather than the one week under it.
             data-task={span.task.id}
+            onPointerDown={onPointerDown}
             onClick={(e) => {
                 e.stopPropagation();
+                if (swallowClick?.()) return;
                 onOpen(segment);
             }}
             title={`🛫 ${span.from} → 📅 ${span.to} · ${noteName(span.task.filePath)}\n${span.task.title}`}

@@ -17,25 +17,14 @@
 }
 
 .zenith-tcal {
-    /* One column template for every band — the day-number row, the ribbon
-       lanes and the chip stacks are separate grids that have to line up. */
-    /* Seven equal columns and nothing else. The week-number gutter that used
-       to take the first one is gone: a column of small numbers running beside
-       the day numbers is the ambiguity this grid least needs, and the week
-       view is a click away for anyone who wants one. */
+    /* One column template for every band — the weekday strip and each week
+       are separate grids that have to line up. */
     --tcal-cols: repeat(7, minmax(0, 1fr));
-    /* Three of them on a phone, where a seventh of the width is about forty
-       pixels — a day number and the first letter of a task. The weekday strip
-       goes with it: three days across start on a different weekday every row,
-       so each cell names its own day instead. */
     --tcal-lane-h: 18px;
-    /* A week's floor. The rows scroll, so this is a rhythm rather than a
-       budget — four chips and a "+N" fit without the row growing. */
+    /* A week at its own height: four chips and a "+N". */
     --tcal-row-h: 108px;
-    /* A week's breathing room, named because the month wash has to cancel it
-       exactly — see `.zenith-tcal__wash`. */
-    --tcal-row-pad-top: 4px;
-    --tcal-row-pad-bottom: 6px;
+    /* A week's floor where the weeks share the page: a number and a chip. */
+    --tcal-row-min: 64px;
 
     display: flex;
     flex-direction: column;
@@ -52,22 +41,10 @@
     font-size: var(--zenith-fs-lg);
 }
 
-.zenith-tcal__run,
+.zenith-tcal__page,
 .zenith-tcal__hours,
 .zenith-tcal__agenda {
     padding-bottom: var(--zenith-inset-bottom, 0px);
-}
-
-.zenith-tcal.is-narrow {
-    --tcal-cols: repeat(3, minmax(0, 1fr));
-}
-
-/* The width itself, as the label. Tabular figures so 3 and 7 are the same
-   width and the toolbar does not shift when it is pressed. */
-.zenith-root button.zenith-tcal__cols {
-    font-size: var(--zenith-fs-md);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
 }
 
 /* ── Kind colours ────────────────────────────────────
@@ -105,132 +82,29 @@
     --tcal-kind: var(--zenith-text-faint);
 }
 
-/* ── Toolbar ─────────────────────────────────────────
-   One row, read as every page's head is: the month you're on in the planner's
-   hand at the start, then the filter, the view switcher, options and progress
-   at the far end. `flex-wrap` so a narrow leaf drops the tools to a second
-   line instead of squashing the title until it's unreadable. */
-.zenith-tcal__bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-8);
+/* ── Head ────────────────────────────────────────────
+   The page head is `.zenith-phead` in ui.css, as on every page. What is the
+   calendar's own: the views as words in its tally line, and the overdue word
+   in the colour it carries everywhere else. */
+.zenith-tcal > .zenith-phead {
+    flex: none;
+    margin-bottom: var(--zenith-space-4);
 }
 
-/* Obsidian styles bare `<button>` at (0,1,1) with a background and
-   `--input-shadow`, which outranks a plain class — every button below is
-   therefore scoped parent + tag, hover and focus states included, or the
-   default box shows through. */
-
-.zenith-root button.zenith-tcal__tool.is-active,
-.zenith-root button.zenith-tcal__mode.is-active,
-.zenith-root button.zenith-tcal__stat.is-active {
-    background: color-mix(in srgb, var(--zenith-accent) 18%, transparent);
-    color: var(--zenith-accent);
+.zenith-tcal .zenith-phead__title {
+    /* "сентябрь" is a month as a sentence writes it; as a title it is a name. */
+    text-transform: capitalize;
 }
 
 .zenith-tcal__modes {
     display: inline-flex;
-    gap: var(--zenith-space-2);
-    padding: var(--zenith-space-2);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-secondary);
-}
-
-.zenith-tcal__nav {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-2);
-    min-width: 0;
-    margin-inline-end: auto;
-}
-
-.zenith-root button.zenith-tcal__title {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    height: auto;
-    min-width: 0;
-    padding: 0;
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    /* The page title's type (ui.css, `.zenith-phead__title`). */
-    color: var(--text-normal);
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-6xl);
-    font-weight: 400;
-    line-height: var(--zenith-lh-tight);
-    letter-spacing: var(--zenith-track-tight);
-    text-transform: capitalize;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-/* A dot when the title is naming the day, week or month we are living in.
-
-   In the month view the title follows the scroll rather than an anchor, so it
-   is the one place that can answer "have I scrolled away from now?" — and a
-   dot answers it without the title changing width as it appears, which a word
-   would, on a control that sits between two others. */
-.zenith-root button.zenith-tcal__title.is-current::before {
-    content: '';
-    flex: 0 0 auto;
-    width: 6px;
-    height: 6px;
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-accent);
-}
-
-.zenith-tcal__tools {
-    display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--zenith-space-8);
+    gap: var(--zenith-space-2) var(--zenith-space-12);
 }
 
-.zenith-tcal__bar-end {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-}
-
-/* How much of the range is already done, under the counter.
-
-   It was a conic sweep masked into the button's border, and it was wrong twice
-   over. A conic gradient is linear in ANGLE, and the button is a rounded
-   rectangle — so the first quarter-turn covers the short top edge and the
-   corner, and a fifth of the work drew a bar reaching halfway along the top.
-   The remaining track was `--zenith-border`, which is 40% transparent, so
-   there was nothing behind the sweep to read it against: what arrived on
-   screen was a purple tick in one corner and no ring at all.
-
-   A straight bar along the bottom edge is linear in the thing it measures, and
-   its unfilled half is visible, which is what makes the filled half mean
-   something. */
-.zenith-tcal__stat {
-    position: relative;
-}
-
-.zenith-tcal__stat::after {
-    content: '';
-    position: absolute;
-    inset-inline: 5px;
-    bottom: 3px;
-    height: 2px;
-    border-radius: var(--zenith-radius-pill);
-    background: linear-gradient(
-        to right,
-        var(--zenith-accent) var(--zenith-tcal-progress, 0%),
-        color-mix(in srgb, var(--zenith-text-faint) 35%, transparent) 0
-    );
-    pointer-events: none;
-}
-
-.zenith-tcal__stat-count {
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+.zenith-tcal__overdue-word,
+.zenith-root button.zenith-btn.zenith-tcal__overdue-word {
+    color: var(--zenith-danger);
 }
 
 /* ── Popovers ────────────────────────────────────────
@@ -306,118 +180,53 @@
     font-size: var(--zenith-fs-sm);
 }
 
-/* ── The months, as one scroll ────────────────────
-   No boxes. A filled rectangle per day turns a month into a wall of chrome
-   that competes with the tasks inside it; a hairline between weeks and the day
-   numbers pinned to the top-left is enough structure to read a grid by.
-
-   The weeks run on rather than paging a month at a time. Each one is a single
-   grid so a ribbon can span columns:
-     row 1              day numbers, and a month's name where it begins
-     rows 2…1+lanes     one multi-day ribbon each
-     last row           the day's chips */
-.zenith-tcal__month {
+/* ── The month, and the day beside it ──────────────
+   One month's weeks, sharing the height between them, and the selected day's
+   sheet. Beside the grid where the view is wide (`is-side`); under it where it
+   is not (`is-stack`, and `is-dots` on a phone), and then the page scrolls as
+   one. */
+.zenith-tcal__page {
     display: flex;
     flex: 1;
+    gap: var(--zenith-space-24);
+    min-height: 0;
+}
+
+.zenith-tcal.is-side .zenith-tcal__page {
+    flex-direction: row;
+}
+
+.zenith-tcal.is-stack .zenith-tcal__page,
+.zenith-tcal.is-dots .zenith-tcal__page {
     flex-direction: column;
+    gap: var(--zenith-space-16);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+.zenith-tcal__month {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.zenith-tcal.is-side .zenith-tcal__month {
+    flex: 1;
     min-height: 0;
 }
 
 .zenith-tcal__weekdays {
     display: grid;
     grid-template-columns: var(--tcal-cols);
-    gap: 0 var(--zenith-space-4);
     flex: 0 0 auto;
-    padding-bottom: var(--zenith-space-4);
+    padding-bottom: var(--zenith-space-6);
+    border-bottom: 1px solid var(--zenith-line);
 }
-
-/* The one part that scrolls. The weekday strip above stays put, because a
-   column header that scrolls away is a column header you have to scroll back
-   for.
-
-   The bar itself is hidden. It measures a run that grows at both ends as it is
-   read, so its thumb shrinks and jumps as months are added and never means
-   what a scrollbar is supposed to mean — how much is left. There is nothing
-   left; there is always more calendar. The toolbar names the month on screen,
-   and a click on it comes back to today. */
-.zenith-tcal__run {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-}
-
-.zenith-tcal__run::-webkit-scrollbar {
-    display: none;
-}
-
-/* `grid-template-rows` is set inline per week — `repeat()` rejects a count of
-   zero, so a week with no ribbons would invalidate the whole declaration and
-   take the `auto … 1fr` down with it. */
-.zenith-tcal__row {
-    display: grid;
-    grid-template-columns: var(--tcal-cols);
-    gap: 0 var(--zenith-space-4);
-    min-height: var(--tcal-row-h);
-    padding: var(--tcal-row-pad-top) 0 var(--tcal-row-pad-bottom);
-    border-top: 1px solid var(--zenith-line);
-}
-
-/* The washes behind a row's cells: which days are this month, and which are
-   last month's, carried in because the week was not cut.
-
-   Both span every track of the row — day numbers, ribbon lanes and chips — so
-   the marking is a block rather than a stripe behind the numbers. They are
-   grid items placed before the cells, which is what puts them underneath:
-   grid items paint in DOM order, and everything above them is transparent. */
-.zenith-tcal__wash {
-    pointer-events: none;
-    /* Out to the row's edges, cancelling the padding the cells sit inside.
-
-       A wash drawn only over the cells stops ten pixels short at the top and
-       bottom of every week, and a month five weeks tall then arrives as five
-       separate stripes with dark bands between them — which is not what a
-       month looks like. Cancelled, consecutive weeks meet, and the only thing
-       left crossing the month is the week separator, which belongs there. */
-    margin-top: calc(-1 * var(--tcal-row-pad-top));
-    margin-bottom: calc(-1 * var(--tcal-row-pad-bottom));
-}
-
-/* This month.
-
-   With the weeks running on in both directions there is no page boundary and
-   no "current page" — scroll for ten seconds and every month looks like every
-   other. A wash rather than a border because it has to survive being crossed
-   by ribbons and chips in eight colours, and weak enough that the `is-today`
-   pill inside it still wins. It covers exactly the columns the month occupies,
-   so it starts on the 1st and stops on the 30th, mid-week or not. */
-.zenith-tcal__wash.is-current {
-    background: color-mix(in srgb, var(--zenith-accent) 6%, transparent);
-}
-
-/* Where the month begins and where it runs out. Nothing else draws these now
-   that the name sits inside a cell instead of on a rule above the row, and a
-   6% wash alone can be missed against a busy week. */
-.zenith-tcal__wash.is-current.is-open {
-    border-top: 1px solid color-mix(in srgb, var(--zenith-accent) 45%, transparent);
-}
-
-.zenith-tcal__wash.is-current.is-close {
-    border-bottom: 1px solid color-mix(in srgb, var(--zenith-accent) 45%, transparent);
-}
-
-/* Last month's last days, sharing a week with this one, are not marked at all.
-
-   They had a recessed wash, then a rule down the boundary, then a quieter day
-   number, and each was louder than the thing it marked: to anyone not thinking
-   about month boundaries, a slab, a line and a dimmed date in what looks like
-   a random place. What says where a month begins is its name sitting on the
-   1st, and — for the month we are in — the wash behind its days. Everything
-   else was the grid apologising for the calendar having months in it. */
 
 .zenith-tcal__weekday {
-    padding: 0 var(--zenith-space-4);
+    padding: 0 var(--zenith-space-6);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-xs);
     font-weight: 600;
@@ -425,93 +234,504 @@
     letter-spacing: var(--zenith-track-caps);
 }
 
-/* `flex-end` rather than `center`: the cell of a 1st is taller than the rest,
-   because it carries its month's name above the number, and the numbers of
-   the week beside it have to stay on the same line. */
-.zenith-tcal__daynum-cell {
-    display: flex;
-    align-items: flex-end;
-    min-width: 0;
-    padding-bottom: var(--zenith-space-4);
-}
-
-/* The number and, where there is no header strip, the weekday beside it. */
-.zenith-tcal__dayline {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--zenith-space-6);
-    min-width: 0;
-}
-
-/* "пн" next to the 3rd — what the header strip says once per column on a grid
-   wide enough to have fixed columns. Faint, because it repeats on every cell
-   and the number is the thing being looked for. */
-.zenith-tcal__dayname {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
-}
-
-/* The 1st: name over number. `stretch` so the name can centre itself across
-   the whole cell, with the number pulled back to the left where every other
-   day's number sits. */
-.zenith-tcal__daynum-cell.is-month-start {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 1px;
-}
-
-.zenith-tcal__daynum-cell.is-month-start .zenith-tcal__dayline {
-    align-self: flex-start;
-}
-
-/* A month, announced on its own first day: the name centred over the cell of
-   the 1st, sitting above the number.
-
-   It was a full-width band between the rows for a while, and a band reads as a
-   heading over everything under it — which a whole week cannot honour, because
-   the week a month starts in begins in the month before. On the 1st the name
-   claims only the day it stands on. It is quiet on purpose: a month is found
-   by scrolling to a name that is *there*, not by one that shouts, and the
-   toolbar already says which month is on screen. */
-.zenith-tcal__month-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    width: 100%;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
-    line-height: var(--zenith-lh-tight);
-    letter-spacing: 0;
+.zenith-tcal__month.is-compact .zenith-tcal__weekday {
     text-align: center;
 }
 
-/* The month we are in, in the accent — the one name in the run worth finding
-   by eye while scrolling past. */
-.zenith-tcal__month-name.is-current {
-    color: var(--zenith-accent);
+/* The weeks. At their own height by default — four chips and a "+N" — and,
+   beside the sheet, sharing whatever height the page has, each at least tall
+   enough for a number and a chip. */
+.zenith-tcal__weeks {
+    display: grid;
+    grid-auto-rows: minmax(var(--tcal-row-h), auto);
+    --zenith-focus-self: none;
 }
 
+.zenith-tcal__month.is-fill .zenith-tcal__weeks {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(var(--tcal-weeks), minmax(var(--tcal-row-min), 1fr));
+    grid-auto-rows: unset;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+/* `grid-template-rows` is set inline per week — `repeat()` rejects a count of
+   zero, so a week with no ribbons would invalidate the whole declaration. */
+.zenith-tcal__row {
+    display: grid;
+    grid-template-columns: var(--tcal-cols);
+    min-height: 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--zenith-line);
+}
+
+/* The day itself: under everything in its column, the thing a click selects
+   and a carried task is dropped on. */
+.zenith-tcal__cell {
+    min-width: 0;
+    border-inline-end: 1px solid var(--zenith-line);
+    transition:
+        background var(--zenith-transition-fast),
+        box-shadow var(--zenith-transition-fast);
+}
+
+.zenith-tcal__row > .zenith-tcal__cell:nth-child(7) {
+    border-inline-end: none;
+}
+
+/* The weekend a shade apart, so a week reads by its shape before its numbers. */
+.zenith-tcal__cell.is-weekend {
+    background: color-mix(in srgb, var(--zenith-text-faint) 4%, transparent);
+}
+
+@media (hover: hover) {
+    .zenith-tcal__cell:hover {
+        background: color-mix(in srgb, var(--zenith-text-faint) 8%, transparent);
+    }
+}
+
+.zenith-tcal__cell.is-selected {
+    background: color-mix(in srgb, var(--zenith-accent) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--zenith-accent) 55%, transparent);
+}
+
+.zenith-tcal__cell.is-over {
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 2px var(--zenith-accent);
+}
+
+/* The number, and the "+" that adds to the day. The head lets nothing through
+   to the cell but its own click, which selects the same day. */
+.zenith-tcal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    padding: var(--zenith-space-4) var(--zenith-space-4) var(--zenith-space-2) var(--zenith-space-6);
+    cursor: default;
+}
+
+.zenith-tcal__head.is-out .zenith-tcal__daynum {
+    color: var(--zenith-text-faint);
+    opacity: 0.7;
+}
+
+/* Faint until the day is selected or pointed at: a "+" in all forty-two
+   cells would be a pattern, not a control. */
+.zenith-tcal__add {
+    opacity: 0;
+    transition: opacity var(--zenith-transition-fast);
+}
+
+.zenith-tcal__head.is-selected .zenith-tcal__add {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .zenith-tcal__head:hover .zenith-tcal__add {
+        opacity: 1;
+    }
+}
+
+/* The chips, over the cell. Empty space in the stack is the cell's. */
 .zenith-tcal__stack {
     display: flex;
     flex-direction: column;
     gap: 1px;
     min-width: 0;
     min-height: 0;
+    padding: 0 var(--zenith-space-4) var(--zenith-space-6);
     overflow: hidden;
+    pointer-events: none;
+}
+
+.zenith-tcal__stack > * {
+    pointer-events: auto;
+}
+
+/* Another month's days, carried in because the week is not cut: there, and
+   readable, but behind this month's. */
+.zenith-tcal__stack.is-out {
+    opacity: 0.55;
+}
+
+.zenith-tcal__month .zenith-tcal__ribbon {
+    margin-inline: var(--zenith-space-4);
+}
+
+.zenith-tcal__month .zenith-tcal__ribbon.is-clipped-start {
+    margin-inline-start: 0;
+}
+
+.zenith-tcal__month .zenith-tcal__ribbon.is-clipped-end {
+    margin-inline-end: 0;
+}
+
+/* Finished: the words, struck through, and no band behind them. A past week of
+   ticked tasks is the record of a week, not a week of things to do, and a
+   band per tick made it look as busy as the one ahead. */
+.zenith-tcal__month .zenith-tcal__chip.is-done,
+.zenith-tcal__month .zenith-tcal__chip.is-cancelled {
+    background: transparent;
+    color: var(--zenith-text-faint);
+}
+
+.zenith-tcal__month .zenith-tcal__chip.is-placeable,
+.zenith-tcal__month .zenith-tcal__ribbon.is-movable {
+    cursor: grab;
+}
+
+/* What is being carried, under the pointer. */
+.zenith-tcal__carry {
+    position: fixed;
+    z-index: var(--zenith-z-popover, 40);
+    max-width: 240px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
+    overflow: hidden;
+    border-radius: var(--zenith-radius-sm);
+    background: var(--background-primary);
+    box-shadow: var(--zenith-elev-2);
+    color: var(--text-normal);
+    font-size: var(--zenith-fs-sm);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+/* Over everything the month draws, whatever cursor it asks for itself. */
+.zenith-tcal__month.is-carrying,
+.zenith-tcal__month.is-carrying :not(#_) {
+    cursor: grabbing;
+}
+
+body.zenith-tcal-carrying {
+    user-select: none;
+}
+
+/* The phone's month: a number, a few dots, a line while something runs
+   through the day. The selection is a ring on the number. */
+.zenith-tcal__month.is-compact .zenith-tcal__weeks {
+    grid-auto-rows: minmax(48px, auto);
+}
+
+.zenith-tcal__month.is-compact .zenith-tcal__row {
+    border-bottom: none;
+}
+
+.zenith-tcal__month.is-compact .zenith-tcal__cell {
+    border-inline-end: none;
+}
+
+.zenith-tcal__month.is-compact .zenith-tcal__cell.is-weekend,
+.zenith-tcal__month.is-compact .zenith-tcal__cell.is-selected {
+    background: transparent;
+    box-shadow: none;
+}
+
+.zenith-tcal__month.is-compact .zenith-tcal__head {
+    justify-content: center;
+    padding: var(--zenith-space-6) 0 var(--zenith-space-2);
+}
+
+.zenith-tcal__month.is-compact .zenith-tcal__head .zenith-tcal__daynum {
+    min-width: 30px;
+    height: 30px;
+    font-size: var(--zenith-fs-md);
+}
+
+.zenith-tcal__month.is-compact .zenith-tcal__head.is-selected:not(.is-today) .zenith-tcal__daynum {
+    box-shadow: inset 0 0 0 1.5px var(--zenith-accent);
+    color: var(--zenith-text-normal);
+    font-weight: 600;
+}
+
+.zenith-tcal__dots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--zenith-space-2);
+    min-width: 0;
+    padding-bottom: var(--zenith-space-6);
+    pointer-events: none;
+}
+
+.zenith-tcal__dots-row {
+    display: flex;
+    gap: var(--zenith-space-2);
+}
+
+.zenith-tcal__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--tcal-kind, var(--zenith-text-muted));
+}
+
+.zenith-tcal__dot.is-done,
+.zenith-tcal__dot.is-cancelled {
+    opacity: 0.45;
+}
+
+.zenith-tcal__dots-run {
+    width: 55%;
+    height: 2px;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--zenith-accent) 60%, transparent);
+}
+
+/* ── The day's sheet ─────────────────────────────── */
+.zenith-tcal.is-side .zenith-tcal__sheet-wrap {
+    flex: 0 0 clamp(270px, 27%, 350px);
+    min-height: 0;
+    padding-inline-start: var(--zenith-space-20);
+    overflow-x: hidden;
+    overflow-y: auto;
+    border-inline-start: 1px solid var(--zenith-line);
+    scrollbar-width: thin;
+}
+
+.zenith-tcal__sheet {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-16);
+    padding-bottom: var(--zenith-space-16);
+}
+
+.zenith-tcal__sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--zenith-space-8);
+}
+
+.zenith-tcal__sheet-titles {
+    min-width: 0;
+}
+
+.zenith-tcal__sheet-title {
+    margin: 0;
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-4xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
+}
+
+.zenith-tcal__sheet-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-6);
+    margin: var(--zenith-space-4) 0 0;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+
+.zenith-tcal__sheet-weekday {
+    text-transform: capitalize;
+}
+
+.zenith-tcal__sheet-sub.is-today > :last-child {
+    color: var(--zenith-accent);
+}
+
+.zenith-tcal__sheet-marks {
+    display: flex;
+    flex: none;
+    gap: var(--zenith-space-2);
+}
+
+/* The line a task is written on, as on the Tasks page: a faint circle, the
+   words in italics until there are some, a hairline under them. */
+.zenith-tcal__addline {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    border-bottom: 1px solid var(--zenith-line);
+    transition: border-color var(--zenith-transition-fast);
+}
+
+.zenith-tcal__addline::before {
+    content: '';
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--zenith-text-faint);
+    border-radius: var(--zenith-radius-pill);
+    opacity: 0.6;
+}
+
+.zenith-tcal__addline:focus-within {
+    border-bottom-color: var(--zenith-accent);
+}
+
+.zenith-root input.zenith-tcal__addline-input {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    padding: var(--zenith-space-8) 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-normal);
+    font-size: var(--zenith-fs-lg);
+    --zenith-focus-self: none;
+}
+
+.zenith-root input.zenith-tcal__addline-input::placeholder {
+    color: var(--zenith-text-faint);
+    font-style: italic;
+}
+
+.zenith-tcal__sheet-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-20);
+}
+
+.zenith-tcal__sheet-part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-4);
+}
+
+.zenith-tcal__sheet-labelrow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-8);
+}
+
+.zenith-tcal__sheet-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--zenith-space-6);
+    margin: 0;
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-xl);
+    font-weight: 400;
+}
+
+.zenith-tcal__sheet-part.is-overdue .zenith-tcal__sheet-label {
+    color: var(--zenith-danger);
+}
+
+.zenith-tcal__sheet-count {
+    color: var(--zenith-text-faint);
+    font-family: var(--font-interface);
+    font-size: var(--zenith-fs-sm);
+    font-style: italic;
+}
+
+.zenith-tcal__sheet-empty {
+    margin: 0;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+    font-style: italic;
+}
+
+.zenith-tcal__sheet-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.zenith-tcal__srow {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-height: 34px;
+    border-bottom: 1px solid color-mix(in srgb, var(--zenith-line) 60%, transparent);
+}
+
+.zenith-tcal__srow:last-child {
+    border-bottom: none;
+}
+
+.zenith-tcal__srow.is-dim {
+    opacity: 0.3;
+}
+
+.zenith-tcal__srow-time {
+    flex: none;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-sm);
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A `--flush` button: the words, no box, the accent under a pointer. It
+   takes the row's width (a `zenith-btn` is `flex: none`) and the weight of
+   the words around it rather than a control's. */
+.zenith-tcal__srow .zenith-btn.zenith-tcal__srow-title {
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 32px;
+    color: var(--text-normal);
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+    line-height: var(--zenith-lh-snug);
+}
+
+.zenith-tcal__srow-words {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.zenith-tcal__srow.is-priority-high .zenith-tcal__srow-title,
+.zenith-tcal__srow.is-priority-urgent .zenith-tcal__srow-title {
+    font-weight: 600;
+}
+
+.zenith-tcal__srow.is-done .zenith-tcal__srow-title,
+.zenith-tcal__srow.is-cancelled .zenith-tcal__srow-title {
+    color: var(--zenith-text-faint);
+    text-decoration: line-through;
+}
+
+.zenith-tcal__srow-kind {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--zenith-space-4);
+    color: var(--tcal-kind, var(--zenith-text-faint));
+    font-size: var(--zenith-fs-xs);
+}
+
+.zenith-tcal__srow-kindword {
+    color: var(--zenith-text-faint);
+}
+
+.zenith-tcal__srow-bar {
+    flex: none;
+    width: 3px;
+    height: 16px;
+    margin-inline: var(--zenith-space-6);
+    border-radius: var(--zenith-radius-pill);
+    background: var(--tcal-kind, var(--zenith-accent));
+}
+
+.zenith-tcal__srow-meta {
+    flex: none;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+}
+
+/* The notice after a move, and the word that takes it back. */
+.zenith-tcal-notice {
+    display: flex;
+    align-items: baseline;
+    gap: var(--zenith-space-12);
 }
 
 /* Today is a filled pill on the number rather than a tinted cell — one small
    solid mark reads faster than a large wash, and it doesn't fight the ribbons
    crossing the row. */
-.zenith-root .zenith-tcal__daynum-cell.is-today button.zenith-tcal__daynum,
-.zenith-tcal__daynum-cell.is-today .zenith-tcal__daynum,
+.zenith-tcal__head.is-today .zenith-tcal__daynum,
 .zenith-root .zenith-tcal__week-head.is-today button.zenith-tcal__daynum,
 .zenith-tcal__week-head.is-today .zenith-tcal__daynum {
     background: var(--zenith-accent);
