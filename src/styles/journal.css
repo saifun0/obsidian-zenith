@@ -1561,14 +1561,9 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     gap: var(--zenith-space-12);
 }
 
-/* The stats card fills its cell; the check-in card beside it is as tall as its
-   own content, which is why this is not on `.zenith-jw`. The habit list is
-   what takes the height — see `.zenith-jhab`. */
+/* The stats card fills its cell, which is why this is not on `.zenith-jw`.
+   The habit list is what takes the height — see `.zenith-jhab`. */
 .zenith-jw--stats {
-    gap: var(--zenith-space-8);
-}
-/* The check-in card: the trackers, then one line. */
-.zenith-jw--checkin {
     gap: var(--zenith-space-8);
 }
 /* ── The stats card's footnote ────────────────────────

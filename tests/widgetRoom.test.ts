@@ -3,7 +3,6 @@ import {
     ROOM_GRAND,
     ROOM_MEDIUM,
     ROOM_WIDE,
-    listColumns,
     roomSpan,
     rowsThatFit,
 } from '../src/modules/dashboard/cardRoom';
@@ -39,12 +38,6 @@ describe('the room a card gives its widget', () => {
         // 343px and 296px cards, less the body padding.
         expect(roomSpan(311)).toBe('narrow');
         expect(roomSpan(264)).toBe('narrow');
-        expect(listColumns(311)).toBe(1);
-    });
-
-    it('runs a list in two columns at half a default board and three at the whole of one', () => {
-        expect(listColumns(560)).toBe(2);
-        expect(listColumns(1168)).toBe(3);
     });
 
     it('counts the rows that fit, and never fewer than the floor it is given', () => {

@@ -83,12 +83,6 @@ export function rowPx(): number {
         : 30;
 }
 
-/** How many columns a list in `zenith-wlist--columns` runs in at this width. */
-export function listColumns(width: number): number {
-    const span = roomSpan(width);
-    return span === 'grand' ? 3 : span === 'wide' ? 2 : 1;
-}
-
 /**
  * How many rows of `rowPx` fit in `room` px, with `reserved` px spoken for.
  *

@@ -192,19 +192,6 @@
     opacity: 1;
 }
 
-/* Rows that run in columns once there is room for them, reading down: the
-   second column continues the first. A grid filled column by column; how many
-   columns there are and how many rows that makes is the list's own to say
-   (`listColumns` in cardRoom.ts — the same widths the card's panes change
-   at), since a grid has to be told its rows to be filled downwards. */
-.zenith-wlist--columns {
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-columns: repeat(var(--zenith-wlist-cols, 1), minmax(0, 1fr));
-    grid-template-rows: repeat(var(--zenith-wlist-rows, 1), auto);
-    gap: 0 var(--zenith-space-32);
-}
-
 /* ── Two panes ───────────────────────────────────── */
 /* The figure and what it is about on one side, the rows on the other, a
    hairline between. One column until there is room for both. */

@@ -14,16 +14,16 @@ export const utilitiesTranslations: TranslationTable = {
     en: {
         'module.picture.name': 'Utilities',
         'module.picture.desc':
-            'Small cards for the dashboard: a text or a note, a picture, links, recent notes, a quick note and a timer.',
+            'Small cards for the dashboard: a text or a note, a picture, links and a timer.',
     },
     ru: {
         'module.picture.name': 'Утилиты',
         'module.picture.desc':
-            'Небольшие карточки для дашборда: текст или заметка, картинка, ссылки, недавние заметки, быстрая запись и таймер.',
+            'Небольшие карточки для дашборда: текст или заметка, картинка, ссылки и таймер.',
     },
     zh: {
         'module.picture.name': '小工具',
         'module.picture.desc':
-            '仪表盘上的小卡片：文字或笔记、图片、链接、最近的笔记、速记和计时器。',
+            '仪表盘上的小卡片：文字或笔记、图片、链接和计时器。',
     },
 };

@@ -124,8 +124,7 @@
 }
 
 /* The note a card is showing, and the way to it. */
-.zenith-root button.zenith-utext__source,
-.zenith-root button.zenith-ucapture__target {
+.zenith-root button.zenith-utext__source {
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
@@ -145,14 +144,12 @@
     cursor: pointer;
 }
 @media (hover: hover) {
-    .zenith-root button.zenith-utext__source:hover,
-    .zenith-root button.zenith-ucapture__target:hover {
+    .zenith-root button.zenith-utext__source:hover {
         background: var(--zenith-bg-hover);
         color: var(--zenith-text-muted);
     }
 }
-.zenith-utext__source > span,
-.zenith-ucapture__target > span {
+.zenith-utext__source > span {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -163,10 +160,9 @@
     margin-left: 0;
 }
 
-/* ── Rows: links and recent notes ───────────────── */
-/* Both are lists of the kit's rows (`.zenith-wline`). Recent notes read down
-   and run into columns (`.zenith-wlist--columns`); links are few and chosen,
-   so they fill across — as many columns as fit, every row in view. */
+/* ── Links ──────────────────────────────────────── */
+/* The kit's rows (`.zenith-wline`). Links are few and chosen, so they fill
+   across — as many columns as fit, every row in view. */
 .zenith-ulinks {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -189,91 +185,6 @@
 }
 .zenith-ulinks__row.is-dead .zenith-wline__name {
     text-decoration: line-through;
-}
-
-/* ── Quick note ─────────────────────────────────── */
-/* A ruled line, and under it where the line goes. A row tall at any width. */
-.zenith-ucapture {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--zenith-space-2);
-    height: 100%;
-    min-height: 0;
-}
-.zenith-ucapture__form {
-    margin: 0;
-}
-/* A line to write on, like the ruled line of a page: darker while written on. */
-.zenith-root input.zenith-ucapture__input {
-    width: 100%;
-    height: 34px;
-    padding: 0;
-    border: none;
-    border-bottom: 1px solid var(--zenith-w-track);
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    font-size: var(--zenith-fs-xl);
-    color: var(--zenith-text-normal);
-    transition: border-color var(--zenith-w-move) var(--zenith-ease-out);
-}
-.zenith-root input.zenith-ucapture__input:focus {
-    border-bottom-color: var(--zenith-accent);
-    box-shadow: none;
-    outline: none;
-}
-.zenith-root input.zenith-ucapture__input::placeholder {
-    color: var(--zenith-text-faint);
-    opacity: 1;
-}
-
-/* Where it writes, and the last thing written there. */
-.zenith-ucapture__foot {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-12);
-    min-width: 0;
-    min-height: 24px;
-}
-.zenith-ucapture__foot > .zenith-ucapture__target {
-    flex: 0 1 auto;
-    min-width: 0;
-}
-.zenith-ucapture__last {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    flex: 1 1 0;
-    justify-content: flex-end;
-    min-width: 0;
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-muted);
-    animation: zenith-ucapture-filed var(--zenith-w-draw) var(--zenith-ease-settle) both;
-}
-.zenith-ucapture__last > svg {
-    flex: none;
-    color: var(--zenith-success);
-}
-.zenith-ucapture__text {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-@keyframes zenith-ucapture-filed {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-}
-
-@media (pointer: coarse) {
-    /* Sixteen pixels, or iOS zooms the page in on the field. */
-    .zenith-root input.zenith-ucapture__input {
-        height: 40px;
-        font-size: 16px;
-    }
 }
 
 /* ── Timer ──────────────────────────────────────── */

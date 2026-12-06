@@ -9,7 +9,6 @@ import { YearReviewModal } from './YearReviewModal';
 import { SUMMARY_BLOCK_LANG, openReviewNote } from './services/reviewNotes';
 import { REVIEW_PERIODS } from './services/reviewPeriods';
 import { defaultReviewYear } from './services/yearReview';
-import { JournalCheckinWidget } from './components/JournalCheckinWidget';
 import { JournalStatsWidget } from './components/JournalStatsWidget';
 import { TodayWidget } from './components/TodayWidget';
 import { RitualModal } from './RitualModal';
@@ -131,24 +130,9 @@ export class JournalModule extends BaseModule {
 
         // Two cards, split by what they are for: one records the day — "Today",
         // which took over from the check-in and the ritual card — and one
-        // reports on it. The check-in is no longer offered; a copy already on
-        // a board goes on working.
+        // reports on it. The check-in is gone; a board that still holds one
+        // keeps its place parked, as for a widget that is switched off.
         this.disposers.push(
-            this.plugin.registerDashboardWidget({
-                id: 'journal.checkin',
-                feature: 'journal.widget',
-                title: 'Check-in',
-                titleKey: 'widget.checkin',
-                description: "Today's trackers as buttons — the same controls as in the note.",
-                icon: 'circle-check',
-                sizes: ['sm'],
-                defaultSize: 'sm',
-                rows: 2,
-                autoHeight: true,
-                order: 40,
-                retired: true,
-                component: JournalCheckinWidget,
-            }),
             this.plugin.registerDashboardWidget({
                 id: 'journal.stats',
                 feature: 'journal.stats',

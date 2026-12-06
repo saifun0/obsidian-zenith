@@ -4,8 +4,6 @@ import { PictureWidget } from './components/PictureWidget';
 import { PictureSettings } from './components/PictureSettings';
 import { TextSettings, TextWidget } from './components/TextWidget';
 import { LinksSettings, LinksWidget } from './components/LinksWidget';
-import { RecentSettings, RecentWidget } from './components/RecentWidget';
-import { CaptureSettings, CaptureWidget } from './components/CaptureWidget';
 import { TimerSettings, TimerWidget } from './components/TimerWidget';
 import { TimerReminderService } from './timerReminders';
 import { TIMER_WIDGET_ID } from './timer';
@@ -15,7 +13,7 @@ import type ZenithPlugin from '../../main';
 
 /**
  * UtilitiesModule — the small cards a board is furnished with: a text or a
- * note, a picture, links, recent notes, a line to write a thought on, a timer.
+ * note, a picture, links, a timer.
  *
  * None of them belongs to a view. Each is a thing the user puts on the board
  * and fills in themselves, which is why they are in one module rather than in
@@ -39,7 +37,7 @@ export class UtilitiesModule extends BaseModule {
     readonly id = 'picture';
     readonly name = 'Utilities';
     readonly description =
-        'Small cards for the dashboard: a text or a note, a picture, links, recent notes, a quick note and a timer.';
+        'Small cards for the dashboard: a text or a note, a picture, links and a timer.';
     readonly icon = 'shapes';
 
     getTranslations(): TranslationTable {
@@ -103,38 +101,6 @@ export class UtilitiesModule extends BaseModule {
                 settings: LinksSettings,
                 autoHeight: true,
                 component: LinksWidget,
-            }),
-            this.plugin.registerDashboardWidget({
-                id: 'picture.recent',
-                title: 'Recent notes',
-                titleKey: 'widget.utilities.recent',
-                icon: 'history',
-                description: 'The notes you last changed, or the files you last opened.',
-                descriptionKey: 'widget.utilities.recent.desc',
-                sizes: ['sm', 'md'],
-                defaultSize: 'sm',
-                rows: 4,
-                order: 84,
-                settings: RecentSettings,
-                autoHeight: true,
-                component: RecentWidget,
-            }),
-            this.plugin.registerDashboardWidget({
-                id: 'picture.capture',
-                title: 'Quick note',
-                titleKey: 'widget.utilities.capture',
-                icon: 'pen-line',
-                description:
-                    'A line to write a thought on, filed in today’s note or one you choose.',
-                descriptionKey: 'widget.utilities.capture.desc',
-                sizes: ['sm', 'md'],
-                defaultSize: 'sm',
-                rows: 2,
-                autoHeight: true,
-                order: 86,
-                multiple: true,
-                settings: CaptureSettings,
-                component: CaptureWidget,
             }),
             this.plugin.registerDashboardWidget({
                 id: TIMER_WIDGET_ID,
