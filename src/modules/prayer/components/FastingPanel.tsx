@@ -43,9 +43,7 @@ export const FastingPanel: FC<{ date: string; locked: boolean }> = ({ date, lock
 
     return (
         <section className="zenith-prayer__fast">
-            <div className="zenith-prayer__list-head">
-                <span className="zenith-prayer__kicker">{t('fast.title')}</span>
-            </div>
+            <h2 className="zenith-prayer__section-title">{t('fast.title')}</h2>
             <div className="zenith-prayer__fast-choices" role="group" aria-label={t('fast.title')}>
                 {choices.map((kind) => (
                     <button

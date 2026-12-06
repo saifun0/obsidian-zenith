@@ -694,6 +694,7 @@ export const ZH: Record<string, string> = {
     'prayer.doneMarked': '已标记 {done}/{total}',
     'prayer.band': '今日',
     'prayer.times': '时间',
+    'prayer.listTitle': '礼拜',
     'prayer.week': '最近七天',
     'prayer.extrasTitle': '副功',
     'prayer.absent': '无时间',

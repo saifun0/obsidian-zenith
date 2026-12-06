@@ -2497,6 +2497,7 @@ export const AR: Record<string, string> = {
     'prayer.doneMarked': 'تم تسجيل {done} من {total}',
     'prayer.band': 'اليوم',
     'prayer.times': 'المواقيت',
+    'prayer.listTitle': 'الصلوات',
     'prayer.week': 'الأيام السبعة الماضية',
     'prayer.extrasTitle': 'النوافل',
     'prayer.absent': 'لا يوجد وقت',

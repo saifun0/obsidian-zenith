@@ -16,8 +16,7 @@ import type ZenithPlugin from '../../main';
  * they had agreed to by reading the YAML afterwards. Everything the form now
  * asks for was always in the file — it was just only ever answerable by hand.
  *
- * React inside an Obsidian `Modal`, the way `SyncQuickModal` and `PrayerModal`
- * do it, because three callers open this and only one of them is inside React:
+ * React inside an Obsidian `Modal`, the way `SyncQuickModal` does it, because three callers open this and only one of them is inside React:
  * the view's button, the command palette, and the dashboard widget.
  *
  * `contentEl` gets both `zenith-root` and `zenith-settings`: a modal lives at

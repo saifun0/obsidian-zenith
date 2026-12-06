@@ -60,13 +60,13 @@ export const PrayerStatsPanel: React.FC<PrayerStatsPanelProps> = ({
 
     return (
         <section className="zenith-prayer__stats">
+            <h2 className="zenith-prayer__section-title">
+                {t('prayer.stats.window', { count: stats.windowDays })}
+            </h2>
             <div className="zenith-prayer__stats-head">
                 <span className="zenith-prayer__stats-value">{stats.counts.performed}</span>
                 <span className="zenith-prayer__stats-caption">
                     {t('prayer.performedOf', { total: slots })}
-                </span>
-                <span className="zenith-prayer__kicker">
-                    {t('prayer.stats.window', { count: stats.windowDays })}
                 </span>
             </div>
 

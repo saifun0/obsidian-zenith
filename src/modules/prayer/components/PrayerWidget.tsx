@@ -30,7 +30,6 @@ import { PrayerTile } from './PrayerTile';
 import { PrayerNoPlace } from './PrayerNoPlace';
 import { PrayerWeekStrip } from './PrayerWeekStrip';
 import { usePrayerMenu } from './usePrayerMenu';
-import { PrayerModal } from '../PrayerModal';
 
 import { ICON } from '../../../components/shared/iconSize';
 /**
@@ -124,7 +123,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
         <button
             type="button"
             className={`zenith-btn zenith-btn--fine zenith-prayer__open${chosen ? '' : ' is-attention'}`}
-            onClick={() => new PrayerModal(app, plugin).open()}
+            onClick={() => void plugin.moduleManager.get('prayer')?.activateView()}
             title={openLabel}
             aria-label={openLabel}
         >

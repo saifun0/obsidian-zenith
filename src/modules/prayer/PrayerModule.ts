@@ -6,7 +6,7 @@ import { resolveLocale, translate } from '../../core/i18n';
 import { useZenithStore } from '../../store';
 import { addDays } from '../journal/services/journalDates';
 import type { SettingsSchema } from '../../settings/schema/types';
-import { PrayerModal } from './PrayerModal';
+import { PrayerView } from './PrayerView';
 import { PrayerBlockRenderer } from './PrayerCodeBlock';
 import { PrayerReminderService } from './PrayerReminderService';
 import { PrayerWidget } from './components/PrayerWidget';
@@ -56,13 +56,7 @@ export class PrayerModule extends BaseModule {
     }
 
     onload(): Promise<void> {
-        // The tracker used to be a view of its own. Vaults that had one open
-        // still carry that leaf in their saved layout, and with no view type
-        // registered for it Obsidian would leave an empty tab behind — so the
-        // stale ones are cleared once the workspace has finished restoring.
-        this.plugin.app.workspace.onLayoutReady(() => {
-            this.plugin.app.workspace.detachLeavesOfType(VIEW_TYPE_PRAYER);
-        });
+        this.registerView(VIEW_TYPE_PRAYER, (leaf) => new PrayerView(leaf, this.plugin));
 
         this.registerCodeBlock(PRAYER_BLOCK_LANG, (_source, el, ctx) => {
             ctx.addChild(new PrayerBlockRenderer(el, this.plugin, ctx.sourcePath));
@@ -109,7 +103,7 @@ export class PrayerModule extends BaseModule {
                 descriptionKey: 'nav.prayer.desc',
                 icon: 'moon-star',
                 order: 25,
-                onClick: ({ app, plugin }) => new PrayerModal(app, plugin).open(),
+                viewType: VIEW_TYPE_PRAYER,
             })
         );
 
@@ -140,13 +134,8 @@ export class PrayerModule extends BaseModule {
         return Promise.resolve();
     }
 
-    /**
-     * The module's "open me" entry point. Named for the interface it satisfies;
-     * there is no view behind it any more, only the modal.
-     */
-    activateView(): Promise<void> {
-        new PrayerModal(this.plugin.app, this.plugin).open();
-        return Promise.resolve();
+    async activateView(): Promise<void> {
+        await this.openView(VIEW_TYPE_PRAYER);
     }
 
     getSettingsSchema(): SettingsSchema {

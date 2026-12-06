@@ -9,13 +9,12 @@ import type ZenithPlugin from '../../main';
 /**
  * Vault sync, over whatever you were doing.
  *
- * Replaces `SyncView`, which was a workspace tab. The reasoning is the one
- * `PrayerModal` already set out: this is opened to answer a single question
- * and then closed, and a tab makes that a destination you navigate to and back
- * from, which then sits in the workspace afterwards.
+ * Replaces `SyncView`, which was a workspace tab: this is opened to answer a
+ * single question and then closed, and a tab makes that a destination you
+ * navigate to and back from, which then sits in the workspace afterwards.
  *
- * A plain Obsidian `Modal` rather than the React portal for the same reason
- * `PrayerModal` is one: three callers, and only one of them is inside React —
+ * A plain Obsidian `Modal` rather than the React portal because there are
+ * three callers, and only one of them is inside React —
  * the ribbon icon, the command, and the dashboard launcher. One implementation
  * that all three can open beats a React component that two of them cannot.
  *
