@@ -58,10 +58,13 @@ import {
 } from '../services/calendarMove';
 import { showEntryMenu } from './entryMenu';
 import { formatMinutes } from '../services/calendarTime';
+import { dayLoad, undatedTasks } from '../services/calendarPlan';
+import { formatDuration } from '../../tasks/services/taskFormat';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
 import { WeekGrid } from './WeekGrid';
 import { AgendaList } from './AgendaList';
+import { PaperWeek } from './PaperWeek';
 import { DaySheet, type DayAdd, type EntryMenuOpener } from './DaySheet';
 import { useMonthDrag } from './useMonthDrag';
 import { useFeature } from '../../../core/useFeature';
@@ -226,6 +229,28 @@ export const TasksCalendarApp: FC = () => {
     );
     const overdue = useMemo(() => overdueEntries(calendar), [calendar]);
 
+    // The tasks with no day, as rows the sheet can give the selected day to.
+    // A daily note's task is on its note's day already, while those are shown.
+    const undatedList = useMemo(
+        () =>
+            undatedTasks(
+                tasks,
+                view.showDailyNotes && dailyNoteDate
+                    ? (task) => dailyNoteDate(task.filePath) !== null
+                    : undefined
+            ),
+        [tasks, view.showDailyNotes, dailyNoteDate]
+    );
+    const undated = useMemo(
+        () =>
+            undatedList.map((task): CalendarEntry => ({
+                key: `undated:${task.id}`,
+                task,
+                kind: 'due',
+            })),
+        [undatedList]
+    );
+
     const monthStart = `${selected.slice(0, 7)}-01`;
 
     // A phone: the month in dots, folded to its week on request, and the
@@ -233,7 +258,11 @@ export const TasksCalendarApp: FC = () => {
     // forty pixels each, which holds no hour and no word.
     const narrow = layout === 'dots';
     const folded = narrow && !!saved.folded;
-    const weekSpan = narrow ? 3 : 7;
+    // The week is a diary's spread unless asked for by the hour.
+    const weekHours = !!saved.weekHours;
+    const paper = mode === 'week' && !weekHours;
+    const threeDays = narrow && mode === 'week' && weekHours;
+    const weekSpan = threeDays ? 3 : 7;
 
     // Which dates the current view counts: the week, the day, or the month the
     // title names — never the neighbouring months' days its first and last
@@ -241,21 +270,24 @@ export const TasksCalendarApp: FC = () => {
     const days = useMemo(() => {
         if (mode === 'day') return [selected];
         if (mode === 'week')
-            return narrow
+            return threeDays
                 ? Array.from({ length: 3 }, (_, i) => addDays(selected, i))
                 : weekGrid(selected, weekStart);
         return monthGrid(monthStart, weekStart).filter((date) => sameMonth(date, monthStart));
-    }, [mode, selected, weekStart, monthStart, narrow]);
+    }, [mode, selected, weekStart, monthStart, threeDays]);
 
     // Only the hour grid has a place for them: a class is a stretch of hours.
-    const classes = useCalendarClasses(days, classesOn && (mode === 'week' || mode === 'day'));
+    const classes = useCalendarClasses(
+        days,
+        classesOn && ((mode === 'week' && weekHours) || mode === 'day')
+    );
 
     const counts = useMemo(() => countEntries(calendar, days), [calendar, days]);
 
     const title =
         mode === 'day'
             ? dayLabel(selected, locale)
-            : mode === 'week' && narrow
+            : threeDays
               ? [days[0], days[days.length - 1]]
                     .map((d) =>
                         new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(
@@ -275,7 +307,7 @@ export const TasksCalendarApp: FC = () => {
         mode === 'day'
             ? selected === today
             : mode === 'week'
-              ? narrow
+              ? threeDays
                   ? selected === today
                   : startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
               : folded
@@ -468,7 +500,7 @@ export const TasksCalendarApp: FC = () => {
         );
 
     const drag = useMonthDrag({
-        enabled: mode === 'month' && layout !== 'dots',
+        enabled: (mode === 'month' || paper) && !narrow,
         onMoveEntry: moveEntry,
         onMoveSpan: moveSpan,
     });
@@ -478,11 +510,47 @@ export const TasksCalendarApp: FC = () => {
      * unless the words name another; "15:00" alone gives the hour and keeps the
      * day. Asked for the full sheet, the words go there instead.
      */
-    const addOnDay = async ({ text, expand }: DayAdd): Promise<boolean> => {
-        const parsed =
-            naturalOn && text.trim() ? quickParse(text, today, undefined, weekStart) : null;
+    const parseLine = (text: string) =>
+        naturalOn && text.trim() ? quickParse(text, today, undefined, weekStart) : null;
+
+    /** The day, the hour and the length the words would give, as a short line. */
+    const readLine = (text: string, on: string = selected): string => {
+        const parsed = parseLine(text);
+        if (!parsed || parsed.pieces.length === 0) return '';
+        const day = parsed.dueDate && !parsed.impliedDate ? parsed.dueDate : on;
+        const parts: string[] = [];
+        if (day !== on)
+            parts.push(
+                new Intl.DateTimeFormat(locale, {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                }).format(isoToDate(day))
+            );
+        if (parsed.dueTime)
+            parts.push(
+                parsed.dueEndTime ? `${parsed.dueTime}–${parsed.dueEndTime}` : parsed.dueTime
+            );
+        else if (parsed.durationMinutes) parts.push(`⏲ ${formatDuration(parsed.durationMinutes)}`);
+        if (parsed.recurrence) parts.push('↻');
+        if (parsed.priority === 'urgent') parts.push('!!');
+        else if (parsed.priority === 'high') parts.push('!');
+        return parts.join(' · ');
+    };
+
+    const addOnDay = async (
+        { text, expand, literal }: DayAdd,
+        day: string = selected,
+        at?: { dueTime: string; dueEndTime?: string }
+    ): Promise<boolean> => {
+        const parsed = literal ? null : parseLine(text);
         const draft = draftOf(text, parsed);
-        const dueDate = parsed?.dueDate && !parsed.impliedDate ? parsed.dueDate : selected;
+        // A stretch of the grid gives the hour, unless the words name one.
+        if (at && !draft.dueTime) {
+            draft.dueTime = at.dueTime;
+            draft.dueEndTime = at.dueEndTime;
+        }
+        const dueDate = parsed?.dueDate && !parsed.impliedDate ? parsed.dueDate : day;
 
         if (expand) {
             openDialog(plugin, (close) =>
@@ -506,6 +574,7 @@ export const TasksCalendarApp: FC = () => {
                     dueTime: draft.dueTime,
                     dueEndTime: draft.dueEndTime,
                     recurrence: draft.recurrence,
+                    timerMinutes: draft.timerMinutes,
                     tags: [],
                 },
                 target
@@ -635,13 +704,29 @@ export const TasksCalendarApp: FC = () => {
                     void shiftDates([{ task: e.task, ...change }], t('calendar.timeCleared'));
             },
             onOpenNote: (e) => void openFileAtLine(app, e.task.filePath, e.task.lineNumber - 1),
+            onDone: (e, done) => void changeStatus(e, done ? 'done' : 'todo'),
         });
 
-    const dayEntries = calendar.byDate.get(selected) ?? [];
+    const dayEntries = useMemo(() => calendar.byDate.get(selected) ?? [], [calendar, selected]);
+    const selectedDays = useMemo(() => [selected], [selected]);
+    const dayClasses = useCalendarClasses(selectedDays, classesOn && mode === 'month');
+    const load = useMemo(
+        () => ({
+            minutes: dayLoad(
+                dayEntries,
+                settings.calendarSlotMinutes,
+                dayClasses?.get(selected) ?? []
+            ),
+            budget: settings.calendarDayHours ?? 0,
+        }),
+        [dayEntries, settings.calendarSlotMinutes, settings.calendarDayHours, dayClasses, selected]
+    );
 
     return (
         <div
-            className={`zenith-tcal is-${mode} ${mode === 'month' ? `is-${layout}` : ''}`}
+            className={`zenith-tcal is-${mode} ${mode === 'month' ? `is-${layout}` : ''}${
+                paper ? ' is-paper' : ''
+            }`}
             ref={rootRef}
             tabIndex={-1}
             onKeyDown={onKeyDown}
@@ -671,6 +756,10 @@ export const TasksCalendarApp: FC = () => {
                 onToday={goToday}
                 onToggle={toggle}
                 onFocus={setFocus}
+                weekHours={weekHours}
+                onWeekHours={() =>
+                    updateSettings({ calendarView: { ...saved, weekHours: !weekHours } })
+                }
             />
 
             {picking && mode === 'month' && (
@@ -737,12 +826,45 @@ export const TasksCalendarApp: FC = () => {
                             onOpenNote={openDay ? () => openDay(selected) : undefined}
                             onOpenWeek={openWeekOf ? () => openWeekOf(selected) : undefined}
                             onMenu={openMenu}
+                            readLine={naturalOn ? readLine : undefined}
+                            undated={undated}
+                            load={load}
+                            onCarry={
+                                drag
+                                    ? (e, entry) =>
+                                          drag.startEntry(
+                                              e,
+                                              entry,
+                                              entry.key.startsWith('undated:') ? '' : selected
+                                          )
+                                    : undefined
+                            }
                         />
                     </div>
                 </div>
             )}
 
-            {(mode === 'week' || mode === 'day') && (
+            {paper && (
+                <PaperWeek
+                    t={t}
+                    today={today}
+                    selected={selected}
+                    days={days}
+                    calendar={calendar}
+                    focus={focus}
+                    stacked={narrow}
+                    drag={drag}
+                    onSelect={setSelected}
+                    onOpenEntry={openEntry}
+                    onOpenTask={openTask}
+                    onStatus={(entry, status) => void changeStatus(entry, status)}
+                    onMenu={openMenu}
+                    onAdd={addOnDay}
+                    readLine={naturalOn ? readLine : undefined}
+                />
+            )}
+
+            {((mode === 'week' && weekHours) || mode === 'day') && (
                 <WeekGrid
                     t={t}
                     today={today}
@@ -757,6 +879,13 @@ export const TasksCalendarApp: FC = () => {
                     onOpenSpan={openSpan}
                     classes={classes}
                     onMenu={openMenu}
+                    undated={undatedList}
+                    onCreate={(slot, text, ranged) =>
+                        void addOnDay({ text, expand: false, literal: false }, slot.date, {
+                            dueTime: formatMinutes(slot.start),
+                            dueEndTime: ranged ? formatMinutes(slot.end) : undefined,
+                        })
+                    }
                     onShift={(task, patch, undo, to) =>
                         void shiftDates(
                             [{ task, patch, undo }],
@@ -779,6 +908,16 @@ export const TasksCalendarApp: FC = () => {
                     onStatus={(entry, status) => void changeStatus(entry, status)}
                     onMenu={openMenu}
                 />
+            )}
+
+            {drag?.ghost && (
+                <div
+                    className="zenith-tcal__carry"
+                    style={{ left: drag.ghost.x + 12, top: drag.ghost.y + 10 }}
+                    aria-hidden="true"
+                >
+                    {plainTitle(drag.ghost.label)}
+                </div>
             )}
         </div>
     );

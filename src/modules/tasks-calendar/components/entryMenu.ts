@@ -12,6 +12,8 @@ export interface EntryMenuActions {
     onPick: (entry: CalendarEntry) => void;
     onClearTime: (entry: CalendarEntry) => void;
     onOpenNote: (entry: CalendarEntry) => void;
+    /** Close it, or open it again. */
+    onDone: (entry: CalendarEntry, done: boolean) => void;
 }
 
 /**
@@ -32,6 +34,16 @@ export function showEntryMenu(
 ): void {
     const menu = new Menu();
     const { task } = entry;
+    const closed = task.status === 'done' || task.status === 'cancelled';
+
+    // Closing comes first: a block on the hour grid has no circle of its own.
+    menu.addItem((item) =>
+        item
+            .setTitle(t(closed ? 'calendar.swipe.reopen' : 'calendar.menu.done'))
+            .setIcon(closed ? 'rotate-ccw' : 'check')
+            .onClick(() => actions.onDone(entry, !closed))
+    );
+    menu.addSeparator();
 
     if (canMoveEntry(entry)) {
         const to = moveTargets(today, weekStart);
@@ -67,12 +79,14 @@ export function showEntryMenu(
                     .onClick(() => actions.onClearTime(entry))
             );
         }
-        menu.addItem((item) =>
-            item
-                .setTitle(t('tasks.menu.nodate'))
-                .setIcon('calendar-x')
-                .onClick(() => actions.onMove(entry, null))
-        );
+        if (entryDate(entry)) {
+            menu.addItem((item) =>
+                item
+                    .setTitle(t('tasks.menu.nodate'))
+                    .setIcon('calendar-x')
+                    .onClick(() => actions.onMove(entry, null))
+            );
+        }
         menu.addSeparator();
     }
 

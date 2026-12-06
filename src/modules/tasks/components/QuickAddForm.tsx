@@ -6,7 +6,7 @@ import { getTodayString } from '../../../core/dateUtils';
 import { useFeature } from '../../../core/useFeature';
 import { useZenithStore } from '../../../store';
 import { DateField, Dropdown } from '../../../components/ui/fields';
-import { PRIORITY_EMOJI } from '../services/taskFormat';
+import { PRIORITY_EMOJI, formatDuration } from '../services/taskFormat';
 import { pieceKey, quickParse, type QuickParse, type QuickPiece } from '../services/quickParse';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -19,6 +19,8 @@ export interface QuickAddDraft {
     dueEndTime?: string;
     /** In the recurrence engine's words. */
     recurrence?: string;
+    /** An estimate with no hour to end it at: `⏲`. */
+    timerMinutes?: number;
     tags: string[];
 }
 
@@ -66,6 +68,8 @@ export function chipLabel(
             // In the user's own words: "каждые 3 дня" reads better than any
             // translation of `every 3 days` would.
             return `🔁 ${piece.text}`;
+        case 'duration':
+            return `⏲ ${formatDuration(parsed.durationMinutes ?? 0)}`;
     }
 }
 
@@ -151,6 +155,7 @@ export const QuickAddForm: FC<{
                 dueTime: parsed?.dueTime,
                 dueEndTime: parsed?.dueEndTime,
                 recurrence: parsed?.recurrence,
+                timerMinutes: parsed?.dueEndTime ? undefined : parsed?.durationMinutes,
                 tags: tags
                     .split(',')
                     .map((tag) => tag.trim())

@@ -22,6 +22,8 @@ export interface TaskDraft {
     dueEndTime?: string;
     priority?: Task['priority'];
     recurrence?: string;
+    /** An estimate with no hour to end: written as `⏲`. */
+    timerMinutes?: number;
 }
 
 export function draftOf(text: string, parsed: QuickParse | null): TaskDraft {
@@ -33,6 +35,7 @@ export function draftOf(text: string, parsed: QuickParse | null): TaskDraft {
         dueEndTime: parsed.dueEndTime,
         priority: parsed.priority,
         recurrence: parsed.recurrence,
+        timerMinutes: parsed.dueEndTime ? undefined : parsed.durationMinutes,
     };
 }
 
@@ -100,6 +103,7 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                         dueTime: draft.dueDate ? draft.dueTime : undefined,
                         dueEndTime: draft.dueDate ? draft.dueEndTime : undefined,
                         recurrence: draft.recurrence,
+                        timerMinutes: draft.timerMinutes,
                         tags: [],
                     },
                     target

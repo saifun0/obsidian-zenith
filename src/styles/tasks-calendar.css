@@ -601,6 +601,28 @@ body.zenith-tcal-carrying {
     transition: border-color var(--zenith-transition-fast);
 }
 
+/* What the words will be read as — the day, the hour, how long — at the end
+   of the line; a click keeps them as words. */
+.zenith-root .zenith-btn.zenith-tcal__addline-read {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--zenith-text-muted);
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* How much of the day is spoken for; amber past the day's hours. */
+.zenith-tcal__sheet-load {
+    font-variant-numeric: tabular-nums;
+}
+
+.zenith-tcal__sheet-load.is-over {
+    color: var(--zenith-warning);
+}
+
 .zenith-tcal__addline::before {
     content: '';
     flex: none;
@@ -1999,4 +2021,169 @@ body.zenith-tcal-carrying {
 /* See the same rule on the tasks card: the last line is moved past this box. */
 .zenith-widget-card__fit > .zenith-tcalw {
     overflow: visible;
+}
+
+/* ── The week as a diary's spread ────────────────────
+   A page a day, ruled: what is on the day written on its lines, an empty
+   line at the foot to write the next. The rules are one gradient per page,
+   a line's height apart, so the empty part of a page reads as paper rather
+   than as a box. */
+.zenith-tcal__hours-word {
+    font-style: italic;
+}
+
+.zenith-tcal__paper {
+    --paper-line: 34px;
+    --paper-head: 52px;
+
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    min-height: 0;
+    overflow-y: auto;
+    border-top: 1px solid var(--zenith-line);
+    scrollbar-width: thin;
+}
+
+.zenith-tcal__paper-day {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100%;
+    padding: 0 var(--zenith-space-8) var(--zenith-space-24);
+    border-inline-end: 1px solid var(--zenith-line);
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--paper-line) - 1px),
+        color-mix(in srgb, var(--zenith-line) 75%, transparent) calc(var(--paper-line) - 1px),
+        color-mix(in srgb, var(--zenith-line) 75%, transparent) var(--paper-line)
+    );
+    background-position: 0 var(--paper-head);
+    background-size: 100% calc(100% - var(--paper-head));
+    background-repeat: no-repeat;
+    cursor: text;
+    transition:
+        background-color var(--zenith-transition-fast),
+        box-shadow var(--zenith-transition-fast);
+}
+
+.zenith-tcal__paper-day:last-child {
+    border-inline-end: none;
+}
+
+.zenith-tcal__paper-day.is-weekend {
+    background-color: color-mix(in srgb, var(--zenith-text-faint) 4%, transparent);
+}
+
+.zenith-tcal__paper-day.is-selected {
+    background-color: color-mix(in srgb, var(--zenith-accent) 5%, transparent);
+}
+
+.zenith-tcal__paper-day.is-over {
+    background-color: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
+    box-shadow: inset 0 0 0 2px var(--zenith-accent);
+}
+
+/* The day's name: its number large, in ink, the weekday small beside it. */
+.zenith-tcal__paper-head {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+    gap: var(--zenith-space-8);
+    height: var(--paper-head);
+    padding-top: var(--zenith-space-16);
+    cursor: default;
+}
+
+.zenith-tcal__paper-num {
+    color: var(--zenith-text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-5xl);
+    line-height: var(--zenith-lh-none);
+    font-variant-numeric: tabular-nums;
+}
+
+.zenith-tcal__paper-weekday {
+    display: inline-flex;
+    gap: var(--zenith-space-6);
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-xs);
+    letter-spacing: var(--zenith-track-caps);
+    text-transform: uppercase;
+}
+
+.zenith-tcal__paper-month {
+    color: var(--zenith-text-faint);
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.zenith-tcal__paper-day.is-today .zenith-tcal__paper-num,
+.zenith-tcal__paper-day.is-today .zenith-tcal__paper-weekday {
+    color: var(--zenith-accent);
+}
+
+.zenith-tcal__paper-day.is-past:not(.is-today) .zenith-tcal__paper-num {
+    color: var(--zenith-text-muted);
+}
+
+/* A line each, a rule's height: the gradient draws the rules. */
+.zenith-tcal__paper .zenith-tcal__srow {
+    border-bottom: none;
+}
+
+.zenith-tcal__paper .zenith-tcal__srow-line,
+.zenith-tcal__paper .zenith-tcal__srow.is-span {
+    min-height: var(--paper-line);
+    height: var(--paper-line);
+    background: transparent;
+}
+
+.zenith-tcal__paper:not(.is-stacked) .zenith-tcal__srow-kindword,
+.zenith-tcal__paper:not(.is-stacked) .zenith-tcal__srow-goal,
+.zenith-tcal__paper:not(.is-stacked) .zenith-tcal__srow-time {
+    display: none;
+}
+
+.zenith-tcal__paper .zenith-tcal__addline {
+    min-height: var(--paper-line);
+    border-bottom: none;
+    opacity: 0;
+    transition: opacity var(--zenith-transition-fast);
+}
+
+/* The full sheet's button is the day's line's, not every page's. */
+.zenith-tcal__paper:not(.is-stacked) .zenith-tcal__addline .zenith-btn {
+    display: none;
+}
+
+.zenith-tcal__paper-day:hover .zenith-tcal__addline,
+.zenith-tcal__paper .zenith-tcal__addline:focus-within,
+.zenith-tcal__paper.is-stacked .zenith-tcal__addline {
+    opacity: 1;
+}
+
+.zenith-tcal__paper.is-carrying,
+.zenith-tcal__paper.is-carrying :not(#_) {
+    cursor: grabbing;
+}
+
+/* A phone: the days one under another, each a short page. */
+.zenith-tcal__paper.is-stacked {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+}
+
+.zenith-tcal__paper.is-stacked .zenith-tcal__paper-day {
+    --paper-head: 44px;
+
+    min-height: auto;
+    padding-bottom: var(--zenith-space-12);
+    border-inline-end: none;
+    border-bottom: 1px solid var(--zenith-line);
+}
+
+.zenith-tcal__paper.is-stacked .zenith-tcal__paper-num {
+    font-size: var(--zenith-fs-3xl);
 }

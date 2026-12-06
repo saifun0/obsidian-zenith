@@ -35,7 +35,7 @@ import { shiftIsoDate } from './taskFormat';
  * captures a task from outside, read a phrase the same way.
  */
 
-export type QuickPieceKind = 'date' | 'time' | 'priority' | 'recurrence';
+export type QuickPieceKind = 'date' | 'time' | 'priority' | 'recurrence' | 'duration';
 
 export interface QuickPiece {
     kind: QuickPieceKind;
@@ -56,6 +56,12 @@ export interface QuickParse {
     priority?: Priority;
     /** In the recurrence engine's own words: `every day`, `every 2 weeks`. */
     recurrence?: string;
+    /**
+     * How long it takes, from "30 min", "1.5h", "45m". With an hour and no end
+     * it becomes the end (`⏰ 15:00-15:30`); without an hour it is the
+     * estimate, written as `⏲`.
+     */
+    durationMinutes?: number;
     /**
      * The date was not said but is needed — a time or a repeat means nothing
      * without one — so today was assumed.
@@ -105,7 +111,12 @@ type Rule = {
 type Edge = 'word' | 'zh' | 'zhNumber';
 const END: Record<Edge, string> = { word: E, zh: E_CJK, zhNumber: E_CJK.replace('\\d', '') };
 
-const rule = (kind: QuickPieceKind, body: string, apply: Rule['apply'], edge: Edge = 'word'): Rule => ({
+const rule = (
+    kind: QuickPieceKind,
+    body: string,
+    apply: Rule['apply'],
+    edge: Edge = 'word'
+): Rule => ({
     kind,
     re: new RegExp(`(?:${body})${END[edge]}`, 'giu'),
     apply,
@@ -117,7 +128,8 @@ const zhRule = (kind: QuickPieceKind, body: string, apply: Rule['apply']): Rule 
     rule(kind, body, apply, 'zh');
 
 /** …and for a clock time, which may touch Chinese characters but not more digits. */
-const zhTimeRule = (body: string, apply: Rule['apply']): Rule => rule('time', body, apply, 'zhNumber');
+const zhTimeRule = (body: string, apply: Rule['apply']): Rule =>
+    rule('time', body, apply, 'zhNumber');
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -212,7 +224,12 @@ const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
 /** ", 2027", " 2027 года". */
 const YEAR = '(?:,?\\s+(\\d{4})(?:\\s+(?:года|г\\.?))?)?';
 
-function namedDate(day: string, month: string, year: string | undefined, today: string): string | null {
+function namedDate(
+    day: string,
+    month: string,
+    year: string | undefined,
+    today: string
+): string | null {
     const m = MONTH_OF.get(month.toLowerCase());
     return m ? calendarDate(Number(day), m, year, today) : null;
 }
@@ -230,6 +247,14 @@ function clock(h: string, min: string | undefined, meridiem?: string): string | 
     }
     if (hours > 23 || minutes > 59) return null;
     return `${pad(hours)}:${pad(minutes)}`;
+}
+
+/** A length of time, in minutes: more than none, and no more than a day. */
+function setDuration(out: QuickParse, minutes: number): boolean {
+    const whole = Math.round(minutes);
+    if (!(whole > 0) || whole > 24 * 60) return false;
+    out.durationMinutes = whole;
+    return true;
 }
 
 function setTime(out: QuickParse, start: string | null, end?: string | null): boolean {
@@ -266,7 +291,12 @@ function unitOf(word: string): Unit | null {
  * "下午6点", "早上7点半", "20点15分" → `HH:MM`. The part of the day moves an
  * afternoon or evening hour past noon; "中午12点" is noon.
  */
-function zhClock(part: string | undefined, h: string, min: string | undefined, half: string | undefined): string | null {
+function zhClock(
+    part: string | undefined,
+    h: string,
+    min: string | undefined,
+    half: string | undefined
+): string | null {
     let hours = Number(h);
     const minutes = half ? 30 : min === undefined ? 0 : Number(min);
     if (part && /下午|晚上|傍晚/.test(part) && hours >= 1 && hours < 12) hours += 12;
@@ -465,11 +495,15 @@ const RULES: Rule[] = [
     rule('date', 'на\\s+следующей\\s+неделе|next\\s+week', (_m, out, today, weekStart) =>
         setDate(out, nextWeek(today, weekStart))
     ),
-    rule('date', 'в\\s+конце\\s+недели|(?:by\\s+)?(?:the\\s+)?end\\s+of\\s+(?:the|this)?\\s*week', (_m, out, today, weekStart) =>
-        setDate(out, endOfWeek(today, weekStart))
+    rule(
+        'date',
+        'в\\s+конце\\s+недели|(?:by\\s+)?(?:the\\s+)?end\\s+of\\s+(?:the|this)?\\s*week',
+        (_m, out, today, weekStart) => setDate(out, endOfWeek(today, weekStart))
     ),
-    rule('date', 'в\\s+конце\\s+месяца|(?:by\\s+)?(?:the\\s+)?end\\s+of\\s+(?:the|this)?\\s*month', (_m, out, today) =>
-        setDate(out, endOfMonth(today))
+    rule(
+        'date',
+        'в\\s+конце\\s+месяца|(?:by\\s+)?(?:the\\s+)?end\\s+of\\s+(?:the|this)?\\s*month',
+        (_m, out, today) => setDate(out, endOfMonth(today))
     ),
     rule('date', 'в\\s+следующем\\s+месяце|next\\s+month', (_m, out, today) =>
         setDate(out, nextMonth(today))
@@ -477,7 +511,9 @@ const RULES: Rule[] = [
     rule('date', 'на\\s+выходных|(?:this|on\\s+the|at\\s+the)\\s+weekend', (_m, out, today) =>
         setDate(out, weekend(today))
     ),
-    zhRule('date', '下周(?!末)', (_m, out, today, weekStart) => setDate(out, nextWeek(today, weekStart))),
+    zhRule('date', '下周(?!末)', (_m, out, today, weekStart) =>
+        setDate(out, nextWeek(today, weekStart))
+    ),
     zhRule('date', '(?:这|本)?周末', (_m, out, today) => setDate(out, weekend(today))),
     zhRule('date', '月底', (_m, out, today) => setDate(out, endOfMonth(today))),
     zhRule('date', '下(?:个)?月', (_m, out, today) => setDate(out, nextMonth(today))),
@@ -518,6 +554,27 @@ const RULES: Rule[] = [
         out.priority = 'urgent';
         return true;
     }),
+    // Durations: "1h30m", "1ч 30м", "30 min", "1.5 часа", "45m", "2小时".
+    // Bare "m", "h" and "ч" only against the number ("45m", "2ч"): with a space
+    // they are as likely to be metres, or a letter, as a length of time.
+    rule(
+        'duration',
+        String.raw`(?:на\s+|for\s+)?(\d{1,2})\s?(?:h|ч)\s?(\d{1,2})\s?(?:min|мин|m|м)`,
+        (m, out) => setDuration(out, Number(m[1]) * 60 + Number(m[2]))
+    ),
+    rule(
+        'duration',
+        String.raw`(?:на\s+|for\s+)?(\d{1,3})(?:\s?(?:minutes?|mins?|минут[аы]?|мин)|m)`,
+        (m, out) => setDuration(out, Number(m[1]))
+    ),
+    rule(
+        'duration',
+        String.raw`(?:на\s+|for\s+)?(\d{1,2}(?:[.,]\d{1,2})?)(?:\s?(?:hours?|hrs?|час(?:а|ов)?)|h|ч)`,
+        (m, out) => setDuration(out, Number(m[1].replace(',', '.')) * 60)
+    ),
+    zhRule('duration', String.raw`(\d{1,3})\s?(分钟|小时)`, (m, out) =>
+        setDuration(out, Number(m[1]) * (m[2] === '小时' ? 60 : 1))
+    ),
     rule('priority', '!|！', (_m, out) => {
         out.priority = 'high';
         return true;
@@ -610,6 +667,13 @@ export function quickParse(
         title += HAN.test(title.slice(-1)) && HAN.test(part.charAt(0)) ? part : ` ${part}`;
     }
     out.title = title.replace(/\s+/g, ' ').trim();
+
+    // A length after an hour is where it ends.
+    if (out.durationMinutes && out.dueTime && !out.dueEndTime) {
+        const [h, m] = out.dueTime.split(':').map(Number);
+        const end = h * 60 + m + out.durationMinutes;
+        if (end < 24 * 60) out.dueEndTime = `${pad(Math.floor(end / 60))}:${pad(end % 60)}`;
+    }
 
     // A time or a repeat with no day is today's.
     if (!out.dueDate && (out.dueTime || out.recurrence)) {

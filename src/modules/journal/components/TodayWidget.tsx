@@ -121,6 +121,7 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
                         dueTime: draft.dueDate ? draft.dueTime : undefined,
                         dueEndTime: draft.dueDate ? draft.dueEndTime : undefined,
                         recurrence: draft.recurrence,
+                        timerMinutes: draft.timerMinutes,
                         tags: [],
                     },
                     await resolveTaskTarget(app, settings)

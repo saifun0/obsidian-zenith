@@ -172,6 +172,11 @@ export interface ZenithSettings {
      * something the note said.
      */
     calendarSlotMinutes: number;
+    /**
+     * Hours a day has for tasks, which the calendar weighs a day's hours and
+     * estimates against; 0 for no limit, the sum alone.
+     */
+    calendarDayHours: number;
 
     /** Greet the user by time of day at the top of the dashboard. */
     /** Show today's date under the greeting. */
@@ -708,6 +713,8 @@ export interface CalendarViewState {
     columns?: number;
     /** The phone's month folded to the selected week, giving the day's list the screen. */
     folded?: boolean;
+    /** The week drawn as the hour grid rather than as a diary's spread. */
+    weekHours?: boolean;
 }
 
 // ── Settings Slice ───────────────────────────────────
@@ -805,6 +812,7 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     calendarShowOverdue: true,
     calendarSpanColors: true,
     calendarSlotMinutes: 60,
+    calendarDayHours: 8,
     dashboardHeading: 'none',
     dashboardHeadingText: '',
     // Off unless asked for. The date is on the clock card, on the calendar and

@@ -17,6 +17,9 @@ export type CalendarViewMode = 'month' | 'week' | 'day' | 'list';
 
 interface ToolbarProps {
     t: Translator;
+    /** The week by the hour, rather than as a diary's spread. */
+    weekHours?: boolean;
+    onWeekHours?: () => void;
     mode: CalendarViewMode;
     title: string;
     /** The title is naming the day, week or month we are living in. */
@@ -85,6 +88,8 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
     onToday,
     onToggle,
     onFocus,
+    weekHours,
+    onWeekHours,
 }) => {
     const stats = usePopover();
     const opts = usePopover();
@@ -128,6 +133,21 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                         {t(key)}
                     </button>
                 ))}
+                {mode === 'week' && onWeekHours && (
+                    // The week's two faces, said in the word after it: on
+                    // when the hours are drawn.
+                    <button
+                        type="button"
+                        className={`zenith-btn zenith-btn--word zenith-tcal__hours-word ${
+                            weekHours ? 'is-on' : ''
+                        }`}
+                        aria-pressed={!!weekHours}
+                        onClick={onWeekHours}
+                        title={t('calendar.weekHours.desc')}
+                    >
+                        {t('calendar.weekHours')}
+                    </button>
+                )}
             </nav>
         ) : null;
 

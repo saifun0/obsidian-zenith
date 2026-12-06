@@ -98,6 +98,7 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     calendarShowOverdue: { scope: 'shared' },
     calendarSpanColors: { scope: 'shared' },
     calendarSlotMinutes: { scope: 'shared' },
+    calendarDayHours: { scope: 'shared' },
 
     // ── Dashboard content (not placement) ──
     dashboardHeading: { scope: 'shared' },

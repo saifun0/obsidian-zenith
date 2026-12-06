@@ -33,6 +33,28 @@ export const tasksCalendarSettingsSchema = coreSchema({
             ],
         },
         {
+            id: 'day',
+            titleKey: 'settings.calendarDayGroup',
+            fields: [
+                {
+                    type: 'segmented',
+                    key: 'calendarDayHours',
+                    labelKey: 'settings.calendarDayHours',
+                    descKey: 'settings.calendarDayHours.desc',
+                    default: 8,
+                    numeric: true,
+                    options: [
+                        { value: '0', labelKey: 'settings.calendarDayHours.off' },
+                        { value: '4', label: '4' },
+                        { value: '6', label: '6' },
+                        { value: '8', label: '8' },
+                        { value: '10', label: '10' },
+                        { value: '12', label: '12' },
+                    ],
+                },
+            ],
+        },
+        {
             id: 'widget',
             titleKey: 'settings.calendarWidgetGroup',
             showIf: whenFeature('calendar.widget'),

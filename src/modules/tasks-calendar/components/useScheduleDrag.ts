@@ -1,16 +1,19 @@
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FuzzySuggestModal, Notice, type App } from 'obsidian';
+import { SuggestModal, type App } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
 import type { Translator } from '../../../core/i18n';
 import { addDays } from '../../../core/calendarDates';
 import type { Task } from '../../../store/taskSlice';
 import type { TaskPatch } from '../../tasks/services/taskFormat';
+import { plainTitle } from '../../tasks/services/titleLinks';
 import type { CalendarEntry } from '../services/calendarTasks';
 import { formatMinutes, type TimedBlock } from '../services/calendarTime';
 import {
     SNAP_MINUTES,
     canPlace,
+    canPlaceOrUndated,
+    snap,
     movedSlot,
     resizedSlot,
     slotChange,
@@ -45,6 +48,8 @@ export interface ScheduleDrag {
     startChip: (e: React.PointerEvent, entry: CalendarEntry, date: string) => void;
     keyBlock: (e: React.KeyboardEvent, block: TimedBlock<CalendarEntry>, date: string) => void;
     tapSlot: (date: string, minutes: number) => void;
+    /** Pressed on an empty stretch with a mouse: drawn down, a new block. */
+    startCreate: (e: React.PointerEvent, date: string, minutes: number) => void;
     /** True when a click is the tail of a drag and should do nothing. */
     swallowClick: () => boolean;
 }
@@ -61,25 +66,50 @@ interface Session {
     slot: GridSlot | null;
 }
 
-/** Pick one of a day's tasks to give an hour to — the phone's way onto the grid. */
-class PlaceTaskModal extends FuzzySuggestModal<Task> {
+type SlotItem = { kind: 'new'; text: string } | { kind: 'task'; task: Task };
+
+/**
+ * An empty stretch of the grid, asked what goes in it: words typed are a new
+ * task at that hour; or one of the day's tasks with no hour, or a task with no
+ * day at all, is put there.
+ */
+class SlotModal extends SuggestModal<SlotItem> {
     constructor(
         app: App,
+        private readonly t: Translator,
         placeholder: string,
         private readonly tasks: Task[],
+        private readonly onNew: (text: string) => void,
         private readonly onPick: (task: Task) => void
     ) {
         super(app);
         this.setPlaceholder(placeholder);
     }
-    getItems(): Task[] {
-        return this.tasks;
+    getSuggestions(query: string): SlotItem[] {
+        const q = query.trim().toLowerCase();
+        const found: SlotItem[] = this.tasks
+            .filter((task) => !q || plainTitle(task.title).toLowerCase().includes(q))
+            .slice(0, 30)
+            .map((task) => ({ kind: 'task', task }));
+        return q ? [{ kind: 'new', text: query.trim() }, ...found] : found;
     }
-    getItemText(task: Task): string {
-        return task.title;
+    renderSuggestion(item: SlotItem, el: HTMLElement): void {
+        // Obsidian's own two lines, as its other pickers draw them.
+        const box = el.createDiv({ cls: 'suggestion-content' });
+        if (item.kind === 'new') {
+            box.createDiv({ cls: 'suggestion-title', text: `+ ${item.text}` });
+            box.createDiv({ cls: 'suggestion-note', text: this.t('calendar.slot.new') });
+            return;
+        }
+        box.createDiv({ cls: 'suggestion-title', text: plainTitle(item.task.title) });
+        box.createDiv({
+            cls: 'suggestion-note',
+            text: item.task.dueDate ?? this.t('calendar.undated'),
+        });
     }
-    onChooseItem(task: Task): void {
-        this.onPick(task);
+    onChooseSuggestion(item: SlotItem): void {
+        if (item.kind === 'new') this.onNew(item.text);
+        else this.onPick(item.task);
     }
 }
 
@@ -102,8 +132,12 @@ export function useScheduleDrag(opts: {
     allDayByDate: Map<string, CalendarEntry[]>;
     /** Writes the move, with its way back. */
     onShift: ScheduleShift;
+    /** The tasks with no day, offered for an empty slot too. */
+    undated: Task[];
+    /** A new task at `slot`; `ranged` when its end was drawn rather than assumed. */
+    onCreate: (slot: GridSlot, text: string, ranged: boolean) => void;
 }): ScheduleDrag | null {
-    const { enabled, t, defaultSlot, slotAt, allDayByDate, onShift } = opts;
+    const { enabled, t, defaultSlot, slotAt, allDayByDate, onShift, undated, onCreate } = opts;
     const { app } = useApp();
     const [ghost, setGhost] = useState<ScheduleDrag['ghost']>(null);
     const session = useRef<Session | null>(null);
@@ -273,28 +307,80 @@ export function useScheduleDrag(opts: {
         [enabled, commit]
     );
 
+    /** What goes in `slot`, asked: new words, or a task waiting for an hour. */
+    const askSlot = useCallback(
+        (slot: GridSlot, ranged: boolean) => {
+            const seen = new Set<string>();
+            const waiting = [
+                ...(allDayByDate.get(slot.date) ?? []).map((entry) => entry.task),
+                ...undated,
+            ].filter(
+                (task) =>
+                    canPlaceOrUndated(task, slot.date) && !seen.has(task.id) && seen.add(task.id)
+            );
+            new SlotModal(
+                app,
+                t,
+                t('calendar.slot.placeholder', {
+                    time: `${formatMinutes(slot.start)}–${formatMinutes(slot.end)}`,
+                }),
+                waiting,
+                (text) => onCreate(slot, text, ranged),
+                (task) => commit(task, ranged ? 'resize' : 'place', slot)
+            ).open();
+        },
+        [allDayByDate, undated, app, t, onCreate, commit]
+    );
+
     const tapSlot = useCallback<ScheduleDrag['tapSlot']>(
         (date, minutes) => {
             if (!enabled) return;
-            const seen = new Set<string>();
-            const tasks = (allDayByDate.get(date) ?? [])
-                .map((entry) => entry.task)
-                .filter((task) => canPlace(task, date) && !seen.has(task.id) && seen.add(task.id));
-            if (!tasks.length) {
-                new Notice(t('calendar.drag.nothingToPlace'));
-                return;
-            }
-            const slot = movedSlot(date, minutes, defaultSlot);
-            new PlaceTaskModal(
-                app,
-                t('calendar.drag.pick', { time: formatMinutes(slot.start) }),
-                tasks,
-                (task) => {
-                    commit(task, 'place', slot);
-                }
-            ).open();
+            askSlot(movedSlot(date, minutes, defaultSlot), false);
         },
-        [enabled, allDayByDate, app, t, defaultSlot, commit]
+        [enabled, askSlot, defaultSlot]
+    );
+
+    /** A press on an empty stretch, drawn down: the block it marks, then asked. */
+    const startCreate = useCallback<ScheduleDrag['startCreate']>(
+        (e, date, minutes) => {
+            if (!enabled || e.pointerType !== 'mouse' || e.button !== 0) return;
+            endDrag.current?.();
+            const win = (e.currentTarget as HTMLElement).ownerDocument.defaultView ?? window;
+            const x0 = e.clientX;
+            const y0 = e.clientY;
+            const from = snap(minutes);
+            let moved = false;
+            let slot: GridSlot | null = null;
+            const move = (ev: PointerEvent) => {
+                if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < DRAG_THRESHOLD) return;
+                moved = true;
+                const at = slotAt.current?.(ev.clientX, ev.clientY);
+                if (!at) return;
+                const to = snap(at.minutes);
+                slot =
+                    to >= from
+                        ? resizedSlot(date, from, to)
+                        : resizedSlot(date, Math.max(0, to), from);
+                setGhost({ taskId: '', slot });
+            };
+            const stop = (open: boolean) => {
+                endDrag.current = null;
+                win.removeEventListener('pointermove', move);
+                win.removeEventListener('pointerup', up);
+                win.removeEventListener('pointercancel', cancel);
+                if (!moved) return;
+                swallowUntil.current = Date.now() + SWALLOW_MS;
+                setGhost(null);
+                if (open && slot) askSlot(slot, true);
+            };
+            const up = () => stop(true);
+            const cancel = () => stop(false);
+            win.addEventListener('pointermove', move);
+            win.addEventListener('pointerup', up);
+            win.addEventListener('pointercancel', cancel);
+            endDrag.current = () => stop(false);
+        },
+        [enabled, slotAt, askSlot]
     );
 
     // A drag under way when the view goes (a tab closed mid-drag) is dropped,
@@ -320,6 +406,7 @@ export function useScheduleDrag(opts: {
         startChip,
         keyBlock,
         tapSlot,
+        startCreate,
         swallowClick: () => Date.now() < swallowUntil.current,
     };
 }

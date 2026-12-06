@@ -50,14 +50,13 @@ describe('quickParse — Russian', () => {
         ['Налоги в конце месяца', { title: 'Налоги', dueDate: '2026-09-30' }],
         ['Отпуск в следующем месяце', { title: 'Отпуск', dueDate: '2026-10-01' }],
         ['Уборка на выходных', { title: 'Уборка', dueDate: '2026-09-26' }],
-        [
-            'Созвон через неделю в 18',
-            { title: 'Созвон', dueDate: '2026-09-30', dueTime: '18:00' },
-        ],
+        ['Созвон через неделю в 18', { title: 'Созвон', dueDate: '2026-09-30', dueTime: '18:00' }],
     ])('dates: %s', (text, want) => check(text, want));
 
     it('starts next week, and ends this one, by the week start given', () => {
-        expect(quickParse('на следующей неделе', TODAY, undefined, 'sun').dueDate).toBe('2026-09-27');
+        expect(quickParse('на следующей неделе', TODAY, undefined, 'sun').dueDate).toBe(
+            '2026-09-27'
+        );
         expect(quickParse('в конце недели', TODAY, undefined, 'sun').dueDate).toBe('2026-09-26');
         // On the week's last day, its end is today; on a Saturday, so is the weekend.
         expect(quickParse('в конце недели', '2026-09-27').dueDate).toBe('2026-09-27');
@@ -208,7 +207,12 @@ describe('quickParse — Chinese', () => {
         // No spaces at all, and the pieces anywhere in the phrase.
         [
             '明天下午6点给妈妈打电话',
-            { title: '给妈妈打电话', dueDate: '2026-09-24', dueTime: '18:00', pieces: ['明天', '下午6点'] },
+            {
+                title: '给妈妈打电话',
+                dueDate: '2026-09-24',
+                dueTime: '18:00',
+                pieces: ['明天', '下午6点'],
+            },
         ],
         ['给妈妈明天打电话', { title: '给妈妈打电话', dueDate: '2026-09-24' }],
         ['明天18:00打电话', { title: '打电话', dueDate: '2026-09-24', dueTime: '18:00' }],
@@ -228,14 +232,39 @@ describe('quickParse — Chinese', () => {
         ['周末打扫', { title: '打扫', dueDate: '2026-09-26' }],
         ['月底交房租', { title: '交房租', dueDate: '2026-09-30' }],
         ['下个月旅行', { title: '旅行', dueDate: '2026-10-01' }],
-        ['早上7点半跑步', { title: '跑步', dueDate: '2026-09-23', dueTime: '07:30', impliedDate: true }],
-        ['晚上8点15分看书', { title: '看书', dueDate: '2026-09-23', dueTime: '20:15', impliedDate: true }],
+        [
+            '早上7点半跑步',
+            { title: '跑步', dueDate: '2026-09-23', dueTime: '07:30', impliedDate: true },
+        ],
+        [
+            '晚上8点15分看书',
+            { title: '看书', dueDate: '2026-09-23', dueTime: '20:15', impliedDate: true },
+        ],
     ])('dates and times: %s', (text, want) => check(text, want));
 
     it.each<[string, Expect]>([
-        ['每天喝水', { title: '喝水', recurrence: 'every day', dueDate: '2026-09-23', impliedDate: true }],
-        ['每月交房租', { title: '交房租', recurrence: 'every month', dueDate: '2026-09-23', impliedDate: true }],
-        ['每2周汇报', { title: '汇报', recurrence: 'every 2 weeks', dueDate: '2026-09-23', impliedDate: true }],
+        [
+            '每天喝水',
+            { title: '喝水', recurrence: 'every day', dueDate: '2026-09-23', impliedDate: true },
+        ],
+        [
+            '每月交房租',
+            {
+                title: '交房租',
+                recurrence: 'every month',
+                dueDate: '2026-09-23',
+                impliedDate: true,
+            },
+        ],
+        [
+            '每2周汇报',
+            {
+                title: '汇报',
+                recurrence: 'every 2 weeks',
+                dueDate: '2026-09-23',
+                impliedDate: true,
+            },
+        ],
         ['每周五打扫', { title: '打扫', recurrence: 'every week', dueDate: '2026-09-25' }],
     ])('repeats: %s', (text, want) => check(text, want));
 
@@ -312,5 +341,37 @@ describe('quickParse — chips taken away', () => {
             ['time', 'в 18'],
             ['priority', '!'],
         ]);
+    });
+});
+
+describe('quickParse — how long', () => {
+    const T = '2026-07-28';
+    it('ends an hour at its length', () => {
+        const r = quickParse('позвонить Анне в 15:00 на 30 минут', T);
+        expect(r.title).toBe('позвонить Анне');
+        expect([r.dueTime, r.dueEndTime, r.durationMinutes]).toEqual(['15:00', '15:30', 30]);
+        const e = quickParse('call Anna at 9:00 1h30m', T);
+        expect([e.title, e.dueTime, e.dueEndTime]).toEqual(['call Anna', '09:00', '10:30']);
+    });
+
+    it('keeps a length with no hour as the estimate, and no day', () => {
+        const r = quickParse('write the report 45m', T);
+        expect(r.title).toBe('write the report');
+        expect(r.durationMinutes).toBe(45);
+        expect(r.dueDate).toBeUndefined();
+        expect(quickParse('отчёт 1,5 часа', T).durationMinutes).toBe(90);
+        expect(quickParse('отчёт 2ч', T).durationMinutes).toBe(120);
+        expect(quickParse('写报告 30分钟', T).durationMinutes).toBe(30);
+    });
+
+    it('leaves metres and letters alone', () => {
+        expect(quickParse('run 400 m', T).durationMinutes).toBeUndefined();
+        expect(quickParse('пробежать 5 м', T).durationMinutes).toBeUndefined();
+        expect(quickParse('plan B h', T).durationMinutes).toBeUndefined();
+    });
+
+    it('does not run an end past midnight', () => {
+        const r = quickParse('night shift at 23:00 2h', T);
+        expect([r.dueTime, r.dueEndTime, r.durationMinutes]).toEqual(['23:00', undefined, 120]);
     });
 });

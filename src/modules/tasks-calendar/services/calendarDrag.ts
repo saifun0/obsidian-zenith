@@ -86,7 +86,12 @@ export function slotChange(task: Task, mode: DragMode, to: GridSlot): SlotChange
     }
 
     const current = slotDate(task);
-    if (!current || current === to.date) return { patch, confirm: false };
+    // A task with no day gets this one: an hour belongs to a day.
+    if (!current) {
+        patch.dueDate = to.date;
+        return { patch, dateField: 'dueDate', confirm: false };
+    }
+    if (current === to.date) return { patch, confirm: false };
 
     const dateField = task.dueDate ? 'dueDate' : task.scheduledDate ? 'scheduledDate' : 'startDate';
     patch[dateField] = to.date;
@@ -101,6 +106,12 @@ export function slotChange(task: Task, mode: DragMode, to: GridSlot): SlotChange
  * the "starts Monday" chip of a task due Friday onto Monday 10:00 would set
  * an hour on Friday, which is not what anyone dragging it meant.
  */
+/** As {@link canPlace} — or a task with no day at all, which the slot gives one. */
+export function canPlaceOrUndated(task: Task, date: string): boolean {
+    if (task.status === 'done' || task.status === 'cancelled' || task.habit) return false;
+    return slotDate(task) === undefined || canPlace(task, date);
+}
+
 export function canPlace(task: Task, date: string): boolean {
     if (task.status === 'done' || task.status === 'cancelled' || task.habit) return false;
     return slotDate(task) === date;

@@ -376,16 +376,6 @@ export const MonthGrid: FC<MonthGridProps> = ({
                     {fold.folded ? <ChevronDown size={ICON.sm} /> : <ChevronUp size={ICON.sm} />}
                 </button>
             )}
-
-            {drag?.ghost && (
-                <div
-                    className="zenith-tcal__carry"
-                    style={{ left: drag.ghost.x + 12, top: drag.ghost.y + 10 }}
-                    aria-hidden="true"
-                >
-                    {drag.ghost.label}
-                </div>
-            )}
         </div>
     );
 };

@@ -115,3 +115,29 @@ describe('canPlace', () => {
         expect(canPlace({ ...t, status: 'done', completed: true }, '2026-09-24')).toBe(false);
     });
 });
+
+describe('an hour for a task with no day', () => {
+    it('gives it the day too', async () => {
+        const { slotChange, canPlaceOrUndated } =
+            await import('../src/modules/tasks-calendar/services/calendarDrag');
+        const undated = {
+            id: 'u',
+            title: 'u',
+            status: 'todo',
+            completed: false,
+            priority: 'none',
+            tags: [],
+            subtasks: [],
+            filePath: 'a.md',
+            lineNumber: 1,
+            createdAt: '',
+        } as unknown as import('../src/store/taskSlice').Task;
+        expect(slotChange(undated, 'place', { date: '2026-09-24', start: 840, end: 900 })).toEqual({
+            patch: { dueTime: '14:00', dueEndTime: null, dueDate: '2026-09-24' },
+            dateField: 'dueDate',
+            confirm: false,
+        });
+        expect(canPlaceOrUndated(undated, '2026-09-24')).toBe(true);
+        expect(canPlaceOrUndated({ ...undated, habit: true }, '2026-09-24')).toBe(false);
+    });
+});

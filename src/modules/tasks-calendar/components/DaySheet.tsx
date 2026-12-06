@@ -27,6 +27,8 @@ export type EntryMenuOpener = (
 export interface DayAdd {
     text: string;
     expand: boolean;
+    /** The words as typed, with nothing in them read as a day or an hour. */
+    literal: boolean;
 }
 
 interface DaySheetProps {
@@ -45,11 +47,32 @@ interface DaySheetProps {
     onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
     /** Write a task for this day; resolves true once it is written. */
     onAdd: (add: DayAdd) => Promise<boolean>;
+    /** What the words would be read as — the day, the hour, how long — or ''. */
+    readLine?: (text: string) => string;
+    /** The open tasks with no day, to give this one to. */
+    undated?: CalendarEntry[];
+    /** How much of the day is spoken for, and how much the day has. */
+    load?: { minutes: number; budget: number };
+    /** Pressed with a mouse: carried to a day on the month. */
+    onCarry?: (e: React.PointerEvent, entry: CalendarEntry) => void;
     /** Bring these overdue tasks to this day. */
     onBring: (entries: CalendarEntry[]) => void;
     onOpenNote?: () => void;
     onOpenWeek?: () => void;
     onMenu?: EntryMenuOpener;
+}
+
+/** The undated listed before "all N" is asked for. */
+const UNDATED_SHOWN = 4;
+
+/** "4 h 30 min", "45 min", "2 h". */
+function hoursWords(minutes: number, t: Translator): string {
+    const h = Math.floor(minutes / 60);
+    const m = Math.round(minutes % 60);
+    const parts: string[] = [];
+    if (h > 0) parts.push(t('calendar.load.h', { count: h }));
+    if (m > 0 || h === 0) parts.push(t('calendar.load.min', { count: m }));
+    return parts.join(' ');
 }
 
 /** "Today", "Tomorrow", "In 5 days", "3 days ago". */
@@ -87,6 +110,10 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
             onOpenNote,
             onOpenWeek,
             onMenu,
+            readLine,
+            undated = [],
+            load,
+            onCarry,
         },
         ref
     ) => {
@@ -105,8 +132,14 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
         );
         const when = isoToDate(date);
         const dayShort = short.format(when);
-        // The overdue are brought to a day still ahead, never into the past.
-        const bring = date >= today ? overdue : [];
+        // The overdue are brought to a day still ahead, never into the past;
+        // so are the undated given one.
+        const ahead = date >= today;
+        const bring = ahead ? overdue : [];
+        const [allUndated, setAllUndated] = useState(false);
+        const waiting = ahead ? undated : [];
+        const shownUndated = allUndated ? waiting : waiting.slice(0, UNDATED_SHOWN);
+        const over = !!load && load.budget > 0 && load.minutes > load.budget * 60;
         // Each one once: a task that starts and is due on the same day is one
         // row with two reasons, not two rows.
         const rows = useMemo(() => {
@@ -129,6 +162,23 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>{relativeDay(date, today, t)}</span>
+                            {load && load.minutes > 0 && (
+                                <>
+                                    <span aria-hidden="true">·</span>
+                                    <span
+                                        className={`zenith-tcal__sheet-load ${over ? 'is-over' : ''}`}
+                                        title={
+                                            load.budget > 0
+                                                ? t('calendar.load.of', {
+                                                      hours: load.budget,
+                                                  })
+                                                : undefined
+                                        }
+                                    >
+                                        {hoursWords(load.minutes, t)}
+                                    </span>
+                                </>
+                            )}
                         </p>
                     </div>
                     <div className="zenith-tcal__sheet-marks">
@@ -162,6 +212,7 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                     t={t}
                     placeholder={t('calendar.day.placeholder', { day: dayShort })}
                     onAdd={onAdd}
+                    readLine={readLine}
                 />
 
                 <div className="zenith-tcal__sheet-body">
@@ -218,6 +269,7 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                                         onOpen={onOpenEntry}
                                         onStatus={onStatus}
                                         onMenu={onMenu}
+                                        onCarry={onCarry}
                                     />
                                 ))}
                             </ul>
@@ -251,6 +303,49 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                                         onOpen={onOpenEntry}
                                         onStatus={onStatus}
                                         onMenu={onMenu}
+                                        onCarry={onCarry}
+                                        bring={{
+                                            label: t('calendar.overdue.bring', { day: dayShort }),
+                                            run: () => onBring([entry]),
+                                        }}
+                                    />
+                                ))}
+                            </ul>
+                        </section>
+                    )}
+
+                    {waiting.length > 0 && (
+                        <section className="zenith-tcal__sheet-part is-undated">
+                            <div className="zenith-tcal__sheet-labelrow">
+                                <h3 className="zenith-tcal__sheet-label">
+                                    {t('calendar.undated')}
+                                    <span className="zenith-tcal__sheet-count">
+                                        {waiting.length}
+                                    </span>
+                                </h3>
+                                {waiting.length > UNDATED_SHOWN && (
+                                    <button
+                                        type="button"
+                                        className="zenith-btn zenith-btn--link"
+                                        onClick={() => setAllUndated((v) => !v)}
+                                    >
+                                        {allUndated
+                                            ? t('calendar.undated.fewer')
+                                            : t('calendar.undated.all', { count: waiting.length })}
+                                    </button>
+                                )}
+                            </div>
+                            <ul className="zenith-tcal__sheet-list">
+                                {shownUndated.map((entry) => (
+                                    <EntryRow
+                                        key={entry.key}
+                                        t={t}
+                                        entry={entry}
+                                        dim={false}
+                                        onOpen={onOpenEntry}
+                                        onStatus={onStatus}
+                                        onMenu={onMenu}
+                                        onCarry={onCarry}
                                         bring={{
                                             label: t('calendar.overdue.bring', { day: dayShort }),
                                             run: () => onBring([entry]),
@@ -269,15 +364,16 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
 DaySheet.displayName = 'DaySheet';
 
 /** One task on the sheet: its circle, its hour, its words, why it is here. */
-const EntryRow: FC<{
+export const EntryRow: FC<{
     t: Translator;
     entry: CalendarEntry;
     dim: boolean;
     onOpen: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
     onMenu?: EntryMenuOpener;
+    onCarry?: (e: React.PointerEvent, entry: CalendarEntry) => void;
     bring?: { label: string; run: () => void };
-}> = ({ t, entry, dim, onOpen, onStatus, onMenu, bring }) => {
+}> = ({ t, entry, dim, onOpen, onStatus, onMenu, onCarry, bring }) => {
     const { task, kind } = entry;
     const rowRef = useRef<HTMLLIElement | null>(null);
     const closed = task.status === 'done' || task.status === 'cancelled';
@@ -342,6 +438,7 @@ const EntryRow: FC<{
                 onPointerDown={(e) => {
                     swipe.handlers.onPointerDown(e);
                     press.onPointerDown(e);
+                    if (onCarry && e.pointerType === 'mouse' && e.button === 0) onCarry(e, entry);
                 }}
                 onPointerMove={(e) => {
                     swipe.handlers.onPointerMove(e);
@@ -412,18 +509,30 @@ const EntryRow: FC<{
  * one unless the words name another. Shift+Enter, or the button at the end,
  * takes the words to the full sheet instead.
  */
-const AddLine = forwardRef<
+export const AddLine = forwardRef<
     HTMLInputElement,
-    { t: Translator; placeholder: string; onAdd: (add: DayAdd) => Promise<boolean> }
->(({ t, placeholder, onAdd }, ref) => {
+    {
+        t: Translator;
+        placeholder: string;
+        onAdd: (add: DayAdd) => Promise<boolean>;
+        readLine?: (text: string) => string;
+    }
+>(({ t, placeholder, onAdd, readLine }, ref) => {
     const [text, setText] = useState('');
+    const [literal, setLiteral] = useState(false);
     const [busy, setBusy] = useState(false);
+    // What the line will do, said before Enter: "в пятницу" used to carry a
+    // task off the selected day without a word.
+    const reading = !literal && readLine ? readLine(text) : '';
 
     const send = async (expand: boolean) => {
         if (busy || (!expand && !text.trim())) return;
         setBusy(true);
         try {
-            if (await onAdd({ text, expand })) setText('');
+            if (await onAdd({ text, expand, literal })) {
+                setText('');
+                setLiteral(false);
+            }
         } finally {
             setBusy(false);
         }
@@ -441,7 +550,10 @@ const AddLine = forwardRef<
                 spellCheck={false}
                 enterKeyHint="done"
                 disabled={busy}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                    setText(e.target.value);
+                    if (!e.target.value) setLiteral(false);
+                }}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
                         e.preventDefault();
@@ -453,6 +565,16 @@ const AddLine = forwardRef<
                     }
                 }}
             />
+            {reading && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--link zenith-tcal__addline-read"
+                    title={t('tasks.quick.literal')}
+                    onClick={() => setLiteral(true)}
+                >
+                    {reading}
+                </button>
+            )}
             <button
                 type="button"
                 className="zenith-btn zenith-btn--ghost zenith-btn--fine"

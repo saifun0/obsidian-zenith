@@ -14,7 +14,8 @@ import { TaskChip } from './TaskChip';
 import { SpanRibbon } from './SpanRibbon';
 import { TimeGrid } from './TimeGrid';
 import { useSpotlight } from './useSpotlight';
-import { canPlace } from '../services/calendarDrag';
+import { canPlace, type GridSlot } from '../services/calendarDrag';
+import type { Task } from '../../../store/taskSlice';
 import { useScheduleDrag, type ScheduleShift, type SlotAt } from './useScheduleDrag';
 import type { CalendarClass } from '../../study/calendarClasses';
 
@@ -46,6 +47,10 @@ interface WeekGridProps {
     /** Writes a move made on the grid. */
     onShift: ScheduleShift;
     onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
+    /** The tasks with no day, offered for an empty hour. */
+    undated: Task[];
+    /** A new task written at a stretch of the grid. */
+    onCreate: (slot: GridSlot, text: string, ranged: boolean) => void;
 }
 
 /**
@@ -78,6 +83,8 @@ export const WeekGrid: FC<WeekGridProps> = ({
     classes,
     onShift,
     onMenu,
+    undated,
+    onCreate,
 }) => {
     const locale = intlLocale(t.locale);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -105,6 +112,8 @@ export const WeekGrid: FC<WeekGridProps> = ({
         slotAt,
         allDayByDate: split.allDay,
         onShift,
+        undated,
+        onCreate,
     });
 
     const columns = {

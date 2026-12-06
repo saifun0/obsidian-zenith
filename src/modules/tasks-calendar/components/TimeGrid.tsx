@@ -175,6 +175,19 @@ export const TimeGrid: FC<TimeGridProps> = ({
                     <div
                         className={`zenith-tcal__daycol ${date === today ? 'is-today' : ''}`}
                         key={date}
+                        onPointerDown={
+                            drag
+                                ? (e) => {
+                                      if (e.target !== e.currentTarget) return;
+                                      const r = e.currentTarget.getBoundingClientRect();
+                                      drag.startCreate(
+                                          e,
+                                          date,
+                                          originMinutes + (e.clientY - r.top) / pixelsPerMinute
+                                      );
+                                  }
+                                : undefined
+                        }
                         onClick={
                             drag
                                 ? (e) => {

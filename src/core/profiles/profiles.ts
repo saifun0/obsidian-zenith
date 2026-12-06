@@ -105,6 +105,7 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     calendarHorizonDays: 'yes',
     calendarSpanColors: 'yes',
     calendarSlotMinutes: 'yes',
+    calendarDayHours: 'yes',
     dashboardHeading: 'yes',
     dashboardHeadingText: 'yes',
     dashboardBgSource: 'yes',
@@ -244,7 +245,9 @@ export interface CaptureOptions {
 
 /** May a key with this policy travel, given what was asked for? */
 function travels(policy: ProfileKeyPolicy, opts: CaptureOptions): boolean {
-    return policy === 'yes' || (policy === 'path' && opts.paths) || (policy === 'place' && opts.place);
+    return (
+        policy === 'yes' || (policy === 'path' && opts.paths) || (policy === 'place' && opts.place)
+    );
 }
 
 /** The current state as a profile. */
@@ -584,10 +587,7 @@ export interface ProfileDiff {
     settingsChanged: string[];
 }
 
-export function diffProfile(
-    settings: ZenithSettings,
-    patch: Partial<ZenithSettings>
-): ProfileDiff {
+export function diffProfile(settings: ZenithSettings, patch: Partial<ZenithSettings>): ProfileDiff {
     const after: ZenithSettings = { ...settings, ...patch };
     const before = new Set(settings.activeModuleIds);
     const now = new Set(after.activeModuleIds);
@@ -603,7 +603,11 @@ export function diffProfile(
         if (was !== will) (will ? featuresOn : featuresOff).push(def.id);
     }
 
-    const featureKeys = new Set(allFeatures().map((f) => f.settingKey).filter(Boolean) as string[]);
+    const featureKeys = new Set(
+        allFeatures()
+            .map((f) => f.settingKey)
+            .filter(Boolean) as string[]
+    );
     const settingsChanged = Object.keys(patch).filter(
         (key) => key !== 'activeModuleIds' && key !== 'features' && !featureKeys.has(key)
     );
