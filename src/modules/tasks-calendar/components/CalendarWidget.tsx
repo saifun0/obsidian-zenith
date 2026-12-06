@@ -294,17 +294,22 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
 
             <div className="zenith-tcalw__axis">
                 {/* The day grid sits behind the bars, so a block reads against
-                    the column it starts in rather than floating. */}
-                <div className="zenith-tcalw__grid" aria-hidden="true">
-                    {days.map((day) => (
-                        <span
-                            className={`zenith-tcalw__column ${day.isToday ? 'is-today' : ''}`}
-                            key={day.date}
-                        />
-                    ))}
-                </div>
+                    the column it starts in rather than floating. With no bars
+                    it has nothing to stand behind: under the overdue line it
+                    was a stub of columns a few pixels tall, today's tinted. */}
+                {rows.length > 0 && (
+                    <div className="zenith-tcalw__grid" aria-hidden="true">
+                        {days.map((day) => (
+                            <span
+                                className={`zenith-tcalw__column ${day.isToday ? 'is-today' : ''}`}
+                                key={day.date}
+                            />
+                        ))}
+                    </div>
+                )}
 
-                {rows.length === 0 && overdue.length === 0 && (
+                {/* The seven days are clear whatever is overdue from before them. */}
+                {rows.length === 0 && (
                     <WidgetEmpty
                         className="zenith-tcalw__empty"
                         icon={<CircleCheck size={ICON.sm} />}

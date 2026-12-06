@@ -48,8 +48,7 @@ export class TasksCalendarModule extends BaseModule {
                 titleKey: 'widget.week',
                 description: 'Task load for the next seven days, and what lands first.',
                 icon: 'calendar-days',
-                // Seven days side by side: half the board makes each a sliver.
-                sizes: ['md'],
+                sizes: ['sm', 'md'],
                 defaultSize: 'md',
                 rows: 4,
                 autoHeight: true,
