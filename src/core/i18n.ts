@@ -1186,7 +1186,6 @@ const EN: Dict = {
     'journal.dayClosed': 'day closed',
     'journal.writeInvite': 'Nothing under “Notes” yet — click to write',
     'journal.tracker.mark': 'Mark',
-    'journal.tracker.marked': 'Marked',
     'journal.tracker.unset': 'not set',
 
     'journal.trackers': 'Check-in',
@@ -3028,7 +3027,6 @@ const RU: Dict = {
     'journal.dayClosed': 'день закрыт',
     'journal.writeInvite': 'Под «Заметки» пока пусто — нажмите, чтобы написать',
     'journal.tracker.mark': 'Отметить',
-    'journal.tracker.marked': 'Отмечено',
     'journal.tracker.unset': 'не задано',
 
     'journal.trackers': 'Отметки дня',

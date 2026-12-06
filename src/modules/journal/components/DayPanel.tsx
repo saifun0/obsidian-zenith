@@ -3,7 +3,7 @@ import { Notice } from 'obsidian';
 import { Plus, ExternalLink, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
-import type { JournalTracker } from '../../../core/journalConfig';
+import { coerceTrackerValue, type JournalTracker } from '../../../core/journalConfig';
 import type { JournalEntry, TrackerValue } from '../../../store/journalSlice';
 import type { Task } from '../../../store/taskSlice';
 import type { TaskStatus } from '../../../core/constants';
@@ -179,24 +179,64 @@ export const DayPanel: FC<DayPanelProps> = ({
                        interleaved names and controls differently at every width,
                        so no two panes read the same. */
                         <div className="zenith-jday__trackers">
-                            {trackers.map((tracker) => (
-                                <div
-                                    key={tracker.id}
-                                    className="zenith-jday__tracker"
-                                    style={{ ['--jday-color' as string]: tracker.color }}
-                                >
+                            {trackers.map((tracker) => {
+                                const name = (
                                     <span className="zenith-jday__tracker-name">
                                         <DynamicIcon name={tracker.icon} size={ICON.md} />
                                         <span>{tracker.label}</span>
                                     </span>
-                                    <TrackerControl
-                                        tracker={tracker}
-                                        value={entry?.values[tracker.id]}
-                                        onChange={(next) => onTrackerChange(tracker, next)}
-                                        variant="row"
-                                    />
-                                </div>
-                            ))}
+                                );
+                                const style = { ['--jday-color' as string]: tracker.color };
+
+                                // A habit that is done or not is a dot, as it
+                                // is in the grid above, and the whole row is
+                                // what you press: a "Mark" pill at the end of
+                                // a line said in words what every other row
+                                // here says in dots.
+                                if (tracker.kind === 'check') {
+                                    const on =
+                                        coerceTrackerValue(
+                                            tracker.kind,
+                                            entry?.values[tracker.id]
+                                        ) === true;
+                                    return (
+                                        <button
+                                            key={tracker.id}
+                                            type="button"
+                                            className={`zenith-jday__tracker is-toggle ${
+                                                on ? 'is-on' : ''
+                                            }`}
+                                            style={style}
+                                            aria-pressed={on}
+                                            onClick={() =>
+                                                onTrackerChange(tracker, on ? null : true)
+                                            }
+                                        >
+                                            {name}
+                                            <span
+                                                className="zenith-jday__tick"
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    );
+                                }
+
+                                return (
+                                    <div
+                                        key={tracker.id}
+                                        className="zenith-jday__tracker"
+                                        style={style}
+                                    >
+                                        {name}
+                                        <TrackerControl
+                                            tracker={tracker}
+                                            value={entry?.values[tracker.id]}
+                                            onChange={(next) => onTrackerChange(tracker, next)}
+                                            variant="row"
+                                        />
+                                    </div>
+                                );
+                            })}
                         </div>
                     )}
                 </div>

@@ -116,6 +116,7 @@ export const JournalApp: FC = () => {
     const goToday = () => {
         setSelected(today);
         setMonthAnchor(today);
+        setPixelYear(Number(today.slice(0, 4)));
     };
 
     const selectDate = (date: string) => {
@@ -140,6 +141,11 @@ export const JournalApp: FC = () => {
         void setTrackerValue(app, settings, date, tracker.id, next);
 
     const showYear = yearPixelsOn && scale === 'year';
+    /** The title's arrows: a month at a time, or a year in the year's view. */
+    const step = (delta: number) =>
+        showYear
+            ? setPixelYear((year) => year + delta)
+            : setMonthAnchor((a) => addMonths(`${a.slice(0, 7)}-01`, delta));
     const openDay = (date: string) => void openDailyNote(app, settings, date);
     const openWeek = reviewsOn
         ? (date: string) => void openReviewNote(app, settings, 'week', date)
@@ -149,30 +155,25 @@ export const JournalApp: FC = () => {
         <div className="zenith-journal">
             <div className="zenith-journal__top">
                 <PageHead
-                    title={monthTitle(monthAnchor, locale)}
+                    title={showYear ? String(pixelYear) : monthTitle(monthAnchor, locale)}
                     tally={statsOn ? journalTally(stats, today, t, { words: wordsOn }) : undefined}
                     // The month is the whole page's — the habits and the
-                    // calendar both — so it is stepped from the title, and
-                    // written once. The year in pixels steps by years, below.
+                    // day both — so it is stepped from the title, and written
+                    // once. The year in pixels is the same page at another
+                    // scale: its year takes the title, and the arrows step it.
                     beside={
-                        !showYear && (
-                            <>
-                                <PageHeadButton
-                                    icon={ChevronLeft}
-                                    label={t('clock.prevMonth')}
-                                    onClick={() =>
-                                        setMonthAnchor((a) => addMonths(`${a.slice(0, 7)}-01`, -1))
-                                    }
-                                />
-                                <PageHeadButton
-                                    icon={ChevronRight}
-                                    label={t('clock.nextMonth')}
-                                    onClick={() =>
-                                        setMonthAnchor((a) => addMonths(`${a.slice(0, 7)}-01`, 1))
-                                    }
-                                />
-                            </>
-                        )
+                        <>
+                            <PageHeadButton
+                                icon={ChevronLeft}
+                                label={t(showYear ? 'journal.year.prev' : 'clock.prevMonth')}
+                                onClick={() => step(-1)}
+                            />
+                            <PageHeadButton
+                                icon={ChevronRight}
+                                label={t(showYear ? 'journal.year.next' : 'clock.nextMonth')}
+                                onClick={() => step(1)}
+                            />
+                        </>
                     }
                 >
                     <PageHeadButton
@@ -180,11 +181,16 @@ export const JournalApp: FC = () => {
                         label={t('journal.goToday')}
                         onClick={goToday}
                     />
-                    {yearPixelsOn && !showYear && (
+                    {yearPixelsOn && (
                         <PageHeadButton
                             icon={Grid3x3}
                             label={t('journal.year.open')}
+                            pressed={showYear}
                             onClick={() => {
+                                if (showYear) {
+                                    setScale('month');
+                                    return;
+                                }
                                 setPixelYear(Number(monthAnchor.slice(0, 4)));
                                 setScale('year');
                             }}
@@ -233,9 +239,7 @@ export const JournalApp: FC = () => {
                         setSelected(date);
                         setMonthAnchor(date);
                     }}
-                    onYear={setPixelYear}
                     onTracker={setPixelTrackerId}
-                    onMonth={() => setScale('month')}
                 />
             ) : monthOn && trackers.length > 0 ? (
                 <div className="zenith-jstats">

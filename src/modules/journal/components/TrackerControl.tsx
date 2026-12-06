@@ -22,9 +22,9 @@ export interface TrackerControlProps {
     compact?: boolean;
     /**
      * `row` is the day panel's layout, where the tracker's name has a column of
-     * its own: the control drops its own copy of the name, and the check says
-     * what it IS rather than what it is called — the name is already there, an
-     * arm's length to the left, and repeating it says nothing twice.
+     * its own: the control drops its own copy of the name. (A check is not
+     * drawn here at all in that layout — the panel makes its whole row the
+     * toggle, with a dot at the end.)
      */
     variant?: 'inline' | 'row';
 }
@@ -82,11 +82,6 @@ export const TrackerControl: FC<TrackerControlProps> = ({
             >
                 {on ? <Check size={ICON.sm} /> : <DynamicIcon name={tracker.icon} size={ICON.sm} />}
                 {named && <span className="zenith-tracker__label">{tracker.label}</span>}
-                {row && (
-                    <span className="zenith-tracker__label">
-                        {t(on ? 'journal.tracker.marked' : 'journal.tracker.mark')}
-                    </span>
-                )}
             </button>
         );
     }

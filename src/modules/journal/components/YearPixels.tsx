@@ -1,5 +1,4 @@
 import React, { useMemo, type CSSProperties, type FC } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import {
     SCALE_COLORS,
@@ -13,7 +12,6 @@ import type { JournalEntry } from '../../../store/journalSlice';
 import { isJournalled } from '../services/journalStats';
 import { Dropdown } from '../../../components/ui/fields';
 
-import { ICON } from '../../../components/shared/iconSize';
 /** One cell's look: its colour and how strongly it is drawn, or nothing recorded. */
 export interface Pixel {
     date: string;
@@ -70,10 +68,7 @@ interface YearPixelsProps {
     selected: string;
     today: string;
     onSelect: (date: string) => void;
-    onYear: (year: number) => void;
     onTracker: (id: string) => void;
-    /** Back to the month. */
-    onMonth: () => void;
 }
 
 /**
@@ -92,9 +87,7 @@ export const YearPixels: FC<YearPixelsProps> = ({
     selected,
     today,
     onSelect,
-    onYear,
     onTracker,
-    onMonth,
 }) => {
     const t = useTranslation();
     const locale = intlLocale(t.locale);
@@ -103,38 +96,6 @@ export const YearPixels: FC<YearPixelsProps> = ({
 
     return (
         <div className="zenith-jcal zenith-jyear">
-            <div className="zenith-jcal__head">
-                <button
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
-                    onClick={() => onYear(year - 1)}
-                    aria-label={t('journal.year.prev')}
-                >
-                    <ChevronLeft size={ICON.md} />
-                </button>
-                <button
-                    className="zenith-jcal__month"
-                    onClick={() => onYear(Number(today.slice(0, 4)))}
-                    title={t('journal.year.this')}
-                >
-                    {year}
-                </button>
-                <button
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
-                    onClick={() => onYear(year + 1)}
-                    aria-label={t('journal.year.next')}
-                >
-                    <ChevronRight size={ICON.md} />
-                </button>
-                <button
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-jcal__scale"
-                    onClick={onMonth}
-                    title={t('journal.year.month')}
-                    aria-label={t('journal.year.month')}
-                >
-                    <CalendarDays size={ICON.md} />
-                </button>
-            </div>
-
             <div className="zenith-jyear__grid" role="grid" aria-label={String(year)}>
                 {months.map((days, m) => (
                     <div className="zenith-jyear__row" role="row" key={m}>

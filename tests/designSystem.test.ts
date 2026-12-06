@@ -549,7 +549,7 @@ describe('four icon sizes', () => {
  * stylesheet; the count here may go down and never up.
  */
 describe('buttons from the vocabulary', () => {
-    const BESPOKE_BUDGET = 427;
+    const BESPOKE_BUDGET = 423;
 
     it('adds no button styled from scratch', () => {
         let count = 0;

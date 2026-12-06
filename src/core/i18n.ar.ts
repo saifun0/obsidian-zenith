@@ -1948,7 +1948,6 @@ export const AR: Record<string, string> = {
     'journal.dayClosed': 'أُغلق اليوم',
     'journal.writeInvite': 'لا يوجد محتوى تحت «الملاحظات» بعد — انقر هنا للكتابة',
     'journal.tracker.mark': 'تسجيل',
-    'journal.tracker.marked': 'تم التسجيل',
     'journal.tracker.unset': 'غير محدد',
     'journal.noTrackers': 'لم يتم إعداد متتبعات. أضف متتبعاً من الإعدادات ← اليوميات.',
     'journal.clearValue': 'مسح {name}',

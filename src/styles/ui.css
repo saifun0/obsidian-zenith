@@ -802,6 +802,18 @@
 body.is-mobile .zenith-phead__actions {
     margin-top: 0;
 }
+/* A phone gives the title its own line and puts the marks on the line above,
+   at the far end — the large-title pattern phones already use. Beside the
+   title they took a third of 400px, and "Content Library", "September 2026"
+   and a study day's date each broke over two lines to make room for them. */
+body.is-phone .zenith-phead__top {
+    flex-wrap: wrap;
+}
+body.is-phone .zenith-phead__actions {
+    order: -1;
+    justify-content: flex-end;
+    width: 100%;
+}
 
 .zenith-root button.zenith-phead__btn {
     display: inline-flex;

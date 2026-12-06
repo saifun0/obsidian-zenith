@@ -73,38 +73,6 @@ body.is-phone .zenith-journal {
     gap: var(--zenith-space-8);
 }
 
-.zenith-jcal__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--zenith-space-8);
-}
-
-.zenith-root button.zenith-jcal__month {
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    border-radius: var(--zenith-radius-sm);
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-.zenith-root button.zenith-jcal__month {
-    font-size: var(--zenith-fs-xl);
-    font-weight: 600;
-    color: var(--zenith-text-normal);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-jcal__month:hover {
-        background: var(--zenith-bg-hover);
-        color: var(--zenith-accent);
-        box-shadow: none;
-    }
-}
-
 .zenith-jcal__weekdays,
 .zenith-jcal__grid {
     display: grid;
@@ -488,6 +456,56 @@ body.is-phone .zenith-journal {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+}
+
+/* A habit that is done or not: the whole row is the button, and its state is
+   a dot at the end, the size and place of a scale's last step — so the column
+   of controls reads as the day's column of the grid, enlarged. Scoped through
+   the panel to outrank Obsidian's own button. */
+.zenith-jday .zenith-jday__tracker.is-toggle {
+    display: grid;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: var(--zenith-space-2) var(--zenith-space-8);
+    border: none;
+    border-radius: var(--zenith-radius-sm);
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+@media (hover: hover) {
+    .zenith-jday .zenith-jday__tracker.is-toggle:hover {
+        background: var(--zenith-bg-hover);
+        box-shadow: none;
+    }
+    .zenith-jday .zenith-jday__tracker.is-toggle:hover .zenith-jday__tick {
+        border-color: var(--jday-color);
+        transform: scale(var(--zenith-hover-grow));
+    }
+}
+.zenith-jday__tick {
+    justify-self: end;
+    box-sizing: border-box;
+    width: 15px;
+    height: 15px;
+    border: 2px solid color-mix(in srgb, var(--jday-color) 45%, transparent);
+    border-radius: 50%;
+    transition:
+        transform var(--zenith-transition-fast),
+        background var(--zenith-transition-fast),
+        border-color var(--zenith-transition-fast);
+}
+.zenith-jday__tracker.is-on .zenith-jday__tick {
+    border-color: transparent;
+    background: var(--jday-color);
+}
+body.is-mobile .zenith-jday__tick {
+    width: 22px;
+    height: 22px;
 }
 
 /* The note, as prose, in the hand a task's note is in. Scoped through the
@@ -1971,10 +1989,6 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 /* ── Year in pixels ───────────────────────────────────
    Twelve rows of up to 31 squares: the same day of every month in one
    column, so a season reads as a band. */
-.zenith-root button.zenith-jcal__scale {
-    margin-left: auto;
-}
-
 .zenith-jyear__grid {
     display: flex;
     flex-direction: column;

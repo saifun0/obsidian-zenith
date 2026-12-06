@@ -986,7 +986,6 @@ export const ZH: Record<string, string> = {
     'journal.dayClosed': '一天已结束',
     'journal.writeInvite': '“笔记”下还没有内容——点击开始写',
     'journal.tracker.mark': '标记',
-    'journal.tracker.marked': '已标记',
     'journal.tracker.unset': '未设置',
     'journal.trackers': '打卡',
     'journal.noTrackers': '没有配置追踪项。请在 设置 → 日记 中添加。',
