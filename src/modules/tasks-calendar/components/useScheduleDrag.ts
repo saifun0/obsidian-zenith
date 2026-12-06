@@ -2,11 +2,10 @@ import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FuzzySuggestModal, Notice, type App } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
-import { intlLocale, type Translator } from '../../../core/i18n';
-import { addDays, isoToDate } from '../../../core/calendarDates';
-import { ConfirmModal } from '../../../core/ConfirmModal';
+import type { Translator } from '../../../core/i18n';
+import { addDays } from '../../../core/calendarDates';
 import type { Task } from '../../../store/taskSlice';
-import { TaskWriter } from '../../tasks/services/taskWriter';
+import type { TaskPatch } from '../../tasks/services/taskFormat';
 import type { CalendarEntry } from '../services/calendarTasks';
 import { formatMinutes, type TimedBlock } from '../services/calendarTime';
 import {
@@ -18,6 +17,9 @@ import {
     type DragMode,
     type GridSlot,
 } from '../services/calendarDrag';
+
+/** A task moved on the grid: the change, its undo, and where it went. */
+export type ScheduleShift = (task: Task, patch: TaskPatch, undo: TaskPatch, to: GridSlot) => void;
 
 /** Where a point on the grid is: which day's column, and how far down it. */
 export type SlotAt = (clientX: number, clientY: number) => { date: string; minutes: number } | null;
@@ -98,8 +100,10 @@ export function useScheduleDrag(opts: {
     defaultSlot: number;
     slotAt: React.MutableRefObject<SlotAt | null>;
     allDayByDate: Map<string, CalendarEntry[]>;
+    /** Writes the move, with its way back. */
+    onShift: ScheduleShift;
 }): ScheduleDrag | null {
-    const { enabled, t, defaultSlot, slotAt, allDayByDate } = opts;
+    const { enabled, t, defaultSlot, slotAt, allDayByDate, onShift } = opts;
     const { app } = useApp();
     const [ghost, setGhost] = useState<ScheduleDrag['ghost']>(null);
     const session = useRef<Session | null>(null);
@@ -113,44 +117,23 @@ export function useScheduleDrag(opts: {
         timer: number;
     } | null>(null);
 
+    /**
+     * The drop, handed to the calendar's one way of moving a task: drawn at
+     * once, written after, and offered back in a notice. A deadline moved is
+     * no longer asked about first — it is a click away from where it was.
+     */
     const commit = useCallback(
-        async (task: Task, mode: DragMode, to: GridSlot) => {
-            const change = slotChange(task, mode, to);
-            if (change.confirm) {
-                const day = isoToDate(to.date).toLocaleDateString(intlLocale(t.locale), {
-                    weekday: 'long',
-                    day: 'numeric',
-                    month: 'long',
-                });
-                const ok = await new ConfirmModal(app, {
-                    title: t('calendar.drag.moveDue', { date: day }),
-                    body: t('calendar.drag.moveDueBody', { title: task.title }),
-                    confirmText: t('calendar.drag.moveDueConfirm'),
-                    cancelText: t('common.cancel'),
-                }).ask();
-                if (!ok) {
-                    setGhost(null);
-                    return;
-                }
+        (task: Task, mode: DragMode, to: GridSlot) => {
+            const { patch } = slotChange(task, mode, to);
+            const undo: TaskPatch = {};
+            for (const key of Object.keys(patch) as Array<keyof TaskPatch>) {
+                (undo as Record<string, unknown>)[key] =
+                    (task as unknown as Record<string, unknown>)[key] ?? null;
             }
-            // The ghost goes whatever the write does: a write that threw left
-            // it standing on the grid where the block was dropped.
-            try {
-                const ok = await new TaskWriter(app).updateTaskInFile(
-                    task.filePath,
-                    task.lineNumber,
-                    change.patch,
-                    task.title
-                );
-                if (!ok) new Notice(t('calendar.drag.failed'));
-            } catch (err) {
-                console.error('Zenith: failed to move a task on the calendar:', err);
-                new Notice(t('calendar.drag.failed'));
-            } finally {
-                setGhost(null);
-            }
+            setGhost(null);
+            onShift(task, patch, undo, to);
         },
-        [app, t]
+        [onShift]
     );
 
     const begin = useCallback(
@@ -192,7 +175,7 @@ export function useScheduleDrag(opts: {
                 session.current = null;
                 if (!cur?.moved) return;
                 swallowUntil.current = Date.now() + SWALLOW_MS;
-                if (commitIt && cur.slot) void commit(cur.task, cur.mode, cur.slot);
+                if (commitIt && cur.slot) commit(cur.task, cur.mode, cur.slot);
                 else setGhost(null);
             };
             const up = () => stop(true);
@@ -256,7 +239,7 @@ export function useScheduleDrag(opts: {
             if (e.key === 'Enter' && cur) {
                 window.clearTimeout(cur.timer);
                 keys.current = null;
-                void commit(cur.task, cur.mode, cur.slot);
+                commit(cur.task, cur.mode, cur.slot);
                 e.preventDefault();
                 return;
             }
@@ -281,7 +264,7 @@ export function useScheduleDrag(opts: {
                 timer: window.setTimeout(() => {
                     const pending = keys.current;
                     keys.current = null;
-                    if (pending) void commit(pending.task, pending.mode, pending.slot);
+                    if (pending) commit(pending.task, pending.mode, pending.slot);
                 }, KEY_SETTLE_MS),
             };
             keys.current = cur;
@@ -307,7 +290,7 @@ export function useScheduleDrag(opts: {
                 t('calendar.drag.pick', { time: formatMinutes(slot.start) }),
                 tasks,
                 (task) => {
-                    void commit(task, 'place', slot);
+                    commit(task, 'place', slot);
                 }
             ).open();
         },
@@ -325,7 +308,7 @@ export function useScheduleDrag(opts: {
             if (!pending) return;
             window.clearTimeout(pending.timer);
             keys.current = null;
-            void commit(pending.task, pending.mode, pending.slot);
+            commit(pending.task, pending.mode, pending.slot);
         },
         [commit]
     );

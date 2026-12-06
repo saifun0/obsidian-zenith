@@ -696,10 +696,6 @@ export const AR: Record<string, string> = {
     'feature.calendar.dragSchedule': 'نقل المهام على شبكة الساعات',
     'feature.calendar.dragSchedule.desc':
         'اسحب المهمة إلى ساعة أو يوم آخر، أو اسحب طرفها لتغيير مدتها، ويمكنك نقل مهمة اليوم الكامل إلى ساعة محددة. النقر على خانة فارغة يضع إحدى مهام ذلك اليوم لمدة ساعة، كما تنقل مفاتيح الأسهم المهمة المحددة.',
-    'calendar.drag.moveDue': 'هل تريد نقل الموعد النهائي إلى {date}؟',
-    'calendar.drag.moveDueBody': 'موعد «{title}» في ذلك اليوم؛ سيؤدي هذا إلى تغيير تاريخ 📅.',
-    'calendar.drag.moveDueConfirm': 'نقل',
-    'calendar.drag.failed': 'Zenith: تعذر نقل المهمة لأن ملاحظتها تغيرت. حاول مرة أخرى.',
     'calendar.drag.nothingToPlace': 'لا توجد مهام بلا وقت محدد في هذا اليوم.',
     'calendar.drag.pick': 'أي مهمة تريد وضعها عند {time}؟',
     'tasks.menu.more': 'إجراءات أخرى',

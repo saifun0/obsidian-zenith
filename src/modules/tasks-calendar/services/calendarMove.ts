@@ -26,7 +26,9 @@ const FIELD: Partial<Record<EntryKind, 'dueDate' | 'startDate' | 'scheduledDate'
 
 /** Whether this chip can be dragged to another day. */
 export function canMoveEntry(entry: CalendarEntry): boolean {
-    return FIELD[entry.kind] !== undefined;
+    // A goal's habit is under today because its week is not done, not because
+    // it has a date: there is none to move.
+    return FIELD[entry.kind] !== undefined && !entry.task.habit;
 }
 
 /** The change that puts `entry` on `to`, and what it was — for the undo. Null when nothing moves. */
@@ -35,7 +37,7 @@ export function moveEntryPatch(
     to: string
 ): { patch: TaskPatch; undo: TaskPatch } | null {
     const field = FIELD[entry.kind];
-    if (!field) return null;
+    if (!field || entry.task.habit) return null;
     const was = entry.task[field] ?? null;
     if (was === to) return null;
     return { patch: { [field]: to }, undo: { [field]: was } };

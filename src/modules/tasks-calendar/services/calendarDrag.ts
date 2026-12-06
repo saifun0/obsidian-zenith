@@ -102,6 +102,6 @@ export function slotChange(task: Task, mode: DragMode, to: GridSlot): SlotChange
  * an hour on Friday, which is not what anyone dragging it meant.
  */
 export function canPlace(task: Task, date: string): boolean {
-    if (task.status === 'done' || task.status === 'cancelled') return false;
+    if (task.status === 'done' || task.status === 'cancelled' || task.habit) return false;
     return slotDate(task) === date;
 }

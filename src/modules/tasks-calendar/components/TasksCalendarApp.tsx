@@ -37,6 +37,7 @@ import { resolveTaskTarget } from '../../tasks/services/taskTarget';
 import { quickParse } from '../../tasks/services/quickParse';
 import { draftOf } from '../../tasks/components/TaskQuickLine';
 import { TaskEditorModal } from '../../tasks/components/TaskEditorModal';
+import { listedTasks } from '../../tasks/services/goalTree';
 import { useCalendarClasses } from '../../study/calendarClasses';
 import {
     buildCalendar,
@@ -49,6 +50,7 @@ import {
     type SpanSegment,
 } from '../services/calendarTasks';
 import { moveEntryPatch, moveSpanPatch } from '../services/calendarMove';
+import { formatMinutes } from '../services/calendarTime';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
 import { WeekGrid } from './WeekGrid';
@@ -91,6 +93,11 @@ type Layout = 'side' | 'stack' | 'dots';
 const SIDE_FROM = 980;
 const CHIPS_FROM = 620;
 
+/** What the keyboard is typing into, which the calendar's keys leave alone. */
+const isTyping = (el: EventTarget | null) =>
+    el instanceof HTMLElement &&
+    (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
 function layoutFor(width: number): Layout {
     if (width >= SIDE_FROM) return 'side';
     return width >= CHIPS_FROM ? 'stack' : 'dots';
@@ -115,7 +122,7 @@ export const TasksCalendarApp: FC = () => {
     const { app, plugin } = useApp();
     const locale = intlLocale(t.locale);
 
-    const tasks = useZenithStore((s) => s.tasks);
+    const stored = useZenithStore((s) => s.tasks);
     const settings = useZenithStore((s) => s.settings);
     const updateSettings = useZenithStore((s) => s.updateSettings);
     const setTaskStatus = useZenithStore((s) => s.setTaskStatus);
@@ -130,6 +137,7 @@ export const TasksCalendarApp: FC = () => {
     const dragScheduleOn = useFeature('calendar.dragSchedule');
     const classesOn = useFeature('calendar.classes');
     const naturalOn = useFeature('tasks.naturalInput');
+    const goalsOn = useFeature('tasks.goals');
     const modes = useMemo(() => calendarModes(timeViewsOn, agendaOn), [timeViewsOn, agendaOn]);
 
     // What the toolbar's switches are stored as, and what is drawn: a switch
@@ -163,6 +171,15 @@ export const TasksCalendarApp: FC = () => {
     }, []);
 
     const today = getTodayString();
+
+    // What the Tasks page lists, so the two agree: the goals' dated steps and
+    // this week's habits are tasks for a day like any other; the goals
+    // themselves are not.
+    const goalTag = settings.tasksGoalTag;
+    const tasks = useMemo(
+        () => (goalsOn ? listedTasks(stored, goalTag, { today, weekStart }) : stored),
+        [goalsOn, stored, goalTag, today, weekStart]
+    );
     const [selected, setSelected] = useState(today);
     const [focus, setFocus] = useState<EntryKind | null>(null);
     const addRef = useRef<HTMLInputElement>(null);
@@ -271,7 +288,10 @@ export const TasksCalendarApp: FC = () => {
         (entry: CalendarEntry, event?: React.MouseEvent) => openTask(entry.task, event),
         [openTask]
     );
-    const openSpan = useCallback((segment: SpanSegment) => openTask(segment.span.task), [openTask]);
+    const openSpan = useCallback(
+        (segment: SpanSegment, event?: React.MouseEvent) => openTask(segment.span.task, event),
+        [openTask]
+    );
 
     const openWeekOf = timeViewsOn
         ? (date: string) => {
@@ -489,12 +509,77 @@ export const TasksCalendarApp: FC = () => {
               }
             : undefined;
 
+    /**
+     * A day picked on the grid. Where the sheet is under the month rather
+     * than beside it, it is brought into view — picking a day is asking what
+     * is on it.
+     */
+    const pickDay = (date: string) => {
+        setSelected(date);
+        if (layout !== 'stack') return;
+        window.setTimeout(
+            () =>
+                sheetRef.current
+                    ?.querySelector('.zenith-tcal__sheet-head')
+                    ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }),
+            0
+        );
+    };
+
+    /**
+     * The calendar's keys, wherever focus is in it — not only on the grid:
+     * a click on the sheet or the header used to leave the arrows dead.
+     *
+     * Arrows walk the days (a week a press up and down, in the month); Page
+     * Up/Down and [ ] the period; T today; N the line to add; M W D A the
+     * views; Enter on the grid adds to the selected day.
+     */
+    const onKeyDown = (e: React.KeyboardEvent) => {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        // Keys of a dialog this view opened reach it through React's tree.
+        if (!(e.target instanceof Node) || !rootRef.current?.contains(e.target)) return;
+        if (isTyping(e.target)) return;
+        const onButton = e.target instanceof HTMLButtonElement;
+
+        const days: Record<string, number> =
+            mode === 'month'
+                ? { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+                : { ArrowLeft: -1, ArrowRight: 1 };
+        const views: Record<string, CalendarViewMode> = {
+            KeyM: 'month',
+            KeyW: 'week',
+            KeyD: 'day',
+            KeyA: 'list',
+        };
+        let handled = true;
+        if (e.key in days && !onButton) {
+            setSelected((d) => addDays(d, days[e.key]));
+        } else if (e.key === 'PageUp' || e.code === 'BracketLeft') {
+            step(-1);
+        } else if (e.key === 'PageDown' || e.code === 'BracketRight') {
+            step(1);
+        } else if (e.code === 'KeyT' && !e.shiftKey) {
+            goToday();
+        } else if (e.code === 'KeyN' && !e.shiftKey && mode === 'month') {
+            addTo(selected);
+        } else if (e.key === 'Enter' && !onButton && mode === 'month') {
+            addTo(selected);
+        } else if (e.code in views && !e.shiftKey && modes.includes(views[e.code])) {
+            changeMode(views[e.code]);
+        } else {
+            handled = false;
+        }
+        if (handled) e.preventDefault();
+    };
+
     const dayEntries = calendar.byDate.get(selected) ?? [];
 
     return (
         <div
             className={`zenith-tcal is-${mode} ${mode === 'month' ? `is-${layout}` : ''}`}
             ref={rootRef}
+            tabIndex={-1}
+            onKeyDown={onKeyDown}
         >
             <CalendarToolbar
                 t={t}
@@ -536,11 +621,10 @@ export const TasksCalendarApp: FC = () => {
                         compact={layout === 'dots'}
                         fill={layout === 'side'}
                         drag={drag}
-                        onSelect={setSelected}
+                        onSelect={pickDay}
                         onAdd={addTo}
                         onOpenEntry={openEntry}
                         onOpenSpan={openSpan}
-                        onStepMonth={step}
                     />
                     <div className="zenith-tcal__sheet-wrap" ref={sheetRef}>
                         <DaySheet
@@ -578,6 +662,14 @@ export const TasksCalendarApp: FC = () => {
                     onOpenEntry={openEntry}
                     onOpenSpan={openSpan}
                     classes={classes}
+                    onShift={(task, patch, undo, to) =>
+                        void shiftDates(
+                            [{ task, patch, undo }],
+                            t('calendar.moved', {
+                                day: `${shortDay(to.date)} · ${formatMinutes(to.start)}`,
+                            })
+                        )
+                    }
                 />
             )}
 
@@ -599,7 +691,7 @@ export const TasksCalendarApp: FC = () => {
 /** A date patch as the fields it sets on the stored task; `null` clears one. */
 function asTask(patch: TaskPatch): Partial<Task> {
     const out: Partial<Task> = {};
-    for (const key of ['dueDate', 'startDate', 'scheduledDate'] as const) {
+    for (const key of ['dueDate', 'startDate', 'scheduledDate', 'dueTime', 'dueEndTime'] as const) {
         if (patch[key] !== undefined) out[key] = patch[key] ?? undefined;
     }
     return out;

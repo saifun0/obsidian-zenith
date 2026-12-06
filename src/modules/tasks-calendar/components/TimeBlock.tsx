@@ -3,7 +3,7 @@ import type { Translator } from '../../../core/i18n';
 import type { CalendarEntry } from '../services/calendarTasks';
 import { formatMinutes, type TimedBlock } from '../services/calendarTime';
 import { KindIcon, kindKey } from './kindUi';
-import { noteName } from './TaskChip';
+import { finished, noteName } from './TaskChip';
 import type { ScheduleDrag } from './useScheduleDrag';
 import { plainTitle } from '../../tasks/services/titleLinks';
 
@@ -23,7 +23,7 @@ interface TimeBlockProps {
     /** Minutes the grid's first row starts at, and pixels per minute. */
     originMinutes: number;
     pixelsPerMinute: number;
-    onOpen: (entry: CalendarEntry) => void;
+    onOpen: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     /** The day this block is drawn on. */
     date: string;
     /** Moving tasks on the grid; absent while the feature is off. */
@@ -78,7 +78,7 @@ export const TimeBlock: FC<TimeBlockProps> = ({
                 minutes < TINY_MINUTES ? 'is-tiny' : '',
                 movable ? 'is-movable' : '',
                 moving ? 'is-moving' : '',
-                task.priority === 'urgent' || task.priority === 'high'
+                (task.priority === 'urgent' || task.priority === 'high') && !finished(task)
                     ? `is-priority-${task.priority}`
                     : '',
             ]
@@ -96,7 +96,7 @@ export const TimeBlock: FC<TimeBlockProps> = ({
             onClick={(e) => {
                 e.stopPropagation();
                 if (drag?.swallowClick()) return;
-                onOpen(entry);
+                onOpen(entry, e);
             }}
             title={`⏰ ${label} · ${kindLabel} · ${noteName(task.filePath)}\n${plainTitle(task.title)}${
                 stated ? '' : `\n${t('calendar.openEnded')}`

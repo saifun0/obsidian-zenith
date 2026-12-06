@@ -15,7 +15,7 @@ import { SpanRibbon } from './SpanRibbon';
 import { TimeGrid } from './TimeGrid';
 import { useSpotlight } from './useSpotlight';
 import { canPlace } from '../services/calendarDrag';
-import { useScheduleDrag, type SlotAt } from './useScheduleDrag';
+import { useScheduleDrag, type ScheduleShift, type SlotAt } from './useScheduleDrag';
 import type { CalendarClass } from '../../study/calendarClasses';
 
 /** The hour gutter occupies column 1, so the first day starts at column 2. */
@@ -39,10 +39,12 @@ interface WeekGridProps {
     /** Tasks can be moved on the hour grid. */
     dragSchedule?: boolean;
     onOpenDay?: (date: string) => void;
-    onOpenEntry: (entry: CalendarEntry) => void;
-    onOpenSpan: (segment: SpanSegment) => void;
+    onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
+    onOpenSpan: (segment: SpanSegment, event?: React.MouseEvent) => void;
     /** The Study timetable, behind the hours; absent while off. */
     classes?: Map<string, CalendarClass[]> | null;
+    /** Writes a move made on the grid. */
+    onShift: ScheduleShift;
 }
 
 /**
@@ -73,6 +75,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
     onOpenEntry,
     onOpenSpan,
     classes,
+    onShift,
 }) => {
     const locale = intlLocale(t.locale);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -99,6 +102,7 @@ export const WeekGrid: FC<WeekGridProps> = ({
         defaultSlot,
         slotAt,
         allDayByDate: split.allDay,
+        onShift,
     });
 
     const columns = {

@@ -865,6 +865,9 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
 }
 /* A figure is one fact and does not break across two lines. */
 .zenith-phead__figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zenith-space-8);
     white-space: nowrap;
 }
 

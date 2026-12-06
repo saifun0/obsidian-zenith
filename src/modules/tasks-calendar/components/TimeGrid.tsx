@@ -22,7 +22,7 @@ interface TimeGridProps {
     defaultSlot: number;
     /** Draw all 24 rows rather than the waking-hours window. */
     allHours: boolean;
-    onOpenEntry: (entry: CalendarEntry) => void;
+    onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     /** Moving tasks on the grid; absent while the feature is off. */
     drag?: ScheduleDrag | null;
     /** Filled with how to find the day and minute under a point. */

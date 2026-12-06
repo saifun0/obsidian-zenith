@@ -8,6 +8,7 @@ import type { Calendar, CalendarEntry, EntryKind } from '../services/calendarTas
 import { agenda } from '../services/calendarTasks';
 import { formatMinutes } from '../services/calendarTime';
 import { KindIcon, kindKey } from './kindUi';
+import { plainTitle } from '../../tasks/services/titleLinks';
 import { noteName } from './TaskChip';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -19,7 +20,7 @@ interface AgendaListProps {
     days: string[];
     calendar: Calendar;
     focus: EntryKind | null;
-    onOpenEntry: (entry: CalendarEntry) => void;
+    onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
 }
 
@@ -90,10 +91,10 @@ export const AgendaList: FC<AgendaListProps> = ({
                                 </span>
                                 <button
                                     className="zenith-tcal__row-title"
-                                    onClick={() => onOpenEntry(entry)}
-                                    title={entry.task.title}
+                                    onClick={(e) => onOpenEntry(entry, e)}
+                                    title={plainTitle(entry.task.title)}
                                 >
-                                    {entry.task.title}
+                                    {plainTitle(entry.task.title)}
                                 </button>
                                 {entry.overdueBy != null && entry.overdueBy > 0 && (
                                     <span className="zenith-tcal__chip-flag">

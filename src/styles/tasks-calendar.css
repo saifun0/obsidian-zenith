@@ -317,6 +317,12 @@
     opacity: 0.7;
 }
 
+/* "+N" sits by the number, leaving every line under it to the chips. */
+.zenith-tcal__head .zenith-tcal__more {
+    margin-inline: var(--zenith-space-4) auto;
+    line-height: var(--zenith-lh-none);
+}
+
 /* Faint until the day is selected or pointed at: a "+" in all forty-two
    cells would be a pattern, not a control. */
 .zenith-tcal__add {
@@ -471,6 +477,16 @@ body.zenith-tcal-carrying {
 .zenith-tcal__dot.is-done,
 .zenith-tcal__dot.is-cancelled {
     opacity: 0.45;
+}
+
+.zenith-tcal__dot.is-dim {
+    opacity: 0.2;
+}
+
+.zenith-tcal__dots-more {
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-2xs);
+    line-height: 5px;
 }
 
 .zenith-tcal__dots-run {
@@ -1116,9 +1132,10 @@ body.zenith-tcal-carrying {
     min-height: 0;
 }
 
+/* Room above the first hour for half of its label, which sits on the line. */
 .zenith-tcal__hour-grid {
     position: relative;
-    padding-top: var(--zenith-space-2);
+    padding-top: var(--zenith-space-8);
 }
 
 .zenith-tcal__gutter {
@@ -1159,6 +1176,7 @@ body.zenith-tcal-carrying {
     position: absolute;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     justify-content: flex-start;
     gap: 1px;
     padding: var(--zenith-space-2) var(--zenith-space-6) var(--zenith-space-2) var(--zenith-space-6);
@@ -1320,9 +1338,13 @@ body.zenith-tcal-carrying {
     color: var(--tcal-kind, var(--zenith-accent));
 }
 
+/* A block of an hour or two has the height for its title on two or three
+   lines; the button's own nowrap would cut it at both edges instead. */
 .zenith-tcal__event-title {
     min-width: 0;
     overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
     text-overflow: ellipsis;
 }
 

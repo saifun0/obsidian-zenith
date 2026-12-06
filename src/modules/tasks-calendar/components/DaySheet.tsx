@@ -11,7 +11,7 @@ import type { CalendarEntry, CalendarSpan, EntryKind } from '../services/calenda
 import { formatMinutes } from '../services/calendarTime';
 import { spanColor } from '../services/spanColor';
 import { KindIcon, kindKey } from './kindUi';
-import { noteName } from './TaskChip';
+import { finished, noteName } from './TaskChip';
 
 import { ICON } from '../../../components/shared/iconSize';
 
@@ -275,7 +275,7 @@ const EntryRow: FC<{
                 'zenith-tcal__srow',
                 `is-${kind}`,
                 dim ? 'is-dim' : '',
-                task.priority === 'high' || task.priority === 'urgent'
+                (task.priority === 'high' || task.priority === 'urgent') && !finished(task)
                     ? `is-priority-${task.priority}`
                     : '',
             ]

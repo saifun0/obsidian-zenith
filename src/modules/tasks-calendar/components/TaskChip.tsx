@@ -18,6 +18,14 @@ const KIND_MARKER: Record<string, string> = {
     cancelled: '🚫',
 };
 
+/**
+ * Closed: done or cancelled. A finished task's priority is no longer a reason
+ * to hurry, and a past week of them drawn red reads as a week of alarms.
+ */
+export function finished(task: { status: string }): boolean {
+    return task.status === 'done' || task.status === 'cancelled';
+}
+
 /** Note filename without the folder or the extension. */
 export function noteName(path: string): string {
     return path.split('/').pop()?.replace(/\.md$/i, '') ?? path;
@@ -63,7 +71,7 @@ export const TaskChip: FC<TaskChipProps> = ({
                 'zenith-tcal__chip',
                 `is-${kind}`,
                 dim ? 'is-dim' : '',
-                task.priority !== 'none' ? `is-priority-${task.priority}` : '',
+                task.priority !== 'none' && !finished(task) ? `is-priority-${task.priority}` : '',
                 onPointerDown ? 'is-placeable' : '',
             ]
                 .filter(Boolean)

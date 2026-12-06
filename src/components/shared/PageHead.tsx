@@ -46,15 +46,18 @@ export const PageHead: FC<PageHeadProps> = ({ title, tally, beside, children }) 
             </div>
             {figures.length > 0 && (
                 <p className="zenith-phead__tally">
+                    {/* The dot goes with the figure after it: a line that
+                        wraps then starts with one, rather than ending on a
+                        dot that separates nothing. */}
                     {figures.map((item, i) => (
-                        <React.Fragment key={i}>
+                        <span className="zenith-phead__figure" key={i}>
                             {i > 0 && (
                                 <span className="zenith-phead__sep" aria-hidden="true">
                                     ·
                                 </span>
                             )}
-                            <span className="zenith-phead__figure">{item}</span>
-                        </React.Fragment>
+                            {item}
+                        </span>
                     ))}
                 </p>
             )}

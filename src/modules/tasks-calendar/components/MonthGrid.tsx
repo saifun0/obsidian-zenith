@@ -3,7 +3,6 @@ import { Plus } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import {
-    addDays,
     isoToDate,
     monthWeeks,
     weekdayLabels,
@@ -33,7 +32,7 @@ const ROW_PAD = 6;
 const HEAD_H = 26;
 /** A ribbon lane (`--tcal-lane-h`). */
 const LANE_H = 18;
-/** Where the rows do not share a height: four chips and a "+N". */
+/** Where the rows do not share a height: four chips, and a "+N" by the number. */
 const NATURAL_BUDGET = 4;
 /** Dots a day shows on the small grid. */
 const DOTS = 4;
@@ -62,9 +61,7 @@ interface MonthGridProps {
     /** A new task for this day — the sheet's line, focused. */
     onAdd: (date: string) => void;
     onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
-    onOpenSpan: (segment: SpanSegment) => void;
-    /** Keys on the grid: arrows move the day, PageUp/PageDown the month. */
-    onStepMonth: (delta: number) => void;
+    onOpenSpan: (segment: SpanSegment, event?: React.MouseEvent) => void;
 }
 
 /**
@@ -102,7 +99,6 @@ export const MonthGrid: FC<MonthGridProps> = ({
     onAdd,
     onOpenEntry,
     onOpenSpan,
-    onStepMonth,
 }) => {
     const locale = intlLocale(t.locale);
     const weekdays = weekdayLabels(locale, weekStart);
@@ -131,26 +127,6 @@ export const MonthGrid: FC<MonthGridProps> = ({
         return () => ro.disconnect();
     }, [fill, compact, weeks.length]);
 
-    /** Arrows walk the days, the page keys the months; Enter adds to the day. */
-    const onKeyDown = (e: React.KeyboardEvent) => {
-        const step: Record<string, number> = {
-            ArrowLeft: -1,
-            ArrowRight: 1,
-            ArrowUp: -7,
-            ArrowDown: 7,
-        };
-        if (e.key in step) {
-            e.preventDefault();
-            onSelect(addDays(selected, step[e.key]));
-        } else if (e.key === 'PageUp' || e.key === 'PageDown') {
-            e.preventDefault();
-            onStepMonth(e.key === 'PageUp' ? -1 : 1);
-        } else if (e.key === 'Enter') {
-            e.preventDefault();
-            onAdd(selected);
-        }
-    };
-
     return (
         <div
             className={[
@@ -176,20 +152,33 @@ export const MonthGrid: FC<MonthGridProps> = ({
                 role="grid"
                 aria-label={monthKey}
                 tabIndex={0}
-                onKeyDown={onKeyDown}
                 style={{ ['--tcal-weeks' as string]: weeks.length }}
                 {...spotlight}
             >
                 {weeks.map((dates) => {
-                    const { segments, lanes } = compact
+                    const laid = compact
                         ? { segments: [], lanes: 0 }
                         : layoutSpans(calendar.spans, dates);
+                    // A week of many bars keeps a line for chips: the lanes
+                    // past what fits are not drawn, and each day they cross
+                    // counts them in its "+N".
+                    const maxLanes =
+                        fill && rowH > 0
+                            ? Math.max(0, Math.floor((rowH - ROW_PAD - HEAD_H - CHIP_H) / LANE_H))
+                            : laid.lanes;
+                    const lanes = Math.min(laid.lanes, maxLanes);
+                    const segments = laid.segments.filter((s) => s.lane < lanes);
+                    const cutBars = new Array<number>(7).fill(0);
+                    for (const s of laid.segments) {
+                        if (s.lane < lanes) continue;
+                        for (let c = s.from; c <= s.to; c++) cutBars[c]++;
+                    }
                     const room = fill
                         ? Math.max(
                               1,
                               Math.floor((rowH - ROW_PAD - HEAD_H - lanes * LANE_H) / CHIP_H)
                           )
-                        : NATURAL_BUDGET + 1;
+                        : NATURAL_BUDGET;
 
                     return (
                         <div
@@ -230,7 +219,14 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                 );
                             })}
 
-                            {dates.map((date, i) => (
+                            {dates.map((date, i) => {
+                                const hidden = compact
+                                    ? 0
+                                    : Math.max(
+                                          0,
+                                          (calendar.byDate.get(date)?.length ?? 0) - room
+                                      ) + cutBars[i];
+                                return (
                                 <div
                                     key={`head-${date}`}
                                     className={[
@@ -248,6 +244,22 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                     <span className="zenith-tcal__daynum">
                                         {Number(date.slice(8, 10))}
                                     </span>
+                                    {hidden > 0 && (
+                                        // On the number's line, so every line
+                                        // under it is a chip.
+                                        <button
+                                            type="button"
+                                            className="zenith-tcal__more"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onSelect(date);
+                                            }}
+                                            onDoubleClick={(e) => e.stopPropagation()}
+                                            tabIndex={-1}
+                                        >
+                                            {t('calendar.more', { count: hidden })}
+                                        </button>
+                                    )}
                                     {!compact && (
                                         <button
                                             type="button"
@@ -265,7 +277,8 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                         </button>
                                     )}
                                 </div>
-                            ))}
+                                );
+                            })}
 
                             {segments.map((segment) => (
                                 <SpanRibbon
@@ -290,16 +303,13 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                         <Dots
                                             key={`dots-${date}`}
                                             entries={entries}
+                                            focus={focus}
                                             running={spansOn(calendar, date).length > 0}
                                             column={i + 1}
                                         />
                                     );
                                 }
-                                // The last line goes to "+N" only when something
-                                // would otherwise be cut.
-                                const fits = entries.length <= room;
-                                const shown = entries.slice(0, fits ? room : Math.max(0, room - 1));
-                                const hidden = entries.length - shown.length;
+                                const shown = entries.slice(0, room);
                                 return (
                                     <div
                                         className={`zenith-tcal__stack ${
@@ -324,19 +334,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                                 swallowClick={drag?.swallowClick}
                                             />
                                         ))}
-                                        {hidden > 0 && (
-                                            <button
-                                                type="button"
-                                                className="zenith-tcal__more"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onSelect(date);
-                                                }}
-                                                tabIndex={-1}
-                                            >
-                                                {t('calendar.more', { count: hidden })}
-                                            </button>
-                                        )}
+
                                     </div>
                                 );
                             })}
@@ -361,14 +359,18 @@ export const MonthGrid: FC<MonthGridProps> = ({
 /**
  * A day on the phone's grid: a dot per thing on it, in its kind's colour, and
  * a line under them while a multi-day task runs through. The list under the
- * month says what they are.
+ * month says what they are. A day with more than the row holds says how many
+ * more, so four tasks and fifteen do not look alike.
  */
-const Dots: FC<{ entries: CalendarEntry[]; running: boolean; column: number }> = ({
-    entries,
-    running,
-    column,
-}) => {
+const Dots: FC<{
+    entries: CalendarEntry[];
+    focus: EntryKind | null;
+    running: boolean;
+    column: number;
+}> = ({ entries, focus, running, column }) => {
     if (entries.length === 0 && !running) return null;
+    const over = entries.length > DOTS;
+    const shown = entries.slice(0, over ? DOTS - 1 : DOTS);
     return (
         <div
             className="zenith-tcal__dots"
@@ -376,9 +378,19 @@ const Dots: FC<{ entries: CalendarEntry[]; running: boolean; column: number }> =
             aria-hidden="true"
         >
             <span className="zenith-tcal__dots-row">
-                {entries.slice(0, DOTS).map((entry) => (
-                    <span key={entry.key} className={`zenith-tcal__dot is-${entry.kind}`} />
+                {shown.map((entry) => (
+                    <span
+                        key={entry.key}
+                        className={`zenith-tcal__dot is-${entry.kind}${
+                            focus !== null && entry.kind !== focus ? ' is-dim' : ''
+                        }`}
+                    />
                 ))}
+                {over && (
+                    <span className="zenith-tcal__dots-more">
+                        +{entries.length - shown.length}
+                    </span>
+                )}
             </span>
             {running && <span className="zenith-tcal__dots-run" />}
         </div>

@@ -3,7 +3,8 @@ import { CalendarDays } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
 import type { SpanSegment } from '../services/calendarTasks';
 import { spanColor } from '../services/spanColor';
-import { noteName } from './TaskChip';
+import { finished, noteName } from './TaskChip';
+import { plainTitle } from '../../tasks/services/titleLinks';
 
 import { ICON } from '../../../components/shared/iconSize';
 interface SpanRibbonProps {
@@ -17,7 +18,7 @@ interface SpanRibbonProps {
      * numbers; the week view puts its ribbons in a band of their own.
      */
     rowOffset: number;
-    onOpen: (segment: SpanSegment) => void;
+    onOpen: (segment: SpanSegment, event?: React.MouseEvent) => void;
     /** Pressed to be carried to other days — set only where that is possible. */
     onPointerDown?: (e: React.PointerEvent) => void;
     /** A click that ends a drag is not a request to open. */
@@ -53,7 +54,7 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
                 onPointerDown ? 'is-movable' : '',
                 clippedStart ? 'is-clipped-start' : '',
                 clippedEnd ? 'is-clipped-end' : '',
-                span.task.priority === 'urgent' || span.task.priority === 'high'
+                (span.task.priority === 'urgent' || span.task.priority === 'high') && !finished(span.task)
                     ? `is-priority-${span.task.priority}`
                     : '',
             ]
@@ -73,11 +74,11 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
             onClick={(e) => {
                 e.stopPropagation();
                 if (swallowClick?.()) return;
-                onOpen(segment);
+                onOpen(segment, e);
             }}
-            title={`🛫 ${span.from} → 📅 ${span.to} · ${noteName(span.task.filePath)}\n${span.task.title}`}
+            title={`🛫 ${span.from} → 📅 ${span.to} · ${noteName(span.task.filePath)}\n${plainTitle(span.task.title)}`}
         >
-            <span className="zenith-tcal__ribbon-title">{span.task.title}</span>
+            <span className="zenith-tcal__ribbon-title">{plainTitle(span.task.title)}</span>
             {!clippedEnd && (
                 <span className="zenith-tcal__ribbon-due" aria-label={t('calendar.kind.due')}>
                     <CalendarDays size={ICON.xs} />
