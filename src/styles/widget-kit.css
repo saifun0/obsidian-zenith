@@ -372,10 +372,17 @@
 /* A card that follows its content is rounded up to a whole row of the board,
    and so has room to spare under what it draws (`--zenith-card-slack`, set by
    the card). Its last line is moved down by that much, to stand on the card's
-   bottom edge. `zenith-wsink` is for a last line that is not a `zenith-wfoot`. */
+   bottom edge. `zenith-wsink` is for a last line that is not a `zenith-wfoot`.
+
+   Offset, not transformed. The slack is first worked out against the card's
+   full height and then against the rows it is given, so the line comes down
+   and goes back up once as the card arrives; moved by a transform, Chrome
+   kept the overflow of the first move, and the card scrolled through half a
+   board of nothing until something made it lay out again. */
 .zenith-widget-card__body.is-fit .zenith-wfoot,
 .zenith-widget-card__body.is-fit .zenith-wsink {
-    transform: translateY(var(--zenith-card-slack, 0px));
+    position: relative;
+    top: var(--zenith-card-slack, 0px);
 }
 
 /* ── Nothing to show, and something to do about it ── */
