@@ -2306,3 +2306,73 @@ body.zenith-tcal-carrying {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
+
+/* A frame of the week: a stretch kept for a kind of work, behind everything —
+   a tinted band with its name in the corner, which a task drawn into it
+   covers. */
+.zenith-tcal__frame {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 0;
+    padding: var(--zenith-space-2) var(--zenith-space-4);
+    border-inline-start: 2px solid color-mix(in srgb, var(--zenith-accent) 45%, transparent);
+    background: repeating-linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--zenith-accent) 7%, transparent) 0 6px,
+        transparent 6px 12px
+    );
+    pointer-events: none;
+}
+
+.zenith-tcal__frame-title {
+    display: block;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--zenith-accent) 70%, var(--zenith-text-muted));
+    font-size: var(--zenith-fs-2xs);
+    line-height: var(--zenith-lh-tight);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: end;
+}
+
+/* The frames' editor: a row a frame. */
+.zenith-tcal-frames__lead {
+    margin: 0 0 var(--zenith-space-12);
+    color: var(--zenith-text-muted);
+}
+
+.zenith-tcal-frames__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-12);
+    margin: 0 0 var(--zenith-space-12);
+    padding: 0;
+    list-style: none;
+}
+
+.zenith-tcal-frames__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-8) var(--zenith-space-12);
+    padding-bottom: var(--zenith-space-12);
+    border-bottom: 1px solid var(--zenith-line);
+}
+
+.zenith-tcal-frames__title {
+    flex: 1 1 100%;
+}
+
+.zenith-tcal-frames__days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-2) var(--zenith-space-8);
+}
+
+.zenith-tcal-frames__time {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--zenith-space-6);
+}

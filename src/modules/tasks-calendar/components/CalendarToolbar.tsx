@@ -20,6 +20,8 @@ interface ToolbarProps {
     t: Translator;
     /** The week by the hour, rather than as a diary's spread. */
     weekHours?: boolean;
+    /** Open the week's frames, to write them; absent where there is no hour grid. */
+    onFrames?: () => void;
     /** The lens is open, or narrowing. */
     lensOn?: boolean;
     onLens?: () => void;
@@ -96,6 +98,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
     onWeekHours,
     lensOn,
     onLens,
+    onFrames,
 }) => {
     const stats = usePopover();
     const opts = usePopover();
@@ -262,7 +265,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                 )}
             </Popover>
 
-            {options.length > 0 && (
+            {(options.length > 0 || onFrames) && (
                 <>
                     <button
                         {...opts.anchorProps}
@@ -279,7 +282,7 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                         open={opts.open}
                         onClose={opts.close}
                         width={260}
-                        height={options.length * 44 + 8}
+                        height={(options.length + (onFrames ? 1 : 0)) * 44 + 8}
                         align="end"
                         label={t('calendar.options')}
                     >
@@ -296,6 +299,21 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                                 <span className="zenith-tcal__pop-label">{o.label}</span>
                             </button>
                         ))}
+                        {onFrames && (
+                            <button
+                                type="button"
+                                className="zenith-pop__item"
+                                onClick={() => {
+                                    opts.close();
+                                    onFrames();
+                                }}
+                            >
+                                <span className="zenith-tcal__pop-check" />
+                                <span className="zenith-tcal__pop-label">
+                                    {t('calendar.frames')}…
+                                </span>
+                            </button>
+                        )}
                     </Popover>
                 </>
             )}

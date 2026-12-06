@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { openDialog } from '../../core/openDialog';
+import { FramesDialog } from './components/FramesDialog';
 import { coreSchema } from '../../settings/schema/types';
 import { whenFeature } from '../../settings/schema/featureGroup';
 
@@ -51,6 +54,24 @@ export const tasksCalendarSettingsSchema = coreSchema({
                         { value: '10', label: '10' },
                         { value: '12', label: '12' },
                     ],
+                },
+            ],
+        },
+        {
+            id: 'frames',
+            titleKey: 'settings.calendarFrames',
+            showIf: whenFeature('calendar.timeViews'),
+            fields: [
+                {
+                    type: 'action',
+                    key: 'calendarFramesEdit',
+                    labelKey: 'settings.calendarFrames',
+                    descKey: 'settings.calendarFrames.desc',
+                    buttonKey: 'settings.calendarFrames.button',
+                    run: ({ plugin }) =>
+                        openDialog(plugin, (close) =>
+                            createElement(FramesDialog, { onClose: close })
+                        ),
                 },
             ],
         },

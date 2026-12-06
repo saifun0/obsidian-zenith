@@ -66,6 +66,8 @@ import { queryTasks } from '../../tasks/services/taskFilter';
 import { SearchField } from '../../../components/ui/fields';
 import { CalendarKeysModal } from './keysModal';
 import { useCalendarPrayers } from './useCalendarPrayers';
+import { framesOn } from '../services/calendarFrames';
+import { FramesDialog } from './FramesDialog';
 import { formatDuration } from '../../tasks/services/taskFormat';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
@@ -339,6 +341,12 @@ export const TasksCalendarApp: FC = () => {
     const hourView = (mode === 'week' && weekHours) || mode === 'day';
     const noDays = useMemo<string[]>(() => [], []);
     const { lines: prayerLines, timesOn } = useCalendarPrayers(hourView ? days : noDays, prayersOn);
+
+    const frameList = settings.calendarFrames;
+    const frames = useMemo(
+        () => (hourView && frameList?.length ? framesOn(frameList, days) : null),
+        [hourView, frameList, days]
+    );
 
     const counts = useMemo(() => countEntries(calendar, days), [calendar, days]);
 
@@ -898,6 +906,14 @@ export const TasksCalendarApp: FC = () => {
                 onWeekHours={() =>
                     updateSettings({ calendarView: { ...saved, weekHours: !weekHours } })
                 }
+                onFrames={
+                    timeViewsOn
+                        ? () =>
+                              openDialog(plugin, (close) =>
+                                  createElement(FramesDialog, { onClose: close })
+                              )
+                        : undefined
+                }
                 lensOn={lensOpen || lensOn}
                 onLens={() => (lensOpen || lensOn ? closeLens() : openLens())}
             />
@@ -1050,6 +1066,7 @@ export const TasksCalendarApp: FC = () => {
                     onMenu={openMenu}
                     undated={undatedList}
                     prayers={prayerLines}
+                    frames={frames}
                     onCreate={(slot, text, ranged) =>
                         void addOnDay({ text, expand: false, literal: false }, slot.date, {
                             dueTime: formatMinutes(slot.start),

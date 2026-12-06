@@ -106,6 +106,7 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     calendarSpanColors: 'yes',
     calendarSlotMinutes: 'yes',
     calendarDayHours: 'yes',
+    calendarFrames: 'yes',
     dashboardHeading: 'yes',
     dashboardHeadingText: 'yes',
     dashboardBgSource: 'yes',

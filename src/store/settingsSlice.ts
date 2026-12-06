@@ -177,6 +177,12 @@ export interface ZenithSettings {
      * estimates against; 0 for no limit, the sum alone.
      */
     calendarDayHours: number;
+    /**
+     * The week's frames: stretches the user keeps for a kind of work —
+     * "Deep work, Mon–Fri, 9:00–11:30" — drawn behind the hour grid. Not
+     * tasks and not busy time: an intention the tasks are planned into.
+     */
+    calendarFrames: CalendarFrame[];
 
     /** Greet the user by time of day at the top of the dashboard. */
     /** Show today's date under the greeting. */
@@ -692,6 +698,17 @@ export interface TaskViewState {
  * than plugin settings: they change what the grid in front of you means, so
  * they live in its toolbar and persist from there.
  */
+/** A stretch of the week kept for a kind of work. See `calendarFrames`. */
+export interface CalendarFrame {
+    id: string;
+    title: string;
+    /** The days it is on, 0 = Sunday. */
+    days: number[];
+    /** `HH:MM`. */
+    start: string;
+    end: string;
+}
+
 export interface CalendarViewState {
     /** `month`, `week`, `day` or `list`. */
     view: string;
@@ -815,6 +832,7 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     calendarSpanColors: true,
     calendarSlotMinutes: 60,
     calendarDayHours: 8,
+    calendarFrames: [],
     dashboardHeading: 'none',
     dashboardHeadingText: '',
     // Off unless asked for. The date is on the clock card, on the calendar and

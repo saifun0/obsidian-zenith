@@ -99,6 +99,7 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     calendarSpanColors: { scope: 'shared' },
     calendarSlotMinutes: { scope: 'shared' },
     calendarDayHours: { scope: 'shared' },
+    calendarFrames: { scope: 'shared' },
 
     // ── Dashboard content (not placement) ──
     dashboardHeading: { scope: 'shared' },

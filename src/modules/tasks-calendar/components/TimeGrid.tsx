@@ -4,6 +4,7 @@ import { useNow } from '../../../core/useNow';
 import type { CalendarEntry, EntryKind } from '../services/calendarTasks';
 import type { CalendarClass } from '../../study/calendarClasses';
 import type { PrayerLine } from './useCalendarPrayers';
+import type { FrameBlock } from '../services/calendarFrames';
 import { formatMinutes, hourWindow, layoutDay, type TimedBlock } from '../services/calendarTime';
 import { TimeBlock } from './TimeBlock';
 import type { ScheduleDrag, SlotAt } from './useScheduleDrag';
@@ -32,6 +33,8 @@ interface TimeGridProps {
     classes?: Map<string, CalendarClass[]> | null;
     /** The prayers per date, as lines across the day; absent while off. */
     prayers?: Map<string, PrayerLine[]> | null;
+    /** The week's frames per date, drawn behind everything; absent while none. */
+    frames?: Map<string, FrameBlock[]> | null;
     onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
@@ -66,6 +69,7 @@ export const TimeGrid: FC<TimeGridProps> = ({
     slotAtRef,
     classes,
     prayers,
+    frames,
     onMenu,
 }) => {
     const now = useNow();
@@ -82,8 +86,9 @@ export const TimeGrid: FC<TimeGridProps> = ({
                 date,
                 blocks: layoutDay(timedByDate.get(date) ?? [], defaultSlot),
                 classes: classes?.get(date) ?? [],
+                frames: frames?.get(date) ?? [],
             })),
-        [days, timedByDate, defaultSlot, classes]
+        [days, timedByDate, defaultSlot, classes, frames]
     );
 
     // Classes count toward the hours drawn: an 08:00 class pulls the window
@@ -91,7 +96,11 @@ export const TimeGrid: FC<TimeGridProps> = ({
     const visible = useMemo(
         () =>
             hourWindow(
-                columns.flatMap((column) => [...column.blocks, ...column.classes]),
+                columns.flatMap((column) => [
+                    ...column.blocks,
+                    ...column.classes,
+                    ...column.frames,
+                ]),
                 allHours
             ),
         [columns, allHours]
@@ -175,7 +184,7 @@ export const TimeGrid: FC<TimeGridProps> = ({
                     ))}
                 </div>
 
-                {columns.map(({ date, blocks, classes: taken }) => (
+                {columns.map(({ date, blocks, classes: taken, frames: kept }) => (
                     <div
                         className={`zenith-tcal__daycol ${date === today ? 'is-today' : ''}`}
                         key={date}
@@ -208,6 +217,20 @@ export const TimeGrid: FC<TimeGridProps> = ({
                                 : undefined
                         }
                     >
+                        {kept.map((f) => (
+                            <div
+                                key={f.key}
+                                className="zenith-tcal__frame"
+                                style={{
+                                    top: `${(f.start - originMinutes) * pixelsPerMinute}px`,
+                                    height: `${(f.end - f.start) * pixelsPerMinute}px`,
+                                }}
+                                aria-hidden="true"
+                            >
+                                <span className="zenith-tcal__frame-title">{f.title}</span>
+                            </div>
+                        ))}
+
                         {taken.map((c) => (
                             <div
                                 key={c.key}
