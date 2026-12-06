@@ -1446,6 +1446,18 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     }
 }
 
+/* On a phone the goal a step serves is the target alone: its name took the
+   line from the task's own, which broke a letter at a time. The name stays in
+   the chip's tooltip and in the goal's own section. */
+@container zenith-tasks (max-width: 480px) {
+    .zenith-trow__goalname {
+        display: none;
+    }
+    .zenith-trow__goal {
+        margin-inline-end: var(--zenith-space-4);
+    }
+}
+
 /* So narrow that a margin costs a title its words — a sidebar dragged thin:
    the day goes back under the title, as the one quiet line it used to be. */
 @container zenith-tasks (max-width: 300px) {
