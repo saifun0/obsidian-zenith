@@ -619,7 +619,7 @@ body.zenith-tcal-carrying {
     font-variant-numeric: tabular-nums;
 }
 
-.zenith-tcal__sheet-load.is-over {
+.zenith-tcal .zenith-tcal__sheet-sub .zenith-tcal__sheet-load.is-over {
     color: var(--zenith-warning);
 }
 
@@ -2375,4 +2375,28 @@ body.zenith-tcal-carrying {
     align-items: center;
     justify-content: flex-end;
     gap: var(--zenith-space-6);
+}
+
+/* The day's free stretches, under the add line: each one a word to fill. */
+.zenith-tcal__windows {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zenith-space-2) var(--zenith-space-12);
+    margin: var(--zenith-space-4) 0 var(--zenith-space-8);
+    font-size: var(--zenith-fs-sm);
+}
+
+.zenith-tcal__windows-label {
+    color: var(--zenith-text-faint);
+}
+
+.zenith-root .zenith-btn.zenith-tcal__window {
+    color: var(--zenith-success);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Today's tasks whose hour went by, said in the head: a word to rebuild. */
+.zenith-root .zenith-btn.zenith-tcal__replan-word {
+    color: var(--zenith-warning);
 }

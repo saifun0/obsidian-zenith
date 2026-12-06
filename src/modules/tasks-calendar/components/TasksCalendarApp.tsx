@@ -68,6 +68,10 @@ import { CalendarKeysModal } from './keysModal';
 import { useCalendarPrayers } from './useCalendarPrayers';
 import { framesOn } from '../services/calendarFrames';
 import { FramesDialog } from './FramesDialog';
+import { SlotModal } from './useScheduleDrag';
+import { DAY_FROM, busyOf, freeWindows, replanTail, type Stretch } from '../services/calendarDay';
+import { slotChange } from '../services/calendarDrag';
+import { useNow } from '../../../core/useNow';
 import { formatDuration } from '../../tasks/services/taskFormat';
 import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
 import { MonthGrid } from './MonthGrid';
@@ -830,8 +834,133 @@ export const TasksCalendarApp: FC = () => {
             onDone: (e, done) => void changeStatus(e, done ? 'done' : 'todo'),
         });
 
+    const selectedDays = useMemo(() => [selected], [selected]);
+    const dayClasses = useCalendarClasses(selectedDays, classesOn && mode === 'month');
     const dayEntries = useMemo(() => calendar.byDate.get(selected) ?? [], [calendar, selected]);
     const shownDay = useMemo(() => shown.byDate.get(selected) ?? [], [shown, selected]);
+
+    // ── The day's hours: windows, and the rest of today rebuilt ──
+    const now = useNow();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const todayList = useMemo(() => [today], [today]);
+    const todayClasses = useCalendarClasses(todayList, classesOn);
+    const prayersAt = useCallback(
+        (date: string) => (timesOn ? Object.values(timesOn(date) ?? {}).map(Math.round) : []),
+        [timesOn]
+    );
+    const stretches = (list?: Array<{ start: number; end: number }>): Stretch[] =>
+        (list ?? []).map(({ start, end }) => ({ start, end }));
+    const replan = useMemo(
+        () =>
+            replanTail(
+                calendar.byDate.get(today) ?? [],
+                nowMin,
+                settings.calendarSlotMinutes,
+                stretches(todayClasses?.get(today)),
+                prayersAt(today)
+            ),
+
+        [calendar, today, nowMin, settings.calendarSlotMinutes, todayClasses, prayersAt]
+    );
+    const missedCount = replan.placed.length + replan.spilled.length;
+
+    const rebuildDay = () => {
+        const clock = (m: number) => formatMinutes(m);
+        const tomorrow = addDays(today, 1);
+        const was = (task: Task): TaskPatch => ({
+            dueDate: task.dueDate ?? null,
+            dueTime: task.dueTime ?? null,
+            dueEndTime: task.dueEndTime ?? null,
+        });
+        const moves = [
+            ...replan.placed.map(({ entry, start, end }) => ({
+                task: entry.task,
+                patch: {
+                    dueDate: today,
+                    dueTime: clock(start),
+                    dueEndTime: entry.endMinutes !== undefined ? clock(end) : null,
+                },
+                undo: was(entry.task),
+            })),
+            ...replan.spilled.map(({ task }) => ({
+                task,
+                patch: { dueDate: tomorrow },
+                undo: was(task),
+            })),
+        ];
+        const words = [
+            replan.placed.length > 0 && t.plural('calendar.replanned', replan.placed.length),
+            replan.spilled.length > 0 && t.plural('calendar.spilled', replan.spilled.length),
+        ]
+            .filter(Boolean)
+            .join(' · ');
+        void shiftDates(moves, words);
+    };
+
+    // The selected day's free stretches, from now on when it is today.
+    const windows = useMemo(() => {
+        if (selected < today) return [];
+        const from =
+            selected === today ? Math.max(DAY_FROM, Math.ceil(nowMin / 15) * 15) : DAY_FROM;
+        return freeWindows(
+            busyOf(
+                shown.byDate.get(selected) ?? [],
+                settings.calendarSlotMinutes,
+                stretches(dayClasses?.get(selected)),
+                prayersAt(selected)
+            ),
+            from
+        );
+    }, [selected, today, nowMin, shown, settings.calendarSlotMinutes, dayClasses, prayersAt]);
+
+    /** A window picked: a new task in it, or one waiting for an hour put there. */
+    const fillWindow = (w: { start: number; end: number }) => {
+        const seen = new Set<string>();
+        const waiting = [
+            ...(calendar.byDate.get(selected) ?? [])
+                .filter(
+                    (e) =>
+                        e.startMinutes === undefined &&
+                        !e.task.habit &&
+                        e.task.status !== 'done' &&
+                        e.task.status !== 'cancelled'
+                )
+                .map((e) => e.task),
+            ...undatedList,
+        ].filter((task) => !seen.has(task.id) && !!seen.add(task.id));
+        new SlotModal(
+            app,
+            t,
+            t('calendar.slot.placeholder', {
+                time: `${formatMinutes(w.start)}–${formatMinutes(w.end)}`,
+            }),
+            waiting,
+            (text) =>
+                void addOnDay({ text, expand: false, literal: false }, selected, {
+                    dueTime: formatMinutes(w.start),
+                }),
+            (task) => {
+                const length = task.timerMinutes ?? settings.calendarSlotMinutes;
+                const { patch } = slotChange(task, 'place', {
+                    date: selected,
+                    start: w.start,
+                    end: Math.min(w.end, w.start + length),
+                });
+                const p: TaskPatch = { ...patch, dueDate: selected };
+                const undo: TaskPatch = {};
+                for (const key of Object.keys(p) as Array<keyof TaskPatch>) {
+                    (undo as Record<string, unknown>)[key] =
+                        (task as unknown as Record<string, unknown>)[key] ?? null;
+                }
+                void shiftDates(
+                    [{ task, patch: p, undo }],
+                    t('calendar.moved', {
+                        day: `${shortDay(selected)} · ${formatMinutes(w.start)}`,
+                    })
+                );
+            }
+        ).open();
+    };
 
     const openLens = () => {
         setLensOpen(true);
@@ -854,8 +983,6 @@ export const TasksCalendarApp: FC = () => {
         moveMany(pickedList, to);
         setPicked(new Map());
     };
-    const selectedDays = useMemo(() => [selected], [selected]);
-    const dayClasses = useCalendarClasses(selectedDays, classesOn && mode === 'month');
     const load = useMemo(
         () => ({
             minutes: dayLoad(
@@ -914,6 +1041,8 @@ export const TasksCalendarApp: FC = () => {
                               )
                         : undefined
                 }
+                missed={missedCount}
+                onReplan={rebuildDay}
                 lensOn={lensOpen || lensOn}
                 onLens={() => (lensOpen || lensOn ? closeLens() : openLens())}
             />
@@ -1014,6 +1143,8 @@ export const TasksCalendarApp: FC = () => {
                             readLine={naturalOn ? readLine : undefined}
                             undated={undated}
                             load={load}
+                            windows={windows}
+                            onWindow={fillWindow}
                             onCarry={
                                 drag
                                     ? (e, entry) =>

@@ -73,7 +73,7 @@ type SlotItem = { kind: 'new'; text: string } | { kind: 'task'; task: Task };
  * task at that hour; or one of the day's tasks with no hour, or a task with no
  * day at all, is put there.
  */
-class SlotModal extends SuggestModal<SlotItem> {
+export class SlotModal extends SuggestModal<SlotItem> {
     constructor(
         app: App,
         private readonly t: Translator,

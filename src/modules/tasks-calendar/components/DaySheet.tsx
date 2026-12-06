@@ -61,7 +61,13 @@ interface DaySheetProps {
     onOpenNote?: () => void;
     onOpenWeek?: () => void;
     onMenu?: EntryMenuOpener;
+    /** The stretches of the day nothing holds, to put a task into. */
+    windows?: Array<{ start: number; end: number }>;
+    onWindow?: (window: { start: number; end: number }) => void;
 }
+
+/** The windows named before the rest are left unsaid. */
+const WINDOWS_SHOWN = 4;
 
 /** The undated listed before "all N" is asked for. */
 const UNDATED_SHOWN = 4;
@@ -115,6 +121,8 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
             undated = [],
             load,
             onCarry,
+            windows = [],
+            onWindow,
         },
         ref
     ) => {
@@ -215,6 +223,23 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                     onAdd={onAdd}
                     readLine={readLine}
                 />
+
+                {onWindow && windows.length > 0 && (
+                    <p className="zenith-tcal__windows">
+                        <span className="zenith-tcal__windows-label">{t('calendar.windows')}</span>
+                        {windows.slice(0, WINDOWS_SHOWN).map((w) => (
+                            <button
+                                key={w.start}
+                                type="button"
+                                className="zenith-btn zenith-btn--word zenith-tcal__window"
+                                title={t('calendar.windows.desc')}
+                                onClick={() => onWindow(w)}
+                            >
+                                {formatMinutes(w.start)}–{formatMinutes(w.end)}
+                            </button>
+                        ))}
+                    </p>
+                )}
 
                 <div className="zenith-tcal__sheet-body">
                     {running.length > 0 && (

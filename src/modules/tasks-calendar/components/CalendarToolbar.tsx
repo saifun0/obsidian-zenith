@@ -22,6 +22,9 @@ interface ToolbarProps {
     weekHours?: boolean;
     /** Open the week's frames, to write them; absent where there is no hour grid. */
     onFrames?: () => void;
+    /** Today's open tasks whose hour went by, and the rebuilding of the rest of the day. */
+    missed?: number;
+    onReplan?: () => void;
     /** The lens is open, or narrowing. */
     lensOn?: boolean;
     onLens?: () => void;
@@ -99,6 +102,8 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
     lensOn,
     onLens,
     onFrames,
+    missed = 0,
+    onReplan,
 }) => {
     const stats = usePopover();
     const opts = usePopover();
@@ -197,6 +202,16 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                             {t('calendar.widget.overdue', { count: overdue })}
                         </span>
                     )),
+                missed > 0 && onReplan && (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word zenith-tcal__replan-word"
+                        title={t('calendar.replan.desc')}
+                        onClick={onReplan}
+                    >
+                        {t.plural('calendar.replan', missed)}
+                    </button>
+                ),
             ]}
         >
             {onLens && (
