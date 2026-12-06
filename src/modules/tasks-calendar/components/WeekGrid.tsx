@@ -53,6 +53,8 @@ interface WeekGridProps {
     undated: Task[];
     prayers?: Map<string, PrayerLine[]> | null;
     frames?: Map<string, FrameBlock[]> | null;
+    zoom?: number;
+    onZoom?: (delta: number) => void;
     /** A new task written at a stretch of the grid. */
     onCreate: (slot: GridSlot, text: string, ranged: boolean) => void;
 }
@@ -91,6 +93,8 @@ export const WeekGrid: FC<WeekGridProps> = ({
     onCreate,
     prayers,
     frames,
+    zoom,
+    onZoom,
 }) => {
     const locale = intlLocale(t.locale);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -244,6 +248,8 @@ export const WeekGrid: FC<WeekGridProps> = ({
                 classes={classes}
                 prayers={prayers}
                 frames={frames}
+                zoom={zoom}
+                onZoom={onZoom}
                 onMenu={onMenu}
             />
         </div>

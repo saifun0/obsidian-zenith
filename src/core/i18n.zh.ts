@@ -1091,6 +1091,7 @@ export const ZH: Record<string, string> = {
     'calendar.day.until': '至 {day}',
     'calendar.overdue.bring': '移到 {day}',
     'calendar.overdue.bringAll': '全部移到 {day}',
+    'calendar.keys.zoom': '放大或缩小小时',
     'calendar.view.year': '年',
     'calendar.year.done.other': '完成 {count} 个',
     'calendar.year.open.other': '待办 {count} 个',

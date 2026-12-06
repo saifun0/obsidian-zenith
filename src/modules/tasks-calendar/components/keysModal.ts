@@ -8,6 +8,7 @@ const KEYS: Array<[string, string]> = [
     ['T', 'calendar.keys.today'],
     ['M W D A', 'calendar.keys.views'],
     ['1 · 3 · 5 · 7', 'calendar.keys.span'],
+    ['+ −  · Ctrl + wheel', 'calendar.keys.zoom'],
     ['N · Enter', 'calendar.keys.add'],
     ['/', 'calendar.keys.lens'],
     ['Shift + click', 'calendar.keys.pick'],

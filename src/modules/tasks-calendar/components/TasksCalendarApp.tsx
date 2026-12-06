@@ -259,6 +259,11 @@ export const TasksCalendarApp: FC = () => {
     // can be dragged from — and lists them all in the sheet. The week and the
     // agenda have no such list, so there they stand on today.
     const pinOverdue = mode !== 'month' && mode !== 'year';
+    const zoom = saved.zoom ?? 0;
+    const zoomBy = (delta: number) => {
+        const next = Math.max(0, Math.min(2, zoom + delta));
+        if (next !== zoom) updateSettings({ calendarView: { ...saved, zoom: next } });
+    };
     const calendar = useMemo(
         () =>
             buildCalendar(seen, {
@@ -789,6 +794,11 @@ export const TasksCalendarApp: FC = () => {
             openLens();
             return;
         }
+        if ((e.key === '+' || e.key === '=' || e.key === '-') && hourView) {
+            e.preventDefault();
+            zoomBy(e.key === '-' ? -1 : 1);
+            return;
+        }
         if (e.key === '?') {
             e.preventDefault();
             new CalendarKeysModal(app, t).open();
@@ -1258,6 +1268,8 @@ export const TasksCalendarApp: FC = () => {
                     undated={undatedList}
                     prayers={prayerLines}
                     frames={frames}
+                    zoom={zoom}
+                    onZoom={zoomBy}
                     onCreate={(slot, text, ranged) =>
                         void addOnDay({ text, expand: false, literal: false }, slot.date, {
                             dueTime: formatMinutes(slot.start),

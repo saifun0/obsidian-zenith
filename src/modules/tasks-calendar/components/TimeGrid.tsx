@@ -9,8 +9,12 @@ import { formatMinutes, hourWindow, layoutDay, type TimedBlock } from '../servic
 import { TimeBlock } from './TimeBlock';
 import type { ScheduleDrag, SlotAt } from './useScheduleDrag';
 
-/** Height of one hour row, in pixels. The grid's only unit of scale. */
-const HOUR_HEIGHT = 46;
+/**
+ * Height of one hour row, in pixels, at each step of the zoom — the grid's
+ * only unit of scale. At the first a quarter of an hour is eleven pixels,
+ * which holds no words; the others are for days planned by the quarter.
+ */
+export const HOUR_HEIGHTS = [46, 72, 112] as const;
 
 interface TimeGridProps {
     t: Translator;
@@ -36,6 +40,10 @@ interface TimeGridProps {
     /** The week's frames per date, drawn behind everything; absent while none. */
     frames?: Map<string, FrameBlock[]> | null;
     onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
+    /** The step of the zoom, an index into `HOUR_HEIGHTS`. */
+    zoom?: number;
+    /** Ctrl and the wheel: a step in (1) or out (-1). */
+    onZoom?: (delta: number) => void;
 }
 
 /**
@@ -71,10 +79,29 @@ export const TimeGrid: FC<TimeGridProps> = ({
     prayers,
     frames,
     onMenu,
+    zoom = 0,
+    onZoom,
 }) => {
+    const HOUR_HEIGHT = HOUR_HEIGHTS[Math.max(0, Math.min(HOUR_HEIGHTS.length - 1, zoom))];
+    const zoomRef = useRef(onZoom);
+    zoomRef.current = onZoom;
     const now = useNow();
     const scrollRef = useRef<HTMLDivElement>(null);
     const gridRef = useRef<HTMLDivElement>(null);
+
+    // Ctrl and the wheel zoom the hours, not the app: a wheel listener React
+    // attaches is passive, and could not stop Obsidian's own zoom.
+    useEffect(() => {
+        const node = scrollRef.current;
+        if (!node) return;
+        const wheel = (e: WheelEvent) => {
+            if ((!e.ctrlKey && !e.metaKey) || !zoomRef.current) return;
+            e.preventDefault();
+            zoomRef.current(e.deltaY < 0 ? 1 : -1);
+        };
+        node.addEventListener('wheel', wheel, { passive: false });
+        return () => node.removeEventListener('wheel', wheel);
+    }, []);
     const showsToday = days.includes(today);
     const nowMinutes = now.getHours() * 60 + now.getMinutes();
 

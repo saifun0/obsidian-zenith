@@ -2070,6 +2070,7 @@ export const AR: Record<string, string> = {
     'calendar.day.until': 'حتى {day}',
     'calendar.overdue.bring': 'انقل إلى {day}',
     'calendar.overdue.bringAll': 'الكل إلى {day}',
+    'calendar.keys.zoom': 'ساعات أطول أو أقصر',
     'calendar.view.year': 'السنة',
     'calendar.year.done.one': 'أُنجزت واحدة ({count})',
     'calendar.year.done.other': 'أُنجزت {count}',

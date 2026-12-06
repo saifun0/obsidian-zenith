@@ -734,6 +734,8 @@ export interface CalendarViewState {
     weekHours?: boolean;
     /** How many days the hour grid shows as its week: three from the day, the working five, or seven. */
     span?: 3 | 5 | 7;
+    /** How tall an hour is drawn, as a step of the hour grid's zoom: 0, 1 or 2. */
+    zoom?: number;
 }
 
 // ── Settings Slice ───────────────────────────────────
