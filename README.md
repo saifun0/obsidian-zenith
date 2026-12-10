@@ -4,10 +4,10 @@
 
 **English** · [Русский](README.ru.md)
 
-An all-in-one life organizer for [Obsidian](https://obsidian.md): a **Dashboard**, a
-**Tasks** manager, a **Journal** of daily notes, and a **Content** tracker (books, movies,
-shows, games…), built on a modular architecture so features can be toggled on and off without leaving your
-vault.
+Your days in one place, inside [Obsidian](https://obsidian.md): a **dashboard** to start
+the day on, **tasks** with goals and subtasks, a **calendar** from the year down to the hour,
+a **journal** with habits, **projects**, and a **library** of what you read, watch and play.
+Turn on only the parts you need.
 
 ![The dashboard: a clock and its month, the weather, the day's tasks and countdowns](docs/images/screenshots/dashboard.png)
 
