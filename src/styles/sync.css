@@ -580,6 +580,13 @@
     }
 }
 
+/* Pressed: the run finishes the files in flight, so the word stays a moment. */
+.zenith-syncnotice__stop.is-pending {
+    color: var(--text-muted);
+    cursor: default;
+    text-decoration: none;
+}
+
 /* The file in flight. Ellipsised from the left, because the end of a path is
    the part that says which file this is. */
 .zenith-syncnotice__file {
@@ -772,6 +779,10 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     border-radius: inherit;
     background: var(--zenith-accent);
     transition: width var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+
+.zenith-syncq__stop {
+    align-self: flex-end;
 }
 
 .zenith-syncq__meta {

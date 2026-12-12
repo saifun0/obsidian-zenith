@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { summarizeRun } from '../src/modules/sync/runSummary';
 import type { ModuleFs } from '../src/core/moduleFs';
 import {
     SyncEngine,
@@ -942,5 +943,281 @@ describe('smart conflicts', () => {
         const second = await engine.plan();
 
         expect(second.actionable).toBe(0);
+    });
+});
+
+// ── Safety between the plan and its application ──────
+
+describe('what happens between a plan and its application', () => {
+    /** One note, already synced once, so both sides have a previous record. */
+    async function synced(text = 'v1') {
+        const files: Record<string, FakeFile> = { 'a.md': { data: text, mtime: 1_000 } };
+        const remoteState: FakeRemoteState = { objects: {}, calls: [] };
+        const made = makeEngine(files, remoteState);
+        await made.engine.apply(await made.engine.plan(), { force: true });
+        remoteState.calls = [];
+        return { ...made, files, remoteState };
+    }
+
+    it('does not bring back a note deleted here between the plan and its upload', async () => {
+        const { engine, files } = await synced();
+        files['a.md'] = { data: 'v2, edited', mtime: 2_000 };
+        const plan = await engine.plan();
+        expect(plan.items[0].decision).toBe('local_is_modified_then_push');
+
+        delete files['a.md'];
+        const result = await engine.apply(plan, { force: true });
+        expect(result.failed.map((f) => f.key)).toEqual(['a.md']);
+
+        // The deletion is seen as one — not as a new file on the server to
+        // download again.
+        const next = await engine.plan();
+        expect(next.items[0].decision).toBe('local_is_deleted_thus_also_delete_remote');
+    });
+
+    it('does not overwrite a version another device uploaded after the plan', async () => {
+        const { engine, files, remoteState } = await synced();
+        files['a.md'] = { data: 'v2 from here', mtime: 2_000 };
+        const plan = await engine.plan();
+        expect(plan.items[0].decision).toBe('local_is_modified_then_push');
+
+        remoteState.objects['a.md'] = { data: 'v2 from the laptop', mtimeSvr: 950_000 };
+        const result = await engine.apply(plan, { force: true });
+
+        expect(result.failed[0]?.error).toMatch(/server since the plan was made/);
+        expect(remoteState.objects['a.md'].data).toBe('v2 from the laptop');
+        expect(remoteState.calls.filter((c) => c.startsWith('write:'))).toEqual([]);
+
+        // Both edits survive to be settled as the conflict they are.
+        const next = await engine.plan();
+        expect(next.items[0].decision).toMatch(/^conflict_/);
+    });
+
+    it('still pushes an edit when the server copy is the one the plan saw', async () => {
+        const { engine, files, remoteState } = await synced();
+        files['a.md'] = { data: 'v2 from here', mtime: 2_000 };
+
+        const result = await engine.apply(await engine.plan(), { force: true });
+
+        expect(result.failed).toEqual([]);
+        expect(remoteState.objects['a.md'].data).toBe('v2 from here');
+    });
+
+    it('refuses a plan made for a different server', async () => {
+        const { engine } = makeEngine(
+            { 'a.md': { data: 'x', mtime: 1 } },
+            { objects: {}, calls: [] }
+        );
+        const plan = { ...(await engine.plan()), remoteId: 'some-other-server' };
+
+        await expect(engine.apply(plan, { force: true })).rejects.toThrow(/different server/);
+    });
+
+    it('keeps the record of a download the server cannot describe a moment later', async () => {
+        const files: Record<string, FakeFile> = {};
+        const remoteState: FakeRemoteState = {
+            objects: { 'b.md': { data: 'remote text', mtimeSvr: 2_000 } },
+            calls: [],
+        };
+        const fs = fakeFs(files);
+        const prevStore = new PrevSyncStore(fs, paths);
+        // A listing that lags: the file downloads, then `stat` cannot find it.
+        const lagging: SyncRemote = { ...fakeRemote(remoteState), stat: async () => null };
+        const engine = new SyncEngine(fs, lagging, prevStore, 'devA', ENGINE_OPTS);
+
+        await engine.apply(await engine.plan(), { force: true });
+        const next = await engine.plan();
+
+        expect(next.actionable).toBe(0);
+    });
+});
+
+// ── Conflicts that are not ───────────────────────────
+
+describe('two copies of one file that arrived separately', () => {
+    it('settles identical copies without a conflict copy or a transfer', async () => {
+        // The same vault copied to both devices before sync was set up: same
+        // bytes, different times, no record.
+        const files: Record<string, FakeFile> = { 'img.png': { data: 'same bytes', mtime: 1_000 } };
+        const remoteState: FakeRemoteState = {
+            objects: { 'img.png': { data: 'same bytes', mtimeSvr: 900_000 } },
+            calls: [],
+        };
+        const { engine } = makeEngine(files, remoteState, { conflictAction: 'keep_both' });
+
+        const plan = await engine.plan();
+        expect(plan.items[0].decision).toBe('conflict_created_then_keep_both');
+        const result = await engine.apply(plan, { force: true });
+
+        expect(result.failed).toEqual([]);
+        expect(Object.keys(files).filter((k) => k.includes('.conflict-'))).toEqual([]);
+        expect(remoteState.calls.filter((c) => c.startsWith('write:'))).toEqual([]);
+        expect((await engine.plan()).actionable).toBe(0);
+    });
+
+    it('settles an identical note under smart without writing it anywhere', async () => {
+        const files: Record<string, FakeFile> = { 'n.md': { data: '# Same\n', mtime: 1_000 } };
+        const remoteState: FakeRemoteState = {
+            objects: { 'n.md': { data: '# Same\n', mtimeSvr: 900_000 } },
+            calls: [],
+        };
+        const { engine } = makeEngine(files, remoteState, { conflictAction: 'smart' });
+
+        await engine.apply(await engine.plan(), { force: true });
+
+        expect(remoteState.calls.filter((c) => c.startsWith('write:'))).toEqual([]);
+        expect((await engine.plan()).actionable).toBe(0);
+    });
+
+    it('keeps both copies of files that really differ, on both sides at once', async () => {
+        const files: Record<string, FakeFile> = {
+            'img.png': { data: 'this device', mtime: 1_000 },
+        };
+        const remoteState: FakeRemoteState = {
+            objects: { 'img.png': { data: 'other device!', mtimeSvr: 900_000 } },
+            calls: [],
+        };
+        const { engine } = makeEngine(files, remoteState, { conflictAction: 'keep_both' });
+
+        await engine.apply(await engine.plan(), { force: true });
+
+        const copy = Object.keys(files).find((k) => k.includes('.conflict-')) as string;
+        expect(files[copy].data).toBe('other device!');
+        expect(files['img.png'].data).toBe('this device');
+        // The copy went up in the same run, so the other device sees it now.
+        expect(remoteState.objects[copy]?.data).toBe('other device!');
+        expect(remoteState.objects['img.png'].data).toBe('this device');
+        // And it is known: the next run has nothing left to do.
+        expect((await engine.plan()).actionable).toBe(0);
+    });
+});
+
+// ── Stopping, and being stopped ──────────────────────
+
+describe('a run that does not reach its end', () => {
+    it('stops between files when asked, and leaves the rest for the next run', async () => {
+        const files: Record<string, FakeFile> = {
+            'a.md': { data: 'a', mtime: 1 },
+            'b.md': { data: 'b', mtime: 1 },
+            'c.md': { data: 'c', mtime: 1 },
+        };
+        const remoteState: FakeRemoteState = { objects: {}, calls: [] };
+        const { engine } = makeEngine(files, remoteState, { concurrency: 1 });
+        const abort = new AbortController();
+
+        const result = await engine.apply(await engine.plan(), {
+            force: true,
+            signal: abort.signal,
+            onProgress: () => abort.abort(),
+        });
+
+        expect(result.cancelled).toBe(true);
+        expect(result.applied).toBe(1);
+        expect(result.pending).toEqual(['b.md', 'c.md']);
+        expect(summarizeRun(result).sent).toBe(1);
+
+        const next = await engine.plan();
+        const byKey = Object.fromEntries(next.items.map((i) => [i.key, i.decision]));
+        expect(byKey['a.md']).toBe('equal');
+        expect(byKey['b.md']).toBe('local_is_created_then_push');
+    });
+
+    it('writes down what it has done while it runs, not only at the end', async () => {
+        let clock = 1_000_000;
+        const spy = vi.spyOn(Date, 'now').mockImplementation(() => clock);
+        try {
+            const files: Record<string, FakeFile> = {
+                'a.md': { data: 'a', mtime: 1 },
+                'b.md': { data: 'b', mtime: 1 },
+            };
+            const remoteState: FakeRemoteState = { objects: {}, calls: [] };
+            const fs = fakeFs(files);
+            const prevStore = new PrevSyncStore(fs, paths);
+            const remote = fakeRemote(remoteState);
+            const crashing: SyncRemote = {
+                ...remote,
+                write: async (key, data, mtime) => {
+                    if (key === 'b.md') return new Promise<FileEntity>(() => undefined);
+                    clock += 11_000;
+                    return remote.write(key, data, mtime);
+                },
+            };
+            const engine = new SyncEngine(fs, crashing, prevStore, 'devA', {
+                ...ENGINE_OPTS,
+                concurrency: 1,
+            });
+
+            // `b.md` never finishes: Obsidian closed in the middle of it.
+            void engine.apply(await engine.plan(), { force: true });
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            const kept = await prevStore.read('devA', 'remote-1');
+            expect(kept.map((r) => r.key)).toEqual(['a.md']);
+        } finally {
+            spy.mockRestore();
+        }
+    });
+});
+
+// ── Tidying up ───────────────────────────────────────
+
+describe('folders emptied by deletions from elsewhere', () => {
+    function tidyFs(files: Record<string, FakeFile>, removed: string[]): ModuleFs {
+        return {
+            ...fakeFs(files),
+            removeEmptyDir: async (path) => {
+                if (Object.keys(files).some((f) => f.startsWith(`${path}/`))) return false;
+                removed.push(path);
+                return true;
+            },
+        };
+    }
+
+    async function syncedTree(names: string[]) {
+        const files: Record<string, FakeFile> = Object.fromEntries(
+            names.map((n) => [n, { data: n, mtime: 1_000 }])
+        );
+        const remoteState: FakeRemoteState = { objects: {}, calls: [] };
+        const removed: string[] = [];
+        const fs = tidyFs(files, removed);
+        const engine = new SyncEngine(
+            fs,
+            fakeRemote(remoteState),
+            new PrevSyncStore(fs, paths),
+            'devA',
+            {
+                ...ENGINE_OPTS,
+                protectModifyRatio: 1,
+            }
+        );
+        await engine.apply(await engine.plan(), { force: true });
+        return { engine, files, remoteState, removed };
+    }
+
+    it('removes a folder whose every file was deleted on another device', async () => {
+        const { engine, remoteState, removed } = await syncedTree([
+            'trips/2025/rome.md',
+            'trips/2025/oslo.md',
+            'keep.md',
+        ]);
+        delete remoteState.objects['trips/2025/rome.md'];
+        delete remoteState.objects['trips/2025/oslo.md'];
+
+        await engine.apply(await engine.plan(), { force: true });
+
+        expect(removed).toEqual(['trips/2025', 'trips']);
+    });
+
+    it('leaves a folder that still holds something', async () => {
+        const { engine, remoteState, removed } = await syncedTree([
+            'trips/rome.md',
+            'trips/oslo.md',
+        ]);
+        delete remoteState.objects['trips/rome.md'];
+
+        await engine.apply(await engine.plan(), { force: true });
+
+        expect(removed).toEqual([]);
     });
 });

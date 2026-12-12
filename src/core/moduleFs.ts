@@ -43,6 +43,18 @@ export interface ModuleFs {
      * carries no user data worth syncing.
      */
     walk(path: string): Promise<string[]>;
+    /**
+     * Remove a folder only if nothing is in it; true when it was removed.
+     *
+     * Not `removeDir`, which removes recursively: this is for tidying up
+     * after files were deleted, where a listing that failed must never read as
+     * "empty" and take whatever is still inside with it. A failed look, or a
+     * folder with anything at all in it, is left alone.
+     *
+     * Optional so that fakes need not grow it; a caller treats its absence as
+     * "never removes anything".
+     */
+    removeEmptyDir?(path: string): Promise<boolean>;
 }
 
 export function vaultModuleFs(adapter: DataAdapter): ModuleFs {
@@ -99,6 +111,21 @@ export function vaultModuleFs(adapter: DataAdapter): ModuleFs {
 
         async removeFile(path) {
             if (await adapter.exists(path)) await adapter.remove(path);
+        },
+
+        async removeEmptyDir(path) {
+            try {
+                const stat = await adapter.stat(path);
+                if (!stat || stat.type !== 'folder') return false;
+                // `list` throws on a folder it cannot read, which is the answer
+                // wanted here: an unreadable folder is not an empty one.
+                const listing = await adapter.list(path);
+                if (listing.files.length > 0 || listing.folders.length > 0) return false;
+                await adapter.rmdir(path, false);
+                return true;
+            } catch {
+                return false;
+            }
         },
 
         stat: (path) => adapter.stat(path),

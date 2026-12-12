@@ -22,6 +22,9 @@ export interface RunSummary {
 /** Counted from what actually happened: a file that failed is not sent or received. */
 export function summarizeRun(result: SyncRunResult): RunSummary {
     const failed = new Set(result.failed.map((f) => f.key));
+    // A stopped run never reached these; counting them as sent or received
+    // would report work that did not happen.
+    const pending = new Set(result.pending ?? []);
     const summary: RunSummary = {
         sent: 0,
         received: 0,
@@ -31,7 +34,8 @@ export function summarizeRun(result: SyncRunResult): RunSummary {
     };
     if (result.refused) return summary;
     for (const item of result.plan.items) {
-        if (!ACTIONABLE_DECISIONS.has(item.decision) || failed.has(item.key)) continue;
+        if (!ACTIONABLE_DECISIONS.has(item.decision)) continue;
+        if (failed.has(item.key) || pending.has(item.key)) continue;
         summary[kindOf(item.decision)]++;
     }
     return summary;

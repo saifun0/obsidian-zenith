@@ -94,6 +94,8 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     const [review, setReview] = useState<Review | null>(null);
     // Re-rendered once a minute, so "2 minutes ago" does not stay 2 minutes.
     const [, setTick] = useState(0);
+    /** Stop was pressed and the run is finishing what is in flight. */
+    const [stopping, setStopping] = useState(false);
 
     useEffect(() => {
         if (!service) return;
@@ -103,6 +105,12 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
     }, [service]);
 
     useEffect(() => plugin.settingsSync?.subscribe(setDevices), [plugin]);
+
+    // A new run starts with its Stop button live again.
+    const running = status?.running ?? false;
+    useEffect(() => {
+        if (!running) setStopping(false);
+    }, [running]);
 
     useEffect(() => {
         const timer = window.setInterval(() => setTick((n) => n + 1), 60_000);
@@ -181,6 +189,19 @@ export const SyncQuickApp: React.FC<{ onClose: () => void }> = ({ onClose }) => 
                         <span>{countLine(status.progress)}</span>
                         <span>{rateLine(status.progress, Date.now(), t)}</span>
                     </span>
+                    {/* Between files: what is in flight finishes, the rest
+                        waits for the next run. */}
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-syncq__stop"
+                        onClick={() => {
+                            setStopping(true);
+                            service.cancel();
+                        }}
+                        disabled={stopping}
+                    >
+                        {stopping ? t('sync.progress.stopping') : t('sync.progress.stop')}
+                    </button>
                 </div>
             )}
 
@@ -387,6 +408,16 @@ function describe(
             icon: <AlertTriangle size={ICON.lg} />,
             title: t('sync.quick.state.partial'),
             sub: t('sync.quick.state.partial.sub', { count: String(failed) }),
+        };
+    }
+    // Stopped on purpose, and nothing has been in step since: not an error,
+    // and not "in sync" either.
+    if (status.lastResult?.cancelled && status.lastRunAt > status.checkedAt) {
+        return {
+            tone: 'warn',
+            icon: <AlertTriangle size={ICON.lg} />,
+            title: t('sync.progress.cancelled'),
+            sub: `${relativeTime(t, status.lastRunAt)} · ${where}`,
         };
     }
     const when = Math.max(status.lastRunAt, status.checkedAt);

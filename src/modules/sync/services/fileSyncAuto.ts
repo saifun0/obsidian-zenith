@@ -1,4 +1,4 @@
-import { Notice, debounce, type EventRef } from 'obsidian';
+import { Notice, debounce, type EventRef, type TAbstractFile } from 'obsidian';
 import { useZenithStore } from '../../../store';
 import { translateNow } from '../../../core/i18n';
 import { autoHold, planSignature, type AutoHold } from '../autoPolicy';
@@ -56,6 +56,28 @@ const MIN_GAP_MS = 60_000;
 const STARTUP_DELAY_MS = 8_000;
 
 
+/**
+ * The longest the floor between runs grows to while runs keep failing.
+ *
+ * A server that is down, or a token that stopped working, fails every run the
+ * same way. Doubling the gap after each failure stops a device asking every
+ * minute for an answer it already has; a success, or a press of the button,
+ * puts it back.
+ */
+const MAX_BACKOFF_MS = 30 * 60_000;
+
+/**
+ * How long an edit waits behind a run already going before it looks again.
+ */
+const BUSY_RETRY_MS = 5_000;
+
+/**
+ * What woke the scheduler. Only an edit is worth coming back for when it is
+ * turned away: a focus or a tick that finds the last run too recent has
+ * nothing new to carry, and an edit does.
+ */
+export type AutoTrigger = 'edit' | 'focus' | 'timer' | 'startup';
+
 export class FileSyncAuto {
     private timer: number | null = null;
     /** A run put off by `MIN_GAP_MS`, waiting for the gap to pass. */
@@ -69,19 +91,13 @@ export class FileSyncAuto {
     /** Epoch ms of the last automatic attempt, successful or not. */
     private lastRunAt = 0;
 
-    /**
-     * Set for the length of a run, and for a moment after it.
-     *
-     * A pull writes files, and those writes raise the same vault events a
-     * user's typing does. Without this the engine would notice its own
-     * downloads and schedule another run to sync them.
-     */
-    private muted = false;
+    /** Runs in a row that ended in an error; see `MAX_BACKOFF_MS`. */
+    private failures = 0;
 
     /** The last held plan we told the user about. See `planSignature`. */
     private announced: string | null = null;
 
-    private readonly onVaultChange = debounce(() => void this.run(), QUIET_MS, false);
+    private readonly onVaultChange = debounce(() => void this.run(false, 'edit'), QUIET_MS, false);
 
     constructor(
         private readonly plugin: ZenithPlugin,
@@ -95,6 +111,9 @@ export class FileSyncAuto {
         if (!syncFilesEnabled || !syncFilesAuto) return;
 
         this.started = true;
+        // Started afresh, usually because a setting changed — very often the
+        // credential the failures were about.
+        this.failures = 0;
 
         // Registered one by one rather than over a list of event names: each
         // of these is a separate overload with its own callback signature, and
@@ -104,8 +123,15 @@ export class FileSyncAuto {
         // every file already in the vault as created, and each of those
         // announcements would count as an edit waiting to be synced.
         const { vault, workspace } = this.plugin.app;
-        const touched = () => {
-            if (this.muted) return;
+        // A pull writes files, and those writes raise the same events a
+        // user's typing does. The service knows which paths it wrote, so
+        // those are ignored and everything else — an edit made while a long
+        // run is going included — counts.
+        const touched = (file: TAbstractFile, oldPath?: string) => {
+            const own =
+                this.files.isOwnWrite(file.path) &&
+                (oldPath === undefined || this.files.isOwnWrite(oldPath));
+            if (own) return;
             this.onVaultChange();
         };
         const session = ++this.session;
@@ -121,15 +147,22 @@ export class FileSyncAuto {
 
         // Focus is when a device is most likely to be behind: the user has
         // just come back to it, probably from the other one.
-        const onFocus = () => void this.run();
+        const onFocus = () => void this.run(false, 'focus');
         window.addEventListener('focus', onFocus);
         this.disposers.push(() => window.removeEventListener('focus', onFocus));
+        // On a phone the window is never "focused" again: the app is resumed,
+        // and what the page sees is its visibility coming back.
+        const onVisible = () => {
+            if (document.visibilityState === 'visible') void this.run(false, 'focus');
+        };
+        document.addEventListener('visibilitychange', onVisible);
+        this.disposers.push(() => document.removeEventListener('visibilitychange', onVisible));
 
         const minutes = intervalMinutes();
-        this.timer = window.setInterval(() => void this.run(), minutes * 60_000);
+        this.timer = window.setInterval(() => void this.run(false, 'timer'), minutes * 60_000);
         this.plugin.registerInterval(this.timer);
 
-        const startup = window.setTimeout(() => void this.run(), STARTUP_DELAY_MS);
+        const startup = window.setTimeout(() => void this.run(false, 'startup'), STARTUP_DELAY_MS);
         this.disposers.push(() => window.clearTimeout(startup));
     }
 
@@ -157,7 +190,7 @@ export class FileSyncAuto {
      * Obsidian raises no events. Treated as an edit — the same quiet window.
      */
     nudge(): void {
-        if (!this.started || this.muted) return;
+        if (!this.started) return;
         this.onVaultChange();
     }
 
@@ -169,48 +202,67 @@ export class FileSyncAuto {
      * an answer, even a failure — but it does NOT skip `autoHold`. An explicit
      * press still means "do the safe thing", not "do anything".
      */
-    async run(force = false): Promise<void> {
+    async run(force = false, trigger: AutoTrigger = 'timer'): Promise<void> {
         const verdict = this.shouldRun(force);
-        if (verdict === 'wait') this.defer();
+        // Turned away for now, but an edit still has to travel: it comes back
+        // once the gap has passed or the run in its way has finished.
+        if ((verdict === 'wait' || verdict === 'busy') && trigger === 'edit') {
+            this.defer(verdict === 'busy');
+        }
         if (verdict !== 'go') return;
 
+        // A press of the button is a fresh start: whatever the last failures
+        // were, the user is asking now.
+        if (force) this.failures = 0;
         this.lastRunAt = Date.now();
-        this.muted = true;
-        try {
-            const plan = await this.files.preview();
-            if (!plan) return;
 
-            // Nothing to do. Discarded rather than left behind: a plan of zero
-            // items on the page is an empty review nobody asked for.
-            if (plan.actionable === 0) {
-                this.files.discard();
-                this.announced = null;
-                return;
-            }
-
-            const { syncConflictAction } = useZenithStore.getState().settings;
-            const hold = autoHold(plan, syncConflictAction);
-            if (hold) {
-                this.hold(plan.actionable, planSignature(plan), hold);
-                return;
-            }
-
-            await this.files.apply(plan);
-            this.announced = null;
-        } finally {
-            // Held past the run itself, so the last writes of a pull have
-            // raised their events and been ignored before we start listening
-            // to the vault again.
-            window.setTimeout(() => {
-                this.muted = false;
-            }, 1_000);
+        const plan = await this.files.preview();
+        if (!plan) {
+            this.noteOutcome();
+            return;
         }
+
+        // Nothing to do. Discarded rather than left behind: a plan of zero
+        // items on the page is an empty review nobody asked for.
+        if (plan.actionable === 0) {
+            this.files.discard();
+            this.announced = null;
+            this.noteOutcome();
+            return;
+        }
+
+        const { syncConflictAction } = useZenithStore.getState().settings;
+        const hold = autoHold(plan, syncConflictAction);
+        if (hold) {
+            this.hold(plan.actionable, planSignature(plan), hold);
+            this.noteOutcome();
+            return;
+        }
+
+        await this.files.apply(plan);
+        this.announced = null;
+        this.noteOutcome();
+    }
+
+    /** Count a run that ended in an error, or clear the count on one that did not. */
+    private noteOutcome(): void {
+        if (this.files.getStatus().error) this.failures++;
+        else this.failures = 0;
+    }
+
+    /** The floor between runs now, widened by failures in a row. */
+    private gapMs(): number {
+        if (this.failures === 0) return MIN_GAP_MS;
+        return Math.min(MAX_BACKOFF_MS, MIN_GAP_MS * 2 ** Math.min(this.failures, 10));
     }
 
     // ── Deciding whether to start ────────────────────
 
-    /** `wait`: not yet, only because the last run was too recent. */
-    private shouldRun(force: boolean): 'go' | 'no' | 'wait' {
+    /**
+     * `wait`: not yet, only because the last run was too recent. `busy`: not
+     * while another run is going.
+     */
+    private shouldRun(force: boolean): 'go' | 'no' | 'wait' | 'busy' {
         const { syncFilesEnabled, syncFilesAuto } = useZenithStore.getState().settings;
         if (!syncFilesEnabled) return 'no';
         if (!syncFilesAuto && !force) return 'no';
@@ -220,7 +272,7 @@ export class FileSyncAuto {
 
         // Never two at once. This one holds even for a forced run: a second
         // engine over the same files is the one thing no caller may ask for.
-        if (status.running) return 'no';
+        if (status.running) return force ? 'no' : 'busy';
 
         // A forced run is the user pressing a button, and a button that
         // silently declines is a button that looks broken. Everything below
@@ -237,19 +289,22 @@ export class FileSyncAuto {
         // fail and never blocks one that might work.
         if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'no';
 
-        return Date.now() - this.lastRunAt >= MIN_GAP_MS ? 'go' : 'wait';
+        return Date.now() - this.lastRunAt >= this.gapMs() ? 'go' : 'wait';
     }
 
     /**
-     * Run once the gap has passed. An edit made within a minute of the last run
-     * used to wait for the next timer, a quarter of an hour away by default.
+     * Run once the gap has passed, or the run in the way has finished. An edit
+     * made within a minute of the last run used to wait for the next timer, a
+     * quarter of an hour away by default — and one made during a run was
+     * simply dropped.
      */
-    private defer(): void {
+    private defer(busy: boolean): void {
         if (this.deferred !== null || !this.started) return;
-        const wait = Math.max(0, this.lastRunAt + MIN_GAP_MS - Date.now());
+        const gap = Math.max(0, this.lastRunAt + this.gapMs() - Date.now());
+        const wait = busy ? Math.max(BUSY_RETRY_MS, gap) : gap;
         this.deferred = window.setTimeout(() => {
             this.deferred = null;
-            void this.run();
+            void this.run(false, 'edit');
         }, wait);
     }
 

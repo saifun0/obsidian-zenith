@@ -1,6 +1,6 @@
 import { Notice } from 'obsidian';
 import { translateNow } from '../../../core/i18n';
-import { vaultModuleFs } from '../../../core/moduleFs';
+import { vaultModuleFs, type ModuleFs } from '../../../core/moduleFs';
 import { useZenithStore } from '../../../store';
 import type { ForceDirection, SyncPlan } from '../fileSyncTypes';
 import { syncPaths } from '../syncTypes';
@@ -62,6 +62,16 @@ export interface FileSyncStatus {
  */
 const MEMORY_KEY = 'zenith-file-sync';
 
+/**
+ * How long a path the engine wrote stays "ours" once the run is over.
+ *
+ * The vault's own events for a download arrive when the file watcher gets to
+ * them, which on a busy desktop or a slow phone is seconds after the write
+ * rather than during it. A second was not enough, and a pull then woke the
+ * scheduler for another run to sync the files it had just brought down.
+ */
+const OWN_WRITE_GRACE_MS = 10_000;
+
 const EMPTY_STATUS: FileSyncStatus = {
     configured: false,
     running: false,
@@ -80,6 +90,13 @@ export class FileSyncService {
     private listeners = new Set<(status: FileSyncStatus) => void>();
     /** The set of too-long names last announced, so a set is told about once. */
     private longNames = '';
+    /** Stops the run under way; see `cancel`. */
+    private abort: AbortController | null = null;
+    /**
+     * Vault paths this service wrote, with when they stop counting as its own
+     * (`Infinity` while the run that wrote them is still going). See `isOwnWrite`.
+     */
+    private ownWrites = new Map<string, number>();
 
     constructor(
         private readonly plugin: ZenithPlugin,
@@ -100,9 +117,44 @@ export class FileSyncService {
         return () => this.listeners.delete(listener);
     }
 
-    /** Re-read settings; called when the user edits the remote configuration. */
+    /**
+     * Re-read settings; called when the user edits the remote configuration.
+     *
+     * A plan waiting for review is dropped when the server it was made against
+     * is no longer the one configured: Apply would only refuse it, and a list
+     * of changes to a server nobody is pointing at is not worth reading.
+     */
     refresh(): void {
-        this.patch({ configured: this.isConfigured() });
+        const configured = this.isConfigured();
+        const plan = this.status.plan;
+        const stale = !!plan && plan.remoteId !== undefined && plan.remoteId !== this.remote()?.id;
+        this.patch({ configured, ...(stale && !this.status.running ? { plan: null } : {}) });
+    }
+
+    /**
+     * Stop the run under way, between files.
+     *
+     * What is in flight finishes and is recorded; nothing new starts, and the
+     * rest of the plan is left for the next run. A no-op when nothing runs.
+     */
+    cancel(): void {
+        this.abort?.abort();
+    }
+
+    /**
+     * Whether a vault event for this path is the engine's own write.
+     *
+     * The scheduler watches the vault for edits, and a pull is edits — a run
+     * would otherwise notice its own downloads and start another run to sync
+     * them. It used to stop listening for the whole of a run instead, which
+     * also swallowed every real edit made while a long run went on.
+     */
+    isOwnWrite(path: string): boolean {
+        const until = this.ownWrites.get(path);
+        if (until === undefined) return false;
+        if (until >= Date.now()) return true;
+        this.ownWrites.delete(path);
+        return false;
     }
 
     async checkConnection(): Promise<ConnectionResult> {
@@ -136,6 +188,10 @@ export class FileSyncService {
     private async planWith(
         make: (engine: SyncEngine) => Promise<SyncPlan>
     ): Promise<SyncPlan | null> {
+        // Never two at once, whoever asks: a dialog's Preview while the
+        // scheduler is mid-run would otherwise list the vault under a run
+        // that is changing it, and park that plan over the real one.
+        if (this.status.running) return null;
         const engine = this.engine();
         if (!engine) {
             this.patch({ error: 'No server configured.' });
@@ -199,13 +255,17 @@ export class FileSyncService {
      * the gap a preview is supposed to close.
      */
     async apply(plan: SyncPlan, force = false): Promise<SyncRunResult | null> {
+        if (this.status.running) return null;
         const engine = this.engine();
         if (!engine) return null;
 
+        const abort = new AbortController();
+        this.abort = abort;
         this.patch({ running: true, error: null });
         try {
             const result = await engine.apply(plan, {
                 force,
+                signal: abort.signal,
                 onProgress: (progress) => this.patch({ progress }),
             });
             const now = Date.now();
@@ -215,7 +275,9 @@ export class FileSyncService {
                 // A run that refused, or that finished with files it could not
                 // move, has not brought the two sides together.
                 checkedAt:
-                    !result.refused && result.failed.length === 0 ? now : this.status.checkedAt,
+                    !result.refused && !result.cancelled && result.failed.length === 0
+                        ? now
+                        : this.status.checkedAt,
                 lastResult: result,
                 ...(result.refused
                     ? {}
@@ -234,6 +296,9 @@ export class FileSyncService {
         } catch (err) {
             this.patch({ running: false, error: describe(err), progress: null });
             return null;
+        } finally {
+            if (this.abort === abort) this.abort = null;
+            this.releaseOwnWrites();
         }
     }
 
@@ -250,6 +315,7 @@ export class FileSyncService {
      * is the right amount of ceremony for "I no longer trust this".
      */
     async forgetHistory(): Promise<void> {
+        if (this.status.running) return;
         await this.engine()?.forgetHistory();
         this.patch({ plan: null, lastResult: null, checkedAt: 0 });
         this.remember();
@@ -388,7 +454,7 @@ export class FileSyncService {
         if (!paths || !remote) return null;
 
         const s = useZenithStore.getState().settings;
-        const fs = vaultModuleFs(this.plugin.app.vault.adapter);
+        const fs = this.recording(vaultModuleFs(this.plugin.app.vault.adapter));
 
         return new SyncEngine(fs, remote, new PrevSyncStore(fs, paths), this.deviceId, {
             localRoot: s.syncLocalRoot.trim(),
@@ -406,6 +472,60 @@ export class FileSyncService {
             concurrency: clamp(s.syncConcurrency, 1, 16),
             deviceLabel: this.deviceLabel(),
         });
+    }
+
+    /**
+     * The vault, with every path the engine writes noted down as its own for
+     * the length of the run. See `isOwnWrite`.
+     */
+    private recording(fs: ModuleFs): ModuleFs {
+        const mark = (path: string) => {
+            const clean = path.replace(/^\/+|\/+$/g, '');
+            if (clean) this.ownWrites.set(clean, Number.POSITIVE_INFINITY);
+        };
+        const markTree = (path: string) => {
+            // `mkdirp` raises a create for every folder it makes on the way.
+            const parts = path.split('/').filter(Boolean);
+            for (let i = 1; i <= parts.length; i++) mark(parts.slice(0, i).join('/'));
+        };
+        return {
+            ...fs,
+            write: (path, data) => {
+                mark(path);
+                return fs.write(path, data);
+            },
+            writeBinary: (path, data) => {
+                mark(path);
+                return fs.writeBinary(path, data);
+            },
+            mkdirp: (path) => {
+                markTree(path);
+                return fs.mkdirp(path);
+            },
+            trashFile: (path) => {
+                mark(path);
+                return fs.trashFile(path);
+            },
+            removeFile: (path) => {
+                mark(path);
+                return fs.removeFile(path);
+            },
+            removeEmptyDir: fs.removeEmptyDir
+                ? (path) => {
+                      mark(path);
+                      return (fs.removeEmptyDir as (p: string) => Promise<boolean>)(path);
+                  }
+                : undefined,
+        };
+    }
+
+    /** The run is over: its writes stay ours for the grace period, then lapse. */
+    private releaseOwnWrites(): void {
+        const until = Date.now() + OWN_WRITE_GRACE_MS;
+        for (const [path, current] of this.ownWrites) {
+            if (current === Number.POSITIVE_INFINITY) this.ownWrites.set(path, until);
+            else if (current < Date.now()) this.ownWrites.delete(path);
+        }
     }
 
     private patch(patch: Partial<FileSyncStatus>): void {

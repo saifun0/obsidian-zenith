@@ -120,10 +120,56 @@ export interface SyncRunResult {
      * `remoteBytesAfter`.
      */
     remoteBytes: number;
+    /** The run was stopped before it got through the plan. */
+    cancelled: boolean;
+    /**
+     * Actionable paths a stopped run never reached. Neither applied nor
+     * failed: their records are untouched, and the next run plans them again.
+     */
+    pending: string[];
+}
+
+export interface ApplyOptions {
+    force?: boolean;
+    onProgress?: (p: SyncProgress) => void;
+    /**
+     * Stops the run between files. What is under way finishes — half a file
+     * on either side would be worse than the whole of it — and nothing new
+     * starts. Deletions, which come last, are not begun at all.
+     */
+    signal?: AbortSignal;
 }
 
 const MTIME_TOLERANCE_MS = 2000;
 const PROTECT_MIN_FILES = 10;
+
+/**
+ * How often a long run writes down what it has done so far.
+ *
+ * The previous-sync record used to be written once, at the end. A run that
+ * never reached the end — Obsidian closed, a phone suspended the app halfway
+ * through a first sync — left no trace of the files it had moved, and the next
+ * run met every one of them on both sides with no record: a conflict per file,
+ * which under `keep_both` is a duplicate of every attachment in the vault.
+ */
+const CHECKPOINT_MS = 10_000;
+
+/** Parallel `stat` calls while listing the vault; see `listLocal`. */
+const LOCAL_STAT_CONCURRENCY = 16;
+
+/** The message a stale plan item fails with, so the UI can say it calmly. */
+const CHANGED_HERE = 'Changed on this device since the plan was made; left for the next run.';
+const CHANGED_THERE = 'Changed on the server since the plan was made; left for the next run.';
+
+/** What `carryOut` needs besides the item. */
+interface RunContext {
+    merges: MergeOutcomeReport[];
+    /**
+     * Record a path that is not on the plan but was settled by this run — a
+     * conflict copy uploaded beside the note it came from.
+     */
+    extra: (record: PrevSyncRecord) => void;
+}
 
 export class SyncEngine {
     private readonly prevStore: PrevSyncStore;
@@ -149,7 +195,7 @@ export class SyncEngine {
         ]);
         const remote = this.remote.caseInsensitive ? alignCase(listed, local, prev) : listed;
 
-        return buildSyncPlan(local, remote, prev, {
+        const plan = buildSyncPlan(local, remote, prev, {
             conflictAction: this.opts.conflictAction,
             protectModifyRatio: this.opts.protectModifyRatio,
             protectMinFiles: PROTECT_MIN_FILES,
@@ -163,6 +209,7 @@ export class SyncEngine {
             firstRun: prev.length === 0,
             ownerOf: this.owner(),
         });
+        return { ...plan, remoteId: this.remote.id };
     }
 
     /**
@@ -182,7 +229,7 @@ export class SyncEngine {
         ]);
         const remote = this.remote.caseInsensitive ? alignCase(listed, local, prev) : listed;
 
-        return buildForcedPlan(local, remote, prev, direction, {
+        const plan = buildForcedPlan(local, remote, prev, direction, {
             conflictAction: this.opts.conflictAction,
             protectModifyRatio: this.opts.protectModifyRatio,
             protectMinFiles: PROTECT_MIN_FILES,
@@ -195,6 +242,7 @@ export class SyncEngine {
             now,
             firstRun: prev.length === 0,
         });
+        return { ...plan, remoteId: this.remote.id };
     }
 
     /**
@@ -204,10 +252,18 @@ export class SyncEngine {
      * a parameter rather than a setting so that consenting is always an act, and
      * never a state someone left switched on months ago.
      */
-    async apply(
-        plan: SyncPlan,
-        opts: { force?: boolean; onProgress?: (p: SyncProgress) => void } = {}
-    ): Promise<SyncRunResult> {
+    async apply(plan: SyncPlan, opts: ApplyOptions = {}): Promise<SyncRunResult> {
+        // Before anything else, including the blocked check: a plan for one
+        // server carried out against another is wrong whether or not anyone
+        // approved it. See `SyncPlan#remoteId`.
+        if (plan.remoteId !== undefined && plan.remoteId !== this.remote.id) {
+            throw new Error(
+                'This plan was made for a different server than the one now configured. Look again before applying.'
+            );
+        }
+
+        const work = plan.items.filter((i) => ACTIONABLE_DECISIONS.has(i.decision));
+
         if (plan.blocked && !opts.force) {
             return {
                 plan,
@@ -217,29 +273,56 @@ export class SyncEngine {
                 merges: [],
                 settingsArrived: false,
                 remoteBytes: remoteBytesAfter(plan.items, new Map()),
+                cancelled: false,
+                pending: [],
             };
         }
 
-        const work = plan.items.filter((i) => ACTIONABLE_DECISIONS.has(i.decision));
-        // Transfers first, deletions last. If a transfer fails the run stops
-        // short of removing anything, which leaves both sides holding more data
-        // than they should rather than less.
+        // Transfers first, deletions last, so that a run cut short — stopped,
+        // or closed — has more data on both sides than it should rather than
+        // less. A failed transfer does not hold the deletions back: each
+        // deletion was planned from its own path's record and is checked
+        // against what is there now, and an unrelated file that could not be
+        // uploaded says nothing about whether this one may go. Where a
+        // deletion and a failed transfer are one rename, the content is still
+        // on the other side under its new name, and the next run brings it.
         const transfers = work.filter((i) => !isDeletion(i));
         const deletions = work.filter(isDeletion);
 
         const failed: SyncRunResult['failed'] = [];
         const merges: MergeOutcomeReport[] = [];
         const settled = new Map<string, PrevSyncRecord | null>();
+        const extras = new Map<string, PrevSyncRecord>();
+        const attempted = new Set<string>();
+        const trashed: string[] = [];
         let done = 0;
         let bytes = 0;
 
         const totalBytes = work.reduce((sum, item) => sum + itemBytes(item), 0);
         const startedAt = Date.now();
+        const ctx: RunContext = { merges, extra: (record) => extras.set(record.key, record) };
+
+        // Checkpoints are written one after another, never two at once, and
+        // the final record waits for the last of them — two writes of one
+        // file racing could leave the older one on disk.
+        let writing: Promise<void> = Promise.resolve();
+        let checkpointAt = startedAt;
+        const checkpoint = () => {
+            const snapshot = new Map(settled);
+            const extraSnapshot = new Map(extras);
+            writing = writing
+                .then(() => this.recordPrev(plan, snapshot, extraSnapshot))
+                .catch(() => undefined);
+        };
 
         const run = async (item: SyncPlanItem) => {
+            attempted.add(item.key);
             try {
-                const record = await this.carryOut(item, merges);
+                const record = await this.carryOut(item, ctx);
                 settled.set(item.key, record);
+                if (item.decision === 'remote_is_deleted_thus_also_delete_local') {
+                    trashed.push(item.key);
+                }
             } catch (err) {
                 // One unreachable file must not abandon the rest of the run, and
                 // must not update its previous-sync record — leaving it unsettled
@@ -260,18 +343,28 @@ export class SyncEngine {
                     totalBytes,
                     startedAt,
                 });
+                const now = Date.now();
+                if (now - checkpointAt >= CHECKPOINT_MS) {
+                    checkpointAt = now;
+                    checkpoint();
+                }
             }
         };
 
-        await this.pool(transfers, run);
-        await this.pool(deletions, run);
+        await this.pool(transfers, run, opts.signal);
+        await this.pool(deletions, run, opts.signal);
 
-        await this.recordPrev(plan, settled);
+        await writing;
+        await this.recordPrev(plan, settled, extras);
+        await this.tidyFolders(trashed);
 
         const ownerOf = this.owner();
         const settingsArrived = work.some(
             (item) => settled.has(item.key) && isPull(item) && ownerOf(item.key) === 'remote'
         );
+
+        let remoteBytes = remoteBytesAfter(plan.items, settled);
+        for (const record of extras.values()) remoteBytes += record.remote.size;
 
         return {
             plan,
@@ -280,7 +373,9 @@ export class SyncEngine {
             refused: false,
             merges,
             settingsArrived,
-            remoteBytes: remoteBytesAfter(plan.items, settled),
+            remoteBytes,
+            cancelled: opts.signal?.aborted === true,
+            pending: work.filter((item) => !attempted.has(item.key)).map((item) => item.key),
         };
     }
 
@@ -290,31 +385,44 @@ export class SyncEngine {
      * Returns the record to remember for this path, or null when the path should
      * be forgotten (it no longer exists on either side).
      */
-    private async carryOut(
-        item: SyncPlanItem,
-        merges: MergeOutcomeReport[]
-    ): Promise<PrevSyncRecord | null> {
+    private async carryOut(item: SyncPlanItem, ctx: RunContext): Promise<PrevSyncRecord | null> {
         switch (item.decision) {
             case 'local_is_created_then_push':
+                return this.push(item.key);
+
             case 'local_is_modified_then_push':
-            case 'conflict_created_then_keep_local':
+                // Overwriting a version on the server: make sure it is still
+                // the version the plan decided to overwrite. See
+                // `expectRemoteAsPlanned`.
+                await this.expectRemoteAsPlanned(item);
                 return this.push(item.key);
 
             case 'remote_is_created_then_pull':
             case 'remote_is_modified_then_pull':
-            case 'conflict_created_then_keep_remote':
                 await this.expectLocalAsPlanned(item);
-                return this.pull(item.key);
+                return this.pull(item.key, { planned: item.remote });
+
+            case 'conflict_created_then_keep_local': {
+                await this.expectRemoteAsPlanned(item);
+                const sides = await this.compareSides(item);
+                if (sides.same) return sides.same;
+                return this.push(item.key);
+            }
+
+            case 'conflict_created_then_keep_remote': {
+                await this.expectLocalAsPlanned(item);
+                const sides = await this.compareSides(item);
+                if (sides.same) return sides.same;
+                return this.pull(item.key, { planned: item.remote, data: sides.remoteData });
+            }
 
             case 'conflict_created_then_smart_merge':
-                return this.smartMerge(item, merges);
+                return this.smartMerge(item, ctx);
 
             case 'conflict_created_then_keep_both': {
-                // The remote copy lands beside the local one under a new name,
-                // then the local one is pushed as the canonical version. Both
-                // survive, and both devices end up seeing both.
-                if (item.conflictCopyKey) await this.pull(item.conflictCopyKey, item.key);
-                return this.push(item.key);
+                const sides = await this.compareSides(item);
+                if (sides.same) return sides.same;
+                return this.keepBoth(item, ctx, sides.remoteData);
             }
 
             case 'local_is_deleted_thus_also_delete_remote':
@@ -355,24 +463,66 @@ export class SyncEngine {
               stat.size === planned.size &&
               stat.mtime === planned.mtimeCli
             : !planned;
-        if (!unchanged) {
-            throw new Error('Changed on this device since the plan was made; left for the next run.');
-        }
+        if (!unchanged) throw new Error(CHANGED_HERE);
     }
 
     /**
-     * The same check for a deletion on the server: another device may have
-     * written a new version of the file since the listing, and removing that
-     * would delete its edit, not the file this device let go of. One `stat`,
-     * paid only by deletions.
+     * The same check on the server, before anything there is overwritten or
+     * removed.
+     *
+     * Another device may have written a new version since the listing — two
+     * devices syncing on the same edit is the ordinary case once automatic
+     * sync is on — and replacing or deleting that version would throw away
+     * its edit, not the file this device decided about. One `stat`, paid by
+     * the decisions that destroy a remote version and by nothing else: a
+     * creation has nothing there to lose.
+     *
+     * Already gone is accepted either way: a deletion wanted exactly that, and
+     * an upload simply puts the file back.
      */
     private async expectRemoteAsPlanned(item: SyncPlanItem): Promise<void> {
         const now = await this.remote.stat(item.key);
-        // Already gone is the outcome the deletion wanted.
         if (!now) return;
         if (item.remote && sameRemoteVersion(item.remote, now)) return;
-        throw new Error('Changed on the server since the plan was made; left for the next run.');
+        throw new Error(CHANGED_THERE);
     }
+
+    /**
+     * Whether a conflict is no conflict at all: both copies hold the same bytes.
+     *
+     * Metadata cannot tell. The same vault copied onto two devices before sync
+     * was set up, a run interrupted after uploading but before its record was
+     * written, an edit made identically on both — every one of those arrives as
+     * two copies of one size with different times and no record to compare
+     * against. Treated as a conflict, `keep_both` doubled every such file,
+     * attachments included. Same size is the only case worth the download, and
+     * a difference in size settles it without one.
+     *
+     * `same` is the record that marks the path settled with nothing
+     * transferred, when the copies match. Otherwise `remoteData` carries the
+     * server's bytes if they were downloaded to compare, so the caller need
+     * not fetch them again.
+     */
+    private async compareSides(
+        item: SyncPlanItem
+    ): Promise<{ same?: PrevSyncRecord; remoteData?: ArrayBuffer }> {
+        if (!item.local || !item.remote || item.local.size !== item.remote.size) return {};
+
+        const path = this.localPath(item.key);
+        const remoteData = await this.remote.readBinary(item.key);
+        const stat = await this.fs.stat(path);
+        if (!stat || stat.type !== 'file') return { remoteData };
+        const localData = await this.fs.readBinary(path);
+        if (!sameBytes(localData, remoteData)) return { remoteData };
+
+        return {
+            same: toPrevRecord(
+                { key: item.key, size: stat.size, mtimeCli: stat.mtime },
+                item.remote
+            ),
+        };
+    }
+
 
     /**
      * Read both versions, reconcile them, and put the result on both sides.
@@ -383,23 +533,34 @@ export class SyncEngine {
      * is two files where there was one, which the user can see and fix, rather
      * than a note quietly rewritten.
      */
-    private async smartMerge(
-        item: SyncPlanItem,
-        merges: MergeOutcomeReport[]
-    ): Promise<PrevSyncRecord | null> {
+    private async smartMerge(item: SyncPlanItem, ctx: RunContext): Promise<PrevSyncRecord | null> {
         const path = this.localPath(item.key);
         // The server first, the disk second. The download is the slow part, and
         // the local copy read before it would be however old the download took
         // to arrive by the time the merge overwrites it — long enough to type
         // into. Read last, it is the note as it stands, and nothing awaits
         // between reading it and writing the merge back.
-        const remoteText = decodeText(await this.remote.readBinary(item.key));
-        const localText = decodeText(await this.fs.readBinary(path));
+        const remoteData = await this.remote.readBinary(item.key);
+        const localData = await this.fs.readBinary(path);
 
-        const keepBoth = async (reason: string): Promise<PrevSyncRecord | null> => {
-            merges.push({ key: item.key, outcome: 'kept_both', reason, notes: [] });
-            if (item.conflictCopyKey) await this.pull(item.conflictCopyKey, item.key);
-            return this.push(item.key);
+        // The same bytes on both sides: nothing to merge and nothing to send.
+        if (sameBytes(localData, remoteData) && item.remote) {
+            const stat = await this.fs.stat(path);
+            if (stat && stat.type === 'file') {
+                ctx.merges.push({ key: item.key, outcome: 'merged', notes: [] });
+                return toPrevRecord(
+                    { key: item.key, size: stat.size, mtimeCli: stat.mtime },
+                    item.remote
+                );
+            }
+        }
+
+        const remoteText = decodeText(remoteData);
+        const localText = decodeText(localData);
+
+        const keepBoth = (reason: string): Promise<PrevSyncRecord | null> => {
+            ctx.merges.push({ key: item.key, outcome: 'kept_both', reason, notes: [] });
+            return this.keepBoth(item, ctx, remoteData);
         };
 
         if (localText === null || remoteText === null) {
@@ -421,19 +582,63 @@ export class SyncEngine {
 
         if (outcome.kind === 'unmergeable') return keepBoth(outcome.reason);
         if (outcome.kind === 'identical') {
-            merges.push({ key: item.key, outcome: 'merged', notes: [] });
+            ctx.merges.push({ key: item.key, outcome: 'merged', notes: [] });
             return this.push(item.key);
         }
 
         await this.fs.write(path, outcome.text);
-        merges.push({ key: item.key, outcome: 'merged', notes: outcome.notes });
+        ctx.merges.push({ key: item.key, outcome: 'merged', notes: outcome.notes });
         return this.push(item.key);
     }
 
-    private async push(key: string): Promise<PrevSyncRecord | null> {
+    /**
+     * Keep both versions: the server's lands beside the local one under a new
+     * name, and the local one goes up as the canonical version.
+     *
+     * The copy goes up too, in the same run. Left on this device alone it
+     * reached the other one only after this device's next run — and until then
+     * the device whose edit lost the name had no sign of the conflict at all.
+     * Its upload is a courtesy rather than the point: if it fails, or the name
+     * will not fit on the server, the copy is safe here and the next run
+     * offers it as a new file.
+     *
+     * `remoteData`, when the caller already downloaded the server's version,
+     * saves fetching it twice.
+     */
+    private async keepBoth(
+        item: SyncPlanItem,
+        ctx: RunContext,
+        remoteData?: ArrayBuffer
+    ): Promise<PrevSyncRecord | null> {
+        const copy = item.conflictCopyKey;
+        if (copy) {
+            const data = remoteData ?? (await this.remote.readBinary(item.key));
+            await this.writeLocal(copy, data);
+            if (this.remote.keyFits?.(copy) ?? true) {
+                try {
+                    const record = await this.push(copy);
+                    if (record) ctx.extra(record);
+                } catch {
+                    // Kept here; see above.
+                }
+            }
+        }
+        return this.push(item.key);
+    }
+
+    /**
+     * Upload a local file. Throws when it is no longer there.
+     *
+     * Throwing rather than answering "nothing to record": a file deleted on
+     * this device between the plan and its upload is a deletion the next run
+     * has to see, and it can only see one against the record the path already
+     * had. Dropping that record made the next run meet the server's copy with
+     * no history — a new file — and bring the deleted note back.
+     */
+    private async push(key: string): Promise<PrevSyncRecord> {
         const path = this.localPath(key);
         const stat = await this.fs.stat(path);
-        if (!stat || stat.type !== 'file') return null;
+        if (!stat || stat.type !== 'file') throw new Error(CHANGED_HERE);
 
         const data = await this.fs.readBinary(path);
         const stored = await this.remote.write(key, data, stat.mtime);
@@ -441,18 +646,25 @@ export class SyncEngine {
     }
 
     /**
-     * Download `key` from the remote. `writeAs` lets a conflict copy be written
-     * under a different name than it has on the server.
+     * Download `key` from the remote and write it to the same path here.
+     *
+     * `planned` is the server's entity as the plan listed it: the record falls
+     * back to it when the server cannot describe the file a moment after
+     * handing it over (a listing that lags, a deletion in between). Dropping
+     * the record instead made the next run meet the file with no history, and
+     * re-upload a note the server had just deleted.
+     *
+     * `data` is the file's contents, when the caller already downloaded them.
      */
-    private async pull(key: string, sourceKey = key): Promise<PrevSyncRecord | null> {
-        const data = await this.remote.readBinary(sourceKey);
-        const path = this.localPath(key);
-
-        const slash = path.lastIndexOf('/');
-        if (slash > 0) await this.fs.mkdirp(path.slice(0, slash));
-        await this.fs.writeBinary(path, data);
+    private async pull(
+        key: string,
+        opts: { planned?: FileEntity; data?: ArrayBuffer } = {}
+    ): Promise<PrevSyncRecord | null> {
+        const data = opts.data ?? (await this.remote.readBinary(key));
+        const path = await this.writeLocal(key, data);
 
         const stat = await this.fs.stat(path);
+        if (!stat || stat.type !== 'file') throw new Error(`"${key}" did not arrive on disk.`);
         // Re-read rather than assume: the remote entity we planned against may
         // be stale, and the record has to describe what is there now.
         //
@@ -461,10 +673,51 @@ export class SyncEngine {
         // notes is a few hundred complete recursive listings — slow against any
         // server and enough on its own to get the device throttled by Dropbox
         // before the run finished.
-        const remoteNow = await this.remote.stat(sourceKey);
-        if (!stat || !remoteNow) return null;
+        const remoteNow = (await this.remote.stat(key)) ?? opts.planned ?? null;
+        if (!remoteNow) return null;
 
         return toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, remoteNow);
+    }
+
+    /** Write bytes to a key's place in the vault, making its folder. */
+    private async writeLocal(key: string, data: ArrayBuffer): Promise<string> {
+        const path = this.localPath(key);
+        const slash = path.lastIndexOf('/');
+        if (slash > 0) await this.fs.mkdirp(path.slice(0, slash));
+        await this.fs.writeBinary(path, data);
+        return path;
+    }
+
+    /**
+     * Remove the folders a run emptied by sending their files to the trash.
+     *
+     * A folder deleted on another device used to arrive here as its files
+     * gone and the folder itself left behind, empty — and after a reorganised
+     * vault, a tree of them. Only the folders that held a trashed file are
+     * looked at, from the deepest up, and only one with nothing at all left in
+     * it is removed; the sync root itself never is.
+     */
+    private async tidyFolders(trashedKeys: string[]): Promise<void> {
+        const removeEmpty = this.fs.removeEmptyDir?.bind(this.fs);
+        if (!removeEmpty || trashedKeys.length === 0) return;
+
+        const folders = new Set<string>();
+        for (const key of trashedKeys) {
+            const parts = key.split('/');
+            for (let depth = parts.length - 1; depth > 0; depth--) {
+                folders.add(parts.slice(0, depth).join('/'));
+            }
+        }
+
+        // Deepest first, so a parent is looked at after its children went.
+        const ordered = [...folders].sort((a, b) => b.split('/').length - a.split('/').length);
+        for (const folder of ordered) {
+            try {
+                await removeEmpty(this.localPath(folder));
+            } catch {
+                // Tidying is never worth failing a run over.
+            }
+        }
     }
 
     // ── Previous-sync bookkeeping ────────────────────
@@ -474,15 +727,19 @@ export class SyncEngine {
      *
      * Paths that were already `equal` keep the record they had; paths that were
      * carried out get a fresh one; paths that failed keep the OLD record, so the
-     * next run sees them as still needing work rather than as settled.
+     * next run sees them as still needing work rather than as settled. Paths
+     * settled beside the plan — conflict copies — are added.
      */
     private async recordPrev(
         plan: SyncPlan,
-        settled: Map<string, PrevSyncRecord | null>
+        settled: ReadonlyMap<string, PrevSyncRecord | null>,
+        extras: ReadonlyMap<string, PrevSyncRecord> = new Map()
     ): Promise<void> {
         const out: PrevSyncRecord[] = [];
+        const onPlan = new Set<string>();
 
         for (const item of plan.items) {
+            onPlan.add(item.key);
             if (settled.has(item.key)) {
                 const record = settled.get(item.key);
                 if (record) out.push(record);
@@ -500,6 +757,10 @@ export class SyncEngine {
             if (item.prev) out.push(item.prev);
         }
 
+        for (const [key, record] of extras) {
+            if (!onPlan.has(key)) out.push(record);
+        }
+
         await this.prevStore.write(this.deviceId, this.remote.id, out);
     }
 
@@ -514,17 +775,35 @@ export class SyncEngine {
         const root = trimSlashes(this.opts.localRoot);
         const paths = await this.fs.walk(root || '/');
         const isExcluded = this.excluder();
-        const out: FileEntity[] = [];
-
+        const candidates: Array<{ path: string; key: string }> = [];
         for (const path of paths) {
             const key = this.toKey(path);
             if (key === null || isExcluded(key)) continue;
-            const stat = await this.fs.stat(path);
-            if (!stat || stat.type !== 'file') continue;
-            out.push({ key, size: stat.size, mtimeCli: stat.mtime });
+            candidates.push({ path, key });
         }
 
-        return out;
+        // Several at a time. One `stat` per file, one after another, is the
+        // whole of a large vault's planning time on a phone — the round trips
+        // to the filesystem add up long before the server is asked anything.
+        const found: Array<FileEntity | null> = new Array<FileEntity | null>(
+            candidates.length
+        ).fill(null);
+        let cursor = 0;
+        const worker = async () => {
+            while (cursor < candidates.length) {
+                const index = cursor++;
+                const { path, key } = candidates[index];
+                const stat = await this.fs.stat(path);
+                if (stat && stat.type === 'file') {
+                    found[index] = { key, size: stat.size, mtimeCli: stat.mtime };
+                }
+            }
+        };
+        await Promise.all(
+            Array.from({ length: Math.min(LOCAL_STAT_CONCURRENCY, candidates.length) }, worker)
+        );
+
+        return found.filter((entity): entity is FileEntity => entity !== null);
     }
 
     private localPath(key: string): string {
@@ -573,12 +852,17 @@ export class SyncEngine {
      * requests at once, which mobile webviews and most WebDAV servers answer by
      * failing all of them.
      */
-    private async pool<T>(items: T[], task: (item: T) => Promise<void>): Promise<void> {
+    private async pool<T>(
+        items: T[],
+        task: (item: T) => Promise<void>,
+        signal?: AbortSignal
+    ): Promise<void> {
         const limit = Math.max(1, Math.min(16, this.opts.concurrency));
         let cursor = 0;
 
         const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-            while (cursor < items.length) {
+            // A stop is honoured between items, never inside one.
+            while (cursor < items.length && !signal?.aborted) {
                 const item = items[cursor++];
                 await task(item);
             }
@@ -819,6 +1103,15 @@ function pickNewer(item: SyncPlanItem): 'local' | 'remote' {
 export function isMergeableKey(key: string): boolean {
     const lower = key.toLowerCase();
     return lower.endsWith('.md') || lower.endsWith('.canvas');
+}
+
+/** Byte-for-byte equality. */
+function sameBytes(a: ArrayBuffer, b: ArrayBuffer): boolean {
+    if (a.byteLength !== b.byteLength) return false;
+    const x = new Uint8Array(a);
+    const y = new Uint8Array(b);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+    return true;
 }
 
 /**

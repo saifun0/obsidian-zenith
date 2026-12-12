@@ -49,6 +49,8 @@ interface NoticeParts {
     /** Right of the rate line: what the synced files take up on the server, once done. */
     stored: HTMLElement;
     file: HTMLElement;
+    /** Stops the run between files; gone once the run is over. */
+    stop: HTMLElement;
 }
 
 export class SyncProgressNotice {
@@ -60,7 +62,7 @@ export class SyncProgressNotice {
     private last: SyncProgress | null = null;
     private wasRunning = false;
 
-    constructor(service: FileSyncService) {
+    constructor(private readonly service: FileSyncService) {
         this.unsubscribe = service.subscribe((status) => this.onStatus(status));
     }
 
@@ -99,6 +101,7 @@ export class SyncProgressNotice {
     private finish(status: FileSyncStatus): void {
         if (!this.parts) return;
         const t = translatorNow();
+        this.parts.stop.remove();
 
         if (status.error) {
             this.parts.title.setText(t('sync.progress.failed'));
@@ -111,9 +114,12 @@ export class SyncProgressNotice {
         }
 
         const p = this.last;
-        this.parts.title.setText(t('sync.progress.done'));
+        // A stopped run says so: "finished" over a bar at 40% would read as
+        // a run that lost the rest.
+        const cancelled = status.lastResult?.cancelled === true;
+        this.parts.title.setText(t(cancelled ? 'sync.progress.cancelled' : 'sync.progress.done'));
         this.parts.count.setText(p ? countLine(p) : '');
-        this.parts.fill.setCssStyles({ width: '100%' });
+        if (!cancelled) this.parts.fill.setCssStyles({ width: '100%' });
         this.parts.rate.setText(p ? doneLine(p, Date.now(), t) : '');
         const result = status.lastResult;
         if (result && !result.refused) {
@@ -175,6 +181,31 @@ export class SyncProgressNotice {
         // isolation that direction also reorders a path beginning with digits.
         const file = root.createDiv({ cls: 'zenith-syncnotice__file' }).createEl('bdi');
 
+        // A first sync of a large vault runs for many minutes, and a phone
+        // about to lose its signal should not have to sit through it. What is
+        // in flight finishes; see `FileSyncService#cancel`.
+        const stop = root.createDiv({
+            cls: 'zenith-syncnotice__link zenith-syncnotice__stop',
+            text: t('sync.progress.stop'),
+            attr: { role: 'button', tabindex: '0' },
+        });
+        const onStop = (event: Event) => {
+            // A click on a notice closes it, and this one has to stay up to
+            // say how the run ended.
+            event.stopPropagation();
+            if (stop.hasClass('is-pending')) return;
+            stop.addClass('is-pending');
+            stop.setText(t('sync.progress.stopping'));
+            this.service.cancel();
+        };
+        stop.addEventListener('click', onStop);
+        stop.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onStop(event);
+            }
+        });
+
         // Zero, so it stays up for as long as the run does. Every other exit
         // from this notice is `close()`.
         const notice = new Notice(fragment, 0);
@@ -182,7 +213,7 @@ export class SyncProgressNotice {
         // For the stylesheet, which widens this box on a phone: it used to find
         // it by what it holds (`:has`), and is told instead.
         notice.messageEl.addClass('zenith-syncnotice-host');
-        this.parts = { notice, title, count, fill, rate, stored, file };
+        this.parts = { notice, title, count, fill, rate, stored, file, stop };
         this.lastDrawAt = 0;
         return this.parts;
     }

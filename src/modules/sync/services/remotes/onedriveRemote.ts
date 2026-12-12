@@ -10,6 +10,7 @@ import {
 import { OAuthSession, postForm, safeJson, type TokenStore } from './oauthSession';
 import type { ConnectionResult, OneDriveConfig, SyncRemote } from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
+import { walkFolders } from './walkFolders';
 
 /**
  * OneDrive, over Microsoft Graph.
@@ -143,15 +144,11 @@ export class OneDriveRemote implements SyncRemote {
      * class of bug that deletes files, so this asks for the plain truth instead.
      */
     async list(): Promise<FileEntity[]> {
-        const out: FileEntity[] = [];
-        const queue = [''];
-        const seen = new Set<string>();
-
-        while (queue.length > 0) {
-            const dir = queue.shift() as string;
-            if (seen.has(dir)) continue;
-            seen.add(dir);
-
+        // Folders a few at a time; the pages of one folder in order, because
+        // each `nextLink` only exists once the page before it has arrived.
+        return walkFolders<FileEntity>('', async (dir) => {
+            const files: FileEntity[] = [];
+            const folders: string[] = [];
             let url = `${GRAPH}${this.childrenPath(dir)}?$top=200&$select=name,size,file,folder,fileSystemInfo,lastModifiedDateTime,eTag`;
             for (;;) {
                 const res = await this.graphUrl('GET', url);
@@ -162,16 +159,15 @@ export class OneDriveRemote implements SyncRemote {
                 const page = parseChildren(safeJson(res.text));
                 for (const child of page.items) {
                     const key = dir ? `${dir}/${child.name}` : child.name;
-                    if (child.isFolder) queue.push(key);
-                    else out.push({ ...child.entity, key });
+                    if (child.isFolder) folders.push(key);
+                    else files.push({ ...child.entity, key });
                 }
 
                 if (!page.nextLink) break;
                 url = page.nextLink;
             }
-        }
-
-        return out;
+            return { files, folders };
+        });
     }
 
     /**

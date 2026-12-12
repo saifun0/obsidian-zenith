@@ -181,6 +181,17 @@ export interface SyncPlan {
      * refuses to execute a blocked plan without an explicit override.
      */
     blocked: SyncPlanBlock | null;
+    /**
+     * The remote the plan was made against, as `SyncRemote#id` names it.
+     *
+     * A plan is a list of decisions about one server's files. Carried out
+     * against another — the address edited between Preview and Apply — it
+     * would push, pull and delete by a listing that server never gave, and
+     * write a previous-sync record describing files it does not hold. The
+     * engine refuses a plan whose remote is not its own. Absent on plans built
+     * outside the engine, which nothing checks.
+     */
+    remoteId?: string;
 }
 
 /**

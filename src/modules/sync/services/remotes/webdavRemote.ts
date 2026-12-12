@@ -2,6 +2,7 @@ import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
 import type { ConnectionResult, SyncRemote, WebdavConfig } from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
+import { walkFolders } from './walkFolders';
 
 /**
  * WebDAV backend.
@@ -88,39 +89,33 @@ export class WebdavRemote implements SyncRemote {
      * Plenty of servers refuse infinite depth outright (it is optional in the
      * spec and a denial-of-service risk), and those that allow it can time out
      * on a large vault. One request per folder is more round trips but works
-     * everywhere and fails one folder at a time.
+     * everywhere and fails one folder at a time — and the round trips are made
+     * a few at a time, see `walkFolders`.
      */
     async list(): Promise<FileEntity[]> {
-        const out: FileEntity[] = [];
-        const queue = [''];
-        const seen = new Set<string>();
-
-        while (queue.length > 0) {
-            const dir = queue.shift() as string;
-            if (seen.has(dir)) continue;
-            seen.add(dir);
-
+        return walkFolders<FileEntity>('', async (dir) => {
             const res = await this.dav('PROPFIND', this.dirUrl(dir), {
                 headers: { Depth: '1' },
                 body: PROPFIND_BODY,
             });
 
             // A folder that is not there yet simply has nothing in it.
-            if (res.status === 404) continue;
+            if (res.status === 404) return { files: [], folders: [] };
             if (res.status >= 400) {
                 throw new Error(`PROPFIND ${dir || '/'} answered ${res.status}`);
             }
 
+            const files: FileEntity[] = [];
+            const folders: string[] = [];
             for (const entry of parsePropfind(res.text, this.basePath(), this.root)) {
                 // The folder describes itself in its own listing; skipping it is
                 // what stops the walk looping.
                 if (entry.key === dir) continue;
-                if (entry.isFolder) queue.push(entry.key);
-                else out.push(entry.entity);
+                if (entry.isFolder) folders.push(entry.key);
+                else files.push(entry.entity);
             }
-        }
-
-        return out;
+            return { files, folders };
+        });
     }
 
     // ── Transfer ─────────────────────────────────────
