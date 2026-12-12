@@ -8,6 +8,9 @@ import {
     type SyncPaths,
 } from '../syncTypes';
 
+/** History lines kept per device; see `appendJournal`. */
+export const JOURNAL_KEEP = 500;
+
 /**
  * Reading and writing the sync folder.
  *
@@ -114,13 +117,19 @@ export class SyncStore {
      * and rewriting the whole file, which turns the history into the one thing
      * in this module that two devices could race over. One line per event also
      * means a truncated write costs the last line, not the file.
+     *
+     * Trimmed to the newest `keep` lines as it goes. The file is read and
+     * rewritten on every append anyway, and it travels with the vault: left to
+     * grow, each settings change cost a little more to write and to sync, and
+     * the history view read every line ever written to show the last hundred.
      */
-    async appendJournal(deviceId: string, entry: JournalEntry): Promise<void> {
+    async appendJournal(deviceId: string, entry: JournalEntry, keep = JOURNAL_KEEP): Promise<void> {
         const path = this.paths.journal(deviceId);
         await this.fs.mkdirp(path.slice(0, path.lastIndexOf('/')));
-        const line = `${JSON.stringify(entry)}\n`;
         const existing = (await this.fs.exists(path)) ? await this.fs.read(path) : '';
-        await this.fs.write(path, existing + line);
+        const lines = existing.split('\n').filter((l) => l.trim());
+        lines.push(JSON.stringify(entry));
+        await this.fs.write(path, `${lines.slice(-keep).join('\n')}\n`);
     }
 
     /** Recent history from every device, newest first. */
@@ -151,15 +160,6 @@ export class SyncStore {
         // as a plain string. See `hlc.encode`.
         entries.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
         return entries.slice(0, limit);
-    }
-
-    /** Drop history lines older than `keep` entries, per device. */
-    async trimJournal(deviceId: string, keep = 500): Promise<void> {
-        const path = this.paths.journal(deviceId);
-        if (!(await this.fs.exists(path))) return;
-        const lines = (await this.fs.read(path)).split('\n').filter((l) => l.trim());
-        if (lines.length <= keep) return;
-        await this.fs.write(path, `${lines.slice(-keep).join('\n')}\n`);
     }
 
     // ── Reading, defensively ─────────────────────────

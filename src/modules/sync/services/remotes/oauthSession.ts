@@ -29,9 +29,19 @@ export interface SessionConfig {
     refreshExtra?: Record<string, string>;
 }
 
-export class OAuthSession {
-    private refreshing: Promise<string> | null = null;
+/**
+ * Renewals in flight, across every session.
+ *
+ * `FileSyncService` builds a fresh remote — and with it a fresh session — for
+ * each action, so the automatic run and a "test connection" pressed at the
+ * same moment were two sessions, each refreshing on its own with the same
+ * refresh token. Microsoft rotates refresh tokens, so one of the two answers
+ * was refused as a replay and the user signed out. Keyed by the refresh token
+ * itself, so two accounts never share an answer.
+ */
+const REFRESHING = new Map<string, Promise<string>>();
 
+export class OAuthSession {
     constructor(
         private readonly config: SessionConfig,
         private readonly store: TokenStore,
@@ -49,10 +59,13 @@ export class OAuthSession {
         if (!isExpired(tokens, now)) return tokens.accessToken;
 
         // Everyone who arrives while a refresh is in flight waits for that one.
-        this.refreshing ??= this.doRefresh(tokens, now).finally(() => {
-            this.refreshing = null;
-        });
-        return this.refreshing;
+        const key = `${this.config.tokenUrl}|${this.config.clientId}|${tokens.refreshToken}`;
+        let pending = REFRESHING.get(key);
+        if (!pending) {
+            pending = this.doRefresh(tokens, now).finally(() => REFRESHING.delete(key));
+            REFRESHING.set(key, pending);
+        }
+        return pending;
     }
 
     private async doRefresh(previous: TokenSet, now: number): Promise<string> {

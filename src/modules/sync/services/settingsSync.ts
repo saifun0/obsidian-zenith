@@ -108,6 +108,15 @@ export class SettingsSyncService {
     private listeners = new Set<(status: SyncStatus) => void>();
     private started = false;
 
+    /**
+     * Bumped by every `start` and `stop`. A start reads files before it wires
+     * anything up, and a stop — or a second start — that lands during those
+     * reads must win: without the check, the first start finished afterwards
+     * and left a second poll timer and a second store subscription running
+     * beside the new ones, publishing every change twice.
+     */
+    private generation = 0;
+
     private status: SyncStatus;
 
     private readonly publishDebounced = debounce(
@@ -160,21 +169,42 @@ export class SettingsSyncService {
         }
 
         this.started = true;
-        this.store = new SyncStore(vaultModuleFs(this.plugin.app.vault.adapter), paths);
-        await this.store.ensureFolders(this.registry.id);
+        const generation = ++this.generation;
+        const store = new SyncStore(vaultModuleFs(this.plugin.app.vault.adapter), paths);
+        this.store = store;
 
-        // Adopt the clock we last published, so a restart does not rewind it and
-        // make this device lose every conflict until real time catches up.
-        const own = await this.store.readOutbox(this.registry.id);
-        if (own) {
-            this.published = { version: own.version, values: own.values, stamps: own.stamps };
-            this.clock = highestStamp(own.stamps, this.registry.id);
+        try {
+            await store.ensureFolders(this.registry.id);
+
+            // Adopt the clock we last published, so a restart does not rewind
+            // it and make this device lose every conflict until real time
+            // catches up. Through `receive`, like any other stamp: one written
+            // while this device's own clock was wrong would otherwise come
+            // back on every restart and put each new stamp years ahead.
+            const own = await store.readOutbox(this.registry.id);
+            if (generation !== this.generation) return;
+            if (own) {
+                this.published = { version: own.version, values: own.values, stamps: own.stamps };
+                this.clock = receive(
+                    null,
+                    highestStamp(own.stamps, this.registry.id),
+                    Date.now(),
+                    this.registry.id
+                );
+            }
+
+            // Restore this device's own layout and chrome before anything else
+            // runs, so a `data.json` that arrived from another machine does
+            // not get to keep its density and dashboard grid.
+            await this.restoreDeviceState();
+        } catch (err) {
+            if (generation !== this.generation) return;
+            console.error('Zenith sync: failed to start', err);
+            this.started = false;
+            this.patchStatus({ error: describe(err) });
+            return;
         }
-
-        // Restore this device's own layout and chrome before anything else
-        // runs, so a `data.json` that arrived from another machine does not get
-        // to keep its density and dashboard grid.
-        await this.restoreDeviceState();
+        if (generation !== this.generation) return;
 
         this.disposers.push(
             useZenithStore.subscribe(
@@ -217,7 +247,17 @@ export class SettingsSyncService {
         }
     }
 
+    /**
+     * Stop polling and publishing.
+     *
+     * The status listeners stay: they belong to whoever subscribed, and each
+     * holds its own disposer. Clearing them here meant a dialog open while sync
+     * was switched off and on again never heard from the service again — and
+     * it was not even told about the stop, because the list was emptied before
+     * the status that announces it went out.
+     */
     stop(): void {
+        this.generation++;
         this.publishDebounced.cancel();
         if (this.pollTimer !== null) {
             window.clearInterval(this.pollTimer);
@@ -225,7 +265,6 @@ export class SettingsSyncService {
         }
         this.disposers.forEach((d) => d());
         this.disposers = [];
-        this.listeners.clear();
         this.started = false;
         this.patchStatus({ enabled: false });
     }
@@ -234,8 +273,24 @@ export class SettingsSyncService {
 
     /**
      * Write this device's outbox, stamping only the keys whose values moved.
+     *
+     * One at a time, like `pull`: the debounce, a merge, a rollback and the
+     * button can all publish, and two running together each diffed against
+     * the same last publish — every moved key stamped twice, two journal lines
+     * for one edit, and whichever write landed last deciding the outbox.
      */
-    async publish(): Promise<number | null> {
+    publish(): Promise<number | null> {
+        const next = this.publishChain.then(
+            () => this.publishOnce(),
+            () => this.publishOnce()
+        );
+        this.publishChain = next.catch(() => undefined);
+        return next;
+    }
+
+    private publishChain: Promise<unknown> = Promise.resolve();
+
+    private async publishOnce(): Promise<number | null> {
         if (!this.store) return null;
         const settings = useZenithStore.getState().settings;
 
@@ -456,6 +511,7 @@ export class SettingsSyncService {
             };
             const allChanged = new Set<SettingsKey>();
             const allConflicts: KeyConflict[] = [];
+            const seen: Array<{ peer: string; state: SharedState }> = [];
 
             for (const peer of peers) {
                 const peerState: SharedState = {
@@ -470,10 +526,7 @@ export class SettingsSyncService {
                 result.changedKeys.forEach((k) => allChanged.add(k));
                 allConflicts.push(...result.conflicts);
 
-                // Remember what this peer said, so next time we can tell what
-                // it changed. Written after the merge so a crash mid-merge
-                // leaves us re-merging rather than skipping the peer's edits.
-                await this.store.writeBase(selfId, peer.device.id, peerState);
+                seen.push({ peer: peer.device.id, state: peerState });
 
                 // Keep our clock ahead of anything we have now seen.
                 const peerTop = highestStamp(peer.stamps, peer.device.id);
@@ -493,8 +546,17 @@ export class SettingsSyncService {
                 conflicts: allConflicts.length,
             };
 
-            if (allChanged.size === 0) return outcome;
-            await this.applyIncoming(current, [...allChanged], allConflicts, now);
+            if (allChanged.size > 0) {
+                await this.applyIncoming(current, [...allChanged], allConflicts, now);
+            }
+
+            // Remember what each peer said, so next time we can tell what it
+            // changed. Only once its values are in the store: a base written
+            // first and a failure after it made the next merge see the peer as
+            // unchanged, and its edits were never applied at all.
+            for (const { peer, state } of seen) {
+                await this.store.writeBase(selfId, peer, state);
+            }
             return outcome;
         } catch (err) {
             console.error('Zenith sync: failed to pull', err);

@@ -246,21 +246,25 @@ describe('journal', () => {
         expect(await store.readJournal()).toHaveLength(2);
     });
 
-    it('trims to the most recent entries', async () => {
+    it('keeps only the most recent entries as it appends', async () => {
         const files: Record<string, string> = {};
         const store = new SyncStore(fakeFs(files), paths);
         for (let i = 1; i <= 10; i++) {
-            await store.appendJournal('aaa', {
-                at: `00000000000${i}-0000-a`,
-                wall: i,
-                deviceId: 'aaa',
-                kind: 'publish',
-                keys: [],
-            });
+            await store.appendJournal(
+                'aaa',
+                {
+                    at: `00000000000${i.toString(16)}-0000-a`,
+                    wall: i,
+                    deviceId: 'aaa',
+                    kind: 'publish',
+                    keys: [],
+                },
+                4
+            );
         }
 
-        await store.trimJournal('aaa', 4);
         expect(files['sync/journal/aaa.jsonl'].trim().split('\n')).toHaveLength(4);
-        expect(await store.readJournal()).toHaveLength(4);
+        const kept = await store.readJournal();
+        expect(kept.map((e) => e.wall)).toEqual([10, 9, 8, 7]);
     });
 });
