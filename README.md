@@ -18,6 +18,14 @@ The interface speaks English, Russian, Simplified Chinese and Arabic — Obsidia
 default, or the one set in *Settings → Zenith → General → Language*. In Arabic it is laid out
 right to left. The Arabic translation is by [Majd Bokhari](https://github.com/mjdb3d).
 
+## Install
+
+Zenith installs through [BRAT](https://github.com/TfTHacker/obsidian42-brat), which also keeps it up to date:
+
+1. In *Settings → Community plugins*, find **BRAT**, install it and turn it on.
+2. In *Settings → BRAT*, choose **Add beta plugin**, paste `saifun0/obsidian-zenith` and add it.
+3. Turn on **Zenith** in *Settings → Community plugins*. It opens from its icon on the ribbon.
+
 ---
 
 ## Screenshots
