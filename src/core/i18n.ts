@@ -15,6 +15,7 @@ import { STUDY_STRINGS } from '../modules/study/strings';
 import { SEARCH_STRINGS } from '../modules/search/strings';
 import { EDITOR_STRINGS } from '../modules/editor/strings';
 import { UTILITIES_STRINGS } from '../modules/utilities/strings';
+import { API_STRINGS } from '../api/strings';
 import { ZH } from './i18n.zh';
 import { AR } from './i18n.ar';
 
@@ -3947,6 +3948,7 @@ export const DICTS: Record<Locale, Dict> = {
         ...SEARCH_STRINGS.en,
         ...EDITOR_STRINGS.en,
         ...UTILITIES_STRINGS.en,
+        ...API_STRINGS.en,
     },
     ru: {
         ...RU,
@@ -3963,6 +3965,7 @@ export const DICTS: Record<Locale, Dict> = {
         ...SEARCH_STRINGS.ru,
         ...EDITOR_STRINGS.ru,
         ...UTILITIES_STRINGS.ru,
+        ...API_STRINGS.ru,
     },
     zh: {
         ...ZH,
@@ -3985,6 +3988,7 @@ export const DICTS: Record<Locale, Dict> = {
         ...SEARCH_STRINGS.en,
         ...EDITOR_STRINGS.en,
         ...UTILITIES_STRINGS.en,
+        ...API_STRINGS.en,
         ...AR,
     },
 };

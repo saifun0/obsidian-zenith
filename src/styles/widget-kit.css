@@ -368,3 +368,14 @@
     margin-left: auto;
     opacity: 0.7;
 }
+
+/* ── Another plugin's widget ─────────────────────── */
+/* The element a companion draws into through the public API (see
+   `src/api/domWidget.tsx`). It takes the card's room and nothing else. */
+.zenith-api-widget {
+    min-width: 0;
+    min-height: 0;
+}
+.zenith-api-widget__failed {
+    color: var(--text-error);
+}

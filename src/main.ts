@@ -45,6 +45,10 @@ import { Scheduler } from './core/scheduler';
 import { NotificationCenter } from './core/notifications/NotificationCenter';
 import { NotificationCenterModal } from './core/notifications/NotificationCenterModal';
 import { FirstRunModal } from './core/profiles/FirstRunModal';
+import { ZenithApi } from './api/zenithApi';
+import { ConfirmModal } from './core/ConfirmModal';
+import { TaskWriter } from './modules/tasks/services/taskWriter';
+import { resolveTaskTarget } from './modules/tasks/services/taskTarget';
 
 /**
  * ZenithPlugin — Main entry point.
@@ -106,6 +110,14 @@ export default class ZenithPlugin extends Plugin {
      * to, so there is nothing to start or stop.
      */
     readonly oauthPending = new PendingAuthStore();
+
+    /**
+     * The public API other plugins reach Zenith through:
+     * `app.plugins.getPlugin('zenith').api`. See `src/api/types.ts`. Null
+     * until the modules have loaded, so a companion never meets a Zenith
+     * that is half there.
+     */
+    api: ZenithApi | null = null;
 
     /** Set when Obsidian unloads the plugin; late callbacks check it. */
     private unloaded = false;
@@ -256,12 +268,19 @@ export default class ZenithPlugin extends Plugin {
         await this.moduleManager.loadAll(activeIds);
         useZenithStore.getState().setLoadedModules(this.moduleManager.getLoadedModuleIds());
 
+        // ── Public API ───────────────────────────────
+        // After the modules, whose registries it hands out.
+        this.api = this.createApi();
+
         // Every module that wants reminders has registered its source by now,
         // so what was missed while Obsidian was closed is caught up for all of
         // them — including when the plugin is switched on mid-session and the
         // layout is ready already.
         this.whenLayoutReady(() => {
             this.scheduler.start();
+            // A companion that loaded first is waiting for this; one that
+            // loads later finds `api` on the plugin.
+            if (this.api) this.app.workspace.trigger('zenith:api-ready', this.api);
             // A config that started empty is offered a template, once. An
             // upgraded one never is — see the v10 migration.
             if (!useZenithStore.getState().settings.profilesOnboarded) {
@@ -462,6 +481,14 @@ export default class ZenithPlugin extends Plugin {
         // A dialog still on screen is drawn on `<body>`, out of every view's reach.
         closeOpenDialogs();
 
+        // Companions first, while everything they registered is still there
+        // to be taken back.
+        if (this.api) {
+            this.app.workspace.trigger('zenith:api-unload');
+            this.api.dispose();
+            this.api = null;
+        }
+
         // Stop listening BEFORE tearing down so late store writes don't persist.
         this.disposers.forEach((d) => d());
         this.disposers = [];
@@ -600,6 +627,29 @@ export default class ZenithPlugin extends Plugin {
         if (tasksSourcesChanged || changed('projects')) {
             await this.dataService.reloadProjects();
         }
+    }
+
+    /** What the public API needs of the running plugin — see `api/zenithApi.ts`. */
+    private createApi(): ZenithApi {
+        return new ZenithApi({
+            zenithVersion: this.manifest.version,
+            isModuleActive: (id) => this.moduleManager.getLoadedModuleIds().includes(id),
+            registerSource: (source) => this.scheduler.register(source),
+            reschedule: () => this.scheduler.reschedule(),
+            notify: (draft, late) => this.notifications.notify(draft, late),
+            confirm: (opts) => new ConfirmModal(this.app, opts).ask(),
+            resolveTaskTarget: () =>
+                resolveTaskTarget(this.app, useZenithStore.getState().settings),
+            addTask: (folder, input, target) =>
+                new TaskWriter(this.app).addTask(folder, input, target),
+            setTaskStatus: (task, status) =>
+                new TaskWriter(this.app).setStatusInFile(
+                    task.filePath,
+                    task.lineNumber,
+                    status,
+                    task.title
+                ),
+        });
     }
 
     /**

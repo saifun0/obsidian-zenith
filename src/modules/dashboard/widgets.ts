@@ -155,6 +155,12 @@ export interface DashboardWidgetDefinition {
     retired?: boolean;
     /** What the widget draws. */
     component?: ComponentType<DashboardWidgetProps>;
+    /**
+     * The gallery heading it is listed under, for a widget no Zenith module
+     * owns: another plugin's, given through the public API. Zenith's own are
+     * grouped by the module in their id.
+     */
+    group?: string;
 }
 
 /** The card's height when a widget does not say, in rows. */

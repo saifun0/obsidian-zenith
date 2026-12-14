@@ -3290,4 +3290,12 @@ export const AR: Record<string, string> = {
     'feedback.prompt.open': 'مشاركة رأيك',
     'feedback.prompt.later': 'لاحقاً',
     'feedback.prompt.dismiss': 'لا تسأل مجدداً',
+    'api.widget.failed': 'تعذّر رسم هذه الأداة من «{plugin}»: {reason}',
+    'api.study.title': 'استبدال الجدول؟',
+    'api.study.offer': 'يقترح «{plugin}» جدولاً من {count} حصص.',
+    'api.study.change': 'حصص تُضاف: {added}، وتُحذف: {removed}.',
+    'api.study.bells': 'وتتغيّر أوقات الحصص أيضاً.',
+    'api.study.replaces': 'سيحلّ محلّ جدولك الحالي ({count} حصص).',
+    'api.study.apply': 'استبدال',
+    'api.study.cancel': 'الإبقاء على جدولي',
 };

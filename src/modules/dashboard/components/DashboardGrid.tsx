@@ -428,6 +428,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
             icon: def.icon,
             description: widgetDescription(def, t),
             defaultSize: widgetSizes(def).defaultSize,
+            group: def.group,
         }),
         // `widgetLabel` reads the translator, so an empty list froze every
         // widget name in the language the dashboard first rendered in.

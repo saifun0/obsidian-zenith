@@ -15,6 +15,8 @@ export interface AddableWidget {
     /** One line on what the widget shows. */
     description?: string;
     defaultSize: WidgetSize;
+    /** The heading to list it under, when no module of Zenith's owns it. */
+    group?: string;
 }
 
 interface AddWidgetSheetProps {
@@ -90,13 +92,15 @@ export const AddWidgetSheet: FC<AddWidgetSheetProps> = ({ widgets, placed, onAdd
     const groups = useMemo(() => {
         const map = new Map<string, typeof filtered>();
         for (const w of filtered) {
-            const key = moduleOf(w.id);
+            // Another plugin's widgets are keyed by the name it gave, under a
+            // prefix no module id can have: those never hold a colon.
+            const key = w.group ? `group:${w.group}` : moduleOf(w.id);
             map.set(key, [...(map.get(key) ?? []), w]);
         }
         return [...map.entries()]
             .map(([key, items]) => ({
                 key,
-                label: groupLabel(key, t),
+                label: items[0].group ?? groupLabel(key, t),
                 items: [...items].sort(
                     (a, b) => Number(a.added) - Number(b.added) || a.label.localeCompare(b.label)
                 ),

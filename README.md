@@ -149,6 +149,7 @@ More in [Privacy](docs/en/privacy.md).
 | Page | What is in it |
 | --- | --- |
 | [Module API](docs/en/module-api.md) | Writing a module: the interface, dashboard widgets, launcher buttons and search. |
+| [Public API](docs/en/api.md) | Working with Zenith from another plugin: tasks, the timetable, widgets, search and notifications. |
 | [Development](docs/en/development.md) | Building, testing, linting and versioning this repository. |
 
 ---

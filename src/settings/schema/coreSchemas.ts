@@ -208,7 +208,9 @@ export const notificationsSchema: CoreSettingsSchema = coreSchema({
                             .filter((id) => id !== 'center')
                             .map((id) => ({
                                 value: id,
-                                label: t.has(`notify.source.${id}`) ? t(`notify.source.${id}`) : id,
+                                label: t.has(`notify.source.${id}`)
+                                    ? t(`notify.source.${id}`)
+                                    : (plugin.api?.sourceLabel(id) ?? id),
                             })),
                 },
             ],

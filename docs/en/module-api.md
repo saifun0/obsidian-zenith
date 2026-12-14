@@ -4,7 +4,7 @@
 
 Every Zenith module ships inside the plugin: it lives in `src/modules/<id>/` and is
 registered in `src/main.ts`. Zenith runs no code from anywhere else; third-party modules were
-removed in 0.2.5.
+removed in 0.2.5. Another plugin works with Zenith through the [public API](api.md) instead.
 
 A module implements `IModule` (see [`src/core/IModule.ts`](../../src/core/IModule.ts)). The
 `BaseModule` base class wires up idempotent view/command registration and view activation:

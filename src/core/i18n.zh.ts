@@ -2593,4 +2593,12 @@ export const ZH: Record<string, string> = {
     'utilities.timer.notify.title': '时间到',
     'utilities.timer.notify.body.other': '{count} 分钟的计时结束了。',
     'notify.source.timer': '计时器',
+    'api.widget.failed': '无法绘制“{plugin}”的此小组件：{reason}',
+    'api.study.title': '替换课程表？',
+    'api.study.offer': '“{plugin}”提供了一份含 {count} 节课的课程表。',
+    'api.study.change': '新增 {added} 节，移除 {removed} 节。',
+    'api.study.bells': '上课时间也会改变。',
+    'api.study.replaces': '它将替换你现在的课程表（{count} 节课）。',
+    'api.study.apply': '替换',
+    'api.study.cancel': '保留我的',
 };
