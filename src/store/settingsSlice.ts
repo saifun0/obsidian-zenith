@@ -74,7 +74,6 @@ export type UiDensity = 'compact' | 'comfortable' | 'spacious';
 /** How the navigation launcher lays its buttons out. */
 export type NavigatorLayout = 'grid' | 'list';
 
-/** An OAuth token pair as persisted. `expiresAt` is absolute epoch ms. */
 /** See `ZenithSettings.profileUndo`. */
 export interface ProfileUndo {
     /** The profile that was applied, for the button's label. */
@@ -83,10 +82,13 @@ export interface ProfileUndo {
     before: Partial<ZenithSettings>;
 }
 
+/** An OAuth token pair as persisted. `expiresAt` is absolute epoch ms. */
 export interface StoredTokens {
     accessToken: string;
     refreshToken: string;
     expiresAt: number;
+    /** The account the tokens belong to. See `TokenSet.accountId`. */
+    accountId?: string;
 }
 
 export interface ZenithSettings {

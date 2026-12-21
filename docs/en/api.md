@@ -69,8 +69,8 @@ const off = z.on('tasks-changed', () => redraw());
 ```
 
 Everything read is a copy. A task created without a target goes where one typed in Zenith would:
-today's daily note when the user captures there, else the inbox. It is written by Zenith's own
-writer in Zenith's format. Events: `tasks-changed`, `journal-changed`, `projects-changed`,
+today's daily note when the user captures there, else the inbox. A target is a Markdown note
+(`.md`); anything else is refused. It is written by Zenith's own writer in Zenith's format. Events: `tasks-changed`, `journal-changed`, `projects-changed`,
 `content-changed`, `study-changed`, `locale-changed`, `modules-changed`.
 
 ## The timetable

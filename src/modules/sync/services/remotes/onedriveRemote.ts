@@ -6,8 +6,15 @@ import {
     type DeviceCodeStart,
     type PostForm,
     type PollOutcome,
+    type TokenSet,
 } from './oauth';
-import { OAuthSession, postForm, safeJson, type TokenStore } from './oauthSession';
+import {
+    OAuthSession,
+    oauthRemoteIdSource,
+    postForm,
+    safeJson,
+    type TokenStore,
+} from './oauthSession';
 import type { ConnectionResult, OneDriveConfig, SyncRemote } from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
 import { walkFolders } from './walkFolders';
@@ -73,7 +80,7 @@ export class OneDriveRemote implements SyncRemote {
     ) {
         this.http = withRetry(deps.http ?? obsidianHttp, deps.retry);
         this.root = (config.folder ?? '').replace(/^\/+|\/+$/g, '');
-        this.id = `onedrive-${fnv1a(`${config.clientId}|${this.root}`)}`;
+        this.id = `onedrive-${fnv1a(oauthRemoteIdSource(config.clientId, this.root, store.read()))}`;
         this.session = new OAuthSession(
             { tokenUrl: TOKEN_URL, clientId: config.clientId },
             store,
@@ -115,6 +122,38 @@ export class OneDriveRemote implements SyncRemote {
             device_code: deviceCode,
         });
         return readPoll(res.status, res.json, now);
+    }
+
+    /**
+     * Fresh tokens with the drive they open recorded on them.
+     *
+     * Microsoft's token reply names no account without the `openid` scope, and
+     * the drive is what the sync actually depends on anyway: its id is stable
+     * and belongs to one account. `Files.ReadWrite` is enough to ask for it.
+     * Without it the connection is refused rather than stored — tokens with no
+     * account would let a later sign-in to another account reuse this one's
+     * sync history.
+     */
+    static async withDriveId(
+        tokens: TokenSet,
+        deps: HttpDeps = {}
+    ): Promise<{ ok: true; tokens: TokenSet } | { ok: false; error: string }> {
+        try {
+            const http = withRetry(deps.http ?? obsidianHttp, deps.retry);
+            const res = await http({
+                url: `${GRAPH}/me/drive?$select=id`,
+                method: 'GET',
+                headers: { Authorization: `Bearer ${tokens.accessToken}` },
+            });
+            if (res.status >= 400) return { ok: false, error: describeGraphError(res.text, res.status) };
+
+            const body = safeJson(res.text) as Record<string, unknown> | null;
+            const id = typeof body?.id === 'string' ? body.id : '';
+            if (!id) return { ok: false, error: 'Microsoft did not say which drive this is.' };
+            return { ok: true, tokens: { ...tokens, accountId: id } };
+        } catch (err) {
+            return { ok: false, error: err instanceof Error ? err.message : String(err) };
+        }
     }
 
     async checkConnection(): Promise<ConnectionResult> {

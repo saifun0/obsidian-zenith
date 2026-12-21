@@ -22,6 +22,24 @@ export interface TokenStore {
     clear(): void;
 }
 
+/**
+ * What an OAuth remote's `id` is made of.
+ *
+ * The id keys the previous-sync record, so it has to change whenever the files
+ * behind it could be different ones. App and folder are not enough: signing in
+ * to a different account with the same folder name would keep the old record,
+ * and every file missing from the new account would read as deleted there —
+ * and be deleted here. So the account goes in too.
+ *
+ * Tokens stored before the account was recorded have none, and keep the id
+ * they always had: changing it under them would restart every existing
+ * connection as a first run for no reason.
+ */
+export function oauthRemoteIdSource(clientId: string, root: string, tokens: TokenSet | null): string {
+    const base = `${clientId}|${root}`;
+    return tokens?.accountId ? `${base}|${tokens.accountId}` : base;
+}
+
 export interface SessionConfig {
     tokenUrl: string;
     clientId: string;

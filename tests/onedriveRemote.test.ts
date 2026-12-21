@@ -1,12 +1,15 @@
 import { describe, it, expect } from 'vitest';
+import { fnv1a } from '../src/core/hash';
 import {
     CHUNK_SIZE,
     chunkRanges,
     describeGraphError,
     encodeGraphPath,
     parseChildren,
+    OneDriveRemote,
     parseItem,
 } from '../src/modules/sync/services/remotes/onedriveRemote';
+import type { Http, HttpRequest } from '../src/modules/sync/services/remotes/http';
 
 const item = (over: Record<string, unknown> = {}) => ({
     name: 'day.md',
@@ -155,5 +158,63 @@ describe('describeGraphError', () => {
         );
         expect(describeGraphError('', 503)).toBe('Microsoft answered 503.');
         expect(describeGraphError('<html/>', 500)).toBe('Microsoft answered 500.');
+    });
+});
+
+describe('OneDriveRemote.withDriveId', () => {
+    const TOKENS = { accessToken: 'tok', refreshToken: 'ref', expiresAt: 1 };
+    const answer =
+        (status: number, body: unknown, sent: HttpRequest[] = []): Http =>
+        async (req) => {
+            sent.push(req);
+            return { status, headers: {}, text: JSON.stringify(body), arrayBuffer: new ArrayBuffer(0) };
+        };
+    const noWait = { sleep: async () => {}, random: () => 1 };
+
+    it('records the drive the tokens open', async () => {
+        const sent: HttpRequest[] = [];
+        const result = await OneDriveRemote.withDriveId(TOKENS, {
+            http: answer(200, { id: 'drive-1' }, sent),
+            retry: noWait,
+        });
+
+        expect(result).toEqual({ ok: true, tokens: { ...TOKENS, accountId: 'drive-1' } });
+        expect(sent[0].url).toContain('/me/drive');
+        expect(sent[0].headers?.Authorization).toBe('Bearer tok');
+    });
+
+    it('refuses the connection when Graph names no drive', async () => {
+        // Tokens with no account would let another account reuse this one's
+        // sync history.
+        const result = await OneDriveRemote.withDriveId(TOKENS, { http: answer(200, {}), retry: noWait });
+        expect(result.ok).toBe(false);
+    });
+
+    it('passes on the error Graph gives', async () => {
+        const result = await OneDriveRemote.withDriveId(TOKENS, {
+            http: answer(403, { error: { code: 'accessDenied', message: 'No access' } }),
+            retry: noWait,
+        });
+        expect(result.ok).toBe(false);
+    });
+});
+
+describe('OneDriveRemote.id', () => {
+    const idFor = (accountId?: string) =>
+        new OneDriveRemote(
+            { kind: 'onedrive', clientId: 'app', folder: 'vault' },
+            {
+                read: () => ({ accessToken: 't', refreshToken: 'r', expiresAt: 0, accountId }),
+                write: () => {},
+                clear: () => {},
+            }
+        ).id;
+
+    it('differs between two drives with the same folder', () => {
+        expect(idFor('drive-1')).not.toBe(idFor('drive-2'));
+    });
+
+    it('is unchanged for tokens stored before the drive was recorded', () => {
+        expect(idFor(undefined)).toBe(`onedrive-${fnv1a('app|vault')}`);
     });
 });

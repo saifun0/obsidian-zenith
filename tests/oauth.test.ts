@@ -140,6 +140,30 @@ describe('parseTokenResponse', () => {
         expect(tokens?.refreshToken).toBe('new-r');
     });
 
+    it('records the account the provider names', () => {
+        // Dropbox's `account_id`, never the email: one address can belong to
+        // several Dropbox accounts.
+        const tokens = parseTokenResponse(
+            { access_token: 'a', account_id: 'dbid:AAA', email: 'x@example.com' },
+            NOW
+        );
+        expect(tokens?.accountId).toBe('dbid:AAA');
+    });
+
+    it('keeps the recorded account through a refresh that names none', () => {
+        const previous: TokenSet = {
+            accessToken: 'old',
+            refreshToken: 'r',
+            expiresAt: 0,
+            accountId: 'dbid:AAA',
+        };
+        expect(parseTokenResponse({ access_token: 'new' }, NOW, previous)?.accountId).toBe('dbid:AAA');
+    });
+
+    it('adds no account field when there is none to record', () => {
+        expect(parseTokenResponse({ access_token: 'a' }, NOW)).not.toHaveProperty('accountId');
+    });
+
     it('is null without an access token', () => {
         expect(parseTokenResponse({ refresh_token: 'r' }, NOW)).toBeNull();
         expect(parseTokenResponse(null, NOW)).toBeNull();

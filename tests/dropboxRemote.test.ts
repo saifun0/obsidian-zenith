@@ -11,6 +11,7 @@ import {
     SIMPLE_UPLOAD_LIMIT,
     UPLOAD_CHUNK,
 } from '../src/modules/sync/services/remotes/dropboxRemote';
+import { fnv1a } from '../src/core/hash';
 import type { Http } from '../src/modules/sync/services/remotes/http';
 import type { TokenStore } from '../src/modules/sync/services/remotes/oauthSession';
 
@@ -429,5 +430,30 @@ describe('a Dropbox app that was not given a permission', () => {
             expect(describeScope(scope)).not.toContain(scope);
         }
         expect(describeScope('sharing.write')).toContain('sharing.write');
+    });
+});
+
+describe('DropboxRemote.id', () => {
+    const storeWith = (accountId?: string): TokenStore => ({
+        read: () => ({ accessToken: 'tok', refreshToken: 'ref', expiresAt: 0, accountId }),
+        write: () => {},
+        clear: () => {},
+    });
+    const idFor = (accountId?: string, folder = 'vault') =>
+        new DropboxRemote({ kind: 'dropbox', clientId: 'app', folder }, storeWith(accountId)).id;
+
+    it('differs between two accounts with the same folder', () => {
+        // The id keys the previous-sync record. Sharing it would make every file
+        // missing from the second account read as deleted there.
+        expect(idFor('dbid:AAA')).not.toBe(idFor('dbid:BBB'));
+    });
+
+    it('is the same for the same account', () => {
+        expect(idFor('dbid:AAA')).toBe(idFor('dbid:AAA'));
+    });
+
+    it('is unchanged for tokens stored before the account was recorded', () => {
+        // Existing connections keep their history instead of starting again.
+        expect(idFor(undefined)).toBe(`dropbox-${fnv1a('app|/vault')}`);
     });
 });

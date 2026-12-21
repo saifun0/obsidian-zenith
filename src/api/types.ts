@@ -130,7 +130,7 @@ export interface ZenithNewTask {
 
 export interface ZenithTaskTarget {
     /**
-     * An existing note. Without a target the task goes where one typed in
+     * An existing Markdown note. Without a target the task goes where one typed in
      * Zenith would: today's daily note when the user captures there, else
      * the inbox.
      */

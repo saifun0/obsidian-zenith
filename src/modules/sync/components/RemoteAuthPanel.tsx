@@ -254,7 +254,15 @@ export const RemoteAuthPanel: React.FC<Props> = ({ provider }) => {
                 return;
             }
 
-            updateSettings({ syncOnedriveTokens: outcome.tokens });
+            const named = await OneDriveRemote.withDriveId(outcome.tokens);
+            if (cancelled.current) return;
+            if (!named.ok) {
+                setError(named.error);
+                setDevice(null);
+                return;
+            }
+
+            updateSettings({ syncOnedriveTokens: named.tokens });
             setDevice(null);
             return;
         }

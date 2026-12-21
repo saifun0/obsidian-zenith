@@ -33,6 +33,13 @@ export interface TokenSet {
     refreshToken: string;
     /** Epoch ms at which the access token stops working. */
     expiresAt: number;
+    /**
+     * The provider's stable id for the account the tokens belong to: Dropbox's
+     * `account_id`, OneDrive's drive id. Never the email address — one address
+     * can belong to several Dropbox accounts. Absent on tokens stored before it
+     * was recorded.
+     */
+    accountId?: string;
 }
 
 /** Minimal form POST. Returns the parsed body whatever the status. */
@@ -158,7 +165,21 @@ export function parseTokenResponse(raw: unknown, now: number, previous?: TokenSe
             ? body.refresh_token
             : (previous?.refreshToken ?? '');
 
-    return { accessToken, refreshToken, expiresAt: now + Math.max(0, expiresIn) * 1000 };
+    const tokens: TokenSet = {
+        accessToken,
+        refreshToken,
+        expiresAt: now + Math.max(0, expiresIn) * 1000,
+    };
+
+    // Dropbox names the account in the code exchange and not on a refresh, so
+    // the one recorded at connection is carried forward like the refresh token.
+    const accountId =
+        typeof body.account_id === 'string' && body.account_id
+            ? body.account_id
+            : previous?.accountId;
+    if (accountId) tokens.accountId = accountId;
+
+    return tokens;
 }
 
 export function parseOAuthError(raw: unknown, status: number): OAuthError {

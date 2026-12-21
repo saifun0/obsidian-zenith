@@ -180,6 +180,25 @@ describe('tasks', () => {
         expect(
             readNewTask({ title: ' Pay  dorm ', priority: 'high', tags: ['#money', 'two words'] })
         ).toMatchObject({ title: 'Pay dorm', priority: 'high', tags: ['money'] });
+        expect(readNewTask({ title: 'x', subtasks: ['one\n- [x] two', '  '] })).toMatchObject({
+            subtasks: ['one - [x] two'],
+        });
+    });
+
+    it('go into a note of the user’s naming only when it is a Markdown note', async () => {
+        const { h } = host();
+        const z = new ZenithApi(h).connect(companion());
+        await expect(z.tasks.create({ title: 'x' }, { filePath: 'Board.canvas' })).rejects.toThrow(
+            /Markdown/
+        );
+        expect(h.addTask).not.toHaveBeenCalled();
+
+        await z.tasks.create({ title: 'x' }, { filePath: ' Study/Week.md ', heading: 'Todo' });
+        expect(h.resolveTaskTarget).not.toHaveBeenCalled();
+        expect(h.addTask).toHaveBeenCalledWith(expect.any(String), expect.anything(), {
+            filePath: 'Study/Week.md',
+            heading: 'Todo',
+        });
     });
 
     it('go through Zenith’s writer, to where a typed one would', async () => {

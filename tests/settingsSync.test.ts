@@ -189,11 +189,14 @@ describe('exchanging settings', () => {
         await service.start();
         await settle();
 
+        // A second ahead of now: this device's first publish stamps the same
+        // key, and in the same millisecond the tie goes to this device, so the
+        // peer's value would lose and nothing would be applied at all.
         files.set(
             `${ROOT}/outbox/${PEER}.json`,
             peerDoc(
                 { tasksFolderPath: 'From peer' },
-                { tasksFolderPath: encode({ wall: Date.now(), counter: 0, node: PEER }) }
+                { tasksFolderPath: encode({ wall: Date.now() + 1000, counter: 0, node: PEER }) }
             )
         );
         const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);

@@ -2,7 +2,13 @@ import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
 import { obsidianHttp, withRetry, type Http, type RetryOptions } from './http';
 import { buildAuthUrl, exchangeCode, type PostForm } from './oauth';
-import { OAuthSession, postForm, safeJson, type TokenStore } from './oauthSession';
+import {
+    OAuthSession,
+    oauthRemoteIdSource,
+    postForm,
+    safeJson,
+    type TokenStore,
+} from './oauthSession';
 import type { ConnectionResult, DropboxConfig, SyncRemote } from './types';
 
 /**
@@ -65,7 +71,7 @@ export class DropboxRemote implements SyncRemote {
 
     constructor(config: DropboxConfig, store: TokenStore, deps: DropboxDeps = {}) {
         this.root = normalizeFolder(config.folder);
-        this.id = `dropbox-${fnv1a(`${config.clientId}|${this.root}`)}`;
+        this.id = `dropbox-${fnv1a(oauthRemoteIdSource(config.clientId, this.root, store.read()))}`;
         this.http = withRetry(deps.http ?? obsidianHttp, deps.retry);
         this.session = new OAuthSession(
             { tokenUrl: TOKEN_URL, clientId: config.clientId },

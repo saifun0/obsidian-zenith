@@ -147,7 +147,11 @@ export function readNewTask(task: ZenithNewTask): TaskInput | string {
             dueTime,
             startDate: date(task.startDate, 'startDate'),
             scheduledDate: date(task.scheduledDate, 'scheduledDate'),
-            subtasks: (task.subtasks ?? []).map((s) => String(s).trim()).filter(Boolean),
+            // One line each, like the title: a line break inside one would
+            // write the rest of it into the note as lines of its own.
+            subtasks: (task.subtasks ?? [])
+                .map((s) => String(s).replace(/\s+/g, ' ').trim())
+                .filter(Boolean),
         };
     } catch (err) {
         return err instanceof Error ? err.message : String(err);
@@ -277,9 +281,19 @@ class Client implements PublicClient {
             this.ensureOpen();
             const input = readNewTask(task);
             if (typeof input === 'string') throw new Error(`Zenith API: ${input}`);
-            const where: TaskTarget | null =
+            const named =
                 target && typeof target.filePath === 'string' && target.filePath.trim()
-                    ? { filePath: target.filePath, heading: target.heading }
+                    ? target.filePath.trim()
+                    : null;
+            // A task line belongs in a note. The writer appends to whatever
+            // file it is given, and a canvas or a JSON file with a checkbox at
+            // its end is a broken file.
+            if (named !== null && !named.toLowerCase().endsWith('.md')) {
+                throw new Error('Zenith API: a task target must be a Markdown note (.md)');
+            }
+            const where: TaskTarget | null =
+                named !== null
+                    ? { filePath: named, heading: target?.heading }
                     : await this.host.resolveTaskTarget();
             const { tasksFolderPath } = useZenithStore.getState().settings;
             return this.host.addTask(tasksFolderPath, input, where);
