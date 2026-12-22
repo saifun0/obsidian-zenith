@@ -17,6 +17,32 @@ permissions:
     contents: read
 
 jobs:
+    # Obsidian takes the version from manifest.json on main and the files from
+    # the release of that number. A version bumped ahead of its release is
+    # offered to everyone and cannot be downloaded, and the community directory
+    # drops the plugin for it — which happened to 0.8.0. Only the commit made
+    # to be released, `Release <version>`, may be ahead.
+    version:
+        if: github.event_name == 'push'
+        runs-on: ubuntu-24.04
+        env:
+            GH_TOKEN: ${{ github.token }}
+            MESSAGE: ${{ github.event.head_commit.message }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: The version on main has a release
+              run: |
+                  version=$(node -p 'require("./manifest.json").version')
+                  if gh release view "$version" >/dev/null 2>&1; then exit 0; fi
+                  case "$MESSAGE" in
+                      "Release $version"*)
+                          echo "::notice::$version is not out yet: run the Release workflow now."
+                          exit 0 ;;
+                  esac
+                  echo "::error file=manifest.json::main says $version, and there is no such release. Release it now, or put the version back."
+                  exit 1
+
     check:
         # The image release.yml builds on, so a green run here is a green
         # run there.

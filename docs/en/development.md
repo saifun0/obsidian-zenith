@@ -68,9 +68,14 @@ npm run version-bump -- minor        # or a semver keyword: patch|minor|major
 npm run version-bump -- 0.2.0 1.4.0  # also set a new minAppVersion
 ```
 
-Then commit the bump as `Release <version>`, get it onto `main`, and run the **Release**
-workflow (Actions → Release → Run workflow) with the version and the notes. It refuses a
-version that is not the one in `manifest.json`, runs the types and the tests, builds, and
-publishes `main.js`, `manifest.json`, `styles.css`, `zenith-<version>.zip` and
-`zenith-demo-vault-<version>.zip` — the previous release's demo vault with the new build in it.
-A demo vault that should itself change is attached to the release by hand afterwards.
+Bump only when you are about to release. Obsidian reads the version from `manifest.json` on
+`main` and then looks for a release with that number: a version that is not out yet is offered
+to everyone as an update, and the community directory takes the plugin off its list. So the
+bump is a commit of its own, `Release <version>`, and CI fails on any other commit that leaves
+an unreleased version on `main`.
+
+Get that commit onto `main` and straight away run the **Release** workflow (Actions → Release →
+Run workflow) with the version and the notes. It refuses a version that is not the one in
+`manifest.json`, runs the types and the tests, builds, and publishes `main.js`, `manifest.json`,
+`styles.css`, `zenith-<version>.zip` and `zenith-demo-vault-<version>.zip` — the vault in
+`demo-vault/`, its dates moved to the day of the release, with the new build in it.

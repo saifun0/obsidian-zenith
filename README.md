@@ -20,11 +20,11 @@ right to left. The Arabic translation is by [Majd Bokhari](https://github.com/mj
 
 ## Install
 
-Zenith installs through [BRAT](https://github.com/TfTHacker/obsidian42-brat), which also keeps it up to date:
+1. In *Settings → Community plugins*, choose **Browse**, find **Zenith** and install it.
+2. Turn it on. It opens from its icon on the ribbon.
 
-1. In *Settings → Community plugins*, find **BRAT**, install it and turn it on.
-2. In *Settings → BRAT*, choose **Add beta plugin**, paste `saifun0/obsidian-zenith` and add it.
-3. Turn on **Zenith** in *Settings → Community plugins*. It opens from its icon on the ribbon.
+[BRAT](https://github.com/TfTHacker/obsidian42-brat) installs it too, straight from this repository: in
+*Settings → BRAT*, choose **Add beta plugin**, paste `saifun0/obsidian-zenith` and add it.
 
 ---
 
