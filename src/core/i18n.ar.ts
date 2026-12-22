@@ -1951,7 +1951,7 @@ export const AR: Record<string, string> = {
     'tasks.group.none': 'قائمة مسطحة',
     'tasks.editor.newTask': 'مهمة جديدة',
     'tasks.editor.editTask': 'تعديل المهمة',
-    'tasks.editor.description': 'الوصف',
+    'tasks.editor.description': 'المهمة',
     'tasks.editor.descriptionPlaceholder': 'ما الذي يجب إنجازه؟',
     'tasks.editor.status': 'الحالة',
     'tasks.editor.priority': 'الأولوية',

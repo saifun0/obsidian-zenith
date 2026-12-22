@@ -825,7 +825,7 @@ export const ZH: Record<string, string> = {
     'tasks.group.none': '不分组',
     'tasks.editor.newTask': '新任务',
     'tasks.editor.editTask': '编辑任务',
-    'tasks.editor.description': '描述',
+    'tasks.editor.description': '任务',
     'tasks.editor.descriptionPlaceholder': '要做什么？',
     'tasks.editor.status': '状态',
     'tasks.editor.priority': '优先级',

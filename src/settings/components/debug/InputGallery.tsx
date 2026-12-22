@@ -836,7 +836,7 @@ const InlineFields: React.FC = () => {
 const ObsidianDialogFields: React.FC = () => {
     const t = useTranslation();
 
-    const prompt = useText(t('dashboard.presets.defaultName'));
+    const prompt = useText(t('profiles.namePlaceholder'));
 
     return (
         <Section title={t('debug.inputs.obsidian')}>
@@ -844,7 +844,7 @@ const ObsidianDialogFields: React.FC = () => {
                 <input
                     type="text"
                     className="zenith-input zenith-prompt__input"
-                    placeholder={t('dashboard.presets.namePlaceholder')}
+                    placeholder={t('profiles.namePlaceholder')}
                     {...prompt}
                 />
             </Demo>
