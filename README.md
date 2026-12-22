@@ -9,7 +9,7 @@ the day on, **tasks** with goals and subtasks, a **calendar** from the year down
 a **journal** with habits, **projects**, and a **library** of what you read, watch and play.
 Turn on only the parts you need.
 
-![A tour: the dashboard, the task list, the calendar by month, week, hour and year, the journal and the library](docs/images/screenshots/tour.webp)
+![A tour: a task typed as a sentence, the calendar from the year down to the hour with a task dragged to another day, habits marked in the journal, the library and the dashboard](docs/images/screenshots/tour.gif)
 
 Your data stays as plain Markdown in your vault. Zenith reads and writes ordinary `.md`
 files; there is no hidden database.
