@@ -22,6 +22,7 @@ export const weatherSettingsSchema = coreSchema({
                     type: 'custom',
                     key: 'weatherPlace',
                     row: true,
+                    search: { labelKey: 'settings.weatherPlace', descKey: 'settings.weatherPlace.desc' },
                     render: createPlaceField({
                         settingsKey: 'weatherPlace',
                         labelKey: 'settings.weatherPlace',

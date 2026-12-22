@@ -11,7 +11,15 @@ export const searchSettingsSchema = coreSchema({
     groups: [
         {
             id: 'general',
-            fields: [{ type: 'custom', key: 'searchHotkey', row: true, render: HotkeyField }],
+            fields: [
+                {
+                    type: 'custom',
+                    key: 'searchHotkey',
+                    row: true,
+                    search: { labelKey: 'settings.searchHotkey', descKey: 'settings.searchHotkey.desc' },
+                    render: HotkeyField,
+                },
+            ],
         },
     ],
 });

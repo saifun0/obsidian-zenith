@@ -32,6 +32,9 @@ A feature can need another one, or another module: the activity heatmap is part 
 statistics, capture into the daily note needs the Journal module. Such a feature shows as
 off and says what it is waiting for.
 
+In Obsidian 1.13 and newer the search at the top of the settings window finds Zenith's settings
+too: a result opens the page the setting is on and highlights it.
+
 ## The list
 
 | Module | Features |
@@ -42,7 +45,7 @@ off and says what it is waiting for.
 | Tasks | Capture into the daily note, spreading overdue tasks, suggesting repeats, natural input, capture from links (off by default), reminders (off by default), subtasks, attachments, timer, drag and drop, group by date, group by note, statistics, activity heatmap, widget |
 | Calendar | Week and day views, all 24 hours, moving tasks on the hour grid, classes from Study behind the hours, agenda, start-to-due bars, tasks from daily notes, highlight on hover, week-ahead widget, overdue strip |
 | Projects | A project is a note, or a folder with its main note and its material; its tasks, progress and deadline; widget |
-| Journal | Check-in block, calendar coloured by mood, habit month, weekly goals and limits, habits to quit, year in pixels (off by default), question of the day (off by default), a day as usual, habits that tick themselves, plan of the day, morning and evening rituals, ritual card, reviews, weekly review by itself, year in review, word count, statistics, check-in widget |
+| Journal | Check-in block, calendar coloured by mood, habit month, weekly goals and limits, habits to quit, year in pixels (off by default), question of the day (off by default), a day as usual, habits that tick themselves (off by default), plan of the day, morning and evening rituals, ritual card, reviews, weekly review by itself (off by default), year in review, word count, statistics, check-in widget |
 | Content | Continue shelf, re-reads, yearly challenge (off by default), “+1” button, select several, filter by genre, import, statistics, widget |
 | Prayer | Sunrise, voluntary prayers, Hijri date, week strip, statistics, reminders, fasting, voluntary fast days, iftar and suhoor, widget |
 | [Study](study.md) | Classes widget, tasks for the next class, class reminders (off by default) |

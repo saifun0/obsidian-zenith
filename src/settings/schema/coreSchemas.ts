@@ -26,6 +26,7 @@ export const generalSchema: CoreSettingsSchema = coreSchema({
                     type: 'custom',
                     key: 'location',
                     row: true,
+                    search: { labelKey: 'settings.location', descKey: 'settings.location.desc' },
                     render: createPlaceField({
                         settingsKey: 'location',
                         labelKey: 'settings.location',

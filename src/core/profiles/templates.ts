@@ -114,8 +114,6 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
             'tasks.spreadOverdue',
             'tasks.repeatHints',
             'journal.usualDay',
-            'journal.autoHabits',
-            'journal.autoReview',
         ],
     },
     {

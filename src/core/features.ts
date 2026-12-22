@@ -179,11 +179,15 @@ export const FEATURES = [
     // Off by default: a line in every day's note is not something to add unasked.
     feature('journal.dailyPrompt', 'journal', { default: false }),
     feature('journal.usualDay', 'journal'),
-    feature('journal.autoHabits', 'journal'),
+    // Off by default, both: they write into the vault with nobody asking.
+    feature('journal.autoHabits', 'journal', { default: false }),
     feature('journal.dayPlan', 'journal', { requiresModules: ['tasks'] }),
     feature('journal.rituals', 'journal'),
     feature('journal.reviews', 'journal'),
-    feature('journal.autoReview', 'journal', { requires: ['journal.reviews'] }),
+    feature('journal.autoReview', 'journal', {
+        default: false,
+        requires: ['journal.reviews'],
+    }),
     feature('journal.yearInReview', 'journal'),
     feature('journal.wordCount', 'journal'),
     feature('journal.stats', 'journal'),

@@ -298,7 +298,9 @@ export default class ZenithPlugin extends Plugin {
         });
 
         // ── Settings Tab ─────────────────────────────
-        this.addSettingTab(new ZenithSettingTab(this.app, this));
+        const settingTab = new ZenithSettingTab(this.app, this);
+        this.addSettingTab(settingTab);
+        this.disposers.push(settingTab.followLanguage());
 
         // ── Links from outside: `obsidian://zenith?do=…` ──
         registerUriCapture(this);

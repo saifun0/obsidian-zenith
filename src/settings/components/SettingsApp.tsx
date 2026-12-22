@@ -33,22 +33,18 @@ import { CoreSettingsForm } from '../schema/CoreSettingsForm';
 import { appearanceSchema, generalSchema, notificationsSchema } from '../schema/coreSchemas';
 import { featureOnlySchema } from '../schema/featureGroup';
 import { CORE_MODULE, featureEnabled } from '../../core/features';
-import { moduleHasSettings, takeSettingsPage } from '../openSettings';
+import {
+    moduleHasSettings,
+    SETTINGS_FRONT,
+    takeSettingsPlace,
+    type SettingsCategory,
+    type SettingsPlace,
+} from '../openSettings';
 
 import { ICON } from '../../components/shared/iconSize';
 const CORE_FEATURES = featureOnlySchema(CORE_MODULE);
 
-type Category =
-    | 'general'
-    | 'appearance'
-    | 'notifications'
-    | 'profiles'
-    | 'vault'
-    | 'modules'
-    | 'about'
-    | 'debug';
-
-export const SettingsApp: React.FC = () => {
+export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
     const { app, plugin } = useApp();
     const t = useTranslation();
 
@@ -68,13 +64,12 @@ export const SettingsApp: React.FC = () => {
         [t, discovered]
     );
 
-    // Opened onto a module's page when something asked for one (see
-    // `openSettings.ts`), and at the front otherwise.
-    const [initialModule] = useState(takeSettingsPage);
-    const [activeCategory, setActiveCategory] = useState<Category | null>(
-        initialModule ? 'modules' : null
-    );
-    const [activeModuleId, setActiveModuleId] = useState<string | null>(initialModule);
+    // Opened onto the page the search or a link asked for, and at the front
+    // otherwise. Taken here and not by the tab: on opening, Obsidian draws the
+    // last tab and then the one asked for, and only the second gets this far.
+    const [first] = useState(() => start ?? takeSettingsPlace() ?? SETTINGS_FRONT);
+    const [activeCategory, setActiveCategory] = useState(first.category);
+    const [activeModuleId, setActiveModuleId] = useState(first.moduleId);
     const toggleModule = (moduleId: string, checked: boolean) => {
         const active = settings.activeModuleIds;
         const newIds = checked
@@ -85,7 +80,7 @@ export const SettingsApp: React.FC = () => {
 
     // ── Root menu ───────────────────────────────────────────────────────────
 
-    const MENU: Array<{ id: Category; icon: React.ReactNode; titleKey: string; descKey: string }> = [
+    const MENU: Array<{ id: SettingsCategory; icon: React.ReactNode; titleKey: string; descKey: string }> = [
         { id: 'general', icon: <Settings size={ICON.lg} />, titleKey: 'settings.general', descKey: 'settings.general.desc' },
         { id: 'appearance', icon: <Palette size={ICON.lg} />, titleKey: 'settings.appearance', descKey: 'settings.appearance.desc' },
         { id: 'notifications', icon: <Bell size={ICON.lg} />, titleKey: 'settings.notifications', descKey: 'settings.notifications.desc' },
@@ -342,7 +337,7 @@ export const SettingsApp: React.FC = () => {
 
     // ── Shell ───────────────────────────────────────────────────────────────
 
-    const CATEGORY_TITLE: Record<Category, string> = {
+    const CATEGORY_TITLE: Record<SettingsCategory, string> = {
         general: 'settings.general',
         appearance: 'settings.appearance',
         notifications: 'settings.notifications',

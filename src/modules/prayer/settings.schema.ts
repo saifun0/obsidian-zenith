@@ -36,6 +36,7 @@ export const prayerSettingsSchema = coreSchema({
                     type: 'custom',
                     key: 'prayerPlace',
                     row: true,
+                    search: { labelKey: 'settings.prayerPlace', descKey: 'settings.prayerPlace.desc' },
                     render: createPlaceField({
                         settingsKey: 'prayerPlace',
                         labelKey: 'settings.prayerPlace',
@@ -52,7 +53,13 @@ export const prayerSettingsSchema = coreSchema({
             fields: [
                 // First, above the settings it fills in: most people know
                 // which app they trust, not which method it uses.
-                { type: 'custom', key: 'prayerMatch', row: true, render: PrayerMatchField },
+                {
+                    type: 'custom',
+                    key: 'prayerMatch',
+                    row: true,
+                    search: { labelKey: 'settings.prayerMatch', descKey: 'settings.prayerMatch.desc' },
+                    render: PrayerMatchField,
+                },
                 {
                     type: 'segmented',
                     key: 'prayerSource',
@@ -181,7 +188,13 @@ export const prayerSettingsSchema = coreSchema({
                     })),
                     showIf: (v) => v.prayerSource === 'local',
                 },
-                { type: 'custom', key: 'prayerAdjustments', row: true, render: PrayerAdjustField },
+                {
+                    type: 'custom',
+                    key: 'prayerAdjustments',
+                    row: true,
+                    search: { labelKey: 'settings.prayerAdjust', descKey: 'settings.prayerAdjust.desc' },
+                    render: PrayerAdjustField,
+                },
             ],
         },
         {

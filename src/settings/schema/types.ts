@@ -213,6 +213,11 @@ export interface CustomField {
      */
     featureId?: string;
     /**
+     * What the row says, for Obsidian's settings search: a field that draws
+     * itself is the only one the form cannot read a label off.
+     */
+    search?: { labelKey: string; descKey?: string };
+    /**
      * This one draws a single settings row, not a surface of its own.
      *
      * The escape hatch covers two unlike things. Some custom fields are whole

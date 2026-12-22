@@ -126,6 +126,7 @@ export const studySettingsSchema = coreSchema({
                     type: 'custom',
                     key: 'studyWeekAnchor',
                     row: true,
+                    search: { labelKey: 'settings.studyThisWeek', descKey: 'settings.studyThisWeek.desc' },
                     showIf: (v) => v.studyTwoWeeks === true,
                     render: ThisWeekField,
                 },

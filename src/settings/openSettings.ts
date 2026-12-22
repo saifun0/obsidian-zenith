@@ -4,7 +4,7 @@ import type ZenithPlugin from '../main';
  * Open Zenith's settings, straight onto one module's page when asked.
  *
  * Obsidian opens a plugin's settings tab but has no way to say which page of
- * it; Zenith's settings are one React app with pages of its own. So the page
+ * it; Zenith's settings are one React app with pages of its own. So the place
  * is left here, and the app takes it when it mounts — once, so opening the
  * settings any other way afterwards starts at the front as it always did.
  *
@@ -12,10 +12,29 @@ import type ZenithPlugin from '../main';
  * "open settings" goes through, and is asked with care.
  */
 
-let pending: string | null = null;
+/** The pages that belong to the plugin rather than to a module. */
+export type SettingsCategory =
+    | 'general'
+    | 'appearance'
+    | 'notifications'
+    | 'profiles'
+    | 'vault'
+    | 'modules'
+    | 'about'
+    | 'debug';
+
+/** A page of the settings: a module's, a category's, or — with neither — the front. */
+export interface SettingsPlace {
+    category: SettingsCategory | null;
+    moduleId: string | null;
+}
+
+export const SETTINGS_FRONT: SettingsPlace = { category: null, moduleId: null };
+
+let pending: SettingsPlace | null = null;
 
 export function openZenithSettings(plugin: ZenithPlugin, moduleId?: string): void {
-    pending = moduleId ?? null;
+    pending = moduleId ? { category: 'modules', moduleId } : null;
     const setting = (
         plugin.app as unknown as {
             setting?: { open?: () => void; openTabById?: (id: string) => unknown };
@@ -37,9 +56,9 @@ export function moduleHasSettings(plugin: ZenithPlugin, moduleId: string): boole
     return moduleId === 'journal' || !!plugin.moduleManager.get(moduleId)?.getSettingsSchema?.();
 }
 
-/** The module page asked for, if any, handed over once. */
-export function takeSettingsPage(): string | null {
-    const page = pending;
+/** The page asked for, if any, handed over once. */
+export function takeSettingsPlace(): SettingsPlace | null {
+    const place = pending;
     pending = null;
-    return page;
+    return place;
 }

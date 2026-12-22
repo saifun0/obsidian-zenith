@@ -23,7 +23,16 @@ export const contentSettingsSchema = coreSchema({
             id: 'challenge',
             showIf: whenFeature('content.challenge'),
             fields: [
-                { type: 'custom', key: 'contentChallenges', row: true, render: ChallengeField },
+                {
+                    type: 'custom',
+                    key: 'contentChallenges',
+                    row: true,
+                    search: {
+                        labelKey: 'settings.contentChallengeRereads',
+                        descKey: 'settings.contentChallengeRereads.desc',
+                    },
+                    render: ChallengeField,
+                },
             ],
         },
         {
@@ -31,7 +40,14 @@ export const contentSettingsSchema = coreSchema({
             titleKey: 'settings.contentTypes',
             // A full editor with per-type icons, colours and field lists —
             // genuinely bespoke, so it keeps its own UI.
-            fields: [{ type: 'custom', key: 'contentTypes', render: ContentTypesSettings }],
+            fields: [
+                {
+                    type: 'custom',
+                    key: 'contentTypes',
+                    search: { labelKey: 'settings.contentTypes' },
+                    render: ContentTypesSettings,
+                },
+            ],
         },
     ],
 });

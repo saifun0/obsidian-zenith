@@ -108,6 +108,7 @@ export const dashboardSettingsSchema = coreSchema({
                     type: 'custom',
                     key: 'dashboardBgPath',
                     row: true,
+                    search: { labelKey: 'settings.dashBgPath', descKey: 'settings.dashBgPath.desc' },
                     render: vaultImageField(
                         'dashboardBgPath',
                         'settings.dashBgPath',

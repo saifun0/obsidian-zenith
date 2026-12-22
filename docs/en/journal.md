@@ -185,8 +185,8 @@ yesterday's unfinished work stays in yesterday's note, where it happened.
 
 ## Less to tick by hand
 
-Three features that take the daily routine away. All are on; each has a switch under
-*Journal → Features*.
+Three features that take the daily routine away. Each has a switch under *Journal → Features*;
+**Habits tick themselves** is off until you switch it on, the other two are on.
 
 - **A day as usual.** After six in the evening the **Today** card names what is not marked yet
   together with its usual value — *Not marked yet: Energy 4, Meditation* — and **As usual**
@@ -235,10 +235,10 @@ next to the daily ones:
 - **Commands** — *Open this week's note*, *…month's*, *…quarter's*, *…year's* — and the
   **week number** in front of each row of the journal's calendar. A review note is created when
   you open it.
-- **The week's review, by itself.** When a week with at least three days recorded is over, its
-  note is created without you, once, and a notice offers to open it. A note you delete does not
-  come back. The switch is *Journal → Features → Weekly review by itself*; months, quarters and
-  years are still created only on a click.
+- **The week's review, by itself** — off until you switch it on under *Journal → Features →
+  Weekly review by itself*. When a week with at least three days recorded is over, its note is
+  created without you, once, and a notice offers to open it. A note you delete does not come
+  back. Months, quarters and years are still created only on a click.
 - **Where and what** — per period, in *Journal settings → Review notes*: a folder (empty: the
   journal's), a name pattern (`GGGG-[W]WW`, `YYYY-MM`, `YYYY-[Q]Q`, `YYYY` by default — `GGGG` and
   `WW` are the ISO week-year and week, `Q` the quarter; the daily tokens work too) and a template

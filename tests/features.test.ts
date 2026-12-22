@@ -194,6 +194,18 @@ describe('the v9 migration', () => {
         expect(load({}).features).toEqual({});
     });
 
+    // Both write into the vault unasked, so nobody gets them with an update.
+    it.each(['journal.autoHabits', 'journal.autoReview'])(
+        'leaves %s to be switched on by hand, in a new vault and an old one',
+        (id) => {
+            expect(featureEnabled(load({}), id)).toBe(false);
+            for (const settingsVersion of [8, 16])
+                expect(featureEnabled(load({ settingsVersion }), id)).toBe(false);
+            const on = { features: { [id]: true, 'journal.reviews': true } };
+            expect(featureEnabled(load({ settingsVersion: 17, ...on }), id)).toBe(true);
+        }
+    );
+
     it('runs once', () => {
         const s = load({ settingsVersion: 9, tasksFolderPath: 'Tasks' });
         expect(s.features['tasks.timer']).toBeUndefined();

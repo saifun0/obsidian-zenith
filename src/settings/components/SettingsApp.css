@@ -11,6 +11,12 @@
     margin: 0;
 }
 
+/* The settings by name, for Obsidian's search and not for the eye: the app
+   above it is what draws them (ZenithSettingTab.ts). */
+.zenith-settings-index {
+    display: none;
+}
+
 /* ── The scale everything on this page is measured in ──
    One 4px grid, declared once. Every surface here had grown its own numbers —
    a card 20px from the next, rows 14px tall, radii of 6, 8, 10 and 12 on
