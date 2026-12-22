@@ -100,7 +100,7 @@ const SAMPLE_PATH = 'Zenith debug sample.md';
 /** Asked the way the dashboard asks for a layout preset's name. */
 function presetPrompt(app: App): PromptModal {
     return new PromptModal(app, {
-        title: t('dashboard.presets.saveAs'),
+        title: t('common.save'),
         initial: t('dashboard.presets.defaultName'),
         placeholder: t('dashboard.presets.namePlaceholder'),
         confirmText: t('common.save'),

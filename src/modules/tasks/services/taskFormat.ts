@@ -360,6 +360,21 @@ export function formatDuration(minutes: number): string {
     return m === 0 ? `${h}h` : `${h}h${m}m`;
 }
 
+/**
+ * The same for the eye: "1 ч 25 мин". {@link formatDuration} is what is written
+ * into the note, in Latin letters whatever the language, and was also what the
+ * list showed.
+ */
+export function durationText(minutes: number, t: (key: string) => string): string {
+    const whole = Math.max(0, Math.round(minutes));
+    const h = Math.floor(whole / 60);
+    const m = whole % 60;
+    const hours = `${h}${t('common.hourShort')}`;
+    const mins = `${m}${t('common.minShort')}`;
+    if (h === 0) return mins;
+    return m === 0 ? hours : `${hours} ${mins}`;
+}
+
 /** `9:5` → `09:05`; anything that isn't a time of day → undefined. */
 export function normalizeTimeOfDay(raw: string): string | undefined {
     const m = raw.trim().match(/^(\d{1,2}):(\d{2})$/);

@@ -22,7 +22,7 @@ import { TaskLinkPickerModal } from './TaskLinkPickerModal';
 import { TaskTimerButton } from './TaskTimerButton';
 import { showLineMenu } from './taskMenu';
 import { undoClosing, useTaskActions } from './useTaskActions';
-import { formatDuration } from '../services/taskFormat';
+import { durationText } from '../services/taskFormat';
 import { countSubtasks } from '../services/taskStats';
 import { isRunningFor } from '../services/taskTimer';
 import { marginText } from '../services/taskMargin';
@@ -468,7 +468,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                             timerOn &&
                                             task.spentMinutes !== undefined && (
                                                 <span className="zenith-trow__spent">
-                                                    {formatDuration(task.spentMinutes)}
+                                                    {durationText(task.spentMinutes, t)}
                                                 </span>
                                             )
                                         )}

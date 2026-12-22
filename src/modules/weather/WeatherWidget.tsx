@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
     ArrowDown,
     ArrowUp,
@@ -18,7 +18,7 @@ import { ROOM_WIDE, useCardRoom } from '../dashboard/cardRoom';
 import type { WidgetSize } from '../dashboard/grid/gridTypes';
 import { preferredPlace, searchPlaces } from '../../services/geocode';
 import { getCachedWeather, getWeather, describeWeather, type WeatherData } from './weatherService';
-import { temperature, unitSystem, wind as windOf } from './weatherFormat';
+import { measured, temperature, unitSystem, wind as windOf } from './weatherFormat';
 import { WeatherGlyph } from './components/WeatherGlyph';
 import { HourlySparkline, SunLine } from './components/HourlySparkline';
 import { HourlyStrip } from './components/HourlyStrip';
@@ -64,6 +64,7 @@ const LocationLine: React.FC<{
  * and fit the cell. The labelled, full set lives in the expanded panel.
  */
 const DetailsRow: React.FC<{ data: WeatherData; unit: 'c' | 'f' }> = ({ data, unit }) => {
+    const t = useTranslation();
     const w = windOf(data.windKmh, unitSystem(unit));
     return (
         <div className="zenith-weather__details">
@@ -74,7 +75,7 @@ const DetailsRow: React.FC<{ data: WeatherData; unit: 'c' | 'f' }> = ({ data, un
                 <Droplets size={ICON.xs} /> {Math.round(data.humidity)}%
             </span>
             <span className="zenith-weather__detail">
-                <Wind size={ICON.xs} /> {w.value} {w.unit}
+                <Wind size={ICON.xs} /> {measured(w, t)}
             </span>
         </div>
     );
@@ -233,6 +234,17 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
         };
     }, [place, legacyCity, lang, updateSettings]);
 
+    // Whether the compact card came out taller than its cell. Measured with the
+    // chart in place and marked on the element rather than kept in state: it
+    // answers to nothing but the drawing it corrects (see `is-tight`).
+    const cardRef = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const el = cardRef.current;
+        if (!el) return;
+        el.classList.remove('is-tight');
+        if (size === 'sm' && el.scrollHeight > el.clientHeight + 1) el.classList.add('is-tight');
+    }, [size, room.width, room.height, data, loading, refreshing, showSun, unit, language]);
+
     // ── Loading takeover ─────────────────────────────
     // On a manual refresh (or first load with no cache), hide everything and
     // show just a centered spinner. Suppressed while the panel is open so a
@@ -267,6 +279,7 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
 
     return (
         <div
+            ref={cardRef}
             className={`zenith-weather zenith-weather--${size} zenith-weather--interactive`}
             role="button"
             tabIndex={0}

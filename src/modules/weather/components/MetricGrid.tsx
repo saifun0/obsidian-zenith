@@ -16,6 +16,7 @@ import type { Translator } from '../../../core/i18n';
 import type { WeatherUnit } from '../../../store/settingsSlice';
 import {
     compass,
+    measured,
     precipitation,
     pressure,
     pressureTrend,
@@ -99,10 +100,10 @@ export const MetricGrid: React.FC<{ data: WeatherData; unit: WeatherUnit; t: Tra
                 <Metric
                     icon={<Wind size={ICON.sm} />}
                     label={t('weather.wind')}
-                    value={`${w.value} ${w.unit}`}
+                    value={measured(w, t)}
                     hint={
                         <>
-                            {compass(data.windDir)}
+                            {t(`weather.from.${compass(data.windDir)}`)}
                             {data.windGustKmh > data.windKmh &&
                                 ` · ${t('weather.gusts')} ${gust.value}`}
                         </>
@@ -111,7 +112,7 @@ export const MetricGrid: React.FC<{ data: WeatherData; unit: WeatherUnit; t: Tra
                 <Metric
                     icon={<Gauge size={ICON.sm} />}
                     label={t('weather.pressure')}
-                    value={`${p.value} ${p.unit}`}
+                    value={measured(p, t)}
                     hint={
                         <span title={t(`weather.pressure.${trend}`)}>
                             <TrendIcon size={ICON.xs} />
@@ -128,7 +129,7 @@ export const MetricGrid: React.FC<{ data: WeatherData; unit: WeatherUnit; t: Tra
                     label={t('weather.visibility')}
                     // Open-Meteo saturates at 24 km, so say "at least" rather
                     // than presenting a ceiling as a measurement.
-                    value={`${vis.capped ? '≥ ' : ''}${vis.value} ${vis.unit}`}
+                    value={`${vis.capped ? '≥ ' : ''}${measured(vis, t)}`}
                 />
                 <Metric
                     icon={<Sun size={ICON.sm} />}
@@ -140,7 +141,7 @@ export const MetricGrid: React.FC<{ data: WeatherData; unit: WeatherUnit; t: Tra
                 <Metric
                     icon={<Droplets size={ICON.sm} />}
                     label={t('weather.precipNow')}
-                    value={`${rain.value} ${rain.unit}`}
+                    value={measured(rain, t)}
                 />
             </div>
         );

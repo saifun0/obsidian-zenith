@@ -104,15 +104,11 @@
 
 /* "42 active · 19 in progress · 62 done" — and how the page is turned. */
 .zenith-tasks-tally {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--zenith-space-2) var(--zenith-space-8);
-    margin-top: var(--zenith-space-6);
+    margin-top: var(--zenith-space-4);
     font-size: var(--zenith-fs-lg);
     font-variant-numeric: tabular-nums;
 }
-.zenith-tasks-tally__sep {
+.zenith-tasks-tally .zenith-dots__dot {
     color: var(--zenith-text-faint);
 }
 .zenith-tasks-tally__busy {
@@ -997,7 +993,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     }
 }
 .zenith-root button.zenith-attachments__link.is-task {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 .zenith-root button.zenith-attachments__link.is-closed {
     color: var(--zenith-text-faint);
@@ -1093,7 +1089,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 }
 .zenith-root button.zenith-timer.is-running {
     background: color-mix(in srgb, var(--zenith-success) 16%, transparent);
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 /* Past zero the countdown keeps going, and says so. */
 .zenith-root button.zenith-timer.is-running.is-over {

@@ -5,7 +5,7 @@ import type { Locale, Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import type { WeatherUnit } from '../../../store/settingsSlice';
 import { describeWeather } from '../weatherService';
-import { precipitation, temperature, unitSystem, uvBand, wind as windOf } from '../weatherFormat';
+import { measured, precipitation, temperature, unitSystem, uvBand, wind as windOf } from '../weatherFormat';
 import type { DailyForecast } from '../weatherTypes';
 import { tempColor } from './colors';
 
@@ -104,13 +104,13 @@ export const DailyForecastList: React.FC<Props> = React.memo(({ daily, unit, t, 
                                 {d.precipMm > 0 && (
                                     <span>
                                         <Droplets size={ICON.xs} />
-                                        {rain.value} {rain.unit}
+                                        {measured(rain, t)}
                                     </span>
                                 )}
                                 {d.windGustMaxKmh > 0 && (
                                     <span>
                                         <Wind size={ICON.xs} />
-                                        {gust.value} {gust.unit}
+                                        {measured(gust, t)}
                                     </span>
                                 )}
                                 {d.uvIndexMax >= UV_WORTH_SHOWING && (

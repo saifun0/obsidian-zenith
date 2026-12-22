@@ -1,7 +1,9 @@
 import React, { type FC, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+import { DotLine } from './DotLine';
 import { ICON } from './iconSize';
+
 interface PageHeadProps {
     /**
      * What the page is of — a month, a day, a shelf — not the view's name: the
@@ -30,9 +32,6 @@ interface PageHeadProps {
  * module's name in bold and a row of bordered buttons.
  */
 export const PageHead: FC<PageHeadProps> = ({ title, tally, beside, children }) => {
-    const figures = (tally ?? []).filter(
-        (item) => item !== null && item !== undefined && item !== false
-    );
     return (
         <header className="zenith-phead">
             <div className="zenith-phead__top">
@@ -46,23 +45,7 @@ export const PageHead: FC<PageHeadProps> = ({ title, tally, beside, children }) 
                 )}
                 {children && <div className="zenith-phead__actions">{children}</div>}
             </div>
-            {figures.length > 0 && (
-                <p className="zenith-phead__tally">
-                    {/* The dot goes with the figure after it: a line that
-                        wraps then starts with one, rather than ending on a
-                        dot that separates nothing. */}
-                    {figures.map((item, i) => (
-                        <span className="zenith-phead__figure" key={i}>
-                            {i > 0 && (
-                                <span className="zenith-phead__sep" aria-hidden="true">
-                                    ·
-                                </span>
-                            )}
-                            {item}
-                        </span>
-                    ))}
-                </p>
-            )}
+            <DotLine className="zenith-phead__tally" items={tally ?? []} />
         </header>
     );
 };

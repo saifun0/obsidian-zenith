@@ -22,7 +22,13 @@ export function unitSystem(unit: WeatherUnit): UnitSystem {
 
 export interface Measure {
     value: number;
-    unit: string;
+    /** Which unit; the word for it is `weather.unit.*` — see {@link measured}. */
+    unit: 'kmh' | 'mph' | 'hPa' | 'inHg' | 'mm' | 'inch' | 'km' | 'mi';
+}
+
+/** "9 km/h", in the reader's language. */
+export function measured(m: Measure, t: (key: string) => string): string {
+    return `${m.value} ${t(`weather.unit.${m.unit}`)}`;
 }
 
 /**
@@ -50,7 +56,7 @@ export function temperaturePrecise(celsius: number, unit: WeatherUnit): number {
 export function wind(kmh: number, system: UnitSystem): Measure {
     return system === 'imperial'
         ? { value: Math.round(kmh * 0.621371), unit: 'mph' }
-        : { value: Math.round(kmh), unit: 'km/h' };
+        : { value: Math.round(kmh), unit: 'kmh' };
 }
 
 export function pressure(hpa: number, system: UnitSystem): Measure {
@@ -61,7 +67,7 @@ export function pressure(hpa: number, system: UnitSystem): Measure {
 
 export function precipitation(mm: number, system: UnitSystem): Measure {
     return system === 'imperial'
-        ? { value: Math.round(mm * 0.0393701 * 100) / 100, unit: 'in' }
+        ? { value: Math.round(mm * 0.0393701 * 100) / 100, unit: 'inch' }
         : { value: Math.round(mm * 10) / 10, unit: 'mm' };
 }
 
@@ -78,7 +84,10 @@ export function visibility(metres: number, system: UnitSystem): Measure & { capp
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
-/** Wind direction as a compass point. Degrees are what the wind blows *from*. */
+/**
+ * Wind direction as a compass point — a key, whose letters are `weather.from.*`.
+ * Degrees are what the wind blows *from*.
+ */
 export function compass(degrees: number): string {
     const normalized = ((degrees % 360) + 360) % 360;
     return COMPASS[Math.round(normalized / 45) % 8];

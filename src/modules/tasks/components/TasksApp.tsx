@@ -19,6 +19,7 @@ import { GoalTree } from './GoalTree';
 import { listedTasks, openGoals } from '../services/goalTree';
 import { showMenuAt } from '../../../core/menuAt';
 
+import { DotLine } from '../../../components/shared/DotLine';
 import { ICON } from '../../../components/shared/iconSize';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
 // ── View state ───────────────────────────────────────
@@ -450,33 +451,32 @@ export const TasksApp: FC = () => {
                     </div>
 
                     <nav className="zenith-tasks-tally" aria-label={t('tasks.title')}>
-                        {tally.map((item, i) => (
-                            <React.Fragment key={item.id}>
-                                {i > 0 && (
-                                    <span className="zenith-tasks-tally__sep" aria-hidden="true">
-                                        ·
-                                    </span>
-                                )}
-                                <button
-                                    type="button"
-                                    className={`zenith-btn zenith-btn--word zenith-tasks-tally__item ${tab === item.id && !statsShown ? 'is-on' : ''}`}
-                                    aria-pressed={tab === item.id}
-                                    title={tab === item.id ? t('tasks.tally.all') : undefined}
-                                    onClick={() => {
-                                        setShowStats(false);
-                                        setTab((cur) => (cur === item.id ? 'all' : item.id));
-                                    }}
-                                >
-                                    {item.text}
-                                </button>
-                            </React.Fragment>
-                        ))}
-                        {tasksLoading && (
-                            <RotateCw
-                                size={ICON.xs}
-                                className="zenith-spin zenith-tasks-tally__busy"
-                            />
-                        )}
+                        <DotLine
+                            items={[
+                                ...tally.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        className={`zenith-btn zenith-btn--word zenith-tasks-tally__item ${tab === item.id && !statsShown ? 'is-on' : ''}`}
+                                        aria-pressed={tab === item.id}
+                                        title={tab === item.id ? t('tasks.tally.all') : undefined}
+                                        onClick={() => {
+                                            setShowStats(false);
+                                            setTab((cur) => (cur === item.id ? 'all' : item.id));
+                                        }}
+                                    >
+                                        {item.text}
+                                    </button>
+                                )),
+                                tasksLoading && (
+                                    <RotateCw
+                                        key="busy"
+                                        size={ICON.xs}
+                                        className="zenith-spin zenith-tasks-tally__busy"
+                                    />
+                                ),
+                            ]}
+                        />
                     </nav>
 
                     {searchOpen && !statsShown && (

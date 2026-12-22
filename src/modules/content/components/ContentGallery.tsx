@@ -100,6 +100,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({
 }) => {
     const t = useTranslation();
     const shelfRef = useHorizontalWheelRef();
+    const typesRef = useHorizontalWheelRef();
     const { app } = useApp();
     const typeOf = types.typeOf;
     const patchContentItem = useZenithStore((s) => s.patchContentItem);
@@ -531,6 +532,7 @@ export const ContentGallery: React.FC<ContentGalleryProps> = ({
             <div className="zenith-content-gallery__controls">
                 <div
                     className="zenith-content-gallery__types"
+                    ref={typesRef}
                     role="group"
                     aria-label={t('content.filterByType')}
                 >

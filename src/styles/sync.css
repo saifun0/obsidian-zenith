@@ -99,7 +99,7 @@
 }
 
 .zenith-sync__quiet svg {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 
 .zenith-sync__row {
@@ -356,7 +356,7 @@
 }
 
 .zenith-sync__inboxIcon {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
     flex: 0 0 auto;
 }
 

@@ -73,6 +73,19 @@ body.zenith-rtl .zenith-clock__seconds {
     unicode-bidi: isolate;
 }
 
+/* "-10°" and "#work" are written left to right inside Arabic: a sign that
+   leads a number, and a hash that leads a word, went over to its far side. */
+body.zenith-rtl .zenith-weather__temp,
+body.zenith-rtl .zenith-weather__detail,
+body.zenith-rtl .zenith-weather__sm-stat,
+body.zenith-rtl .zenith-weather__hour-temp,
+body.zenith-rtl .zenith-weather__day-lo,
+body.zenith-rtl .zenith-weather__day-hi,
+body.zenith-rtl .zenith-tw__tags {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
 /* Keep the count separate from its Arabic unit. The unit follows the number
    in a small LTR-isolated run, avoiding bidi's tendency to pull it against it. */
 body.zenith-rtl .zenith-countdowns .zenith-wfig {

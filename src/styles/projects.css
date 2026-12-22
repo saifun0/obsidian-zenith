@@ -220,11 +220,11 @@
 }
 
 .zenith-project-state--completed {
-    color: var(--zenith-success, var(--color-green, #10b981));
+    color: var(--zenith-success-ink, var(--color-green, #10b981));
 }
 
 .zenith-project-state--paused {
-    color: var(--zenith-warning, var(--color-yellow, #f59e0b));
+    color: var(--zenith-warning-ink, var(--color-yellow, #f59e0b));
 }
 
 .zenith-project-prio {
@@ -237,7 +237,7 @@
 }
 
 .zenith-project-prio--high {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-project-tag {
@@ -473,7 +473,7 @@
 }
 
 .zenith-pw__due.is-today {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
     font-weight: 600;
 }
 

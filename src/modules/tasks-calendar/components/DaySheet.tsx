@@ -12,6 +12,7 @@ import { entryMarks } from '../services/calendarGhosts';
 import { formatMinutes } from '../services/calendarTime';
 import { spanColor } from '../services/spanColor';
 import { KindIcon, kindKey } from './kindUi';
+import { DotLine } from '../../../components/shared/DotLine';
 import { finished, noteName } from './TaskChip';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -174,30 +175,29 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
                 <header className="zenith-tcal__sheet-head">
                     <div className="zenith-tcal__sheet-titles">
                         <h2 className="zenith-tcal__sheet-title">{dayMonth.format(when)}</h2>
-                        <p className={`zenith-tcal__sheet-sub ${date === today ? 'is-today' : ''}`}>
-                            <span className="zenith-tcal__sheet-weekday">
-                                {weekday.format(when)}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{relativeDay(date, today, t)}</span>
-                            {load && load.minutes > 0 && (
-                                <>
-                                    <span aria-hidden="true">·</span>
+                        <DotLine
+                            className="zenith-tcal__sheet-sub"
+                            items={[
+                                <span className="zenith-tcal__sheet-weekday">
+                                    {weekday.format(when)}
+                                </span>,
+                                <span className={date === today ? 'zenith-tcal__sheet-today' : ''}>
+                                    {relativeDay(date, today, t)}
+                                </span>,
+                                load && load.minutes > 0 && (
                                     <span
                                         className={`zenith-tcal__sheet-load ${over ? 'is-over' : ''}`}
                                         title={
                                             load.budget > 0
-                                                ? t('calendar.load.of', {
-                                                      hours: load.budget,
-                                                  })
+                                                ? t('calendar.load.of', { hours: load.budget })
                                                 : undefined
                                         }
                                     >
                                         {hoursWords(load.minutes, t)}
                                     </span>
-                                </>
-                            )}
-                        </p>
+                                ),
+                            ]}
+                        />
                     </div>
                     <div className="zenith-tcal__sheet-marks">
                         {ritual && (

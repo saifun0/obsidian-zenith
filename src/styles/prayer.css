@@ -1337,7 +1337,7 @@ body.is-phone .zenith-prayer-view {
 }
 
 .zenith-prayer-match__warn {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-prayer-match__day {
@@ -1436,7 +1436,7 @@ body.is-phone .zenith-prayer-view {
 }
 
 .zenith-prayer-match__row.is-off > :last-child {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-prayer-match__others {

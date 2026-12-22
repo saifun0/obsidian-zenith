@@ -176,8 +176,9 @@ describe('sm — the three most urgent', () => {
 
     it('orders by urgency, not by file', () => {
         const p = plan(burning(), 'sm');
-        // The three burning ones, and "Резервная копия" — merely next — left out.
-        expect(titlesOf(p.lines)).toEqual(['Улучшение ПК 3.0', 'Подписка Claude Code', 'Zenith 0.1.0']);
+        // Today's own before the two that are late, and "Резервная копия" —
+        // merely next — left out.
+        expect(titlesOf(p.lines)).toEqual(['Zenith 0.1.0', 'Улучшение ПК 3.0', 'Подписка Claude Code']);
         expect(p.hidden).toBe(1);
     });
 
@@ -236,7 +237,9 @@ describe('md — labelled groups, up to five', () => {
         const split = splitTasks(burning(), TODAY);
         const p = planWidget({ split, size: 'md', available: 400, expanded: null });
         expect(p.groups?.[0].label).toBe('today');
-        expect(titlesOf(p.groups?.[0].lines ?? [])[0]).toBe('Улучшение ПК 3.0');
+        expect(titlesOf(p.groups?.[0].lines ?? [])).toEqual(['Zenith 0.1.0']);
+        expect(p.groups?.[1].label).toBe('late');
+        expect(titlesOf(p.groups?.[1].lines ?? [])[0]).toBe('Улучшение ПК 3.0');
     });
 
     it('stops at five tasks, however tall the card', () => {
@@ -273,7 +276,8 @@ describe('lg — labelled groups', () => {
     it('names the group by count, not by a sentence', () => {
         const p = plan(burning(), 'lg');
         const today = p.groups?.find((g) => g.label === 'today');
-        expect(today?.count).toBe(3);
+        expect(today?.count).toBe(1);
+        expect(p.groups?.find((g) => g.label === 'late')?.count).toBe(2);
     });
 
     it('keeps a long day inside the card and counts what it cut', () => {
@@ -287,6 +291,17 @@ describe('lg — labelled groups', () => {
         expect(groupsHeight(p, 'lg')).toBeLessThanOrEqual(
             NOMINAL_H.lg - m.head - m.stats - 3 * m.area - m.foot - m.area
         );
+    });
+});
+
+describe('a pile of late tasks', () => {
+    it('does not push the day itself off the card', () => {
+        const late = Array.from({ length: 12 }, (_, i) => task(`Старое ${i}`, { dueDate: '2026-08-01' }));
+        const own = task('Сегодняшнее', { dueDate: TODAY });
+        for (const size of ['sm', 'md', 'lg'] as const) {
+            const p = plan([...late, own], size);
+            expect(titlesOf(p.groups ? groupLines(p) : p.lines)[0]).toBe('Сегодняшнее');
+        }
     });
 });
 

@@ -708,6 +708,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
         <Modal
             title={t(isEdit ? 'tasks.editor.editTask' : 'tasks.editor.newTask')}
             header={null}
+            closeOn="paper"
             onClose={() => void requestClose()}
             size="md"
             className="zenith-tsheet-dialog"

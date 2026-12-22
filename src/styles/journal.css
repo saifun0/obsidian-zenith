@@ -474,7 +474,7 @@ body.is-phone .zenith-journal {
     color: inherit;
 }
 .zenith-jday__streak.is-at-risk {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 /* A habit that is done or not: the whole row is the button, and its state is
@@ -883,7 +883,6 @@ body.is-mobile .zenith-jday__tick {
     font-size: var(--zenith-fs-lg);
     font-weight: 600;
     color: var(--zenith-text-normal);
-    text-transform: capitalize;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -2259,7 +2258,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     }
 }
 .zenith-root button.zenith-ritual__focus.is-on {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-ritual__empty {
@@ -2348,7 +2347,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     height: 26px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--zenith-warning) 12%, transparent);
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 .zenith-today__day.is-evening .zenith-today__icon {
     background: color-mix(in srgb, var(--zenith-info) 12%, transparent);
@@ -2583,7 +2582,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 
 .zenith-summary .zenith-summary__action.is-done {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
     border-color: var(--zenith-success);
 }
 

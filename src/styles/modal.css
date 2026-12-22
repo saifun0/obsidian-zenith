@@ -189,7 +189,7 @@
 .zenith-dialog .zenith-field__hint {
     font-size: var(--zenith-fs-sm);
     line-height: var(--zenith-lh-text);
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 /* A form field fills its column. How it looks is the shared field skin
@@ -468,7 +468,7 @@
 }
 
 .zenith-dialog button.zenith-feedback__star.is-filled {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-dialog button.zenith-feedback__star.is-filled svg {
@@ -533,7 +533,7 @@
 }
 
 .zenith-dialog .zenith-feedback__counter.is-near-limit {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-dialog .zenith-feedback__textarea {

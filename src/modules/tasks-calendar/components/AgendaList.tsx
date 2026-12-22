@@ -1,7 +1,7 @@
-import React, { type FC } from 'react';
+import React, { useLayoutEffect, useRef, type FC } from 'react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
-import { dayLabel } from '../../../core/calendarDates';
+import { dayTitle } from '../../../core/calendarDates';
 import type { TaskStatus } from '../../../core/constants';
 import { TaskStatusControl } from '../../tasks/components/taskStatusUi';
 import type { Calendar, CalendarEntry, EntryKind } from '../services/calendarTasks';
@@ -47,16 +47,31 @@ export const AgendaList: FC<AgendaListProps> = ({
     const locale = intlLocale(t.locale);
     const groups = agenda(calendar, days);
 
+    // Opened on today, not on the first of the month: by the end of one, three
+    // weeks of finished work stood between opening the agenda and what is left.
+    // Another month has no today in it and opens at its top.
+    const listRef = useRef<HTMLDivElement>(null);
+    const month = `${days[0] ?? ''}:${days.includes(today) ? today : ''}`;
+    useLayoutEffect(() => {
+        const list = listRef.current;
+        if (!list) return;
+        const at = days.includes(today)
+            ? list.querySelector<HTMLElement>('[data-ahead="true"]')
+            : null;
+        list.scrollTop = at ? at.offsetTop - list.offsetTop : 0;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once per month shown, not per edit
+    }, [month, groups.length === 0]);
+
     if (groups.length === 0) {
         return <PageEmpty className="zenith-tcal__empty" lead={t('calendar.empty')} />;
     }
 
     return (
-        <div className="zenith-tcal__agenda">
+        <div className="zenith-tcal__agenda" ref={listRef}>
             {groups.map(({ date, entries }) => (
-                <section className="zenith-tcal__day" key={date}>
+                <section className="zenith-tcal__day" key={date} data-ahead={date >= today}>
                     <header className={`zenith-tcal__day-head ${date === today ? 'is-today' : ''}`}>
-                        <span className="zenith-tcal__day-label">{dayLabel(date, locale)}</span>
+                        <span className="zenith-tcal__day-label">{dayTitle(date, locale)}</span>
                         <span className="zenith-tcal__day-count">{entries.length}</span>
                     </header>
 
@@ -114,7 +129,12 @@ export const AgendaList: FC<AgendaListProps> = ({
                                     </span>
                                 )}
                                 <span className="zenith-tcal__row-note">
-                                    {noteName(entry.task.filePath)}
+                                    {/* A daily note is named by its date,
+                                        and twenty rows of dates said nothing
+                                        a heading had not. */}
+                                    {/^\d{4}-\d{2}-\d{2}$/.test(noteName(entry.task.filePath))
+                                        ? ''
+                                        : noteName(entry.task.filePath)}
                                 </span>
                             </li>
                         ))}

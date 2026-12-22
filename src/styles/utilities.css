@@ -368,3 +368,30 @@
 .zenith-widget-card__fit > .zenith-utext {
     height: auto;
 }
+
+/* ── A strip with more of it off the edge ────────────
+   `data-more` is put on by useHorizontalWheel: the side that has more fades
+   out instead of being cut. */
+[data-more] {
+    --zenith-fade-start: 0px;
+    --zenith-fade-end: 0px;
+    --zenith-fade-to: right;
+    mask-image: linear-gradient(
+        to var(--zenith-fade-to),
+        transparent,
+        #000 var(--zenith-fade-start),
+        #000 calc(100% - var(--zenith-fade-end)),
+        transparent
+    );
+}
+[data-more='start'],
+[data-more='both'] {
+    --zenith-fade-start: 36px;
+}
+[data-more='end'],
+[data-more='both'] {
+    --zenith-fade-end: 36px;
+}
+body.zenith-rtl [data-more] {
+    --zenith-fade-to: left;
+}

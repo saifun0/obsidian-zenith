@@ -102,14 +102,16 @@ export const SettingsApp: React.FC = () => {
         desc: string,
         onClick: () => void
     ) => (
-        <div key={key} className="zenith-settings__menu-item" onClick={onClick}>
-            <div className="zenith-settings__menu-icon">{icon}</div>
-            <div className="zenith-settings__menu-text">
-                <div className="zenith-settings__menu-title">{title}</div>
-                <div className="zenith-settings__menu-desc">{desc}</div>
-            </div>
+        // A button, so that Tab reaches it and Enter opens it: as a `div` the
+        // whole of the settings was closed to anyone without a pointer.
+        <button key={key} type="button" className="zenith-settings__menu-item" onClick={onClick}>
+            <span className="zenith-settings__menu-icon">{icon}</span>
+            <span className="zenith-settings__menu-text">
+                <span className="zenith-settings__menu-title">{title}</span>
+                <span className="zenith-settings__menu-desc">{desc}</span>
+            </span>
             <ChevronRight size={ICON.lg} className="zenith-settings__menu-chevron" />
-        </div>
+        </button>
     );
 
     /**

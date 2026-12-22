@@ -9,7 +9,7 @@ import { usableTrackers } from '../services/usableTrackers';
 import type { TrackerValue } from '../../../store/journalSlice';
 import { entriesByDate, currentStreak } from '../services/journalStats';
 import { setTrackerValue, openDailyNote } from '../services/journalActions';
-import { addDays, buildDateMatcher, relativeNotePath, dayLabel } from '../services/journalDates';
+import { addDays, buildDateMatcher, relativeNotePath, dayTitle } from '../services/journalDates';
 import { TrackerRail } from './TrackerRail';
 import { DailyPrompt } from './DailyPrompt';
 import { useFeature } from '../../../core/useFeature';
@@ -89,7 +89,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                 </button>
 
                 <div className="zenith-dblock__title">
-                    <span className="zenith-dblock__date">{dayLabel(date, locale)}</span>
+                    <span className="zenith-dblock__date">{dayTitle(date, locale)}</span>
                     <span className="zenith-dblock__meta">
                         {date === today && (
                             <span className="zenith-dblock__badge">{t('journal.today')}</span>

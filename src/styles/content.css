@@ -207,7 +207,7 @@
     color: var(--zenith-text-faint);
 }
 .zenith-poster__slot.is-done {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 
 /* Skeleton tiles: the poster's own frame, filled with `.zenith-skeleton`
@@ -525,11 +525,14 @@
    its own. Deliberately not the shared `.zenith-tabs` component — that one is
    also worn by the weather view, and this shape is only right here. */
 .zenith-content-gallery__types {
-    display: inline-flex;
+    /* A line of its own. Beside the search it fitted only a library of three
+       or four types; with seven the row broke wherever it happened to, and
+       the sort order was left alone under the types. */
+    flex: 0 0 100%;
+    display: flex;
     align-items: center;
     gap: var(--zenith-space-2) var(--zenith-space-16);
-    flex-shrink: 0;
-    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -593,8 +596,10 @@
 /* The search box is `SearchField`; the library only says how it flexes.
    Scoped to the controls to outrank the field's own `min-width: 0`. */
 .zenith-content-gallery__controls .zenith-content-gallery__search {
-    flex: 1;
-    min-width: 160px;
+    /* Wide enough for its own hint, or a line to itself: squeezed beside the
+       filters on a phone it read "Search by tit". */
+    flex: 1 1 260px;
+    min-width: 0;
 }
 
 .zenith-content-gallery__select {
@@ -626,6 +631,9 @@
 @media (max-width: 600px) {
     /* Search and the status share the first row; the sort and the buttons
        beside it take the second, the sort giving way to them. */
+    .zenith-content-gallery__controls .zenith-content-gallery__search {
+        flex-basis: 100%;
+    }
     .zenith-content-gallery__select {
         flex: 1;
         min-width: 0;
@@ -743,7 +751,7 @@ button.zenith-content-modal__chip {
     color: var(--zenith-info);
 }
 .zenith-content-modal__status.is-completed {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 .zenith-content-modal__status.is-dropped {
     color: var(--zenith-danger);
@@ -1083,7 +1091,7 @@ button.zenith-ctype__chip {
     gap: var(--zenith-space-6);
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 .zenith-form__dupe {
     display: inline-flex;
@@ -1300,7 +1308,7 @@ button.zenith-ctype__chip {
 }
 
 .zenith-challenge__row.is-behind .zenith-challenge__status {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-challenge-settings {
@@ -1473,7 +1481,7 @@ button.zenith-ctype__chip {
 .zenith-crow__value.is-done {
     display: inline-flex;
     justify-content: flex-end;
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 
 .zenith-crow__score {
@@ -1769,7 +1777,7 @@ svg.zenith-rating-star {
 
 .zenith-cstats__stalled-days {
     flex-shrink: 0;
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
     font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
@@ -1966,7 +1974,7 @@ svg.zenith-rating-star {
 }
 
 .zenith-import__updates li.is-backward .zenith-import__change {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-import__heart {

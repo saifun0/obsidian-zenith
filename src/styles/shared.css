@@ -66,12 +66,12 @@
 
 .zenith-badge--success {
     background: var(--zenith-success-bg);
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 
 .zenith-badge--warning {
     background: var(--zenith-warning-bg);
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-badge--danger {

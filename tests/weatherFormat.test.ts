@@ -40,7 +40,7 @@ describe('unitSystem', () => {
 
 describe('wind / pressure / precipitation / visibility', () => {
     it('converts wind', () => {
-        expect(wind(14.4, 'metric')).toEqual({ value: 14, unit: 'km/h' });
+        expect(wind(14.4, 'metric')).toEqual({ value: 14, unit: 'kmh' });
         expect(wind(100, 'imperial')).toEqual({ value: 62, unit: 'mph' });
     });
 
@@ -51,7 +51,7 @@ describe('wind / pressure / precipitation / visibility', () => {
 
     it('converts precipitation', () => {
         expect(precipitation(12.34, 'metric')).toEqual({ value: 12.3, unit: 'mm' });
-        expect(precipitation(25.4, 'imperial')).toEqual({ value: 1, unit: 'in' });
+        expect(precipitation(25.4, 'imperial')).toEqual({ value: 1, unit: 'inch' });
     });
 
     it('flags visibility that hit the API ceiling rather than reporting it as exact', () => {

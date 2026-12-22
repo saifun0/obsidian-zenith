@@ -218,10 +218,17 @@
         border-radius: inherit;
         background: color-mix(
             in srgb,
-            var(--zenith-bg-secondary) var(--zenith-card-opacity, 72%),
+            var(--zenith-bg-secondary) var(--zenith-card-glass, var(--zenith-card-opacity, 72%)),
             transparent
         );
         backdrop-filter: blur(14px) saturate(1.1);
+    }
+
+    /* White glass over a dark picture is grey, and dark ink on grey is hard to
+       read. The light theme's glass is thicker by half of what is left, at any
+       setting of the slider. */
+    body.theme-light .zenith-dashboard.has-bg-glass {
+        --zenith-card-glass: calc(50% + var(--zenith-card-opacity, 72%) / 2);
     }
 }
 
@@ -262,7 +269,7 @@ body.is-mobile .zenith-dashboard.no-bg-mobile .zenith-dashboard__bg {
            behind them any more and the text still has to win. */
         background: color-mix(
             in srgb,
-            var(--zenith-bg-secondary) min(100%, var(--zenith-card-opacity, 72%) + 18%),
+            var(--zenith-bg-secondary) min(100%, var(--zenith-card-glass, var(--zenith-card-opacity, 72%)) + 18%),
             transparent
         );
     }
@@ -386,6 +393,22 @@ body.is-phone .zenith-dashboard__bg::before {
 
 .zenith-dashboard__daymonth {
     color: var(--zenith-text-muted);
+}
+
+/* Over a wallpaper the greeting stands on the scrim, which is black whatever
+   the theme is: a light theme's dark ink could not be read on it. Not where a
+   phone leaves the wallpaper out — there the theme's own paper is behind it. */
+.zenith-dashboard.has-bg .zenith-dashboard__header {
+    --zenith-text-normal: var(--zenith-on-fill);
+    --zenith-text-muted: color-mix(in srgb, var(--zenith-on-fill) 80%, transparent);
+    --zenith-line: color-mix(in srgb, var(--zenith-on-fill) 40%, transparent);
+    text-shadow: 0 1px 6px var(--zenith-veil);
+}
+body.is-mobile .zenith-dashboard.has-bg.no-bg-mobile .zenith-dashboard__header {
+    --zenith-text-normal: var(--text-normal);
+    --zenith-text-muted: var(--text-muted);
+    --zenith-line: var(--background-modifier-border);
+    text-shadow: none;
 }
 
 .zenith-dashboard__daymonth::before {
@@ -1158,7 +1181,10 @@ body.is-phone .zenith-dashboard__bg::before {
    Where `@container` is not supported the card simply keeps its roomiest form
    and scrolls, which is exactly where it stood before. */
 .zenith-weather--sm {
-    justify-content: center;
+    /* `safe`: what does not fit runs off the bottom, where it can be scrolled
+       to. Plain centring pushed half of it off the top, and the temperature
+       itself was the half nobody could reach. */
+    justify-content: safe center;
     gap: var(--zenith-space-8);
     /* Safe because the height comes from the cell, never from the contents:
        `height: 100%` inside a card body that the grid has already sized. */
@@ -1227,6 +1253,14 @@ body.is-phone .zenith-dashboard__bg::before {
     .zenith-weather--sm .zenith-weather__spark {
         display: none;
     }
+}
+
+/* The same step, taken by measure. The steps above guess from the cell's two
+   sides; the component looks at what came out, and where the card still stands
+   taller than its cell — a wide card at the default height, a larger font —
+   the chart is what goes. */
+.zenith-weather--sm.is-tight .zenith-weather__spark {
+    display: none;
 }
 
 /* ── Step three: the strip, then the sunrise line ──
@@ -1660,7 +1694,7 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-weather__spark-mark.is-sunrise {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-weather__spark-mark.is-sunset {
@@ -2820,10 +2854,10 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-weather__pollen-item.is-low b {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 .zenith-weather__pollen-item.is-moderate b {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 .zenith-weather__pollen-item.is-high b {
     color: var(--zenith-danger);
@@ -3495,7 +3529,7 @@ body.is-phone .zenith-dashboard__bg::before {
 }
 
 .zenith-cw__footer .zenith-wfoot__note.is-warn {
-    color: var(--zenith-warning, var(--zenith-text-muted));
+    color: var(--zenith-warning-ink, var(--zenith-text-muted));
 }
 
 /* ── What a small card gives up ──────────────────────

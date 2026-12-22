@@ -87,8 +87,15 @@ export const openSubs = (task: Task): SubTask[] =>
 
 export interface Split {
     active: Task[];
-    /** Due today or already past — the only tasks that can be "burning". */
+    /** Due today, then already past — the only tasks that can be "burning". */
     burning: Task[];
+    /**
+     * The two halves of `burning`. Today's own come first everywhere: late
+     * tasks pile up, and standing at the head of the card they left the day
+     * itself in the "+N more".
+     */
+    today: Task[];
+    late: Task[];
     /** Started, and not burning. */
     doing: Task[];
     /** Not started, not burning, soonest first. */
@@ -103,21 +110,25 @@ export interface Split {
 
 export function splitTasks(tasks: Task[], today: string): Split {
     const active = tasks.filter((t) => t.status === 'todo' || t.status === 'in-progress');
-    const burning = active.filter((t) => t.dueDate !== undefined && daysUntil(t.dueDate, today) <= 0);
+    const due = active.filter((t) => t.dueDate !== undefined && daysUntil(t.dueDate, today) <= 0);
+    const late = due.filter((t) => daysUntil(t.dueDate as string, today) < 0);
+    const dueToday = due.filter((t) => !late.includes(t));
+    const burning = [...dueToday, ...late];
     const rest = active.filter((t) => !burning.includes(t));
     const doing = rest.filter((t) => t.status === 'in-progress');
     // A task with no due date sorts last: '9' is past any ISO year we can store.
     const next = rest
         .filter((t) => t.status === 'todo')
         .sort((a, b) => ((a.dueDate ?? '9') < (b.dueDate ?? '9') ? -1 : 1));
-    const overdue = burning.filter((t) => daysUntil(t.dueDate as string, today) < 0).length;
     return {
         active,
         burning,
+        today: dueToday,
+        late,
         doing,
         next,
-        overdue,
-        dueToday: burning.length - overdue,
+        overdue: late.length,
+        dueToday: dueToday.length,
         inProgress: doing.length + burning.filter((t) => t.status === 'in-progress').length,
         // Only tasks carrying the day's stamp can be counted — ✅ for finished,
         // ❌ for given up on. One closed by hand without a marker simply doesn't
@@ -130,7 +141,7 @@ export function splitTasks(tasks: Task[], today: string): Split {
 }
 
 /** Which group a run of rows belongs to. Translated at render time. */
-export type GroupKey = 'today' | 'doing' | 'next';
+export type GroupKey = 'today' | 'late' | 'doing' | 'next';
 
 export type Line =
     | { kind: 'task'; key: string; task: Task; height: number }
@@ -267,7 +278,8 @@ export function planWidget({
         }
         const sections: Array<[GroupKey | null, Task[]]> = grouped
             ? [
-                  ['today', split.burning],
+                  ['today', split.today],
+                  ['late', split.late],
                   ['doing', split.doing],
                   ['next', split.next],
               ]
@@ -360,12 +372,7 @@ export function planWidget({
             }
         }
 
-        const countOf = (label: GroupKey): number =>
-            label === 'today'
-                ? split.burning.length
-                : label === 'doing'
-                  ? split.doing.length
-                  : split.next.length;
+        const countOf = (label: GroupKey): number => split[label].length;
         const column = (col: readonly Unit[], continued: boolean): PlanColumn => {
             if (!grouped) return { lines: col.flatMap((u) => u.lines), groups: null };
             const groups: Group[] = [];
@@ -456,7 +463,8 @@ export function planWidget({
             }
             if (collected.length) out.push({ label, count: items.length, lines: collected });
         };
-        section('today', split.burning);
+        section('today', split.today);
+        section('late', split.late);
         section('doing', split.doing);
         section('next', split.next);
         return { groups: out, dropped };

@@ -11,7 +11,7 @@ import { openFileAtLine } from '../../../core/openInVault';
 import { confirmDelete } from '../../../core/ConfirmModal';
 import { TaskWriter } from '../services/taskWriter';
 import { countSubtasks } from '../services/taskStats';
-import { formatDuration } from '../services/taskFormat';
+import { durationText } from '../services/taskFormat';
 import { subtaskWhen } from '../services/taskMargin';
 import { getTodayString } from '../../../core/dateUtils';
 import { TaskStatusControl } from './taskStatusUi';
@@ -399,7 +399,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
             )}
             {timerOn && sub.spentMinutes !== undefined && (
                 <span className="zenith-subtask__time is-spent">
-                    {formatDuration(sub.spentMinutes)}
+                    {durationText(sub.spentMinutes, t)}
                 </span>
             )}
             {sub.attachments && sub.attachments.length > 0 && (

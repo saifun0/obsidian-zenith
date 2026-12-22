@@ -19,12 +19,12 @@ import type { Task } from '../../../store/taskSlice';
 import {
     addDays,
     addMonths,
-    dayLabel,
+    dayTitle,
     isoToDate,
     isoWeek,
     monthGrid,
     monthHeading,
-    monthLabel,
+    monthTitle,
     sameMonth,
     startOfWeek,
     weekGrid,
@@ -389,7 +389,7 @@ export const TasksCalendarApp: FC = () => {
         mode === 'year'
             ? selected.slice(0, 4)
             : mode === 'day'
-              ? dayLabel(selected, locale)
+              ? dayTitle(selected, locale)
               : threeDays
                 ? [days[0], days[days.length - 1]]
                       .map((d) =>
@@ -402,7 +402,7 @@ export const TasksCalendarApp: FC = () => {
                 : mode === 'week'
                   ? t('calendar.weekTitle', {
                         week: isoWeek(selected).week,
-                        month: monthLabel(selected, locale),
+                        month: monthTitle(selected, locale),
                     })
                   : monthHeading(monthStart, locale);
 

@@ -159,22 +159,35 @@
     margin-top: 0;
 }
 
-.zenith-settings__menu-item {
+.zenith-settings__menu .zenith-settings__menu-item {
     display: flex;
     align-items: center;
+    width: 100%;
+    height: auto;
     padding: var(--zenith-space-16) var(--zenith-space-20);
-    background: transparent;
+    border: none;
     border-bottom: 1px solid var(--zenith-line);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    font: inherit;
+    text-align: start;
+    white-space: normal;
     cursor: pointer;
     transition: background var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
-.zenith-settings__menu-item:last-child {
+/* Inside the row: the card clips what is drawn outside it. */
+.zenith-settings__menu .zenith-settings__menu-item:focus-visible {
+    --zenith-focus-offset: -2px;
+}
+
+.zenith-settings__menu .zenith-settings__menu-item:last-child {
     border-bottom: none;
 }
 
 @media (hover: hover) {
-    .zenith-settings__menu-item:hover {
+    .zenith-settings__menu .zenith-settings__menu-item:hover {
         background: var(--background-modifier-hover);
     }
 }
@@ -193,6 +206,7 @@
 
 .zenith-settings__menu-text {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-2);

@@ -91,11 +91,6 @@
     margin-bottom: var(--zenith-space-4);
 }
 
-.zenith-tcal .zenith-phead__title {
-    /* "сентябрь" is a month as a sentence writes it; as a title it is a name. */
-    text-transform: capitalize;
-}
-
 .zenith-tcal__modes {
     display: inline-flex;
     flex-wrap: wrap;
@@ -569,10 +564,7 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-tcal__sheet-sub {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6);
-    margin: var(--zenith-space-4) 0 0;
+    margin-top: var(--zenith-space-2);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-md);
 }
@@ -581,7 +573,7 @@ body.zenith-tcal-carrying {
     text-transform: capitalize;
 }
 
-.zenith-tcal__sheet-sub.is-today > :last-child {
+.zenith-tcal__sheet-today {
     color: var(--zenith-accent);
 }
 
@@ -620,7 +612,7 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-tcal .zenith-tcal__sheet-sub .zenith-tcal__sheet-load.is-over {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-tcal__addline::before {
@@ -978,7 +970,7 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-root button.zenith-tcal__chip.is-priority-high {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 .zenith-root button.zenith-tcal__chip.is-priority-urgent {
@@ -1563,6 +1555,8 @@ body.zenith-tcal-carrying {
     flex-direction: column;
     gap: var(--zenith-space-16);
     min-height: 0;
+    /* Clear of the scrollbar, which stood on each day's count. */
+    padding-inline-end: var(--zenith-space-12);
     overflow-y: auto;
     scrollbar-width: thin;
 }
@@ -1580,7 +1574,6 @@ body.zenith-tcal-carrying {
     color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-sm);
     font-weight: 600;
-    text-transform: capitalize;
 }
 
 .zenith-tcal__day-head.is-today .zenith-tcal__day-label {
@@ -1623,6 +1616,9 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-root button.zenith-tcal__row-title {
+    /* A theme's button is a flex row that centres its label, which put every
+       title in the middle of the line and left the ellipsis nothing to cut. */
+    display: block;
     flex: 1;
     min-width: 0;
     padding: 0;
@@ -1902,7 +1898,7 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-tcalw__due.is-today {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
     font-weight: 600;
 }
 
@@ -1929,7 +1925,7 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-tcalw__empty svg {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 
 .zenith-tcalw__more {
@@ -2300,7 +2296,7 @@ body.zenith-tcal-carrying {
     position: absolute;
     top: 1px;
     inset-inline-start: var(--zenith-space-4);
-    color: color-mix(in srgb, var(--zenith-success) 85%, var(--zenith-text-muted));
+    color: color-mix(in srgb, var(--zenith-success-ink) 85%, var(--zenith-text-muted));
     font-size: var(--zenith-fs-2xs);
     line-height: var(--zenith-lh-tight);
     white-space: nowrap;
@@ -2392,13 +2388,13 @@ body.zenith-tcal-carrying {
 }
 
 .zenith-root .zenith-btn.zenith-tcal__window {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
     font-variant-numeric: tabular-nums;
 }
 
 /* Today's tasks whose hour went by, said in the head: a word to rebuild. */
 .zenith-root .zenith-btn.zenith-tcal__replan-word {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
 }
 
 /* ── The year: twelve small months, a square a day ── */
@@ -2483,7 +2479,7 @@ body.zenith-tcal-carrying {
 
 /* A project due on the day: a diamond by its number, and a line in the sheet. */
 .zenith-tcal__milestone {
-    color: var(--zenith-warning);
+    color: var(--zenith-warning-ink);
     font-size: var(--zenith-fs-2xs);
     line-height: var(--zenith-lh-none);
 }

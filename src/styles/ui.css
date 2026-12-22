@@ -755,6 +755,7 @@
    ══════════════════════════════════════════════════════ */
 .zenith-phead {
     margin-bottom: var(--zenith-space-24);
+    container: zenith-phead / inline-size;
 }
 
 .zenith-phead__top {
@@ -814,6 +815,18 @@ body.is-phone .zenith-phead__actions {
     justify-content: flex-end;
     width: 100%;
 }
+/* A pane beside a note is as narrow as a phone, and the title ran under the
+   marks there. */
+@container zenith-phead (max-width: 460px) {
+    .zenith-phead__top {
+        flex-wrap: wrap;
+    }
+    .zenith-phead__actions {
+        order: -1;
+        justify-content: flex-end;
+        width: 100%;
+    }
+}
 
 .zenith-root button.zenith-phead__btn {
     display: inline-flex;
@@ -854,21 +867,48 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
 
 /* "27 of the last 30 days · streak 5 · 613 words". */
 .zenith-phead__tally {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--zenith-space-2) var(--zenith-space-8);
-    margin: var(--zenith-space-6) 0 0;
+    margin-top: var(--zenith-space-6);
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-lg);
     font-variant-numeric: tabular-nums;
 }
-/* A figure is one fact and does not break across two lines. */
-.zenith-phead__figure {
+
+/* ── Facts with a dot between them (DotLine) ─────────
+   The row is set back by one dot inside a box that clips, so a line never
+   begins or ends with one. The box is a little taller than its line, or it
+   would clip the focus ring of a fact that can be pressed. */
+.zenith-dots {
+    --zenith-dot-w: 20px;
+    overflow: hidden;
+    padding-block: var(--zenith-space-2);
+}
+/* ...and under a finger, tall enough for the whole of its target. */
+@media (pointer: coarse) {
+    .zenith-dots {
+        padding-block: var(--zenith-space-12);
+        margin-block: -10px;
+    }
+}
+.zenith-dots__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zenith-space-2) 0;
+    margin-inline-start: calc(-1 * var(--zenith-dot-w));
+}
+/* A fact is one thing and does not break across two lines. */
+.zenith-dots__fact {
     display: inline-flex;
     align-items: baseline;
     gap: var(--zenith-space-8);
     white-space: nowrap;
+}
+.zenith-dots__dot {
+    flex: none;
+    width: var(--zenith-dot-w);
+    /* The fact's own gap is for what is inside it. */
+    margin-inline-end: calc(-1 * var(--zenith-space-8));
+    text-align: center;
 }
 
 /* A page arrives one way, whichever it is: it fades in. Four of the seven

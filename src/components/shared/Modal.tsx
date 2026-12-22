@@ -15,6 +15,12 @@ interface ModalProps {
      * edge-to-edge layouts like the poster detail view).
      */
     header?: React.ReactNode | null;
+    /**
+     * What the floating close button stands on, where there is no header: a
+     * picture, which needs a dark chip under it, or the dialog's own paper,
+     * where that chip was a black square in the corner of a white page.
+     */
+    closeOn?: 'picture' | 'paper';
     /** Sticky footer (actions). */
     footer?: React.ReactNode;
     onClose: () => void;
@@ -103,6 +109,7 @@ function hasModalAbove(panel: HTMLElement | null, host: Document, depth: number)
 export const Modal: React.FC<ModalProps> = ({
     title,
     header,
+    closeOn = 'picture',
     footer,
     onClose,
     size = 'md',
@@ -285,7 +292,7 @@ export const Modal: React.FC<ModalProps> = ({
                     {header === null ? (
                         <button
                             type="button"
-                            className="zenith-btn zenith-btn--veil zenith-btn--icon zenith-btn--md zenith-dialog__close zenith-dialog__close--floating"
+                            className={`zenith-btn zenith-btn--${closeOn === 'paper' ? 'ghost' : 'veil'} zenith-btn--icon zenith-btn--md zenith-dialog__close zenith-dialog__close--floating`}
                             onClick={requestClose}
                             aria-label={translateNow('a11y.close')}
                         >

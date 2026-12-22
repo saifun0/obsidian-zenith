@@ -511,6 +511,7 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
         <Modal
             title={t(editing ? 'projects.form.edit' : 'projects.form.create')}
             header={null}
+            closeOn="paper"
             onClose={() => void requestClose()}
             size="md"
             className="zenith-tsheet-dialog zenith-psheet-dialog"

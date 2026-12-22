@@ -399,6 +399,20 @@ body.theme-light {
     --zenith-text-faint: color-mix(in srgb, var(--text-faint), var(--text-muted));
 }
 
+/* Amber and green as ink. As a fill or a glyph either is found on any paper;
+   as words on a light one they were 2.1:1 and 2.5:1. Taken down with black
+   until they are read, and left alone on the dark theme, where they already
+   are. */
+body {
+    --zenith-warning-ink: var(--zenith-warning);
+    --zenith-success-ink: var(--zenith-success);
+}
+
+body.theme-light {
+    --zenith-warning-ink: color-mix(in srgb, var(--zenith-warning) 64%, var(--zenith-shade));
+    --zenith-success-ink: color-mix(in srgb, var(--zenith-success) 68%, var(--zenith-shade));
+}
+
 /* ── Disabled ───────────────────────────────────
    One strength for a control that cannot be used now. There were six — 0.35,
    0.4, 0.45, 0.5, 0.55, 0.6 — so a dialog's disabled button was fainter than

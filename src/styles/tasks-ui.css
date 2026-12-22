@@ -885,7 +885,7 @@ button.zenith-add-row {
     color: var(--zenith-text-muted);
 }
 .zenith-attach__icon.is-task {
-    color: var(--zenith-success);
+    color: var(--zenith-success-ink);
 }
 .zenith-attach__icon.is-link {
     color: var(--zenith-accent);
