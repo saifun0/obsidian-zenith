@@ -1,5 +1,6 @@
 import { App, Notice, TFile, TFolder, normalizePath } from 'obsidian';
 import { translateNow } from '../../../core/i18n';
+import { noteLocalEdit } from '../../../core/localEdits';
 import {
     applyTaskPatch,
     buildTaskLine,
@@ -175,6 +176,7 @@ export class TaskWriter {
             const plain = crlf ? data.replace(/\r\n/g, '\n') : data;
             const edited = edit(plain);
             if (edited === plain) return data;
+            noteLocalEdit(file.path);
             return crlf ? edited.replace(/\r?\n/g, '\r\n') : edited;
         });
     }

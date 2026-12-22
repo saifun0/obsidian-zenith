@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import type { App } from 'obsidian';
+import { describe, expect, it, vi } from 'vitest';
+import { noteLocalEdit, wasEditedHere } from '../src/core/localEdits';
 import type { JournalTracker } from '../src/core/journalConfig';
 import { addDays } from '../src/core/calendarDates';
 import type { JournalEntry, TrackerValue } from '../src/store/journalSlice';
@@ -169,6 +171,23 @@ describe('habits that tick themselves', () => {
         const before = [task('Run'), done('Run', '2026-12-21')];
         const after = [task('Run'), done('Run', TODAY), done('Run', '2026-12-21')];
         expect(finishedBetween(before, after, TODAY).finished).toHaveLength(1);
+    });
+});
+
+describe('whose edit it was', () => {
+    const app = (path?: string) =>
+        ({ workspace: { getActiveFile: () => (path ? { path } : null) } }) as unknown as App;
+
+    it("is ours for a while after Zenith wrote the note, and never a stranger's", () => {
+        vi.stubGlobal('activeDocument', { hasFocus: () => true });
+        noteLocalEdit('a.md', 1000);
+        expect(wasEditedHere(app(), 'a.md', 5000)).toBe(true);
+        expect(wasEditedHere(app(), 'b.md', 5000)).toBe(false);
+        expect(wasEditedHere(app(), 'a.md', 60_000)).toBe(false);
+        expect(wasEditedHere(app('b.md'), 'b.md', 5000)).toBe(true);
+        vi.stubGlobal('activeDocument', { hasFocus: () => false });
+        expect(wasEditedHere(app('b.md'), 'b.md', 5000)).toBe(false);
+        vi.unstubAllGlobals();
     });
 });
 

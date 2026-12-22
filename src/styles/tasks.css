@@ -246,13 +246,17 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--zenith-space-4) var(--zenith-space-12);
-    margin-top: var(--zenith-space-8);
+    margin-block: var(--zenith-space-8) var(--zenith-space-16);
     padding-inline-start: var(--zenith-tcolumn);
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
 }
 .zenith-trepeat > svg {
-    align-self: center;
+    flex: none;
+}
+/* Beside its icon however long it runs; the two answers may wrap under it. */
+.zenith-trepeat__text {
+    max-width: calc(100% - 32px);
 }
 /* What is finished is the past: quieter, and folded by default. */
 .zenith-tgroup.is-done .zenith-tgroup__title,
@@ -1389,6 +1393,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     .zenith-tgroup__count {
         order: 2;
         padding-inline-end: 0;
+        text-align: start;
     }
     .zenith-tgroup__title {
         order: 1;

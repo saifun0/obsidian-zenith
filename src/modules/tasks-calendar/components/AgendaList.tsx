@@ -118,6 +118,7 @@ export const AgendaList: FC<AgendaListProps> = ({
                                 </span>
                                 <button
                                     className="zenith-tcal__row-title"
+                                    dir="auto"
                                     onClick={(e) => onOpenEntry(entry, e)}
                                     title={plainTitle(entry.task.title)}
                                 >

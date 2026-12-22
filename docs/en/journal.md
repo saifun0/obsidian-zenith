@@ -201,7 +201,7 @@ Three features that take the daily routine away. All are on; each has a switch u
   ticked, a plain counter gets one step. Scales, numbers with a unit (kilometres, minutes) and
   habits to quit are not filled in this way: a finished task does not say what they were. **A
   mark of yours is never changed.** Reopening the task while Obsidian is still open takes its
-  mark back.
+  mark back. The device the task was closed on does the marking; the others get it with the note.
 - **Plan of the day.** The morning ritual puts the classes from Study and the tasks with an hour
   into one list by the clock, and the **Today** card says how many classes are ahead and suggests
   the day's main task — the most important of today's.

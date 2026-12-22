@@ -36,6 +36,27 @@ export async function writeTrackerValues(
 }
 
 /**
+ * Write values nobody typed: only the ones the note does not have. Answers with
+ * the keys written — what an undo may take back — or null when it failed.
+ */
+export async function fillTrackerValues(
+    app: App,
+    settings: ZenithSettings,
+    date: string,
+    patch: TrackerPatch
+): Promise<string[] | null> {
+    const config = journalConfig(settings);
+    const writer = new JournalWriter(app);
+    try {
+        return await writer.fillValues(await writer.ensureNote(config, date), patch);
+    } catch (err) {
+        console.error('Zenith: failed to update the daily note:', err);
+        new Notice(translate(config.locale, 'journal.error.write'));
+        return null;
+    }
+}
+
+/**
  * Set (or clear, with null) one tracker's value for a day.
  *
  * Un-ticking a check tracker removes its key rather than writing `false`: an

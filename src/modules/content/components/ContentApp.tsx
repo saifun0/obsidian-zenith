@@ -73,7 +73,7 @@ export const ContentApp: React.FC = () => {
             <PageHead
                 title={t('content.title')}
                 tally={[
-                    t.plural('common.items', contentItems.length),
+                    contentItems.length > 0 && t.plural('common.items', contentItems.length),
                     summary.inProgress > 0 &&
                         t('content.summary.inProgress', { count: summary.inProgress }),
                     summary.completed > 0 &&

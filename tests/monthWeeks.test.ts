@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthHeading, monthWeeks } from '../src/core/calendarDates';
+import { monthTitle, monthWeeks } from '../src/core/calendarDates';
 
 describe("a month's page", () => {
     it('is the weeks holding a day of the month, whole', () => {
@@ -37,7 +37,9 @@ describe('a month heading', () => {
      * long, and the month arrives lowercase where a heading wants a capital.
      */
     it('is a name and a year, capitalised, with nothing after it', () => {
-        expect(monthHeading('2026-09-19', 'ru-RU')).toBe('Сентябрь 2026');
-        expect(monthHeading('2026-09-19', 'en-US')).toBe('September 2026');
+        expect(monthTitle('2026-09-19', 'ru-RU')).toBe('Сентябрь 2026');
+        expect(monthTitle('2026-09-19', 'en-US')).toBe('September 2026');
+        // A language with its own order of the two keeps it.
+        expect(monthTitle('2026-09-19', 'zh-CN')).toBe('2026年9月');
     });
 });

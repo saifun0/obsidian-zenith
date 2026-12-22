@@ -237,15 +237,19 @@ export const ProjectsApp: FC = () => {
                 head every view is built from. */}
                 <PageHead
                     title={t('projects.title')}
-                    tally={[
-                        t('projects.summary.total', { count: summary.total }),
-                        t('projects.summary.active', { count: summary.active }),
-                        linksOn &&
-                            t('projects.summary.tasks', {
-                                done: summary.doneTasks,
-                                total: summary.totalTasks,
-                            }),
-                    ]}
+                    tally={
+                        summary.total === 0
+                            ? []
+                            : [
+                                  t('projects.summary.total', { count: summary.total }),
+                                  t('projects.summary.active', { count: summary.active }),
+                                  linksOn &&
+                                      t('projects.summary.tasks', {
+                                          done: summary.doneTasks,
+                                          total: summary.totalTasks,
+                                      }),
+                              ]
+                    }
                 >
                     <PageHeadButton
                         icon={ChartGantt}
@@ -276,7 +280,10 @@ export const ProjectsApp: FC = () => {
                         onEdit={(project) => openForm(project)}
                     />
                 ) : groups.length === 0 ? (
-                    <PageEmpty lead={t('projects.empty.title')} hint={t('projects.empty.desc')} />
+                    <PageEmpty
+                        lead={t(summary.total ? 'projects.empty.title' : 'projects.empty.fresh')}
+                        hint={summary.total ? undefined : t('projects.empty.freshHint')}
+                    />
                 ) : (
                     groups.map((group) => {
                         const open = isOpen(group.id);

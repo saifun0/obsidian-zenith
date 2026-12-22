@@ -682,3 +682,10 @@ body.zenith-rtl .zenith-trow__under {
     inset: 0 var(--zenith-tmargin) 0 0;
     direction: ltr;
 }
+
+/* A name in Latin letters is cut at its own end, not at its beginning — that
+   is `dir="auto"` on the element — and still stands on the page's side. */
+body.zenith-rtl .zenith-crow__title,
+body.zenith-rtl .zenith-tcal__row-item .zenith-tcal__row-title {
+    text-align: right;
+}

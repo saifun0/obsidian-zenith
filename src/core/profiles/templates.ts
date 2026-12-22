@@ -60,6 +60,8 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
             'tasks.widget',
             'journal.dailyBlock',
             'journal.widget',
+            'tasks.spreadOverdue',
+            'journal.usualDay',
         ],
     },
     {
@@ -109,6 +111,11 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
             'tasks.subtasks',
             'tasks.smartGroups',
             'tasks.widget',
+            'tasks.spreadOverdue',
+            'tasks.repeatHints',
+            'journal.usualDay',
+            'journal.autoHabits',
+            'journal.autoReview',
         ],
     },
     {
@@ -152,6 +159,8 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
             'projects.taskLinks',
             'projects.widget',
             'journal.dailyBlock',
+            'tasks.spreadOverdue',
+            'tasks.repeatHints',
         ],
     },
     {
@@ -206,6 +215,10 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
             'calendar.widget',
             'journal.dailyBlock',
             'journal.widget',
+            'tasks.spreadOverdue',
+            'tasks.repeatHints',
+            'journal.usualDay',
+            'journal.dayPlan',
         ],
     },
     {

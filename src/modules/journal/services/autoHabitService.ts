@@ -1,5 +1,6 @@
 import { Notice, type App } from 'obsidian';
 import { featureEnabled } from '../../../core/features';
+import { wasEditedHere } from '../../../core/localEdits';
 import { getTodayString } from '../../../core/dateUtils';
 import { isRestWord, type JournalTracker } from '../../../core/journalConfig';
 import { translateNow } from '../../../core/i18n';
@@ -14,7 +15,7 @@ import {
     trackersOfTask,
 } from './autoHabits';
 import { entriesByDate } from './journalStats';
-import { setTrackerValue } from './journalActions';
+import { fillTrackerValues, setTrackerValue } from './journalActions';
 import { usableTrackers } from './usableTrackers';
 
 /**
@@ -68,6 +69,9 @@ export class AutoHabitService {
         if (trackers.length === 0) return;
         const { finished, reopened } = finishedBetween(before, after, getTodayString());
         for (const task of finished) {
+            // Closed on another device: that one has ticked it, in a note
+            // that may not have arrived yet.
+            if (!wasEditedHere(this.app, task.filePath)) continue;
             for (const tracker of trackersOfTask(task, trackers)) {
                 void this.tick(tracker, taskKey(task));
             }
@@ -86,7 +90,8 @@ export class AutoHabitService {
         if (value === null || (entry && tracker.id in entry.values)) return;
         if (isRestWord(entry?.texts?.[tracker.id])) return;
         const { settings } = useZenithStore.getState();
-        if (!(await setTrackerValue(this.app, settings, date, tracker.id, value))) return;
+        const wrote = await fillTrackerValues(this.app, settings, date, { [tracker.id]: value });
+        if (!wrote?.length) return;
         if (by)
             this.earned.set(by, [...(this.earned.get(by) ?? []), { date, trackerId: tracker.id }]);
         new Notice(translateNow('journal.auto.ticked', { name: tracker.label }));

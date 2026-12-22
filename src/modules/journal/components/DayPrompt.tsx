@@ -10,7 +10,7 @@ import type { Task } from '../../../store/taskSlice';
 import { plainTitle } from '../../tasks/services/titleLinks';
 import { addDays } from '../services/journalDates';
 import { entriesByDate } from '../services/journalStats';
-import { writeTrackerValues } from '../services/journalActions';
+import { fillTrackerValues, writeTrackerValues } from '../services/journalActions';
 import { FOCUS_KEY } from '../services/rituals';
 import { mainTaskOf } from '../services/dayPlan';
 import { usableTrackers } from '../services/usableTrackers';
@@ -97,20 +97,27 @@ export const DayPrompt: FC<{ ask: DayAsk }> = ({ ask }) => {
     };
 
     const agree = async () => {
-        const values =
-            ask.kind === 'focus'
-                ? { [FOCUS_KEY]: ask.task.title }
-                : Object.fromEntries(ask.missing.map((m) => [m.tracker.id, m.value]));
         setState({ id: ask.id, busy: true });
-        const ok = await writeTrackerValues(app, settings, ask.date, values);
+        if (ask.kind === 'focus') {
+            await writeTrackerValues(app, settings, ask.date, { [FOCUS_KEY]: ask.task.title });
+            setState({ id: '', busy: false });
+            return;
+        }
+        const wrote = await fillTrackerValues(
+            app,
+            settings,
+            ask.date,
+            Object.fromEntries(ask.missing.map((m) => [m.tracker.id, m.value]))
+        );
         setState({ id: '', busy: false });
-        if (!ok || ask.kind === 'focus') return;
-        undoNotice(t('today.ask.done', { list: ask.missing.map(said).join(', ') }), () => {
+        if (!wrote?.length) return;
+        const list = ask.missing.filter((m) => wrote.includes(m.tracker.id)).map(said);
+        undoNotice(t('today.ask.done', { list: list.join(', ') }), () => {
             void writeTrackerValues(
                 app,
                 settings,
                 ask.date,
-                Object.fromEntries(ask.missing.map((m) => [m.tracker.id, null]))
+                Object.fromEntries(wrote.map((key) => [key, null]))
             );
         });
     };

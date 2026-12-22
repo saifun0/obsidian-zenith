@@ -1628,7 +1628,7 @@ body.zenith-tcal-carrying {
     box-shadow: none;
     color: var(--zenith-text-normal);
     font-size: var(--zenith-fs-lg);
-    text-align: left;
+    text-align: start;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;

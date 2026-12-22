@@ -28,6 +28,8 @@ import { WeatherExpanded } from './components/WeatherExpanded';
 import { ICON } from '../../components/shared/iconSize';
 import { FailLine } from '../../components/shared/FailLine';
 import { WidgetEmpty } from '../dashboard/components/WidgetEmpty';
+import { useApp } from '../../context/AppContext';
+import { openZenithSettings } from '../../settings/openSettings';
 /** How often the card re-reads the clock, for "now" markers and countdowns. */
 const TICK_MS = 60_000;
 
@@ -170,6 +172,7 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
                 ? 'md'
                 : 'sm';
     const t = useTranslation();
+    const { plugin } = useApp();
     const override = useZenithStore((s) => s.settings.weatherPlace);
     const location = useZenithStore((s) => s.settings.location);
     const place = preferredPlace(override, location);
@@ -256,7 +259,19 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
     if (!data) {
         return (
             <div className="zenith-weather">
-                {failed ? (
+                {failed && !place ? (
+                    // Nothing broke: nobody has said where to look.
+                    <WidgetEmpty icon={<MapPin size={ICON.sm} />}>
+                        {t('weather.noPlace')}{' '}
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--link"
+                            onClick={() => openZenithSettings(plugin, 'weather')}
+                        >
+                            {t('weather.noPlace.choose')}
+                        </button>
+                    </WidgetEmpty>
+                ) : failed ? (
                     <FailLine onRetry={() => void load(true)}>{t('weather.unavailable')}</FailLine>
                 ) : (
                     <WidgetEmpty icon={<CloudOff size={ICON.sm} />}>

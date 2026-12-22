@@ -477,6 +477,8 @@ export const ZH: Record<string, string> = {
     'weather.today': '今天',
     'weather.loading': '正在加载天气…',
     'weather.unavailable': '天气不可用',
+    'weather.noPlace': '尚未选择城市。',
+    'weather.noPlace.choose': '选择',
     'weather.retry': '重试',
     'weather.refresh': '刷新天气',
     'weather.openDetails': '打开天气详情',

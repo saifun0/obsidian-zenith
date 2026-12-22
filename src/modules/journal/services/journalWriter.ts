@@ -188,6 +188,26 @@ export class JournalWriter {
     }
 
     /**
+     * The same, but only where the note says nothing yet; answers with the keys
+     * it wrote.
+     *
+     * For values nobody typed. Asked of the file itself and not of the store,
+     * which may be a moment behind a note edited by hand or by another device.
+     */
+    async fillValues(file: TFile, patch: TrackerPatch): Promise<string[]> {
+        const wrote: string[] = [];
+        await this.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+            for (const [key, value] of Object.entries(patch)) {
+                if (value === null || value === false) continue;
+                if (fm[key] !== undefined && fm[key] !== null) continue;
+                fm[key] = value;
+                wrote.push(key);
+            }
+        });
+        return wrote;
+    }
+
+    /**
      * Append a Markdown block to the note, under `heading` when the note has
      * one and at the end otherwise. Used to file captured tasks.
      */

@@ -133,6 +133,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
             <span className="zenith-crow__main">
                 <span
                     className="zenith-crow__title"
+                    dir="auto"
                     title={title && title !== item.title ? item.title : undefined}
                 >
                     {title ?? item.title}

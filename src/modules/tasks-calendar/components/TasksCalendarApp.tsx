@@ -24,7 +24,6 @@ import {
     isoToDate,
     isoWeek,
     monthGrid,
-    monthHeading,
     monthTitle,
     sameMonth,
     startOfWeek,
@@ -405,7 +404,7 @@ export const TasksCalendarApp: FC = () => {
                         week: isoWeek(selected).week,
                         month: monthTitle(selected, locale),
                     })
-                  : monthHeading(monthStart, locale);
+                  : monthTitle(monthStart, locale);
 
     /** Whether the title is naming the day, week or month we are living in. */
     const atCurrent =

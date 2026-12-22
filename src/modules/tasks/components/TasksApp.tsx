@@ -454,8 +454,9 @@ export const TasksApp: FC = () => {
 
                     <nav className="zenith-tasks-tally" aria-label={t('tasks.title')}>
                         <DotLine
+                            /* A blank page is not told it has three kinds of nothing. */
                             items={[
-                                ...tally.map((item) => (
+                                ...(listed.length ? tally : []).map((item) => (
                                     <button
                                         key={item.id}
                                         type="button"

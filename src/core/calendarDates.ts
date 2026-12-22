@@ -160,22 +160,6 @@ export function shortDayLabel(iso: string, locale: string): string {
 }
 
 /**
- * "July 2026" for a heading standing inside the grid.
- *
- * Built from parts rather than from a plain format string because Russian's
- * `{month: 'long', year: 'numeric'}` is "июль 2026 г." — the era suffix is
- * correct in a sentence and noise in a heading two words long.
- */
-export function monthHeading(iso: string, locale: string): string {
-    const parts = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).formatToParts(
-        isoToDate(iso)
-    );
-    const month = parts.find((p) => p.type === 'month')?.value ?? '';
-    const year = parts.find((p) => p.type === 'year')?.value ?? '';
-    return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${year}`;
-}
-
-/**
  * The weeks a month's page shows: every week holding a day of the month, and
  * no more — four, five or six of them, whole.
  */
