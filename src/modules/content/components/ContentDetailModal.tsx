@@ -17,6 +17,7 @@ import { readingsOf, transitionFor } from '../services/readings';
 import { getTodayString } from '../../../core/dateUtils';
 import { useTranslation } from '../../../core/i18n';
 import { resolveCover } from '../services/coverUrl';
+import { tellItemProgress } from '../services/progressEvents';
 import { DEFAULT_PROGRESS_UNIT, statusForProgress, type ProgressValue } from '../services/progress';
 import { openFileAtLine } from '../../../core/openInVault';
 import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
@@ -194,6 +195,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({
     }, [t]);
 
     const changeProgress = (next: ProgressValue) => {
+        tellItemProgress(item, progress.current, next.current);
         setProgress(next);
         // Finishing the last episode moves the item to Completed on its own —
         // and that transition earns its date stamp exactly like a manual one.

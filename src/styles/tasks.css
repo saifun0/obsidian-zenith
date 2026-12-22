@@ -230,6 +230,30 @@
 .zenith-tgroup.is-overdue .zenith-tgroup__title {
     color: var(--color-red, #e5534b);
 }
+/* The way out of the pile, on the heading's line: the heading itself is a
+   button that folds the group, and one cannot stand inside another. */
+.zenith-tgroup {
+    position: relative;
+}
+.zenith-tgroup .zenith-tgroup__spread {
+    position: absolute;
+    top: var(--zenith-space-8);
+    inset-inline-end: 0;
+}
+/* An offer under the writing line: quiet, and one at a time. */
+.zenith-trepeat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zenith-space-4) var(--zenith-space-12);
+    margin-top: var(--zenith-space-8);
+    padding-inline-start: var(--zenith-tcolumn);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-muted);
+}
+.zenith-trepeat > svg {
+    align-self: center;
+}
 /* What is finished is the past: quieter, and folded by default. */
 .zenith-tgroup.is-done .zenith-tgroup__title,
 .zenith-tgroup.is-cancelled .zenith-tgroup__title {

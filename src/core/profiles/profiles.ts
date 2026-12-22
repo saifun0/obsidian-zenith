@@ -70,6 +70,8 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     ritualReminders: 'yes',
     ritualSkip: 'yes',
     journalCaptureKind: 'no',
+    journalAutoReviewed: 'no',
+    tasksRepeatDismissed: 'no',
     dashboardBgPath: 'path',
     folderIcons: 'path',
 

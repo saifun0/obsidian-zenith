@@ -45,7 +45,9 @@ export function journalTally(
     if (stats.lastEntryDate !== today) {
         line.push(t('journal.tally.last', { when: lastEntryWhen(stats.lastEntryDate, today, locale) }));
     }
-    if (options.words) {
+    // Not "0 words": a journal kept in ticks and scales is not one that failed
+    // to be written.
+    if (options.words && stats.words > 0) {
         line.push(
             t.plural('journal.words', stats.words, { count: stats.words.toLocaleString(locale) })
         );

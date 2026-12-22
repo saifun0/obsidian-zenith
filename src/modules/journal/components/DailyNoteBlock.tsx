@@ -94,7 +94,9 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                         {date === today && (
                             <span className="zenith-dblock__badge">{t('journal.today')}</span>
                         )}
-                        {entry && wordsOn && <span>{t.plural('journal.words', entry.words)}</span>}
+                        {entry && wordsOn && entry.words > 0 && (
+                            <span>{t.plural('journal.words', entry.words)}</span>
+                        )}
                         {streak > 0 && (
                             <span
                                 className="zenith-dblock__streak"

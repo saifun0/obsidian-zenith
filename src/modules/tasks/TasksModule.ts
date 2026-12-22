@@ -12,6 +12,7 @@ import { tasksTranslations } from './i18n';
 import type { TranslationTable } from '../../core/i18n';
 import { tasksSearchSource } from './searchSource';
 import { translateNow } from '../../core/i18n';
+import { runSpreadOverdue } from './services/spreadRun';
 import { askForGoals } from './services/taskViewState';
 
 /**
@@ -72,6 +73,15 @@ export class TasksModule extends BaseModule {
             id: 'open-tasks',
             name: translateNow('command.open-tasks'),
             callback: () => this.activateView(),
+        });
+        this.addCommand({
+            id: 'spread-overdue',
+            name: translateNow('command.spread-overdue'),
+            checkCallback: (checking) => {
+                if (!isFeatureOn('tasks.spreadOverdue')) return false;
+                if (!checking) void runSpreadOverdue(this.plugin.app, this.plugin);
+                return true;
+            },
         });
         this.addCommand({
             id: 'open-goals',

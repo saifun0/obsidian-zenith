@@ -200,6 +200,21 @@ order the file has them — so theirs can be changed under any order. The handle
 focusable: press
 <kbd>↑</kbd>/<kbd>↓</kbd> to move a row without a pointer.
 
+## Overdue, spread over the days
+
+**Spread over the days** stands beside what is overdue — in the Tasks view, on the tasks card and
+in the morning ritual — and is a command too. Each overdue task gets the nearest day with room:
+important ones first, no more than three to a day, past the days that already hold six tasks or
+all the hours set in the calendar's settings (classes count). After six in the evening it starts
+from tomorrow. Only the date changes, and the notice says what went where and can put it all back.
+
+## Tasks written again and again
+
+When a task of the same name has been closed three times or more at even intervals — every day, on
+weekdays, once a week or once a month — an offer to make it repeat appears under the writing line.
+Agreeing adds `🔁` to the open task of that name, or writes a new one if there is none. A refusal
+is remembered for good. Both features have a switch under *Tasks → Features*.
+
 ## Capture from links
 
 With **Tasks → Features → Capture from links** on, `obsidian://zenith` links add a task,

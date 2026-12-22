@@ -1,6 +1,9 @@
 import React, { useEffect, type FC } from 'react';
 import { TaskItem } from './TaskItem';
+import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
+import { useFeature } from '../../../core/useFeature';
+import { runSpreadOverdue } from '../services/spreadRun';
 import { useZenithStore } from '../../../store';
 import { closedGroups, detailKey, toggleGroup } from '../services/taskViewState';
 import type { SortableApi } from './useSortableRows';
@@ -42,6 +45,8 @@ export const TaskGroup: FC<TaskGroupProps> = ({
     zoneActive,
 }) => {
     const t = useTranslation();
+    const { app, plugin } = useApp();
+    const spreadOn = useFeature('tasks.spreadOverdue');
     const closed = useZenithStore((s) => closedGroups(s.settings.taskView).includes(group.id));
     const { dragKey, dropTarget, handleProps, registerRow, registerZone } = sortable;
     const empty = group.items.length === 0;
@@ -76,6 +81,16 @@ export const TaskGroup: FC<TaskGroupProps> = ({
                     <span className="zenith-tgroup__fold" aria-hidden="true">
                         {folded ? t('tasks.group.show') : ''}
                     </span>
+                </button>
+            )}
+            {spreadOn && group.bucket === 'overdue' && !folded && count > 1 && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--link zenith-tgroup__spread"
+                    title={t('tasks.spread.hint')}
+                    onClick={() => void runSpreadOverdue(app, plugin)}
+                >
+                    {t('tasks.spread')}
                 </button>
             )}
 

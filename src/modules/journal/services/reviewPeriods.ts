@@ -13,9 +13,9 @@ import { formatJournalDate, normalizeFolder } from './journalDates';
  * and where each one's note lives.
  *
  * A review note is an ordinary Markdown note like a daily one — its own
- * folder, name pattern and template, all in settings — and Zenith only ever
- * creates one when asked (a command, the week number in the calendar), never
- * on its own.
+ * folder, name pattern and template, all in settings — created when asked (a
+ * command, the week number in the calendar), and for the week that has just
+ * ended also by itself, while that feature is on (`autoReview`).
  */
 
 export const REVIEW_PERIODS = ['week', 'month', 'quarter', 'year'] as const;

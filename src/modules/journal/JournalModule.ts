@@ -13,6 +13,8 @@ import { JournalStatsWidget } from './components/JournalStatsWidget';
 import { TodayWidget } from './components/TodayWidget';
 import { RitualModal } from './RitualModal';
 import { RitualReminderService } from './services/ritualReminders';
+import { AutoHabitService } from './services/autoHabitService';
+import { AutoReviewService } from './services/autoReviewService';
 import { featureEnabled } from '../../core/features';
 import { translate, resolveLocale } from '../../core/i18n';
 import { Notice } from 'obsidian';
@@ -66,7 +68,8 @@ export class JournalModule extends BaseModule {
             ctx.addChild(new SummaryBlockRenderer(el, this.plugin, source, ctx));
         });
 
-        // Review notes: created by these commands, never on their own.
+        // Review notes: created by these commands — and last week's by itself,
+        // while `journal.autoReview` is on (AutoReviewService).
         for (const period of REVIEW_PERIODS) {
             this.addCommand({
                 id: `open-${period}-note`,
@@ -127,6 +130,14 @@ export class JournalModule extends BaseModule {
         const reminders = new RitualReminderService(this.plugin);
         reminders.start();
         this.disposers.push(() => reminders.stop());
+
+        const habits = new AutoHabitService(this.plugin.app);
+        habits.start();
+        this.disposers.push(() => habits.stop());
+
+        const reviews = new AutoReviewService(this.plugin);
+        reviews.start();
+        this.disposers.push(() => reviews.stop());
 
         // Two cards, split by what they are for: one records the day — "Today",
         // which took over from the check-in and the ritual card — and one

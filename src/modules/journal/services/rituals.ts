@@ -68,19 +68,32 @@ export function doneToday(tasks: readonly Task[], today: string): Task[] {
 export function leftovers(tasks: readonly Task[], today: string, notePath?: string): Task[] {
     const seen = new Set<string>();
     return [...todaysTasks(tasks, today, notePath), ...overdueTasks(tasks, today)].filter(
-        (t) => !seen.has(t.id) && !!seen.add(t.id)
+        // A goal's weekly habit is under today by the week, not by a date:
+        // there is nothing in its line to put off.
+        (t) => !t.habit && !seen.has(t.id) && !!seen.add(t.id)
     );
 }
 
 export type TriageAction = 'today' | 'postpone' | 'cancel';
 
 /**
- * What a triage choice writes. `today` and `postpone` set the ⏳ date in the
- * task's own line — today, or tomorrow; `cancel` is a status change, and the
- * caller hands it to the writer that stamps ❌.
+ * What a triage choice writes. `today` and `postpone` move the dates that
+ * have come — to today, or tomorrow — and give a ⏳ to a task with none. A ⏳
+ * beside a deadline left in the past would answer nothing: the task is late by
+ * its 📅, and stood in the same list after the choice as before it. `cancel` is
+ * a status change, and the caller hands it to the writer that stamps ❌.
  */
-export function triagePatch(action: Exclude<TriageAction, 'cancel'>, today: string): TaskPatch {
-    return { scheduledDate: action === 'today' ? today : addDays(today, 1) };
+export function triagePatch(
+    action: Exclude<TriageAction, 'cancel'>,
+    today: string,
+    task: Pick<Task, 'dueDate' | 'scheduledDate'>
+): TaskPatch {
+    const to = action === 'today' ? today : addDays(today, 1);
+    const patch: TaskPatch = {};
+    // A deadline still ahead is a promise, not a plan, and stays where it is.
+    if (task.dueDate && task.dueDate < to) patch.dueDate = to;
+    if (!patch.dueDate || task.scheduledDate) patch.scheduledDate = to;
+    return patch;
 }
 
 /** Which ritual fits the hour: the morning until the afternoon, the evening after. */

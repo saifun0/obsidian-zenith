@@ -15,6 +15,7 @@ import { TaskList } from './TaskList';
 import { TaskStats } from './TaskStats';
 import { TaskEditorModal } from './TaskEditorModal';
 import { TaskQuickLine, type TaskDraft } from './TaskQuickLine';
+import { RepeatHintLine } from './RepeatHintLine';
 import { GoalTree } from './GoalTree';
 import { listedTasks, openGoals } from '../services/goalTree';
 import { showMenuAt } from '../../../core/menuAt';
@@ -102,6 +103,7 @@ export const TasksApp: FC = () => {
     const dragOn = useFeature('tasks.dragDrop');
     const smartOn = useFeature('tasks.smartGroups');
     const fileOn = useFeature('tasks.fileGroups');
+    const repeatsOn = useFeature('tasks.repeatHints');
     const groups = useMemo(() => groupModes(smartOn, fileOn), [smartOn, fileOn]);
 
     // Restored from settings; read once via getState because this component
@@ -529,6 +531,9 @@ export const TasksApp: FC = () => {
                 ) : (
                     <>
                         {tab !== 'done' && <TaskQuickLine ref={quickRef} onExpand={setDraft} />}
+                        {repeatsOn && tab === 'all' && !filtering && (
+                            <RepeatHintLine tasks={tasks} />
+                        )}
                         {reorderMode && (
                             <button
                                 type="button"

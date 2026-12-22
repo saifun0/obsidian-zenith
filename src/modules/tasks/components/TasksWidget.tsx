@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { Notice } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
-import { useZenithStore } from '../../../store';
 import type { Task } from '../../../store/taskSlice';
 import { useFeature } from '../../../core/useFeature';
 import { countSubtasks } from '../services/taskStats';
@@ -26,11 +25,12 @@ import { undoClosing, useTaskActions } from './useTaskActions';
 import { SubtaskTally } from './TaskItem';
 import { withFigures } from './inkFigures';
 import { SubtasksDialog } from './SubtasksDialog';
-import { listedTasks } from '../services/goalTree';
 import { quotaReached, quotaShown } from '../services/taskHours';
 import { QuotaTally } from './QuotaTally';
 import { plainTitle } from '../services/titleLinks';
 import { TaskTitle } from './TaskTitle';
+import { useListedTasks } from './useListedTasks';
+import { runSpreadOverdue } from '../services/spreadRun';
 
 /**
  * The tasks card, as a page of a diary: what is burning, what is running,
@@ -194,16 +194,8 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
               : cardRoom.height < ROOMY_MIN_PX
                 ? 'md'
                 : 'lg';
-    const { plugin } = useApp();
-    const all = useZenithStore((s) => s.tasks);
-    // The goals live in their tree, as in the list; their steps with a day are here.
-    const goalsOn = useFeature('tasks.goals');
-    const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
-    const weekStart = useZenithStore((s) => s.settings.journalWeekStart);
-    const stored = useMemo(
-        () => (goalsOn ? listedTasks(all, goalTag, { today: getTodayString(), weekStart }) : all),
-        [goalsOn, all, goalTag, weekStart]
-    );
+    const { app, plugin } = useApp();
+    const stored = useListedTasks();
     const closings = useClosingTasks((s) => s.items);
     // With subtasks switched off the card is planned as if there were none:
     // no tally, no rows to open.
@@ -282,6 +274,7 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
         void plugin.moduleManager.get('tasks')?.activateView();
     }, [plugin]);
 
+    const spreadOn = useFeature('tasks.spreadOverdue');
     const split = useMemo(() => splitTasks(tasks, today), [tasks, today]);
     const progress = dayProgress(split);
 
@@ -406,6 +399,16 @@ export const TasksWidget: FC<DashboardWidgetProps> = ({ size: preset = 'lg' }) =
                         </React.Fragment>
                     ))}
                 </p>
+                {spreadOn && showFoot && split.overdue > 1 && (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-tw__link"
+                        title={t('tasks.spread.hint')}
+                        onClick={() => void runSpreadOverdue(app, plugin)}
+                    >
+                        {t('tasks.spread')}
+                    </button>
+                )}
                 {!showFoot && (
                     <button
                         type="button"

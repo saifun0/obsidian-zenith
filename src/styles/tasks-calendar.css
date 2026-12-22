@@ -851,7 +851,8 @@ body.zenith-tcal-carrying {
 }
 
 /* The notice after a move, and the word that takes it back. */
-.zenith-tcal-notice {
+/* What happened, and the word that answers it (core/undoNotice). */
+.zenith-action-notice {
     display: flex;
     align-items: baseline;
     gap: var(--zenith-space-12);

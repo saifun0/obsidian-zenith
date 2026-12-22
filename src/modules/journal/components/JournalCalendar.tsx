@@ -151,7 +151,9 @@ export const JournalCalendar: FC<JournalCalendarProps> = ({
                                 title={
                                     entry
                                         ? `${date}` +
-                                          (wordsOn ? ` · ${t.plural('journal.words', entry.words)}` : '') +
+                                          (wordsOn && entry.words > 0
+                                              ? ` · ${t.plural('journal.words', entry.words)}`
+                                              : '') +
                                           (total > 0 ? ` · ${t('journal.keptOn', { kept, total })}` : '')
                                         : date
                                 }

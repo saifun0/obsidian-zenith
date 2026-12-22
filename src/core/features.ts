@@ -142,6 +142,8 @@ export const FEATURES = [
     feature('tasks.fileGroups', 'tasks'),
     feature('tasks.stats', 'tasks'),
     feature('tasks.heatmap', 'tasks', { requires: ['tasks.stats'] }),
+    feature('tasks.spreadOverdue', 'tasks'),
+    feature('tasks.repeatHints', 'tasks'),
     feature('tasks.widget', 'tasks'),
 
     // ── Calendar ──
@@ -173,11 +175,15 @@ export const FEATURES = [
     feature('journal.habitMonth', 'journal'),
     feature('journal.goals', 'journal'),
     feature('journal.quitHabits', 'journal'),
-    feature('journal.yearPixels', 'journal'),
+    feature('journal.yearPixels', 'journal', { default: false }),
     // Off by default: a line in every day's note is not something to add unasked.
     feature('journal.dailyPrompt', 'journal', { default: false }),
+    feature('journal.usualDay', 'journal'),
+    feature('journal.autoHabits', 'journal'),
+    feature('journal.dayPlan', 'journal', { requiresModules: ['tasks'] }),
     feature('journal.rituals', 'journal'),
     feature('journal.reviews', 'journal'),
+    feature('journal.autoReview', 'journal', { requires: ['journal.reviews'] }),
     feature('journal.yearInReview', 'journal'),
     feature('journal.wordCount', 'journal'),
     feature('journal.stats', 'journal'),
@@ -191,7 +197,7 @@ export const FEATURES = [
     feature('content.genreFilter', 'content'),
     feature('content.import', 'content'),
     feature('content.readings', 'content'),
-    feature('content.challenge', 'content'),
+    feature('content.challenge', 'content', { default: false }),
     feature('content.stats', 'content'),
     feature('content.widget', 'content'),
 

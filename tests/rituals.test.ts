@@ -69,9 +69,32 @@ describe('the evening', () => {
         ]);
     });
 
-    it('moves a task by its ⏳ date in its own line — today or tomorrow', () => {
-        expect(triagePatch('today', TODAY)).toEqual({ scheduledDate: TODAY });
-        expect(triagePatch('postpone', TODAY)).toEqual({ scheduledDate: '2026-09-25' });
+    it('gives a task without a date a ⏳ — today or tomorrow', () => {
+        expect(triagePatch('today', TODAY, {})).toEqual({ scheduledDate: TODAY });
+        expect(triagePatch('postpone', TODAY, {})).toEqual({ scheduledDate: '2026-09-25' });
+    });
+
+    it('moves whichever date has come, so the task leaves the list it was in', () => {
+        const next = '2026-09-25';
+        const late = { dueDate: '2026-09-20' };
+        expect(triagePatch('postpone', TODAY, late)).toEqual({ dueDate: next });
+        expect(triagePatch('postpone', TODAY, { ...late, scheduledDate: TODAY })).toEqual({
+            dueDate: next,
+            scheduledDate: next,
+        });
+        for (const dates of [late, { dueDate: TODAY }, { scheduledDate: TODAY }]) {
+            const moved = { ...task(dates), ...triagePatch('postpone', TODAY, dates) } as Task;
+            expect(leftovers([moved], TODAY)).toEqual([]);
+        }
+    });
+
+    it('leaves a deadline that is still ahead alone', () => {
+        const planned = { dueDate: '2026-10-10', scheduledDate: TODAY };
+        expect(triagePatch('postpone', TODAY, planned)).toEqual({ scheduledDate: '2026-09-25' });
+    });
+
+    it('does not put off a goal\'s weekly habit, which has no date in its line', () => {
+        expect(leftovers([task({ dueDate: TODAY, habit: true })], TODAY)).toEqual([]);
     });
 });
 

@@ -102,7 +102,7 @@ dot marks days with a task due. Click a day to select it, double-click to open i
 The day panel's controls work on days that have no note yet — they create it on first use —
 and **‹ ›** beside the date step a day at a time.
 
-**The year in pixels** (*Journal → Features → Year in pixels*): the button beside the
+**The year in pixels** (*Journal → Features → Year in pixels*, off in new vaults): the button beside the
 month's arrows turns the calendar into the whole year — twelve rows of squares, one a day,
 coloured by the mood or any other tracker you pick. The same day of every month lines up
 in a column, so a season reads as a band. A day with nothing recorded stays grey rather
@@ -183,6 +183,29 @@ yesterday's unfinished work stays in yesterday's note, where it happened.
 > your entries would land in the one you aren't looking at. Zenith never writes to the core
 > plugin's settings, and never silently adopts them.
 
+## Less to tick by hand
+
+Three features that take the daily routine away. All are on; each has a switch under
+*Journal → Features*.
+
+- **A day as usual.** After six in the evening the **Today** card names what is not marked yet
+  together with its usual value — *Not marked yet: Energy 4, Meditation* — and **As usual**
+  writes exactly that. In the morning, until three, it asks the same about yesterday. Usual is
+  what you recorded on more than half of the last four weeks' days; when the last few of the same
+  weekday all agree, they decide instead: training on Tuesdays is usual on a Tuesday, not on a
+  Wednesday. With fewer than five days recorded the card says nothing. Habits to quit are left
+  alone. What was written can be undone from the notice, and the cross puts the question away
+  until tomorrow.
+- **Habits tick themselves.** Finishing a task whose tag is a tracker's key or label (`#sport`,
+  `#sport/legs`) marks it for today, and progress in a book or a manga marks reading. A check is
+  ticked, a plain counter gets one step. Scales, numbers with a unit (kilometres, minutes) and
+  habits to quit are not filled in this way: a finished task does not say what they were. **A
+  mark of yours is never changed.** Reopening the task while Obsidian is still open takes its
+  mark back.
+- **Plan of the day.** The morning ritual puts the classes from Study and the tasks with an hour
+  into one list by the clock, and the **Today** card says how many classes are ahead and suggests
+  the day's main task — the most important of today's.
+
 ## Morning and evening rituals
 
 *Journal → Features → Morning and evening rituals.* Two short looks at the day, opened
@@ -198,8 +221,10 @@ reminder — which is **off** until you switch it on under *Settings → Journal
   each **Today**, **Tomorrow** or **Drop**; and one line **for tomorrow**, written into
   today's note.
 
-Moving a task sets its ⏳ date **in its own line**: nothing is cut out of one note and pasted
-into another. Every step can be switched off in the same settings, and any step can simply
+Moving a task changes its date **in its own line**: nothing is cut out of one note and pasted
+into another. The date that has come is the one that moves — the 📅 deadline or the ⏳ plan —
+and a deadline still ahead stays where it is. What is overdue can also be **spread over the
+days** with one button ([how it works](tasks.md#overdue-spread-over-the-days)). Every step can be switched off in the same settings, and any step can simply
 be skipped. There are no streaks for rituals.
 
 ## Reviews
@@ -209,7 +234,11 @@ next to the daily ones:
 
 - **Commands** — *Open this week's note*, *…month's*, *…quarter's*, *…year's* — and the
   **week number** in front of each row of the journal's calendar. A review note is created when
-  you open it, never on its own.
+  you open it.
+- **The week's review, by itself.** When a week with at least three days recorded is over, its
+  note is created without you, once, and a notice offers to open it. A note you delete does not
+  come back. The switch is *Journal → Features → Weekly review by itself*; months, quarters and
+  years are still created only on a click.
 - **Where and what** — per period, in *Journal settings → Review notes*: a folder (empty: the
   journal's), a name pattern (`GGGG-[W]WW`, `YYYY-MM`, `YYYY-[Q]Q`, `YYYY` by default — `GGGG` and
   `WW` are the ISO week-year and week, `Q` the quarter; the daily tokens work too) and a template

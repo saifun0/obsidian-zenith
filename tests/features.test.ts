@@ -196,12 +196,43 @@ describe('the v9 migration', () => {
 
     it('runs once', () => {
         const s = load({ settingsVersion: 9, tasksFolderPath: 'Tasks' });
-        expect(s.features).toEqual({});
+        expect(s.features['tasks.timer']).toBeUndefined();
     });
 
     it('pins with the helper the same way', () => {
         expect(pinnedFeatures({ 'tasks.timer': false })['tasks.timer']).toBe(false);
         expect(pinnedFeatures({})['tasks.heatmap']).toBe(true);
+    });
+});
+
+describe('the v17 migration', () => {
+    beforeEach(() => resetZenithStore());
+
+    const load = (saved: Partial<ZenithSettings>) => {
+        useZenithStore.getState().loadSettings(saved);
+        return useZenithStore.getState().settings;
+    };
+
+    it('keeps the year pages for a vault that already had them', () => {
+        const s = load({
+            settingsVersion: 16,
+            tasksFolderPath: 'Tasks',
+            activeModuleIds: ['media'],
+        });
+        expect(s.features).toEqual({ 'journal.yearPixels': true, 'content.challenge': true });
+        expect(s.activeModuleIds).toContain('media');
+    });
+
+    it('does not bring back what was switched off', () => {
+        const s = load({ settingsVersion: 16, features: { 'content.challenge': false } });
+        expect(s.features['content.challenge']).toBe(false);
+    });
+
+    it('leaves them, and the banner, off in a new vault', () => {
+        const s = load({});
+        expect(featureEnabled(s, 'journal.yearPixels')).toBe(false);
+        expect(featureEnabled(s, 'content.challenge')).toBe(false);
+        expect(s.activeModuleIds).not.toContain('media');
     });
 });
 

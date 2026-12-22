@@ -6,6 +6,7 @@ import { ContentWriter } from './contentWriter';
 import { transitionFor } from './readings';
 import { featureEnabled } from '../../../core/features';
 import { useZenithStore } from '../../../store';
+import { tellItemProgress } from './progressEvents';
 
 /** Whether re-reads are kept as a list — the `content.readings` feature. */
 function keepsReadings(): boolean {
@@ -93,6 +94,7 @@ export async function bumpProgress(
         ...(dates ?? {}),
     });
 
+    tellItemProgress(item, current, next.current);
     return {
         progressCurrent: next.current,
         progressTotal: next.total,

@@ -126,6 +126,10 @@ export interface ZenithSettings {
     ritualSkip: string[];
     /** Where the "Today" card's line writes, as last chosen on this device. */
     journalCaptureKind: 'note' | 'highlight' | 'task';
+    /** First day of the last week whose review was put together by itself; empty before the first. */
+    journalAutoReviewed: string;
+    /** Tasks whose repeat was offered and declined, by name (`repeatKey`). */
+    tasksRepeatDismissed: string[];
     /** Where each period's review note lives, what it is called, its template. */
     journalReviewNotes: ReviewNotes;
     /** First column of the journal calendar. */
@@ -756,7 +760,7 @@ export interface SettingsSlice {
  * Bump when a migration is added, and gate that migration on the value below.
  * Version 1 is "everything written before versioning existed".
  */
-export const CURRENT_SETTINGS_VERSION = 16;
+export const CURRENT_SETTINGS_VERSION = 17;
 
 /**
  * Object-valued settings that must be merged field-by-field rather than
@@ -822,6 +826,8 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     ritualReminders: false,
     ritualSkip: [],
     journalCaptureKind: 'note',
+    journalAutoReviewed: '',
+    tasksRepeatDismissed: [],
     journalReviewNotes: DEFAULT_REVIEW_NOTES,
     journalWeekStart: 'mon',
     journalTrackers: DEFAULT_TRACKERS.map((t) => ({ ...t })),
@@ -902,7 +908,6 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
         'content',
         'journal',
         'prayer',
-        'media',
         'sync',
         'picture',
         'search',
@@ -1205,6 +1210,18 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
             fields: [...type.fields],
             hidden: false,
         }));
+    }
+
+    // ── v16 → v17 ──
+    // The year in pixels and the content challenge are off for a new vault:
+    // both are pages about a year, and a vault on its first day has none. A
+    // config already in use keeps them, on unless it said otherwise.
+    if (from < 17 && Object.keys(saved).length > 0) {
+        merged.features = {
+            'journal.yearPixels': true,
+            'content.challenge': true,
+            ...merged.features,
+        };
     }
 
     return merged;

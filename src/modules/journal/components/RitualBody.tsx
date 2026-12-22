@@ -22,6 +22,12 @@ import {
     type TriageAction,
 } from '../services/rituals';
 import { TaskTitle } from '../../tasks/components/TaskTitle';
+import { useFeature } from '../../../core/useFeature';
+import { formatMinutes } from '../../tasks-calendar/services/calendarTime';
+import { useListedTasks } from '../../tasks/components/useListedTasks';
+import { runSpreadOverdue } from '../../tasks/services/spreadRun';
+import { dayPlan, unsorted } from '../services/dayPlan';
+import { useDayClasses } from './useDayClasses';
 
 import { ICON } from '../../../components/shared/iconSize';
 /**
@@ -39,8 +45,11 @@ import { ICON } from '../../../components/shared/iconSize';
  */
 export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
     const t = useTranslation();
-    const { app } = useApp();
+    const { app, plugin } = useApp();
+    const planOn = useFeature('journal.dayPlan');
+    const spreadOn = useFeature('tasks.spreadOverdue');
     const tasks = useZenithStore((s) => s.tasks);
+    const listed = useListedTasks();
     const entries = useZenithStore((s) => s.journalEntries);
     const settings = useZenithStore((s) => s.settings);
     const [busy, setBusy] = useState<Set<string>>(() => new Set());
@@ -55,13 +64,23 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
 
     const lists = useMemo(
         () => ({
-            today: todaysTasks(tasks, today, notePath),
-            overdue: overdueTasks(tasks, today),
+            today: todaysTasks(listed, today, notePath),
+            overdue: overdueTasks(listed, today),
             done: doneToday(tasks, today),
-            open: leftovers(tasks, today, notePath),
+            open: leftovers(listed, today, notePath),
         }),
-        [tasks, today, notePath]
+        [tasks, listed, today, notePath]
     );
+
+    const classes = useDayClasses(today);
+    // The classes stand among the tasks, by the clock; without the feature
+    // it is the plain list it was.
+    const plan = useMemo(
+        () => (planOn ? dayPlan(lists.today, classes) : unsorted(lists.today)),
+        [planOn, lists, classes]
+    );
+    /** Whether anything has an hour: a column of nothing is not drawn. */
+    const timed = planOn && plan.some((item) => item.start !== null);
 
     const withBusy = async (task: Task, work: () => Promise<boolean>) => {
         if (busy.has(task.id)) return;
@@ -89,7 +108,7 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                 : writer.updateTaskInFile(
                       task.filePath,
                       task.lineNumber,
-                      triagePatch(action, today),
+                      triagePatch(action, today, task),
                       task.title
                   )
         );
@@ -114,13 +133,14 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
         new Notice(t('ritual.tomorrow.saved'));
     };
 
-    const row = (task: Task, actions: React.ReactNode) => (
+    const row = (task: Task, actions: React.ReactNode, withTime = false) => (
         <li
             key={task.id}
             className={`zenith-ritual__task${busy.has(task.id) ? ' is-busy' : ''}${
                 focus === task.title ? ' is-focus' : ''
             }`}
         >
+            {withTime && <span className="zenith-ritual__time">{task.dueTime ?? ''}</span>}
             <TaskStatusControl
                 status={task.status}
                 size={ICON.md}
@@ -154,10 +174,18 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
         </span>
     );
 
-    const section = (step: RitualStep, title: string, body: React.ReactNode) =>
+    const section = (
+        step: RitualStep,
+        title: string,
+        body: React.ReactNode,
+        action?: React.ReactNode
+    ) =>
         shows(step) ? (
             <section className="zenith-ritual__section" key={step}>
-                <h4 className="zenith-ritual__heading">{title}</h4>
+                <div className="zenith-ritual__head">
+                    <h4 className="zenith-ritual__heading">{title}</h4>
+                    {action}
+                </div>
                 {body}
             </section>
         ) : null;
@@ -192,10 +220,35 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                     {section(
                         'morning.today',
                         t('ritual.morning.today'),
-                        list(
-                            lists.today,
-                            (task) => row(task, shows('morning.focus') ? focusButton(task) : null),
-                            'ritual.empty.today'
+                        plan.length ? (
+                            <ul className="zenith-ritual__list">
+                                {plan.map((item) =>
+                                    item.kind === 'class' ? (
+                                        <li
+                                            key={item.key}
+                                            className="zenith-ritual__task zenith-ritual__class"
+                                        >
+                                            <span className="zenith-ritual__time">
+                                                {formatMinutes(item.start)}
+                                            </span>
+                                            <span className="zenith-ritual__title">
+                                                {item.lesson.subject}
+                                            </span>
+                                            <span className="zenith-ritual__room">
+                                                {item.lesson.room}
+                                            </span>
+                                        </li>
+                                    ) : (
+                                        row(
+                                            item.task,
+                                            shows('morning.focus') ? focusButton(item.task) : null,
+                                            timed
+                                        )
+                                    )
+                                )}
+                            </ul>
+                        ) : (
+                            <p className="zenith-ritual__empty">{t('ritual.empty.today')}</p>
                         )
                     )}
                     {section(
@@ -205,6 +258,16 @@ export const RitualBody: FC<{ kind: RitualKind }> = ({ kind }) => {
                             lists.overdue,
                             (task) => row(task, triageButtons(task)),
                             'ritual.empty.overdue'
+                        ),
+                        spreadOn && lists.overdue.length > 1 && (
+                            <button
+                                type="button"
+                                className="zenith-btn zenith-btn--link"
+                                title={t('tasks.spread.hint')}
+                                onClick={() => void runSpreadOverdue(app, plugin)}
+                            >
+                                {t('tasks.spread')}
+                            </button>
                         )
                     )}
                 </>

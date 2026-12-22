@@ -2169,6 +2169,33 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     color: var(--zenith-text-muted);
 }
 
+.zenith-ritual__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+}
+
+/* The hour before a task or a class, in one column for both. */
+.zenith-ritual__time {
+    flex: none;
+    width: 3.2em;
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    color: var(--zenith-text-muted);
+}
+/* A class has no circle to tick; its name stands where the tasks' do. */
+.zenith-ritual__class .zenith-ritual__title {
+    padding-inline-start: calc(28px + var(--zenith-space-8));
+    color: var(--zenith-text-muted);
+}
+.zenith-ritual__room {
+    flex: none;
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+
 .zenith-ritual__list {
     display: flex;
     flex-direction: column;
@@ -2368,6 +2395,28 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     font-style: italic;
     line-height: var(--zenith-lh-snug);
 }
+/* The one thing asked, with its answer already in it: read, press, done. */
+.zenith-today__ask {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+    padding: var(--zenith-space-4) var(--zenith-space-4) var(--zenith-space-4)
+        var(--zenith-space-12);
+    border-radius: var(--zenith-radius-md);
+    background: color-mix(in srgb, var(--zenith-accent) 9%, transparent);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-today__ask-text {
+    flex: 1;
+    min-width: 0;
+    line-height: var(--zenith-lh-snug);
+    overflow-wrap: anywhere;
+}
+.zenith-today__ask-yes {
+    flex: none;
+}
+
 .zenith-today__go {
     flex: none;
     color: var(--zenith-text-faint);

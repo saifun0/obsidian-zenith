@@ -15,6 +15,7 @@ import { getTodayString } from '../../../core/dateUtils';
 import { openFileAtLine } from '../../../core/openInVault';
 import { openDialog } from '../../../core/openDialog';
 import type { TaskStatus } from '../../../core/constants';
+import { undoNotice } from '../../../core/undoNotice';
 import type { Task } from '../../../store/taskSlice';
 import {
     addDays,
@@ -576,24 +577,12 @@ export const TasksCalendarApp: FC = () => {
         }
         reload();
 
-        const fragment = createFragment((frag) => {
-            // `zenith-surface`: a notice is outside every root, and the undo is
-            // a word from the button vocabulary all the same.
-            const box = frag.createDiv({ cls: 'zenith-surface zenith-tcal-notice' });
-            box.createSpan({ text: message });
-            const undo = box.createEl('button', {
-                cls: 'zenith-btn zenith-btn--link',
-                text: t('tasks.undo'),
-            });
-            undo.addEventListener('click', () => {
-                notice.hide();
-                void write('undo').then((ok) => {
-                    if (!ok) new Notice(t('tasks.undo.failed'));
-                    reload();
-                });
+        undoNotice(message, () => {
+            void write('undo').then((ok) => {
+                if (!ok) new Notice(t('tasks.undo.failed'));
+                reload();
             });
         });
-        const notice = new Notice(fragment, 6000);
     };
 
     const shortDay = (iso: string) =>

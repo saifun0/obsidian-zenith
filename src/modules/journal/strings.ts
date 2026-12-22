@@ -164,7 +164,7 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'review.year.imageFailed': 'Could not save the picture.',
         'settings.reviews': 'Review notes',
         'settings.reviews.desc':
-            'Folder (empty: the journal’s), name pattern and template for each period’s note. Patterns take YYYY, MM, Q, GGGG and WW. Created only when you open one.',
+            'Folder (empty: the journal’s), name pattern and template for each period’s note. Patterns take YYYY, MM, Q, GGGG and WW. Created when you open one; last week’s also by itself.',
         'settings.reviews.folder': 'Folder',
         'settings.reviews.format': 'Name pattern',
         'settings.reviews.template': 'Template note',
@@ -341,7 +341,7 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'review.year.imageFailed': 'Не удалось сохранить картинку.',
         'settings.reviews': 'Заметки обзоров',
         'settings.reviews.desc':
-            'Папка (пусто — папка дневника), шаблон имени и шаблон заметки для каждого периода. В именах работают YYYY, MM, Q, GGGG и WW. Заметка создаётся, только когда вы её открываете.',
+            'Папка (пусто — папка дневника), шаблон имени и шаблон заметки для каждого периода. В именах работают YYYY, MM, Q, GGGG и WW. Заметка создаётся, когда вы её открываете, а за прошлую неделю — ещё и сама.',
         'settings.reviews.folder': 'Папка',
         'settings.reviews.format': 'Шаблон имени',
         'settings.reviews.template': 'Заметка-шаблон',

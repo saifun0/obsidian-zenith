@@ -75,6 +75,8 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     ritualReminders: { scope: 'shared' },
     ritualSkip: { scope: 'shared', merge: 'set' },
     journalCaptureKind: { scope: 'device' },
+    journalAutoReviewed: { scope: 'shared' },
+    tasksRepeatDismissed: { scope: 'shared', merge: 'set' },
     journalReviewNotes: { scope: 'shared' },
 
     // ── Journal ──

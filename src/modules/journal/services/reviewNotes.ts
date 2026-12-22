@@ -129,7 +129,7 @@ export async function ensureReviewNote(
     }
 }
 
-/** Open the period's note, creating it on this click — never on its own. */
+/** Open the period's note, creating it on this click. */
 export async function openReviewNote(
     app: App,
     settings: ZenithSettings,

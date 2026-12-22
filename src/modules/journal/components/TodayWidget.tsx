@@ -28,6 +28,10 @@ import {
     type CaptureKind,
 } from '../services/todayCapture';
 import { RitualModal } from '../RitualModal';
+import { formatMinutes } from '../../tasks-calendar/services/calendarTime';
+import { useListedTasks } from '../../tasks/components/useListedTasks';
+import { DayPrompt, useDayAsk } from './DayPrompt';
+import { useDayClasses } from './useDayClasses';
 import { TrackerRail } from './TrackerRail';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -66,13 +70,20 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
 
     const trackers = usableTrackers(settings);
 
+    const listed = useListedTasks();
+    const ahead = useMemo(
+        () => todaysTasks(listed, today, entry?.filePath),
+        [listed, today, entry?.filePath]
+    );
+    const ask = useDayAsk(today, now.getHours(), ahead);
+
     // What the card gives up when its slot is too short for it: first the
     // habits draw smaller and closer, then the line about the note goes. Never
     // a scroll inside the card, which on a phone fights the page's own.
     const rootRef = useRef<HTMLDivElement>(null);
     const [squeeze, setSqueeze] = useState(0);
     const fitFor = useRef('');
-    const fitKey = `${room.width}x${room.height}:${trackers.length}:${ritualsOn || !!focus}`;
+    const fitKey = `${room.width}x${room.height}:${trackers.length}:${ritualsOn || !!focus}:${ask?.id ?? ''}`;
     useLayoutEffect(() => {
         const el = rootRef.current;
         if (!el || !room.height) return;
@@ -94,9 +105,17 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
         t('journal.template.highlights'),
         entry ? tasks.filter((task) => task.filePath === entry.filePath).length : 0
     );
+    const planOn = useFeature('journal.dayPlan');
+    const classes = useDayClasses(today);
+    // The classes still to come, and when the first of them starts.
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    const lessons = planOn ? classes.filter((c) => c.end > minutes) : [];
+    const lessonsText = lessons.length
+        ? `${t.plural('today.classes', lessons.length, { time: formatMinutes(lessons[0].start) })} · `
+        : '';
     const ritualCount =
         kind === 'morning'
-            ? t.plural('ritual.card.tasks', todaysTasks(tasks, today, entry?.filePath).length)
+            ? lessonsText + t.plural('ritual.card.tasks', ahead.length)
             : t('ritual.card.done', { count: doneToday(tasks, today).length });
 
     const changeTracker = (tracker: JournalTracker, next: TrackerValue | null) =>
@@ -196,6 +215,8 @@ export const TodayWidget: FC<DashboardWidgetProps> = () => {
                     </div>
                 )
             )}
+
+            {ask && <DayPrompt key={ask.id} ask={ask} />}
 
             <TrackerRail
                 trackers={trackers}
