@@ -10,9 +10,10 @@ import { closedGroups, detailKey, toggleGroup } from '../services/taskViewState'
 import type { SortableApi } from './useSortableRows';
 import type { TaskListGroup } from './TaskList';
 
+import { Rolling } from '../../../components/shared/Rolling';
 import { ICON } from '../../../components/shared/iconSize';
 /** The fold of what was closed today, as the list remembers it. */
-const CLOSED_TODAY = 'doneToday';
+export const CLOSED_TODAY = 'doneToday';
 
 interface TaskGroupProps {
     group: TaskListGroup;
@@ -85,13 +86,14 @@ export const TaskGroup: FC<TaskGroupProps> = ({
             {group.title && (
                 <button
                     type="button"
+                    data-row={`head:${group.id}`}
                     className={`zenith-tgroup__head ${folded ? 'is-folded' : ''}`}
                     aria-expanded={!folded}
                     onClick={() => toggleGroup(group.id)}
                 >
                     <span className="zenith-tgroup__title">{group.title}</span>
                     <span className="zenith-tgroup__count">
-                        {count || (folded && today.length) || ''}
+                        <Rolling value={count || (folded && today.length) || ''} />
                     </span>
                     {folded && (
                         <span className="zenith-tgroup__fold" aria-hidden="true">
@@ -141,6 +143,7 @@ export const TaskGroup: FC<TaskGroupProps> = ({
                         {group.items.map(({ key, task, closing }) => (
                             <TaskItem
                                 key={key}
+                                name={key}
                                 task={task}
                                 closing={closing}
                                 grouped={grouped}
@@ -166,17 +169,20 @@ export const TaskGroup: FC<TaskGroupProps> = ({
                 <div className="zenith-tgroup__closed">
                     <button
                         type="button"
+                        data-row={`fold:${group.id}`}
                         className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tgroup__closedfold"
                         aria-expanded={!todayClosed}
                         onClick={() => toggleGroup(CLOSED_TODAY)}
                     >
                         <ChevronRight size={ICON.sm} />
                         {t('tasks.subtasks.done')}
-                        <span className="zenith-steps__count">{today.length}</span>
+                        <span className="zenith-steps__count">
+                            <Rolling value={today.length} />
+                        </span>
                     </button>
                     {!todayClosed &&
                         today.map(({ key, task }) => (
-                            <TaskItem key={key} task={task} grouped={grouped} dayless />
+                            <TaskItem key={key} name={key} task={task} grouped={grouped} dayless />
                         ))}
                 </div>
             )}

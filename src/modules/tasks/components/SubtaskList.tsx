@@ -24,7 +24,7 @@ import { TaskTitle } from './TaskTitle';
 import { useZenithStore } from '../../../store';
 import { linkTaskToLine } from '../services/taskLink';
 import { isClosed, sinkOrder } from '../services/stepOrder';
-import { useRowMotion } from './useRowMotion';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
 import { useSteps } from './useSteps';
 import { plainTitle } from '../services/titleLinks';
 

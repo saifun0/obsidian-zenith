@@ -501,21 +501,18 @@ body.zenith-rtl .zenith-tgroup__closedfold[aria-expanded='false'] > svg {
     }
 }
 
-/* Then it folds away into its group. */
-.zenith-trow.is-leaving {
-    overflow: hidden;
-    pointer-events: none;
-    animation: zenith-row-leave var(--zenith-dur-slow) var(--zenith-ease-exit) forwards;
+/* Then it goes down to its group, over the rows on the way (useRowMotion). */
+.zenith-tlist {
+    position: relative;
 }
-@keyframes zenith-row-leave {
-    from {
-        max-height: 64px;
-        opacity: 1;
-    }
-    to {
-        max-height: 0;
-        opacity: 0;
-    }
+.zenith-trow[data-flying] {
+    z-index: 3;
+    pointer-events: none;
+}
+.zenith-trow[data-flying] > .zenith-trow__sheet::before {
+    background: var(--background-primary);
+    box-shadow: var(--zenith-elev-2);
+    opacity: 1;
 }
 
 /* "undo", where the date was, while the moment lasts. */
@@ -569,11 +566,16 @@ body.zenith-rtl .zenith-tgroup__closedfold[aria-expanded='false'] > svg {
     width: 9px;
     height: 3px;
     border-radius: var(--zenith-radius-pill);
-    background: color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
-    transition: background var(--zenith-dur-slow) var(--zenith-ease-standard);
+    /* Filled from its start, as a pen would. */
+    background: linear-gradient(var(--text-muted), var(--text-muted)) no-repeat 0 0 / 0 100%
+        color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
+    transition: background-size var(--zenith-dur-slow) var(--zenith-ease-standard);
 }
 .zenith-tdashes > i.is-on {
-    background: var(--text-muted);
+    background-size: 100% 100%;
+}
+body.zenith-rtl .zenith-tdashes > i {
+    background-position: 100% 0;
 }
 
 /* ── The quiet right-hand side ──────────────────── */

@@ -28,6 +28,7 @@ import { fillMenu, type ViewActionGroup } from '../../../core/viewMenu';
 import { useViewActions } from '../../../context/useViewActions';
 
 import { ICON } from '../../../components/shared/iconSize';
+import { Rolling, rollFigures } from '../../../components/shared/Rolling';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
 // ── View state ───────────────────────────────────────
 
@@ -544,7 +545,9 @@ export const TasksApp: FC = () => {
                     </div>
 
                     {/* A blank page is not told it has three kinds of nothing. */}
-                    {listed.length > 0 && <p className="zenith-tasks-head__lead">{lead}</p>}
+                    {listed.length > 0 && (
+                        <p className="zenith-tasks-head__lead">{rollFigures(lead)}</p>
+                    )}
 
                     <nav className="zenith-wordtabs" aria-label={t('tasks.title')}>
                         {(tasks.length ? tabs : []).map((item) => (
@@ -560,7 +563,10 @@ export const TasksApp: FC = () => {
                             >
                                 {item.text}
                                 {!!item.count && (
-                                    <span className="zenith-wordtabs__count">{item.count}</span>
+                                    <Rolling
+                                        className="zenith-wordtabs__count"
+                                        value={item.count}
+                                    />
                                 )}
                             </button>
                         ))}
@@ -656,6 +662,7 @@ export const TasksApp: FC = () => {
                             ) : (
                                 <TaskList
                                     tasks={shown}
+                                    page={tab}
                                     groupMode={groupMode}
                                     sort={filters.sort}
                                     reorderable={byHand.tasks}

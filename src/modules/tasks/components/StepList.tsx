@@ -31,7 +31,7 @@ import { TaskTitle } from './TaskTitle';
 import { StepEditor } from './StepEditor';
 import { showLineMenu } from './taskMenu';
 import { useSortableRows, type SortableRow } from './useSortableRows';
-import { useRowMotion } from './useRowMotion';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
 import { useSteps } from './useSteps';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -190,7 +190,7 @@ export const StepList: FC<StepListProps> = ({
             ...[...openRows, ...shownDone].map((r) => `${r.id}${r.part === 'done' ? '-' : ''}`),
             `|${selected}|${addUnder}|${folded}|${closed.length}|${allDone}`,
         ].join(' '),
-        folded ? new Set(doneRows.map((r) => r.id)) : undefined
+        { folded: folded ? new Map(doneRows.map((r) => [r.id, 'fold'])) : undefined }
     );
 
     // ── What can be done ─────────────────────────────
@@ -343,7 +343,7 @@ export const StepList: FC<StepListProps> = ({
                     onAdd={(text, natural) => add(null, text, natural)}
                 />
                 {closed.length > 0 && (
-                    <li className="zenith-steps__fold" data-row="fold" data-fold="">
+                    <li className="zenith-steps__fold" data-row="fold">
                         <button
                             type="button"
                             className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-steps__foldbtn"

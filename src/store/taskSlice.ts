@@ -1,3 +1,4 @@
+import { getTodayString } from '../core/dateUtils';
 import type { Priority, TaskStatus } from '../core/constants';
 import type { TaskAttachment, WeekCount, WeekLog } from '../modules/tasks/services/taskDetails';
 import type { TaskQuota } from '../modules/tasks/services/taskFormat';
@@ -167,7 +168,17 @@ export const createTaskSlice: ZenithSliceCreator<TaskSlice> = (set) => ({
     setTaskStatus: (id, status) =>
         set((state) => ({
             tasks: state.tasks.map((t) =>
-                t.id === id ? { ...t, status, completed: status === 'done' } : t
+                t.id === id
+                    ? {
+                          ...t,
+                          status,
+                          completed: status === 'done',
+                          // The stamps the note gets with it: what was closed
+                          // today is counted and shown as today's at once.
+                          doneDate: status === 'done' ? getTodayString() : undefined,
+                          cancelledDate: status === 'cancelled' ? getTodayString() : undefined,
+                      }
+                    : t
             ),
         })),
 

@@ -123,6 +123,8 @@ interface TaskItemProps {
     dayless?: boolean;
     /** The moment of being closed, while it lasts. */
     closing?: Closing;
+    /** What the list knows the row by, to move it when its place changes. */
+    name?: string;
 }
 
 /**
@@ -160,6 +162,7 @@ export const TaskItem: FC<TaskItemProps> = ({
     grouped = false,
     dayless = false,
     closing,
+    name,
 }) => {
     const { app } = useApp();
     const t = useTranslation();
@@ -356,6 +359,8 @@ export const TaskItem: FC<TaskItemProps> = ({
         <>
             <div
                 ref={setRow}
+                data-row={name}
+                data-part={dimmed && !closing ? 'done' : 'open'}
                 className={[
                     'zenith-trow',
                     dimmed ? 'is-dimmed' : '',

@@ -425,6 +425,41 @@
     flex: none;
 }
 
+/* A figure that changes: the old one goes up, the new one comes from below
+   (Rolling.tsx). */
+.zenith-roll {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+}
+.zenith-roll > span {
+    display: inline-block;
+}
+.zenith-roll__new {
+    animation: zenith-roll-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
+}
+.zenith-roll > .zenith-roll__old {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    animation: zenith-roll-out var(--zenith-dur-base) var(--zenith-ease-standard) both;
+}
+body.zenith-no-motion .zenith-roll__old {
+    display: none;
+}
+@keyframes zenith-roll-in {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+}
+@keyframes zenith-roll-out {
+    to {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
+}
+
 /* ══════════════════════════════════════════════════════
    Chips
    ──────────────────────────────────────────────────────

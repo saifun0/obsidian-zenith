@@ -25,7 +25,7 @@ export interface Closing {
     bucket: BucketId;
     /** What it was before, for an undo that has to set it back by hand. */
     prev: TaskStatus;
-    /** `held`: struck through, undoable. `leaving`: folding away. */
+    /** `held`: struck through, undoable. `leaving`: on its way to its group. */
     phase: 'held' | 'leaving';
     /** Puts the note back as it was; resolves false if it has changed since. */
     undo?: () => Promise<boolean>;
@@ -33,7 +33,7 @@ export interface Closing {
 
 /** How long a closed task waits where it was, in ms. */
 export const HOLD_MS = 2200;
-/** How long it takes to fold away: `--zenith-dur-slow`, which `zenith-row-leave` runs for in tasks.css. */
+/** How long the dashboard's card takes to fade it: `--zenith-dur-slow`, as in tasks-ui.css. The page moves it: `useRowMotion`. */
 export const LEAVE_MS = 280;
 
 interface ClosingState {

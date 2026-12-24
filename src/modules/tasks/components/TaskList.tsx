@@ -1,4 +1,6 @@
-import React, { useMemo, type FC } from 'react';
+import React, { useEffect, useMemo, useRef, type FC } from 'react';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
+import { closedGroups } from '../services/taskViewState';
 import { Notice } from 'obsidian';
 import type { Task } from '../../../store/taskSlice';
 import { useApp } from '../../../context/AppContext';
@@ -15,7 +17,7 @@ import {
 import { isClosingOf, useClosingTasks, type Closing } from '../services/closingTasks';
 import { compareTasks, type TaskQuery } from '../services/taskFilter';
 import type { DropPosition } from '../services/taskMove';
-import { TaskGroup } from './TaskGroup';
+import { CLOSED_TODAY, TaskGroup } from './TaskGroup';
 import { useSortableRows, type SortableRow } from './useSortableRows';
 import { useZenithStore } from '../../../store';
 import { isGoal } from '../services/goalTree';
@@ -36,12 +38,15 @@ interface TaskListProps {
     subtasksReorderable?: boolean;
     /** The sort in force, which a task being closed is slotted back by. */
     sort?: TaskQuery['sort'];
+    /** Which page of tasks this is: rows move within one, not from one to the next. */
+    page?: string;
     /** Shown when the list is empty — what to do about it, not a mood. */
     empty?: React.ReactNode;
 }
 
 /** One row of a group: a task, and its moment of closing if it is in one. */
 export interface ListItem {
+    /** The task by what it is: see `nameItems`. */
     key: string;
     task: Task;
     closing?: Closing;
@@ -92,7 +97,8 @@ function withClosing(
     closings: Record<string, Closing>,
     sort: TaskQuery['sort']
 ): ListItem[] {
-    const entries = Object.entries(closings);
+    // Once its moment is over a task goes to its group, and the list moves it there.
+    const entries = Object.entries(closings).filter(([, c]) => c.phase === 'held');
     const items: ListItem[] = tasks.map((task) => {
         const hit = entries.find(([, c]) => isClosingOf(c, task));
         return { key: task.id, task, closing: hit?.[1] };
@@ -105,6 +111,27 @@ function withClosing(
         if (at === -1) items.push(ghost);
         else items.splice(at, 0, ghost);
     }
+    return nameItems(items);
+}
+
+/**
+ * Name each row by its note and its words, not by its line: the line changes
+ * under it, when a repeating task's next round goes in above, and a row that
+ * changed its name would be taken for another. Of several with the same words
+ * the earliest comes first, which is the round that has just been closed.
+ */
+function nameItems(items: ListItem[]): ListItem[] {
+    const same = new Map<string, ListItem[]>();
+    for (const item of items) {
+        const name = `${item.task.filePath}|${item.task.title}`;
+        same.set(name, [...(same.get(name) ?? []), item]);
+    }
+    for (const [name, list] of same)
+        list.sort(
+            (a, b) =>
+                (a.task.dueDate ?? '~').localeCompare(b.task.dueDate ?? '~') ||
+                a.task.lineNumber - b.task.lineNumber
+        ).forEach((item, i) => (item.key = `${name}|${i}`));
     return items;
 }
 
@@ -181,6 +208,7 @@ export const TaskList: FC<TaskListProps> = ({
     reorderable = false,
     subtasksReorderable = reorderable,
     sort = 'manual',
+    page,
     empty,
 }) => {
     const { app, plugin } = useApp();
@@ -192,6 +220,33 @@ export const TaskList: FC<TaskListProps> = ({
         () => buildGroups(items, groupMode, t, today),
         [items, groupMode, t, today]
     );
+
+    // What is seen, group by group, and where what a fold has taken went.
+    const flipped = useZenithStore((s) => closedGroups(s.settings.taskView).join(' '));
+    const { layout, behind } = useMemo(() => {
+        const shut = new Set(flipped.split(' '));
+        const behind = new Map<string, string>();
+        const seen: string[] = [];
+        for (const group of groups) {
+            const folded = !!group.title && shut.has(group.id);
+            const closedFolded = folded || shut.has(CLOSED_TODAY);
+            if (group.items.length + (group.closed?.length ?? 0) > 0) seen.push(`#${group.id}`);
+            for (const { key } of group.items)
+                if (folded) behind.set(key, `head:${group.id}`);
+                else seen.push(key);
+            for (const { key } of group.closed ?? [])
+                if (closedFolded) behind.set(key, folded ? `head:${group.id}` : `fold:${group.id}`);
+                else seen.push(`${key}-`);
+        }
+        return { layout: seen.join('\n'), behind };
+    }, [groups, flipped]);
+    // A task closed where the closed are not shown has nowhere to go: it fades.
+    const held = useRef<ReadonlySet<string>>(new Set());
+    const listRef = useRef<HTMLDivElement>(null);
+    useRowMotion(listRef, layout, { folded: behind, leaving: held.current, scene: page });
+    useEffect(() => {
+        held.current = new Set(items.filter((it) => it.closing).map((it) => it.key));
+    }, [items]);
 
     const byId = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks]);
     const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
@@ -353,7 +408,10 @@ export const TaskList: FC<TaskListProps> = ({
     const activeZone = sortable.dropTarget?.kind === 'zone' ? sortable.dropTarget.zone : undefined;
 
     return (
-        <div className={`zenith-tlist ${groupMode === 'none' ? 'is-flat' : 'is-grouped'}`}>
+        <div
+            ref={listRef}
+            className={`zenith-tlist ${groupMode === 'none' ? 'is-flat' : 'is-grouped'}`}
+        >
             {groups.map((group) => (
                 <TaskGroup
                     key={group.id}
