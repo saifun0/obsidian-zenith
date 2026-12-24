@@ -1,6 +1,8 @@
 import { Plugin, Notice, Platform, debounce } from 'obsidian';
 import { ModuleManager } from './core/ModuleManager';
 import { MobileInsets } from './core/mobileInsets';
+import { extendNewMenu } from './core/newMenu';
+import { QuickAddTaskModal } from './modules/tasks/QuickAddTaskModal';
 import { DataService } from './core/DataService';
 import { FolderIconService } from './core/FolderIconService';
 import { iconPackPaths } from './core/pluginPaths';
@@ -375,6 +377,20 @@ export default class ZenithPlugin extends Plugin {
             this.register(() => {
                 this.mobileInsets?.stop();
                 this.mobileInsets = null;
+            });
+            // Once the layout is ready: Obsidian's bar is made with it.
+            this.app.workspace.onLayoutReady(() => {
+                this.register(
+                    extendNewMenu(this.app, [
+                        {
+                            title: () => translateNow('today.kind.task'),
+                            icon: 'lucide-circle-check',
+                            offered: () =>
+                                useZenithStore.getState().loadedModuleIds.includes('tasks'),
+                            run: () => new QuickAddTaskModal(this.app, this).open(),
+                        },
+                    ])
+                );
             });
         }
 

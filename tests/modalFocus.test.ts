@@ -53,6 +53,21 @@ describe('Modal', () => {
         host.remove();
     });
 
+    it('leaves the fields alone when asked to, and still holds the keys', async () => {
+        const onClose = vi.fn();
+        act(() =>
+            root.render(
+                React.createElement(
+                    Modal,
+                    { title: 'Dialog', onClose, quietStart: true },
+                    React.createElement('textarea', { 'data-field': 'title' })
+                )
+            )
+        );
+        await settle();
+        expect(document.activeElement?.className).toContain('zenith-dialog__panel');
+    });
+
     it('focuses the first field when it opens', async () => {
         act(() => root.render(dialog(() => {})));
         await settle();

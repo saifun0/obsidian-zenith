@@ -25,6 +25,10 @@ With *Settings → Interface → Native interface* on, the system itself draws t
 bottom bar and the menus. Zenith takes their sizes from Obsidian. The system's bars step
 aside for Zenith's dialogs, and the keyboard lifts a dialog rather than covering it.
 
+The **"+"** menu at the bottom of the screen has a line of Zenith's, **Task**, which opens quick
+add from anywhere. In a Zenith view it is the one nearest the thumb; in a note it comes after
+Obsidian's own. On Android with the native interface Obsidian does not let that menu be added to.
+
 ## How the space is measured
 
 **Automatic** (the default) measures what actually covers each view:

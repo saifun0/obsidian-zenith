@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
-import { Notice } from 'obsidian';
+import { Notice, Platform } from 'obsidian';
 import {
     CalendarClock,
     CalendarDays,
@@ -777,6 +777,8 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
             onClose={() => void requestClose()}
             size="md"
             className="zenith-tsheet-dialog zenith-ttask-dialog"
+            // A task that exists is opened to be read first.
+            quietStart={isEdit && Platform.isPhone}
             footer={footer}
         >
             <div

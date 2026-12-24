@@ -539,7 +539,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 }
 .zenith-tsheet__top > .zenith-status {
     flex: none;
-    margin-top: var(--zenith-space-4);
+    margin-top: var(--zenith-space-2);
     margin-inline-start: -3px;
 }
 .zenith-dialog textarea.zenith-tsheet__title {

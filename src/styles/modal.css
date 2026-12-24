@@ -83,6 +83,10 @@
        paper put down on a desk would. */
     animation: zenith-dialog-in var(--zenith-dur-slow) var(--zenith-ease-settle);
 }
+/* Holds the focus only until something in it is touched. */
+.zenith-dialog__panel:focus {
+    outline: none;
+}
 
 .zenith-dialog__panel--sm {
     max-width: 420px;
@@ -288,8 +292,10 @@
 @media (max-width: 640px) {
     .zenith-dialog {
         /* The keyboard lies over the page rather than shrinking it, and Obsidian
-           says how tall it is. The sheet stands on it, and needs no room for
-           the home indicator while it does. */
+           says how tall it is. The sheet goes on under it to the screen's edge —
+           its corners are round, and the scrim showed in them — but what is on
+           the sheet ends where the keyboard begins, and needs no room for the
+           home indicator while it does. */
         --zenith-sheet-foot: max(
             0px,
             calc(
@@ -298,7 +304,11 @@
             )
         );
 
-        padding: 0 0 var(--keyboard-height, 0px);
+        /* Obsidian 1.16 floats a button over the keyboard's corner, to put it
+           away. Nothing of the sheet's is left for good under it. */
+        --zenith-sheet-key: 0px;
+
+        padding: 0;
         align-items: flex-end;
     }
 
@@ -306,6 +316,7 @@
         max-width: none;
         max-height: 94vh;
         height: auto;
+        padding-bottom: var(--keyboard-height, 0px);
         border-radius: var(--zenith-radius-lg) var(--zenith-radius-lg) 0 0;
         border-bottom: none;
         animation: zenith-sheet-up var(--zenith-dur-slow) var(--zenith-ease-settle);
@@ -314,18 +325,26 @@
     /* Tall as the screen allows, short of the camera's band. */
     @supports (height: 100dvh) {
         .zenith-dialog__panel {
-            max-height: calc(
-                100dvh - var(--keyboard-height, 0px) - var(--zenith-safe-top, 0px) - 16px
-            );
+            max-height: calc(100dvh - var(--zenith-safe-top, 0px) - 16px);
         }
     }
 
     .zenith-dialog__body {
-        padding: var(--zenith-space-16) var(--zenith-space-12) calc(16px + var(--zenith-sheet-foot));
+        padding: var(--zenith-space-16) var(--zenith-space-12)
+            calc(16px + var(--zenith-sheet-foot) + var(--zenith-sheet-key));
     }
 
     .zenith-dialog__footer {
-        padding: var(--zenith-space-8) var(--zenith-space-12) calc(10px + var(--zenith-sheet-foot));
+        /* The footer is a shade of its own, so it is the part that goes on
+           under the keyboard. */
+        margin-bottom: calc(-1 * var(--keyboard-height, 0px));
+        padding: var(--zenith-space-8) var(--zenith-space-12)
+            calc(10px + var(--zenith-sheet-foot) + var(--keyboard-height, 0px));
+        padding-right: calc(var(--zenith-space-12) + var(--zenith-sheet-key));
+    }
+
+    body.has-native-chrome .zenith-dialog {
+        --zenith-sheet-key: min(var(--keyboard-height, 0px), 52px);
     }
 
     .zenith-dialog__footer .zenith-btn {

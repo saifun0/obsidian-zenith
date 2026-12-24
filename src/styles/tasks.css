@@ -368,9 +368,13 @@ body.zenith-rtl .zenith-tgroup__closedfold[aria-expanded='false'] > svg {
     pointer-events: none;
     transition: opacity var(--zenith-transition-fast);
 }
-.zenith-trow:not(.is-closing):hover > .zenith-trow__sheet::before,
-.zenith-trow:not(.is-closing):focus-within > .zenith-trow__sheet::before {
-    opacity: 1;
+/* Under a finger neither ends when the finger is gone: the row last opened
+   stayed lit. */
+@media (hover: hover) {
+    .zenith-trow:not(.is-closing):hover > .zenith-trow__sheet::before,
+    .zenith-trow:not(.is-closing):focus-within > .zenith-trow__sheet::before {
+        opacity: 1;
+    }
 }
 .zenith-trow__line,
 .zenith-trow__details {

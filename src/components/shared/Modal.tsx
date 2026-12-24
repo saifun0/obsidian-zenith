@@ -30,6 +30,11 @@ interface ModalProps {
     className?: string;
     /** Drop the default padded body wrapper (for edge-to-edge layouts). */
     bare?: boolean;
+    /**
+     * Open without the focus in the first field: on a phone that raises the
+     * keyboard over half of what was opened to be read.
+     */
+    quietStart?: boolean;
     children: React.ReactNode;
 }
 
@@ -115,6 +120,7 @@ export const Modal: React.FC<ModalProps> = ({
     size = 'md',
     className = '',
     bare = false,
+    quietStart = false,
     children,
 }) => {
     const panelRef = useRef<HTMLDivElement>(null);
@@ -135,6 +141,9 @@ export const Modal: React.FC<ModalProps> = ({
     // took the cursor out of whichever field was being typed in.
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
+
+    // Read once, as the dialog opens.
+    const quietRef = useRef(quietStart);
 
     // The dialog's key handler, for the dialog's own root as well as the
     // window: see the root's `onKeyDown`.
@@ -240,6 +249,7 @@ export const Modal: React.FC<ModalProps> = ({
         // Focus the first meaningful control, skipping the close button —
         // once, when the dialog opens.
         const timer = win.setTimeout(() => {
+            if (quietRef.current) return panelRef.current?.focus({ preventScroll: true });
             const target = panelRef.current?.querySelector<HTMLElement>(
                 'input:not([type="hidden"]), textarea, select, [data-autofocus]'
             );
@@ -289,6 +299,7 @@ export const Modal: React.FC<ModalProps> = ({
                     className={`zenith-dialog__panel zenith-dialog__panel--${size} ${className}`}
                     role="dialog"
                     aria-modal={!inline}
+                    tabIndex={quietStart ? -1 : undefined}
                     aria-label={title}
                     onMouseDown={(e) => e.stopPropagation()}
                 >
