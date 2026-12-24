@@ -37,8 +37,8 @@ interface TaskChipProps {
     t: Translator;
     /** Dimmed because the statistics popover is focusing another kind. */
     dim: boolean;
-    /** Hide the note name — the compact month cells have no room for it. */
-    compact?: boolean;
+    /** Just closed: struck where it stands. */
+    closing?: boolean;
     /** The click itself is passed on: with Ctrl or Cmd held it means the note. */
     onOpen: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     /** Pressed to be dragged onto the hour grid — set only where that is possible. */
@@ -49,8 +49,13 @@ interface TaskChipProps {
     onMenu?: (entry: CalendarEntry, at: MouseEvent) => void;
 }
 
+/** Kinds the chip draws a mark for: why it is here is not plain from the day. */
+const MARKED = new Set(['start', 'scheduled', 'dailyNote']);
+
 /**
- * One task on one day. Clicking opens the task's line in its note; that's the
+ * One task on one day, as words: its hour in italics and its name. A band of
+ * colour per task made a week of errands as loud as a week of deadlines; now
+ * only what is late is red. Clicking opens the task's line in its note; that's the
  * whole interaction, because a chip in a month cell is too small a target to
  * hang a status control off without making mis-clicks the norm. The agenda has
  * the room and does offer one.
@@ -59,13 +64,13 @@ export const TaskChip: FC<TaskChipProps> = ({
     entry,
     t,
     dim,
-    compact,
+    closing,
     onOpen,
     onPointerDown,
     swallowClick,
     onMenu,
 }) => {
-    const { task, kind, overdueBy } = entry;
+    const { task, kind } = entry;
     const kindLabel = t(kindKey(kind));
     const marker = KIND_MARKER[kind] ?? '';
 
@@ -76,6 +81,7 @@ export const TaskChip: FC<TaskChipProps> = ({
                 `is-${kind}`,
                 entryMarks(entry),
                 dim ? 'is-dim' : '',
+                closing ? 'is-closing' : '',
                 task.priority !== 'none' && !finished(task) ? `is-priority-${task.priority}` : '',
                 onPointerDown ? 'is-placeable' : '',
             ]
@@ -99,21 +105,17 @@ export const TaskChip: FC<TaskChipProps> = ({
             }}
             title={`${marker} ${kindLabel} · ${noteName(task.filePath)}\n${plainTitle(task.title)}`}
         >
-            <span className="zenith-tcal__chip-icon">
-                <KindIcon kind={kind} />
-            </span>
-            {/* The month grid has no hour rows, so the hour has to be written
-                out — otherwise "15:45" exists only in the week view. */}
             {entry.startMinutes !== undefined && (
-                <span className="zenith-tcal__chip-time">{formatMinutes(entry.startMinutes)}</span>
-            )}
-            <span className="zenith-tcal__chip-title">{plainTitle(task.title)}</span>
-            {overdueBy != null && overdueBy > 0 && (
-                <span className="zenith-tcal__chip-flag">
-                    {t('calendar.overdueBy', { days: overdueBy })}
+                <span className="zenith-tcal__chip-time">
+                    {formatMinutes(entry.startMinutes).replace(/^0/, '')}
                 </span>
             )}
-            {!compact && <span className="zenith-tcal__chip-note">{noteName(task.filePath)}</span>}
+            {MARKED.has(kind) && (
+                <span className="zenith-tcal__chip-icon">
+                    <KindIcon kind={kind} />
+                </span>
+            )}
+            <span className="zenith-tcal__chip-title">{plainTitle(task.title)}</span>
         </button>
     );
 };

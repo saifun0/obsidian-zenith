@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { Check, Plus } from 'lucide-react';
 import { claimSwipes } from '../../../core/useSwipeActions';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import { isoToDate, monthWeeks, weekdayLabels, type WeekStart } from '../../../core/calendarDates';
+import { DayLine, type DayLinePart } from '../../../components/shared/DayLine';
+import { ICON } from '../../../components/shared/iconSize';
+import { Rolling } from '../../../components/shared/Rolling';
+import { plainTitle } from '../../tasks/services/titleLinks';
 import {
     layoutSpans,
     spansOn,
@@ -14,40 +18,38 @@ import {
 } from '../services/calendarTasks';
 import { entryMarks } from '../services/calendarGhosts';
 import { canMoveEntry } from '../services/calendarMove';
+import { hoursShort, readingOrder } from '../services/calendarWords';
+import { MONTH, fitDay, measureIn, titleLines, type Measure } from '../services/monthFit';
 import { TaskChip } from './TaskChip';
 import { SpanRibbon } from './SpanRibbon';
 import { useSpotlight } from './useSpotlight';
 import type { MonthDrag } from './useMonthDrag';
-import type { EntryMenuOpener } from './DaySheet';
+import type { EntryMenuOpener } from './EntryRow';
 
-import { ICON } from '../../../components/shared/iconSize';
-
-/** A chip's height and the gap under it, as the stylesheet draws them. */
-const CHIP_H = 21;
-/** The space kept under the last chip of a day. */
-const ROW_PAD = 6;
-/** The day number's line. */
-const HEAD_H = 26;
-/** A ribbon lane (`--tcal-lane-h`). */
-const LANE_H = 18;
-/** Where the rows do not share a height: four chips, and a "+N" by the number. */
-const NATURAL_BUDGET = 4;
+/** Tasks a day shows where the weeks take their own height. */
+const NATURAL_ROWS = 3;
 /** Dots a day shows on the small grid. */
-const DOTS = 4;
+const DOTS = 3;
 
 interface MonthGridProps {
     t: Translator;
     /** `YYYY-MM-01` of the month on the page. */
     month: string;
     today: string;
+    /** The minute it is, for today's thread. */
+    now: number;
     /** The day the sheet beside the grid is about. */
     selected: string;
     weekStart: WeekStart;
     calendar: Calendar;
     focus: EntryKind | null;
+    /** Tasks closed a moment ago: struck where they stand. */
+    closing: ReadonlySet<string>;
+    /** What holds a day and how much of it that is; for the days still ahead. */
+    dayOf: (date: string) => { parts: DayLinePart[]; minutes: number } | null;
     /**
      * The phone's grid: a number and a few dots per day, the day's list under
-     * it. Seven columns of chips are forty pixels wide there — the first letter
+     * it. Seven columns of names are forty pixels wide there — the first letter
      * of each task, which says nothing.
      */
     compact: boolean;
@@ -61,45 +63,46 @@ interface MonthGridProps {
     onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
     onOpenSpan: (segment: SpanSegment, event?: React.MouseEvent) => void;
     onMenu?: EntryMenuOpener;
-    /**
-     * The phone's month folds to the selected week, leaving the screen to the
-     * day's list; absent where the month has the room.
-     */
-    fold?: { folded: boolean; toggle: () => void };
+    /** Only the selected day's week: a phone's month, folded. */
+    folded?: boolean;
     /** A sideways swipe on the grid: the next period, or the one before. */
     onSwipe?: (delta: number) => void;
-    /** Dates a project is due on: a diamond by the day's number. */
-    milestones?: ReadonlyMap<string, string[]>;
+    /** Dates a project is due on. */
+    milestones: ReadonlyMap<string, string[]>;
+}
+
+/** The grid as it stands on the page: each week's height, and a column's width. */
+interface Sizes {
+    rows: number[];
+    column: number;
+    measure: Measure;
 }
 
 /**
  * The month, one page of it.
  *
- * It was a scroll of months for a while, on the argument that the end of
- * August and the start of September are adjacent in life. They are, and the
- * week the month starts in shows both. What the scroll cost was everything
- * else: no month ever filled the screen, so the rows were a fixed height and
- * mostly empty; the title followed the scroll and changed under the pointer;
- * and the only way to see a busy day whole was to leave for the week view.
+ * The page is the month's weeks, and they are not given the same room: a week
+ * that is over keeps its numbers and how much was done, and what it leaves
+ * goes to the week being lived and the ones ahead. A day shows its open tasks
+ * as words, as many as fit, and says how many more; what is done is a count.
+ * The day itself is a thing you select: its card beside the grid has it whole.
  *
- * Now the page is the month's weeks, sharing the height between them, and the
- * day is a thing you select: its sheet beside the grid holds every task on it,
- * a line to add one, and the overdue to bring forward. A cell shows as many
- * chips as it has room for and says how many more.
- *
- * A row is a single CSS grid, because that is what lets a multi-day ribbon
- * cross columns. The day itself is a cell laid under everything in its column
- * — the click target, the drop target, the selection — and the number and the
- * chips sit over it, letting empty clicks through.
+ * A row is a single CSS grid, because that is what lets a run of days cross
+ * columns. The day is a cell laid under everything in its column — the click
+ * target, the drop target, the selection — and the number and the tasks sit
+ * over it, letting empty clicks through.
  */
 export const MonthGrid: FC<MonthGridProps> = ({
     t,
     month,
     today,
+    now,
     selected,
     weekStart,
     calendar,
     focus,
+    closing,
+    dayOf,
     compact,
     fill,
     drag,
@@ -108,7 +111,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
     onOpenEntry,
     onOpenSpan,
     onMenu,
-    fold,
+    folded,
     onSwipe,
     milestones,
 }) => {
@@ -117,10 +120,8 @@ export const MonthGrid: FC<MonthGridProps> = ({
     const allWeeks = useMemo(() => monthWeeks(month, weekStart), [month, weekStart]);
     const weeks = useMemo(
         () =>
-            fold?.folded
-                ? allWeeks.filter((dates) => dates.includes(selected)).slice(0, 1)
-                : allWeeks,
-        [allWeeks, fold?.folded, selected]
+            folded ? allWeeks.filter((dates) => dates.includes(selected)).slice(0, 1) : allWeeks,
+        [allWeeks, folded, selected]
     );
     const swipe = usePageSwipe(onSwipe);
     const monthKey = month.slice(0, 7);
@@ -131,21 +132,30 @@ export const MonthGrid: FC<MonthGridProps> = ({
     );
 
     /**
-     * How tall a week is, measured: a cell shows as many chips as fit in it.
-     * Only the answer is state, and only where the rows share the height.
+     * What there is to fill, measured: a cell shows the tasks that fit in it.
+     * The weeks take their height from the page and not from what is in them,
+     * so filling one never changes the room there is.
      */
     const weeksRef = useRef<HTMLDivElement | null>(null);
-    const [rowH, setRowH] = useState(0);
+    const [sizes, setSizes] = useState<Sizes | null>(null);
     useEffect(() => {
         const el = weeksRef.current;
-        if (!el || !fill || compact || typeof ResizeObserver === 'undefined') return;
-        const ro = new ResizeObserver(() => {
-            const first = el.firstElementChild as HTMLElement | null;
-            setRowH(first ? first.offsetHeight : 0);
-        });
+        if (!el || compact || typeof ResizeObserver === 'undefined') return;
+        const style = getComputedStyle(el);
+        const measure = measureIn(`${style.fontWeight} ${style.fontSize} ${style.fontFamily}`);
+        const ro = new ResizeObserver(() =>
+            setSizes({
+                rows: Array.from(el.children, (row) => (row as HTMLElement).offsetHeight),
+                column: el.clientWidth / 7,
+                measure,
+            })
+        );
         ro.observe(el);
         return () => ro.disconnect();
-    }, [fill, compact, weeks.length]);
+    }, [compact, weeks]);
+
+    const phase = (dates: string[]): string =>
+        dates[6] < today ? 'past' : dates[0] > today ? 'next' : 'now';
 
     return (
         <div
@@ -171,7 +181,11 @@ export const MonthGrid: FC<MonthGridProps> = ({
                 role="grid"
                 aria-label={monthKey}
                 tabIndex={0}
-                style={{ ['--tcal-weeks' as string]: weeks.length }}
+                style={{
+                    ['--tcal-rows' as string]: weeks
+                        .map((dates) => `var(--tcal-week-${phase(dates)})`)
+                        .join(' '),
+                }}
                 {...spotlight}
                 {...swipe.handlers}
                 ref={(el) => {
@@ -179,77 +193,77 @@ export const MonthGrid: FC<MonthGridProps> = ({
                     swipe.ref(el);
                 }}
             >
-                {weeks.map((dates) => {
+                {weeks.map((dates, week) => {
+                    const info = dates.map((date) =>
+                        compact || date < today ? null : dayOf(date)
+                    );
+                    const threads = info.some((day) => day && day.parts.length > 0);
+                    const height = fill && sizes ? (sizes.rows[week] ?? 0) : 0;
                     const laid = compact
                         ? { segments: [], lanes: 0 }
                         : layoutSpans(calendar.spans, dates);
-                    // A week of many bars keeps a line for chips: the lanes
+                    // A week of many runs keeps a line for its tasks: the lanes
                     // past what fits are not drawn, and each day they cross
-                    // counts them in its "+N".
-                    const maxLanes =
-                        fill && rowH > 0
-                            ? Math.max(0, Math.floor((rowH - ROW_PAD - HEAD_H - CHIP_H) / LANE_H))
+                    // counts them among its "more".
+                    const top = MONTH.head + (threads ? MONTH.strip : 0);
+                    const lanes =
+                        height > 0
+                            ? Math.min(
+                                  laid.lanes,
+                                  Math.max(
+                                      0,
+                                      Math.floor(
+                                          (height - top - MONTH.line - MONTH.foot) / MONTH.lane
+                                      )
+                                  )
+                              )
                             : laid.lanes;
-                    const lanes = Math.min(laid.lanes, maxLanes);
                     const segments = laid.segments.filter((s) => s.lane < lanes);
-                    const cutBars = new Array<number>(7).fill(0);
+                    const cutRuns = new Array<number>(7).fill(0);
                     for (const s of laid.segments) {
                         if (s.lane < lanes) continue;
-                        for (let c = s.from; c <= s.to; c++) cutBars[c]++;
+                        for (let c = s.from; c <= s.to; c++) cutRuns[c]++;
                     }
-                    const room = fill
-                        ? Math.max(
-                              1,
-                              Math.floor((rowH - ROW_PAD - HEAD_H - lanes * LANE_H) / CHIP_H)
-                          )
-                        : NATURAL_BUDGET;
+                    const room = height - top - lanes * MONTH.lane;
 
                     return (
                         <div
-                            className="zenith-tcal__row"
+                            className={`zenith-tcal__row is-${phase(dates)}`}
                             role="row"
                             key={dates[0]}
                             style={{
-                                // Day numbers, a track per ribbon lane, then the
-                                // chips taking whatever height is left.
-                                gridTemplateRows: `auto ${'var(--tcal-lane-h) '.repeat(lanes)}1fr`,
+                                // The number, a track per run, the tasks taking
+                                // what is left, and the counts at the foot.
+                                gridTemplateRows: compact
+                                    ? undefined
+                                    : `auto ${'var(--tcal-lane-h) '.repeat(lanes)}1fr auto`,
                             }}
                         >
-                            {dates.map((date, i) => {
-                                const out = !date.startsWith(monthKey);
-                                const weekend = isoToDate(date).getDay() % 6 === 0;
-                                return (
-                                    <div
-                                        key={`cell-${date}`}
-                                        role="gridcell"
-                                        aria-selected={date === selected}
-                                        aria-label={longDay.format(isoToDate(date))}
-                                        data-date={date}
-                                        className={[
-                                            'zenith-tcal__cell',
-                                            date === today ? 'is-today' : '',
-                                            date === selected ? 'is-selected' : '',
-                                            date < today ? 'is-past' : '',
-                                            out ? 'is-out' : '',
-                                            weekend ? 'is-weekend' : '',
-                                            drag?.over === date ? 'is-over' : '',
-                                        ]
-                                            .filter(Boolean)
-                                            .join(' ')}
-                                        style={{ gridColumn: i + 1, gridRow: '1 / -1' }}
-                                        onClick={() => {
-                                            if (!swipe.swallowClick()) onSelect(date);
-                                        }}
-                                        onDoubleClick={() => onAdd(date)}
-                                    />
-                                );
-                            })}
+                            {dates.map((date, i) => (
+                                <div
+                                    key={`cell-${date}`}
+                                    role="gridcell"
+                                    aria-selected={date === selected}
+                                    aria-label={longDay.format(isoToDate(date))}
+                                    data-date={date}
+                                    className={[
+                                        'zenith-tcal__cell',
+                                        date === today ? 'is-today' : '',
+                                        date === selected ? 'is-selected' : '',
+                                        drag?.over === date ? 'is-over' : '',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' ')}
+                                    style={{ gridColumn: i + 1, gridRow: '1 / -1' }}
+                                    onClick={() => {
+                                        if (!swipe.swallowClick()) onSelect(date);
+                                    }}
+                                    onDoubleClick={() => onAdd(date)}
+                                />
+                            ))}
 
                             {dates.map((date, i) => {
-                                const hidden = compact
-                                    ? 0
-                                    : Math.max(0, (calendar.byDate.get(date)?.length ?? 0) - room) +
-                                      cutBars[i];
+                                const day = info[i];
                                 return (
                                     <div
                                         key={`head-${date}`}
@@ -270,33 +284,6 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                         <span className="zenith-tcal__daynum">
                                             {Number(date.slice(8, 10))}
                                         </span>
-                                        {milestones?.has(date) && (
-                                            <span
-                                                className="zenith-tcal__milestone"
-                                                title={milestones
-                                                    .get(date)!
-                                                    .map((p) => `◆ ${p}`)
-                                                    .join('\n')}
-                                            >
-                                                ◆
-                                            </span>
-                                        )}
-                                        {hidden > 0 && (
-                                            // On the number's line, so every line
-                                            // under it is a chip.
-                                            <button
-                                                type="button"
-                                                className="zenith-tcal__more"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    onSelect(date);
-                                                }}
-                                                onDoubleClick={(e) => e.stopPropagation()}
-                                                tabIndex={-1}
-                                            >
-                                                {t('calendar.more', { count: hidden })}
-                                            </button>
-                                        )}
                                         {!compact && (
                                             <button
                                                 type="button"
@@ -313,6 +300,18 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                                 <Plus size={ICON.sm} />
                                             </button>
                                         )}
+                                        {day && day.minutes > 0 && (
+                                            <span className="zenith-tcal__load">
+                                                {hoursShort(day.minutes, t)}
+                                            </span>
+                                        )}
+                                        {day && day.parts.length > 0 && (
+                                            <DayLine
+                                                size="strip"
+                                                parts={day.parts}
+                                                now={date === today ? now : null}
+                                            />
+                                        )}
                                     </div>
                                 );
                             })}
@@ -321,7 +320,6 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                 <SpanRibbon
                                     key={segment.span.key}
                                     segment={segment}
-                                    t={t}
                                     dim={focus !== null && focus !== 'process'}
                                     columnOffset={1}
                                     rowOffset={2}
@@ -335,6 +333,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
 
                             {dates.map((date, i) => {
                                 const entries = calendar.byDate.get(date) ?? [];
+                                const due = milestones.get(date) ?? [];
                                 if (compact) {
                                     return (
                                         <Dots
@@ -342,94 +341,140 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                             entries={entries}
                                             focus={focus}
                                             running={spansOn(calendar, date).length > 0}
+                                            milestone={due.length > 0}
                                             column={i + 1}
                                         />
                                     );
                                 }
-                                const shown = entries.slice(0, room);
+                                const { open, done } = readingOrder(entries);
+                                const lines = due.length + open.length;
+                                let fit = NATURAL_ROWS;
+                                if (height > 0 && sizes) {
+                                    const width = sizes.column - MONTH.sides;
+                                    fit = fitDay(
+                                        [
+                                            ...due.map(() => MONTH.line),
+                                            ...open.map(
+                                                (e) =>
+                                                    MONTH.line *
+                                                    titleLines(
+                                                        plainTitle(e.task.title),
+                                                        width -
+                                                            (e.startMinutes !== undefined
+                                                                ? MONTH.hour
+                                                                : 0),
+                                                        sizes.measure
+                                                    )
+                                            ),
+                                        ],
+                                        room,
+                                        done.length > 0
+                                    );
+                                }
+                                const shownDue = due.slice(0, fit);
+                                const shown = open.slice(0, Math.max(0, fit - due.length));
+                                const hidden = lines - shownDue.length - shown.length + cutRuns[i];
+                                const out = date.startsWith(monthKey) ? '' : 'is-out';
                                 return (
-                                    <div
-                                        className={`zenith-tcal__stack ${
-                                            date.startsWith(monthKey) ? '' : 'is-out'
-                                        }`}
-                                        key={`stack-${date}`}
-                                        style={{ gridColumn: i + 1, gridRow: lanes + 2 }}
-                                    >
-                                        {shown.map((entry) => (
-                                            <TaskChip
-                                                key={entry.key}
-                                                entry={entry}
-                                                t={t}
-                                                compact
-                                                dim={focus !== null && entry.kind !== focus}
-                                                onOpen={onOpenEntry}
-                                                onMenu={onMenu}
-                                                onPointerDown={
-                                                    drag && canMoveEntry(entry)
-                                                        ? (e) => drag.startEntry(e, entry, date)
-                                                        : undefined
-                                                }
-                                                swallowClick={drag?.swallowClick}
-                                            />
-                                        ))}
-                                    </div>
+                                    <React.Fragment key={`day-${date}`}>
+                                        <div
+                                            className={`zenith-tcal__stack ${out}`}
+                                            style={{ gridColumn: i + 1, gridRow: lanes + 2 }}
+                                        >
+                                            {shownDue.map((project) => (
+                                                <span
+                                                    key={project}
+                                                    className="zenith-tcal__due"
+                                                    title={t('calendar.milestone', { project })}
+                                                >
+                                                    {t('calendar.milestone.short', { project })}
+                                                </span>
+                                            ))}
+                                            {shown.map((entry) => (
+                                                <TaskChip
+                                                    key={entry.key}
+                                                    entry={entry}
+                                                    t={t}
+                                                    dim={focus !== null && entry.kind !== focus}
+                                                    closing={closing.has(entry.task.id)}
+                                                    onOpen={onOpenEntry}
+                                                    onMenu={onMenu}
+                                                    onPointerDown={
+                                                        drag && canMoveEntry(entry)
+                                                            ? (e) => drag.startEntry(e, entry, date)
+                                                            : undefined
+                                                    }
+                                                    swallowClick={drag?.swallowClick}
+                                                />
+                                            ))}
+                                        </div>
+                                        {(hidden > 0 || done.length > 0) && (
+                                            <div
+                                                className={`zenith-tcal__cellfoot ${out}`}
+                                                style={{ gridColumn: i + 1, gridRow: lanes + 3 }}
+                                            >
+                                                {hidden > 0 && (
+                                                    <span>
+                                                        {t('calendar.more', { count: hidden })}
+                                                    </span>
+                                                )}
+                                                {done.length > 0 && (
+                                                    <span
+                                                        className="zenith-tcal__cellfoot-done"
+                                                        title={t.plural(
+                                                            'calendar.year.done',
+                                                            done.length
+                                                        )}
+                                                    >
+                                                        <Check size={ICON.xs} />{' '}
+                                                        <Rolling value={done.length} />
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+                                    </React.Fragment>
                                 );
                             })}
                         </div>
                     );
                 })}
             </div>
-
-            {fold && (
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__fold"
-                    onClick={fold.toggle}
-                    aria-label={t(fold.folded ? 'calendar.fold.month' : 'calendar.fold.week')}
-                    title={t(fold.folded ? 'calendar.fold.month' : 'calendar.fold.week')}
-                >
-                    {fold.folded ? <ChevronDown size={ICON.sm} /> : <ChevronUp size={ICON.sm} />}
-                </button>
-            )}
         </div>
     );
 };
 
 /**
- * A day on the phone's grid: a dot per thing on it, in its kind's colour, and
- * a line under them while a multi-day task runs through. The list under the
- * month says what they are. A day with more than the row holds says how many
- * more, so four tasks and fifteen do not look alike.
+ * A day on the phone's grid: a dot per task still open — red for one that is
+ * late, amber for a project's deadline — and a dash where everything is done.
+ * The list under the month says what they are.
  */
 const Dots: FC<{
     entries: CalendarEntry[];
     focus: EntryKind | null;
     running: boolean;
+    milestone: boolean;
     column: number;
-}> = ({ entries, focus, running, column }) => {
-    if (entries.length === 0 && !running) return null;
-    const over = entries.length > DOTS;
-    const shown = entries.slice(0, over ? DOTS - 1 : DOTS);
+}> = ({ entries, focus, running, milestone, column }) => {
+    const { open, done } = readingOrder(entries);
+    if (open.length === 0 && done.length === 0 && !running && !milestone) return null;
     return (
         <div
             className="zenith-tcal__dots"
             style={{ gridColumn: column, gridRow: 2 }}
             aria-hidden="true"
         >
-            <span className="zenith-tcal__dots-row">
-                {shown.map((entry) => (
-                    <span
-                        key={entry.key}
-                        className={`zenith-tcal__dot is-${entry.kind} ${entryMarks(entry)}${
-                            focus !== null && entry.kind !== focus ? ' is-dim' : ''
-                        }`}
-                    />
-                ))}
-                {over && (
-                    <span className="zenith-tcal__dots-more">+{entries.length - shown.length}</span>
-                )}
-            </span>
-            {running && <span className="zenith-tcal__dots-run" />}
+            {milestone && <span className="zenith-tcal__dot is-milestone" />}
+            {open.slice(0, milestone ? DOTS - 1 : DOTS).map((entry) => (
+                <span
+                    key={entry.key}
+                    className={`zenith-tcal__dot is-${entry.kind} ${entryMarks(entry)}${
+                        focus !== null && entry.kind !== focus ? ' is-dim' : ''
+                    }`}
+                />
+            ))}
+            {open.length === 0 && !milestone && (running || done.length > 0) && (
+                <span className={`zenith-tcal__dash ${running ? 'is-running' : ''}`} />
+            )}
         </div>
     );
 };

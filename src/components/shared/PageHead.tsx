@@ -1,8 +1,10 @@
 import React, { type FC, type ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import { Menu } from 'obsidian';
+import { MoreHorizontal, type LucideIcon } from 'lucide-react';
 
 import { useViewActions } from '../../context/useViewActions';
-import type { ViewActionGroup } from '../../core/viewMenu';
+import { showMenuAt } from '../../core/menuAt';
+import { fillMenu, type ViewActionGroup } from '../../core/viewMenu';
 import { DotLine } from './DotLine';
 import { ICON } from './iconSize';
 
@@ -17,6 +19,8 @@ interface PageHeadProps {
      * days · streak 5". Each is one fact; the dots between them are put here.
      */
     tally?: ReactNode[];
+    /** What the page holds, in a sentence, where a line of figures would do less. */
+    lead?: ReactNode;
     /**
      * Marks that belong to the title, right beside it: the arrows that step a
      * month's page to the month before or after.
@@ -28,6 +32,15 @@ interface PageHeadProps {
     children?: ReactNode;
     /** What stands in the "…" menu for `children`. */
     menu?: ViewActionGroup[];
+    /**
+     * The name of a "…" button that opens `menu` on the page itself, where
+     * there is no menu of Obsidian's to put it in.
+     */
+    more?: string;
+    /** What stays on the page wherever the marks went: its one main button. */
+    main?: ReactNode;
+    /** The page's own tabs, under the sentence. */
+    tabs?: ReactNode;
 }
 
 /** One mark at the end of a {@link PageHead}. */
@@ -59,6 +72,10 @@ export const PageHead: FC<PageHeadProps> = ({
     tools = [],
     children,
     menu = [],
+    lead,
+    more,
+    main,
+    tabs,
 }) => {
     const inMenu = useViewActions([
         {
@@ -74,7 +91,12 @@ export const PageHead: FC<PageHeadProps> = ({
         },
         ...menu,
     ]);
-    const marks = !inMenu && (tools.length > 0 || !!children);
+    const marks = !inMenu && (tools.length > 0 || !!children || !!more || !!main);
+    const openMenu = (e: React.MouseEvent) => {
+        const all = new Menu();
+        fillMenu(all, menu);
+        showMenuAt(all, e);
+    };
     return (
         <header className="zenith-phead">
             <div className="zenith-phead__top">
@@ -99,11 +121,25 @@ export const PageHead: FC<PageHeadProps> = ({
                                 onClick={tool.onClick}
                             />
                         ))}
+                        {more && menu.some((group) => group.actions.length > 0) && (
+                            <button
+                                type="button"
+                                className="zenith-phead__btn"
+                                aria-label={more}
+                                title={more}
+                                onClick={openMenu}
+                            >
+                                <MoreHorizontal size={ICON.lg} />
+                            </button>
+                        )}
                         {children}
+                        {main && <div className="zenith-phead__main">{main}</div>}
                     </div>
                 )}
             </div>
+            {lead && <p className="zenith-phead__lead">{lead}</p>}
             <DotLine className="zenith-phead__tally" items={tally ?? []} />
+            {tabs && <div className="zenith-phead__tabs">{tabs}</div>}
         </header>
     );
 };

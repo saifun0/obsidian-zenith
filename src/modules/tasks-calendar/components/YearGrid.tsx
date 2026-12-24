@@ -3,6 +3,7 @@ import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import { isoToDate, monthGrid, sameMonth, type WeekStart } from '../../../core/calendarDates';
 import type { Calendar } from '../services/calendarTasks';
+import { capital } from '../services/calendarWords';
 
 interface YearGridProps {
     t: Translator;
@@ -17,8 +18,8 @@ interface YearGridProps {
     onPick: (date: string) => void;
 }
 
-/** How many tasks fill a square to its darkest. */
-const FULL = 5;
+/** A square's depth: one task, two or three, four and more. */
+const level = (n: number): number => (n === 0 ? 0 : n === 1 ? 1 : n < 4 ? 2 : 3);
 
 /**
  * The year as twelve small months, a square a day — the "year in pixels" of a
@@ -37,7 +38,10 @@ export const YearGrid: FC<YearGridProps> = ({
 }) => {
     const locale = intlLocale(t.locale);
     const year = selected.slice(0, 4);
-    const monthName = useMemo(() => new Intl.DateTimeFormat(locale, { month: 'long' }), [locale]);
+    const monthName = useMemo(() => {
+        const format = new Intl.DateTimeFormat(locale, { month: 'long' });
+        return (date: string) => capital(format.format(isoToDate(date)), locale);
+    }, [locale]);
     const dayName = useMemo(
         () => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', weekday: 'short' }),
         [locale]
@@ -47,38 +51,54 @@ export const YearGrid: FC<YearGridProps> = ({
         () =>
             Array.from({ length: 12 }, (_, i) => {
                 const first = `${year}-${String(i + 1).padStart(2, '0')}-01`;
-                return { first, days: monthGrid(first, weekStart) };
+                let done = 0;
+                let any = false;
+                const days = monthGrid(first, weekStart).map((date) => {
+                    if (!sameMonth(date, first)) return { date, n: -1 };
+                    let n = 0;
+                    for (const e of calendar.byDate.get(date) ?? []) {
+                        const closed = e.kind === 'done' || e.kind === 'cancelled';
+                        if (e.kind === 'done') done++;
+                        if (date < today ? e.kind === 'done' : !closed) n++;
+                    }
+                    any ||= n > 0 || milestones.has(date);
+                    return { date, n };
+                });
+                // A row of the next month is nothing to leave room for.
+                while (days.length > 7 && days.slice(-7).every((d) => d.n < 0)) days.length -= 7;
+                return { first, days, done, any };
             }),
-        [year, weekStart]
+        [year, weekStart, calendar, milestones, today]
     );
 
     return (
         <div className="zenith-tcal__year">
-            {months.map(({ first, days }) => (
-                <section key={first} className="zenith-tcal__year-month">
+            {months.map(({ first, days, done, any }) => (
+                <section
+                    key={first}
+                    className={[
+                        'zenith-tcal__year-month',
+                        sameMonth(today, first) ? 'is-now' : '',
+                        // Behind us, and nothing was kept of it.
+                        !any && first < today && !sameMonth(today, first) ? 'is-empty' : '',
+                    ]
+                        .filter(Boolean)
+                        .join(' ')}
+                >
                     <button
                         type="button"
-                        className={`zenith-btn zenith-btn--word zenith-tcal__year-name${
-                            sameMonth(today, first) ? ' is-on' : ''
-                        }`}
+                        className="zenith-btn zenith-btn--word zenith-tcal__year-name"
                         onClick={() => onPick(sameMonth(today, first) ? today : first)}
                     >
-                        {monthName.format(isoToDate(first))}
+                        {monthName(first)}
+                        {done > 0 && <span className="zenith-tcal__year-count">{done}</span>}
                     </button>
                     <div className="zenith-tcal__year-days">
-                        {days.map((date) => {
-                            if (!sameMonth(date, first)) {
+                        {days.map(({ date, n }) => {
+                            if (n < 0)
                                 return <span key={date} className="zenith-tcal__year-day is-out" />;
-                            }
-                            const entries = calendar.byDate.get(date) ?? [];
                             const past = date < today;
-                            let n = 0;
-                            for (const e of entries) {
-                                const closed = e.kind === 'done' || e.kind === 'cancelled';
-                                if (past ? e.kind === 'done' : !closed) n++;
-                            }
                             const due = milestones.get(date);
-                            const level = Math.min(n, FULL) / FULL;
                             return (
                                 <button
                                     key={date}
@@ -86,13 +106,12 @@ export const YearGrid: FC<YearGridProps> = ({
                                     className={[
                                         'zenith-tcal__year-day',
                                         past ? 'is-past' : 'is-ahead',
+                                        `is-level-${level(n)}`,
                                         date === today ? 'is-today' : '',
-                                        date === selected ? 'is-selected' : '',
                                         due ? 'is-milestone' : '',
                                     ]
                                         .filter(Boolean)
                                         .join(' ')}
-                                    style={{ ['--year-level' as string]: level }}
                                     title={[
                                         dayName.format(isoToDate(date)),
                                         n > 0 &&
@@ -100,7 +119,9 @@ export const YearGrid: FC<YearGridProps> = ({
                                                 past ? 'calendar.year.done' : 'calendar.year.open',
                                                 n
                                             ),
-                                        ...(due ?? []).map((p) => `◆ ${p}`),
+                                        ...(due ?? []).map((project) =>
+                                            t('calendar.milestone', { project })
+                                        ),
                                     ]
                                         .filter(Boolean)
                                         .join('\n')}

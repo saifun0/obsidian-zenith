@@ -1,15 +1,11 @@
 import React, { type FC } from 'react';
-import { CalendarDays } from 'lucide-react';
-import type { Translator } from '../../../core/i18n';
 import type { SpanSegment } from '../services/calendarTasks';
 import { spanColor } from '../services/spanColor';
 import { finished, noteName } from './TaskChip';
 import { plainTitle } from '../../tasks/services/titleLinks';
 
-import { ICON } from '../../../components/shared/iconSize';
 interface SpanRibbonProps {
     segment: SpanSegment;
-    t: Translator;
     dim: boolean;
     /** Grid column the row's first day sits in (the week gutter takes one). */
     columnOffset: number;
@@ -28,14 +24,12 @@ interface SpanRibbonProps {
 /**
  * A task's 🛫→📅 stretch, drawn as one bar across the days it covers.
  *
- * The title is written once, at the bar's left edge, and the due glyph caps the
- * right — so a two-week task costs two labels on a month grid instead of
- * fourteen. Where the bar runs past the row it gets a square end, which is the
+ * The title is written once, at the bar's start — so a two-week task costs two
+ * labels on a month grid instead of fourteen. Where the bar runs past the row it gets a square end, which is the
  * conventional way a calendar says "this continues".
  */
 export const SpanRibbon: FC<SpanRibbonProps> = ({
     segment,
-    t,
     dim,
     columnOffset,
     rowOffset,
@@ -80,11 +74,6 @@ export const SpanRibbon: FC<SpanRibbonProps> = ({
             title={`🛫 ${span.from} → 📅 ${span.to} · ${noteName(span.task.filePath)}\n${plainTitle(span.task.title)}`}
         >
             <span className="zenith-tcal__ribbon-title">{plainTitle(span.task.title)}</span>
-            {!clippedEnd && (
-                <span className="zenith-tcal__ribbon-due" aria-label={t('calendar.kind.due')}>
-                    <CalendarDays size={ICON.xs} />
-                </span>
-            )}
         </button>
     );
 };

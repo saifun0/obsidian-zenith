@@ -8,6 +8,7 @@ import React, {
     type FC,
 } from 'react';
 import { Notice, Platform } from 'obsidian';
+import { rollFigures } from '../../../components/shared/Rolling';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
@@ -20,13 +21,11 @@ import type { Task } from '../../../store/taskSlice';
 import {
     addDays,
     addMonths,
-    dayTitle,
     isoToDate,
     isoWeek,
     monthGrid,
     monthTitle,
     sameMonth,
-    startOfWeek,
     weekGrid,
 } from '../../../core/calendarDates';
 import { buildDateMatcher, relativeNotePath } from '../../journal/services/journalDates';
@@ -69,11 +68,19 @@ import { useCalendarPrayers } from './useCalendarPrayers';
 import { framesOn } from '../services/calendarFrames';
 import { FramesDialog } from './FramesDialog';
 import { SlotModal } from './useScheduleDrag';
-import { DAY_FROM, busyOf, freeWindows, replanTail, type Stretch } from '../services/calendarDay';
+import {
+    DAY_FROM,
+    DAY_TO,
+    busyOf,
+    freeWindows,
+    replanTail,
+    type Stretch,
+} from '../services/calendarDay';
+import { capital, dayParts, hoursWords, isClosed, rangeTitle } from '../services/calendarWords';
 import { slotChange } from '../services/calendarDrag';
 import { useNow } from '../../../core/useNow';
 import { formatDuration } from '../../tasks/services/taskFormat';
-import { CalendarToolbar, type CalendarToggle, type CalendarViewMode } from './CalendarToolbar';
+import { CalendarHead, type CalendarToggle, type CalendarViewMode } from './CalendarHead';
 import { MonthGrid } from './MonthGrid';
 import { WeekGrid } from './WeekGrid';
 import { AgendaList } from './AgendaList';
@@ -81,7 +88,11 @@ import { PaperWeek } from './PaperWeek';
 import { YearGrid } from './YearGrid';
 import { RitualModal } from '../../journal/RitualModal';
 import { ritualFor } from '../../journal/services/rituals';
-import { DaySheet, type DayAdd, type EntryMenuOpener } from './DaySheet';
+import { DaySheet } from './DaySheet';
+import { DayLoose } from './DayLoose';
+import { DayStrip } from './DayStrip';
+import { type DayAdd, type EntryMenuOpener } from './EntryRow';
+import { useClosing } from './useClosing';
 import { useMonthDrag } from './useMonthDrag';
 import { useFeature } from '../../../core/useFeature';
 
@@ -221,10 +232,13 @@ export const TasksCalendarApp: FC = () => {
     const lensOn = isFiltering(query);
     // What the lens lets through — hidden, not dimmed: a calendar of a
     // hundred tasks with one lit is still a hundred tasks to read past.
+    const { held, hold, release, asPlaced } = useClosing();
+    const closingIds = useMemo(() => new Set(held.keys()), [held]);
+    const placed = useMemo(() => asPlaced(tasks), [asPlaced, tasks]);
     const seen = useMemo(
         () =>
             lensOn
-                ? queryTasks(tasks, {
+                ? queryTasks(placed, {
                       tab: 'all',
                       priority: query.priority ?? 'all',
                       minPriority: query.minPriority,
@@ -235,8 +249,8 @@ export const TasksCalendarApp: FC = () => {
                       due: query.due,
                       today,
                   })
-                : tasks,
-        [lensOn, tasks, query, today]
+                : placed,
+        [lensOn, placed, query, today]
     );
     const addRef = useRef<HTMLInputElement>(null);
     const sheetRef = useRef<HTMLDivElement>(null);
@@ -350,8 +364,15 @@ export const TasksCalendarApp: FC = () => {
             for (let d = first; d.slice(0, 4) === first.slice(0, 4); d = addDays(d, 1)) out.push(d);
             return out;
         }
+        if (mode === 'list') {
+            // What is ahead: from today to the end of the next month.
+            const end = addMonths(`${today.slice(0, 7)}-01`, 2);
+            const out: string[] = [];
+            for (let d = today; d < end; d = addDays(d, 1)) out.push(d);
+            return out;
+        }
         return monthGrid(monthStart, weekStart).filter((date) => sameMonth(date, monthStart));
-    }, [mode, selected, weekStart, monthStart, threeDays, workWeek]);
+    }, [mode, selected, weekStart, monthStart, threeDays, workWeek, today]);
 
     // What is drawn: the calendar, the repeats still to come on the days in
     // view, and what is picked. The counts are the real calendar's.
@@ -365,10 +386,11 @@ export const TasksCalendarApp: FC = () => {
         [calendar, seen, ghostDays, today, pickedIds]
     );
 
-    // Only the hour grid has a place for them: a class is a stretch of hours.
+    // A class holds its hours wherever the hours of a day are drawn or counted:
+    // the grid, the thread under a date, the agenda.
     const classes = useCalendarClasses(
-        days,
-        classesOn && ((mode === 'week' && weekHours) || mode === 'day')
+        ghostDays,
+        classesOn && mode !== 'year' && !(mode === 'week' && !weekHours)
     );
 
     // The prayers: lines on the hour grid, and what "after asr" in the add
@@ -384,41 +406,19 @@ export const TasksCalendarApp: FC = () => {
     );
 
     const counts = useMemo(() => countEntries(calendar, days), [calendar, days]);
+    const projectByTitle = useMemo(() => new Map(projects.map((p) => [p.title, p])), [projects]);
 
+    const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' });
     const title =
         mode === 'year'
             ? selected.slice(0, 4)
             : mode === 'day'
-              ? dayTitle(selected, locale)
-              : threeDays
-                ? [days[0], days[days.length - 1]]
-                      .map((d) =>
-                          new Intl.DateTimeFormat(locale, {
-                              day: 'numeric',
-                              month: 'short',
-                          }).format(isoToDate(d))
-                      )
-                      .join(' – ')
-                : mode === 'week'
-                  ? t('calendar.weekTitle', {
-                        week: isoWeek(selected).week,
-                        month: monthTitle(selected, locale),
-                    })
-                  : monthTitle(monthStart, locale);
-
-    /** Whether the title is naming the day, week or month we are living in. */
-    const atCurrent =
-        mode === 'year'
-            ? selected.slice(0, 4) === today.slice(0, 4)
-            : mode === 'day'
-              ? selected === today
+              ? dayMonth.format(isoToDate(selected))
               : mode === 'week'
-                ? threeDays
-                    ? selected === today
-                    : startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
-                : folded
-                  ? startOfWeek(selected, weekStart) === startOfWeek(today, weekStart)
-                  : sameMonth(selected, today);
+                ? rangeTitle(days[0], days[days.length - 1], locale)
+                : mode === 'list'
+                  ? t('calendar.view.list')
+                  : monthTitle(monthStart, locale);
 
     // The arrows move by whatever the view is a view *of*, and the day goes
     // with them: a month on, the same date of the next month.
@@ -483,13 +483,6 @@ export const TasksCalendarApp: FC = () => {
         [openTask]
     );
 
-    const openWeekOf = timeViewsOn
-        ? (date: string) => {
-              setSelected(date);
-              changeMode('week');
-          }
-        : undefined;
-
     // The feature, not only the module: with daily notes switched off in the
     // calendar, a click on a date still made one.
     const openDay =
@@ -502,7 +495,15 @@ export const TasksCalendarApp: FC = () => {
         // A repeat still to come is written nowhere: there is nothing to tick.
         if (entry.ghost) return;
         const { task } = entry;
-        const previous = task.status;
+        const was = release(task.id);
+        const closes = status === 'done' || status === 'cancelled';
+        // Taken back in the moment it waits: to what it was, not to "to do".
+        if (was && !closes) status = was.status;
+        const previous = useZenithStore.getState().tasks.find((x) => x.id === task.id)?.status;
+        if (previous === undefined || previous === status) return;
+        // A repeating task writes its next line over its own, so there is
+        // nothing of it left to wait.
+        if (closes && !task.recurrence && task.status !== status) hold(task);
         setTaskStatus(task.id, status);
         try {
             const ok = await new TaskWriter(app).setStatusInFile(
@@ -512,6 +513,7 @@ export const TasksCalendarApp: FC = () => {
                 task.title
             );
             if (!ok) {
+                release(task.id);
                 setTaskStatus(task.id, previous);
                 new Notice(t('calendar.error.status'));
             } else if (status === 'done' && task.recurrence) {
@@ -521,6 +523,7 @@ export const TasksCalendarApp: FC = () => {
             }
         } catch (err) {
             console.error('Zenith: failed to update the task:', err);
+            release(task.id);
             setTaskStatus(task.id, previous);
             new Notice(t('calendar.error.status'));
         }
@@ -614,14 +617,14 @@ export const TasksCalendarApp: FC = () => {
         );
     };
 
-    const bring = (entries: CalendarEntry[]) =>
+    const bring = (entries: CalendarEntry[], to: string = selected) =>
         void shiftDates(
             entries.map((entry) => ({
                 task: entry.task,
-                patch: { dueDate: selected },
+                patch: { dueDate: to },
                 undo: { dueDate: entry.task.dueDate ?? null },
             })),
-            t.plural('calendar.brought', entries.length, { day: shortDay(selected) })
+            t.plural('calendar.brought', entries.length, { day: shortDay(to) })
         );
 
     const drag = useMonthDrag({
@@ -720,15 +723,27 @@ export const TasksCalendarApp: FC = () => {
         window.setTimeout(() => addRef.current?.focus(), 0);
     };
 
-    /** To today's sheet, where the overdue are listed. */
+    /** The full sheet, for the day being looked at — or today, if that is behind. */
+    const addTask = () =>
+        openDialog(plugin, (close) =>
+            createElement(TaskEditorModal, {
+                initial: { title: '', dueDate: selected < today ? today : selected },
+                onClose: close,
+                onSaved: reload,
+            })
+        );
+
+    /** To today's card, where the overdue are listed. */
+    const [lateOpen, setLateOpen] = useState(false);
     const showOverdue =
         mode === 'month'
             ? () => {
                   setSelected(today);
+                  setLateOpen(true);
                   window.setTimeout(
                       () =>
                           sheetRef.current
-                              ?.querySelector('.zenith-tcal__sheet-part.is-overdue')
+                              ?.querySelector('.zenith-tcal__footline.is-late')
                               ?.scrollIntoView({ block: 'nearest' }),
                       0
                   );
@@ -865,8 +880,6 @@ export const TasksCalendarApp: FC = () => {
             onDone: (e, done) => void changeStatus(e, done ? 'done' : 'todo'),
         });
 
-    const selectedDays = useMemo(() => [selected], [selected]);
-    const dayClasses = useCalendarClasses(selectedDays, classesOn && mode === 'month');
     const dayEntries = useMemo(() => calendar.byDate.get(selected) ?? [], [calendar, selected]);
     const shownDay = useMemo(() => shown.byDate.get(selected) ?? [], [shown, selected]);
 
@@ -937,12 +950,12 @@ export const TasksCalendarApp: FC = () => {
             busyOf(
                 shown.byDate.get(selected) ?? [],
                 settings.calendarSlotMinutes,
-                stretches(dayClasses?.get(selected)),
+                stretches(classes?.get(selected)),
                 prayersAt(selected)
             ),
             from
         );
-    }, [selected, today, nowMin, shown, settings.calendarSlotMinutes, dayClasses, prayersAt]);
+    }, [selected, today, nowMin, shown, settings.calendarSlotMinutes, classes, prayersAt]);
 
     /** A window picked: a new task in it, or one waiting for an hour put there. */
     const fillWindow = (w: { start: number; end: number }) => {
@@ -1019,50 +1032,179 @@ export const TasksCalendarApp: FC = () => {
             minutes: dayLoad(
                 dayEntries,
                 settings.calendarSlotMinutes,
-                dayClasses?.get(selected) ?? []
+                classes?.get(selected) ?? []
             ),
             budget: settings.calendarDayHours ?? 0,
         }),
-        [dayEntries, settings.calendarSlotMinutes, settings.calendarDayHours, dayClasses, selected]
+        [dayEntries, settings.calendarSlotMinutes, settings.calendarDayHours, classes, selected]
     );
+
+    const slot = settings.calendarSlotMinutes;
+    const minutesOf = useCallback(
+        (date: string) => dayLoad(calendar.byDate.get(date) ?? [], slot, classes?.get(date) ?? []),
+        [calendar, slot, classes]
+    );
+    const partsOf = useCallback(
+        (date: string) =>
+            dayParts(
+                calendar.byDate.get(date) ?? [],
+                classes?.get(date) ?? [],
+                slot,
+                date === today ? nowMin : null,
+                (task) => plainTitle(task.title)
+            ),
+        [calendar, classes, slot, today, nowMin]
+    );
+    const dayOf = useCallback(
+        (date: string) => ({ parts: partsOf(date), minutes: minutesOf(date) }),
+        [partsOf, minutesOf]
+    );
+
+    // ── The sentence under the title ──
+    const weekWords = t('calendar.lead.week', { week: isoWeek(days[days.length - 1]).week });
+    const openWords = counts.remaining > 0 && t.plural('calendar.lead.open', counts.remaining);
+    const said: Array<string | false> = [];
+    if (mode === 'month') {
+        said.push(openWords);
+        if (counts.byKind.done > 0)
+            said.push(
+                counts.remaining === 0
+                    ? t('calendar.lead.allDone')
+                    : Math.abs(counts.percentDone - 50) <= 3
+                      ? t('calendar.lead.half')
+                      : t('calendar.lead.done', { percent: counts.percentDone })
+            );
+    } else if (mode === 'week') {
+        const minutes = weekHours && days.includes(today) ? minutesOf(today) : 0;
+        said.push(
+            weekWords,
+            minutes > 0 ? t('calendar.lead.busyToday', { time: hoursWords(minutes, t) }) : openWords
+        );
+    } else if (mode === 'day') {
+        const minutes = minutesOf(selected);
+        said.push(
+            new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(isoToDate(selected)),
+            minutes > 0
+                ? t('calendar.lead.planned', { time: hoursWords(minutes, t) })
+                : openWords || t('calendar.lead.free')
+        );
+    } else if (mode === 'list') {
+        const total = days.reduce(
+            (n, date) =>
+                n +
+                (calendar.byDate.get(date) ?? []).filter((e) => !e.ghost && !isClosed(e)).length,
+            0
+        );
+        // The end of the next month, named as the language names a date's month.
+        const until = dayMonth
+            .formatToParts(isoToDate(days[days.length - 1]))
+            .find((part) => part.type === 'month')?.value;
+        said.push(
+            total - overdue.length > 0 &&
+                t.plural('calendar.lead.until', total - overdue.length, { month: until ?? '' })
+        );
+    }
+    const yearWords = useMemo(() => {
+        if (mode !== 'year') return '';
+        const perMonth = new Array<number>(12).fill(0);
+        for (const date of days)
+            for (const e of calendar.byDate.get(date) ?? [])
+                if (e.kind === 'done') perMonth[Number(date.slice(5, 7)) - 1]++;
+        const done = perMonth.reduce((a, b) => a + b, 0);
+        if (!done) return '';
+        const name = (i: number) =>
+            new Intl.DateTimeFormat(locale, { month: 'long' }).format(new Date(2024, i, 1));
+        const words = t.plural('calendar.lead.yearDone', done);
+        const months = perMonth.filter(Boolean).length;
+        return months > 1
+            ? `${words}. ${t('calendar.lead.yearBest', {
+                  month: name(perMonth.indexOf(Math.max(...perMonth))),
+              })}`
+            : words;
+    }, [mode, days, calendar, locale, t]);
+    const sentence = mode === 'year' ? yearWords : said.filter(Boolean).join(', ');
+    const words = capital(sentence, locale);
+    const lateWords =
+        overdue.length > 0 && mode !== 'year' && mode !== 'day' && !(mode === 'week' && weekHours)
+            ? t.plural('calendar.lead.late', overdue.length)
+            : '';
+    // On a phone the page starts at once; only the agenda has no grid to say it.
+    const lead = (!narrow || mode === 'list') && (words || lateWords) && (
+        <>
+            {rollFigures(words)}
+            {words && lateWords && ', '}
+            {lateWords &&
+                (showOverdue ? (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tcal__late-word"
+                        onClick={showOverdue}
+                    >
+                        {lateWords}
+                    </button>
+                ) : (
+                    <span className="zenith-tcal__late-word">{lateWords}</span>
+                ))}
+        </>
+    );
+
+    /** Today's free stretches as the hour grid says them; the day's, on a phone. */
+    const freeOn = mode === 'day' ? selected : today;
+    const freeOf = (date: string) =>
+        date < today
+            ? []
+            : freeWindows(
+                  busyOf(
+                      calendar.byDate.get(date) ?? [],
+                      slot,
+                      stretches(classes?.get(date)),
+                      prayersAt(date)
+                  ),
+                  date === today ? Math.max(DAY_FROM, Math.ceil(nowMin / 15) * 15) : DAY_FROM,
+                  DAY_TO
+              );
 
     return (
         <div
             className={`zenith-tcal is-${mode} ${mode === 'month' ? `is-${layout}` : ''}${
-                paper ? ' is-paper' : ''
+                narrow ? ' is-narrow' : ''
             }`}
             ref={rootRef}
             tabIndex={-1}
             onKeyDown={onKeyDown}
         >
-            <CalendarToolbar
+            <CalendarHead
                 t={t}
                 mode={mode}
                 title={title}
-                atCurrent={atCurrent}
-                counts={counts}
-                overdue={overdue.length}
-                onOverdue={showOverdue}
-                hideDone={view.hideDone}
-                spanDays={view.spanDays}
-                showDailyNotes={view.showDailyNotes}
-                allHours={view.allHours}
+                lead={lead}
                 modes={modes}
+                narrow={narrow}
                 toggles={{
-                    hideDone: true,
-                    spanDays: spanFeature,
-                    showDailyNotes: dailyNotesOn,
-                    allHours: allHoursOn,
+                    hideDone: view.hideDone,
+                    ...(spanFeature && { spanDays: view.spanDays }),
+                    ...(dailyNotesOn && { showDailyNotes: view.showDailyNotes }),
+                    ...(allHoursOn && { allHours: view.allHours }),
                 }}
+                counts={counts}
                 focus={focus}
+                weekHours={weekHours}
+                folded={folded}
+                missed={missedCount}
+                lensOn={lensOpen || lensOn}
                 onMode={changeMode}
-                onStep={step}
+                onStep={mode === 'list' ? undefined : step}
                 onToday={goToday}
+                onAdd={addTask}
                 onToggle={toggle}
                 onFocus={setFocus}
-                weekHours={weekHours}
                 onWeekHours={() =>
                     updateSettings({ calendarView: { ...saved, weekHours: !weekHours } })
+                }
+                onFold={
+                    narrow && mode === 'month'
+                        ? () => updateSettings({ calendarView: { ...saved, folded: !folded } })
+                        : undefined
                 }
                 onFrames={
                     timeViewsOn
@@ -1072,10 +1214,14 @@ export const TasksCalendarApp: FC = () => {
                               )
                         : undefined
                 }
-                missed={missedCount}
+                onOpenNote={
+                    openDay && (mode === 'month' || mode === 'day')
+                        ? () => openDay(selected)
+                        : undefined
+                }
                 onReplan={rebuildDay}
-                lensOn={lensOpen || lensOn}
                 onLens={() => (lensOpen || lensOn ? closeLens() : openLens())}
+                onKeys={() => new CalendarKeysModal(app, t).open()}
             />
 
             {(lensOpen || lensOn) && (
@@ -1128,10 +1274,13 @@ export const TasksCalendarApp: FC = () => {
                         t={t}
                         month={monthStart}
                         today={today}
+                        now={nowMin}
                         selected={selected}
                         weekStart={weekStart}
                         calendar={shown}
                         focus={focus}
+                        closing={closingIds}
+                        dayOf={dayOf}
                         compact={layout === 'dots'}
                         fill={layout === 'side'}
                         drag={drag}
@@ -1140,17 +1289,7 @@ export const TasksCalendarApp: FC = () => {
                         onOpenEntry={openEntry}
                         onOpenSpan={openSpan}
                         onMenu={openMenu}
-                        fold={
-                            narrow
-                                ? {
-                                      folded,
-                                      toggle: () =>
-                                          updateSettings({
-                                              calendarView: { ...saved, folded: !folded },
-                                          }),
-                                  }
-                                : undefined
-                        }
+                        folded={folded}
                         onSwipe={narrow ? step : undefined}
                         milestones={milestones}
                     />
@@ -1164,20 +1303,25 @@ export const TasksCalendarApp: FC = () => {
                             running={spansOn(calendar, selected)}
                             overdue={overdue}
                             focus={focus}
-                            onOpenEntry={openEntry}
+                            closing={closingIds}
+                            onOpen={openEntry}
                             onOpenSpan={(span, e) => openTask(span.task, e)}
                             onStatus={(entry, status) => void changeStatus(entry, status)}
                             onAdd={addOnDay}
-                            onBring={bring}
-                            onOpenNote={openDay ? () => openDay(selected) : undefined}
-                            onOpenWeek={openWeekOf ? () => openWeekOf(selected) : undefined}
+                            onBring={(entries) => bring(entries)}
+                            missed={missedCount}
+                            onReplan={rebuildDay}
+                            parts={partsOf(selected)}
+                            now={selected === today ? nowMin : null}
+                            lateOpen={lateOpen}
+                            onLateOpen={setLateOpen}
                             onMenu={openMenu}
                             readLine={naturalOn ? readLine : undefined}
                             undated={undated}
                             load={load}
                             windows={windows}
                             onWindow={fillWindow}
-                            classes={dayClasses?.get(selected)}
+                            classes={classes?.get(selected)}
                             milestones={projects
                                 .filter(
                                     (p) =>
@@ -1222,14 +1366,15 @@ export const TasksCalendarApp: FC = () => {
                 <PaperWeek
                     t={t}
                     today={today}
-                    selected={selected}
                     days={days}
                     calendar={shown}
                     focus={focus}
+                    closing={closingIds}
                     stacked={narrow}
                     drag={drag}
+                    milestones={milestones}
                     onSelect={setSelected}
-                    onOpenEntry={openEntry}
+                    onOpen={openEntry}
                     onOpenTask={openTask}
                     onStatus={(entry, status) => void changeStatus(entry, status)}
                     onMenu={openMenu}
@@ -1238,7 +1383,7 @@ export const TasksCalendarApp: FC = () => {
                 />
             )}
 
-            {((mode === 'week' && weekHours) || mode === 'day') && (
+            {hourView && (
                 <WeekGrid
                     t={t}
                     today={today}
@@ -1256,6 +1401,40 @@ export const TasksCalendarApp: FC = () => {
                     undated={undatedList}
                     prayers={prayerLines}
                     frames={frames}
+                    closing={closingIds}
+                    minutesOf={minutesOf}
+                    free={{ date: freeOn, windows: freeOf(freeOn) }}
+                    onFree={mode === 'day' && narrow ? fillWindow : undefined}
+                    top={
+                        mode === 'day' ? (
+                            <DayLoose
+                                t={t}
+                                date={selected}
+                                today={today}
+                                entries={shownDay}
+                                running={spansOn(calendar, selected)}
+                                milestones={milestones.get(selected) ?? []}
+                                focus={focus}
+                                closing={closingIds}
+                                strip={
+                                    narrow && (
+                                        <DayStrip
+                                            t={t}
+                                            selected={selected}
+                                            today={today}
+                                            weekStart={weekStart}
+                                            onPick={setSelected}
+                                        />
+                                    )
+                                }
+                                startShut={narrow}
+                                onOpen={openEntry}
+                                onOpenSpan={(span, e) => openTask(span.task, e)}
+                                onStatus={(entry, status) => void changeStatus(entry, status)}
+                                onMenu={openMenu}
+                            />
+                        ) : undefined
+                    }
                     zoom={zoom}
                     onZoom={zoomBy}
                     onCreate={(slot, text, ranged) =>
@@ -1293,13 +1472,23 @@ export const TasksCalendarApp: FC = () => {
             {mode === 'list' && (
                 <AgendaList
                     t={t}
+                    narrow={narrow}
                     today={today}
                     days={days}
                     calendar={shown}
                     focus={focus}
-                    onOpenEntry={openEntry}
+                    closing={closingIds}
+                    overdue={overdue}
+                    classes={classes}
+                    milestones={milestones}
+                    onOpen={openEntry}
                     onStatus={(entry, status) => void changeStatus(entry, status)}
                     onMenu={openMenu}
+                    onOpenProject={(name) => {
+                        const project = projectByTitle.get(name);
+                        if (project) void openFileAtLine(app, project.filePath, 0);
+                    }}
+                    onBring={(entries) => bring(entries, today)}
                 />
             )}
 

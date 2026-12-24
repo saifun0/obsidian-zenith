@@ -1078,6 +1078,242 @@ body.is-mobile .zenith-root button.zenith-phead__btn {
     font-variant-numeric: tabular-nums;
 }
 
+/* What the page holds, in a sentence. */
+.zenith-phead__lead {
+    margin: var(--zenith-space-6) 0 0;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-xl);
+    line-height: var(--zenith-lh-text);
+}
+
+/* The page's one main button, and what goes with it. */
+.zenith-phead__main {
+    display: flex;
+    gap: var(--zenith-space-4);
+    margin-inline-start: var(--zenith-space-4);
+}
+
+/* The page's own tabs, and how what they show is drawn at the far end. */
+.zenith-phead__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-8) var(--zenith-space-24);
+    min-height: 36px;
+    margin-top: var(--zenith-space-12);
+}
+
+/* ── Two to five faces of one thing, in a box (Segmented) ── */
+.zenith-boxtabs {
+    display: flex;
+    gap: var(--zenith-space-2);
+    padding: var(--zenith-space-2);
+    border-radius: var(--zenith-radius-md);
+    background: var(--background-secondary);
+}
+:is(.zenith-root, .zenith-surface) button.zenith-boxtabs__tab {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 30px;
+    padding: 0 var(--zenith-space-8);
+    border: none;
+    border-radius: var(--zenith-radius-md);
+    background: transparent;
+    box-shadow: none;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color var(--zenith-transition-fast),
+        color var(--zenith-transition-fast);
+}
+@media (hover: hover) {
+    :is(.zenith-root, .zenith-surface) button.zenith-boxtabs__tab:hover {
+        background: transparent;
+        color: var(--zenith-text-normal);
+    }
+}
+:is(.zenith-root, .zenith-surface) button.zenith-boxtabs__tab.is-on {
+    background: color-mix(in srgb, var(--text-normal) 14%, transparent);
+    color: var(--zenith-text-normal);
+}
+body.is-phone .zenith-phead__tabs > .zenith-boxtabs {
+    flex: 1;
+}
+body.is-phone :is(.zenith-root, .zenith-surface) button.zenith-boxtabs__tab {
+    min-height: 40px;
+    padding-inline: var(--zenith-space-6);
+    font-size: var(--zenith-fs-lg);
+}
+
+/* ── The day as one line (DayLine) ───────────────────
+   What holds it, how much of it has gone, where now is. */
+.zenith-dayline {
+    position: relative;
+    padding-block: var(--zenith-space-20);
+}
+.zenith-dayline__line {
+    position: relative;
+    height: 48px;
+    border-radius: var(--zenith-radius-md);
+    background: color-mix(in srgb, var(--text-normal) 7%, transparent);
+}
+.zenith-dayline.is-small .zenith-dayline__line {
+    height: 28px;
+}
+
+/* The hours gone by, filled in when the line is first seen. */
+.zenith-dayline__past {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-start-start-radius: var(--zenith-radius-md);
+    border-end-start-radius: var(--zenith-radius-md);
+    background: color-mix(in srgb, var(--text-normal) 9%, transparent);
+    transform-origin: left;
+    animation: zenith-dayline-sweep 700ms var(--zenith-ease-settle) both;
+}
+body.zenith-rtl .zenith-dayline__past {
+    transform-origin: right;
+}
+body.zenith-no-motion .zenith-dayline__past {
+    animation: none;
+}
+@keyframes zenith-dayline-sweep {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+:is(.zenith-root, .zenith-surface) button.zenith-btn.zenith-dayline__gap {
+    position: absolute;
+    inset-block: 0;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border: none;
+    border-radius: var(--zenith-radius-sm);
+}
+@media (hover: hover) {
+    :is(.zenith-root, .zenith-surface) button.zenith-btn.zenith-dayline__gap:hover {
+        background: color-mix(in srgb, var(--zenith-accent) 24%, transparent);
+    }
+}
+
+.zenith-dayline__part {
+    position: absolute;
+    inset-block: 6px;
+    min-width: 4px;
+    padding: var(--zenith-space-2) var(--zenith-space-8);
+    overflow: hidden;
+    border-radius: var(--zenith-radius-sm);
+    background: color-mix(in srgb, var(--text-normal) 18%, transparent);
+    font-size: var(--zenith-fs-sm);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    box-sizing: border-box;
+}
+.zenith-dayline.is-small .zenith-dayline__part {
+    inset-block: 4px;
+    padding: 0;
+    border-radius: var(--zenith-radius-xs);
+}
+.zenith-dayline__part.is-class {
+    background: color-mix(in srgb, var(--zenith-info) 34%, transparent);
+}
+.zenith-dayline__part.is-now {
+    background: var(--zenith-accent);
+    color: var(--text-on-accent, #fff);
+}
+
+/* Now, and the hour a pointer reads off the line. */
+.zenith-dayline__needle,
+.zenith-dayline__ghost {
+    position: absolute;
+    inset-block: -4px;
+    width: 2px;
+    margin-inline-start: -1px;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--text-accent);
+    pointer-events: none;
+}
+.zenith-dayline__ghost {
+    inset-block: 0;
+    width: 0;
+    border-inline-start: 1px dashed var(--zenith-text-muted);
+    border-radius: 0;
+    background: none;
+}
+.zenith-dayline__now {
+    position: absolute;
+    top: 0;
+    color: var(--text-accent);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-md);
+    font-style: italic;
+    line-height: var(--zenith-lh-none);
+    font-variant-numeric: tabular-nums;
+    transform: translateX(-50%);
+}
+body.zenith-rtl .zenith-dayline__now,
+body.zenith-rtl .zenith-dayline__hours > span {
+    transform: translateX(50%);
+}
+.zenith-dayline__now.is-ghost {
+    color: var(--zenith-text-muted);
+}
+.zenith-dayline__needle,
+.zenith-dayline__now:not(.is-ghost) {
+    animation: zenith-fade-in var(--zenith-dur-slow) var(--zenith-ease-standard) both;
+    /* After the sweep has reached it. */
+    animation-delay: var(--zenith-dur-draw);
+}
+body.zenith-no-motion :is(.zenith-dayline__needle, .zenith-dayline__now) {
+    animation: none;
+}
+
+.zenith-dayline__hours > span {
+    position: absolute;
+    bottom: 0;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-snug);
+    transform: translateX(-50%);
+}
+.zenith-dayline .zenith-dayline__hours > span:first-child {
+    transform: none;
+}
+
+/* A thread under a date. */
+.zenith-dayline.is-strip {
+    padding-block: 0;
+}
+.zenith-dayline.is-strip .zenith-dayline__line {
+    height: 5px;
+    border-radius: var(--zenith-radius-pill);
+}
+.zenith-dayline.is-strip .zenith-dayline__part {
+    inset-block: 0;
+    padding: 0;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--zenith-text-muted);
+}
+.zenith-dayline.is-strip .zenith-dayline__part.is-class {
+    background: color-mix(in srgb, var(--zenith-info) 80%, var(--text-normal));
+}
+.zenith-dayline.is-strip .zenith-dayline__part.is-now {
+    background: var(--zenith-accent);
+}
+.zenith-dayline.is-strip .zenith-dayline__past {
+    display: none;
+}
+.zenith-dayline.is-strip .zenith-dayline__needle {
+    inset-block: -3px;
+}
+
 /* ── Facts with a dot between them (DotLine) ─────────
    The row is set back by one dot inside a box that clips, so a line never
    begins or ends with one. The box is a little taller than its line, or it

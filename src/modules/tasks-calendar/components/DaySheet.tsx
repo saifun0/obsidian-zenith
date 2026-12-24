@@ -1,110 +1,73 @@
-import React, { forwardRef, useCallback, useMemo, useRef, useState, type FC } from 'react';
-import { ArrowRight, Columns3, FileText, SlidersHorizontal } from 'lucide-react';
+import React, { forwardRef, useMemo, useRef, useState, type FC, type ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import { isoToDate } from '../../../core/calendarDates';
-import { daysBetweenIso } from '../../../core/dateUtils';
-import type { TaskStatus } from '../../../core/constants';
-import { TaskStatusControl } from '../../tasks/components/taskStatusUi';
-import { plainTitle } from '../../tasks/services/titleLinks';
-import type { CalendarEntry, CalendarSpan, EntryKind } from '../services/calendarTasks';
-import { entryMarks } from '../services/calendarGhosts';
-import { formatMinutes } from '../services/calendarTime';
-import { spanColor } from '../services/spanColor';
-import { KindIcon, kindKey } from './kindUi';
-import { DotLine } from '../../../components/shared/DotLine';
-import { finished, noteName } from './TaskChip';
-
+import { DayLine, type DayLinePart } from '../../../components/shared/DayLine';
 import { ICON } from '../../../components/shared/iconSize';
-import { useSwipeActions } from '../../../core/useSwipeActions';
-import { useLongPress } from '../../../core/useLongPress';
+import { Rolling, rollFigures } from '../../../components/shared/Rolling';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
+import { plainTitle } from '../../tasks/services/titleLinks';
+import type { CalendarClass } from '../../study/calendarClasses';
+import type { CalendarEntry, CalendarSpan, EntryKind } from '../services/calendarTasks';
+import { formatMinutes } from '../services/calendarTime';
+import { hoursWords, readingOrder } from '../services/calendarWords';
+import { spanColor } from '../services/spanColor';
+import { AddLine, EntryRow, MarkRow, rowNames, type DayAdd, type EntryActions } from './EntryRow';
 
-/** Opens a task's menu at a point — a right-click, a long press, a swipe. */
-export type EntryMenuOpener = (
-    entry: CalendarEntry,
-    at: { x: number; y: number } | MouseEvent
-) => void;
-
-/** What the add line hands back: the words, and whether the full sheet was asked for. */
-export interface DayAdd {
-    text: string;
-    expand: boolean;
-    /** The words as typed, with nothing in them read as a day or an hour. */
-    literal: boolean;
-}
-
-interface DaySheetProps {
+interface DaySheetProps extends EntryActions {
     t: Translator;
     date: string;
     today: string;
-    /** Every entry on the day, sorted as the cell sorts them. */
+    /** Every entry on the day. */
     entries: CalendarEntry[];
     /** The multi-day tasks running through it. */
     running: CalendarSpan[];
     /** Every overdue task — offered for bringing forward to this day. */
     overdue: CalendarEntry[];
     focus: EntryKind | null;
-    onOpenEntry: (entry: CalendarEntry, event?: React.MouseEvent) => void;
+    /** Tasks closed a moment ago, still in their places. */
+    closing: ReadonlySet<string>;
     onOpenSpan: (span: CalendarSpan, event?: React.MouseEvent) => void;
-    onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
     /** Write a task for this day; resolves true once it is written. */
     onAdd: (add: DayAdd) => Promise<boolean>;
     /** What the words would be read as — the day, the hour, how long — or ''. */
     readLine?: (text: string) => string;
     /** The open tasks with no day, to give this one to. */
-    undated?: CalendarEntry[];
+    undated: CalendarEntry[];
     /** How much of the day is spoken for, and how much the day has. */
-    load?: { minutes: number; budget: number };
-    /** Pressed with a mouse: carried to a day on the month. */
-    onCarry?: (e: React.PointerEvent, entry: CalendarEntry) => void;
-    /** Bring these overdue tasks to this day. */
-    onBring: (entries: CalendarEntry[]) => void;
-    onOpenNote?: () => void;
-    onOpenWeek?: () => void;
-    onMenu?: EntryMenuOpener;
+    load: { minutes: number; budget: number };
+    /** The day as a line, and the minute it is when the day is today. */
+    parts: DayLinePart[];
+    now: number | null;
     /** The stretches of the day nothing holds, to put a task into. */
-    windows?: Array<{ start: number; end: number }>;
-    onWindow?: (window: { start: number; end: number }) => void;
-    /** The day's classes, as lines of their own. */
-    classes?: Array<{ key: string; start: number; end: number; subject: string; room: string }>;
+    windows: Array<{ start: number; end: number }>;
+    onWindow: (window: { start: number; end: number }) => void;
+    /** Bring these tasks to this day. */
+    onBring: (entries: CalendarEntry[]) => void;
+    /** Today's open tasks whose hour went by, and the rest of the day rebuilt. */
+    missed: number;
+    onReplan: () => void;
+    classes?: CalendarClass[];
     /** Projects due on the day. */
-    milestones?: Array<{ title: string; open: () => void }>;
+    milestones: Array<{ title: string; open: () => void }>;
     /** Today's morning or evening ritual, at the hour it belongs to. */
     ritual?: { kind: 'morning' | 'evening'; open: () => void };
+    /** The overdue list, opened from the head's own words. */
+    lateOpen: boolean;
+    onLateOpen: (open: boolean) => void;
 }
 
-/** The windows named before the rest are left unsaid. */
-const WINDOWS_SHOWN = 4;
-
-/** The undated listed before "all N" is asked for. */
-const UNDATED_SHOWN = 4;
-
-/** "4 h 30 min", "45 min", "2 h". */
-function hoursWords(minutes: number, t: Translator): string {
-    const h = Math.floor(minutes / 60);
-    const m = Math.round(minutes % 60);
-    const parts: string[] = [];
-    if (h > 0) parts.push(t('calendar.load.h', { count: h }));
-    if (m > 0 || h === 0) parts.push(t('calendar.load.min', { count: m }));
-    return parts.join(' ');
-}
-
-/** "Today", "Tomorrow", "In 5 days", "3 days ago". */
-function relativeDay(date: string, today: string, t: Translator): string {
-    const d = daysBetweenIso(today, date);
-    if (d === 0) return t('date.today');
-    if (d === 1) return t('date.tomorrow');
-    if (d === -1) return t('date.yesterday');
-    return d > 0 ? t('date.inDays', { count: d }) : t('date.daysAgo', { count: -d });
-}
+/** Tasks a day shows before "more" is asked for. */
+const ROWS_SHOWN = 6;
 
 /**
- * The day the month has selected, as a sheet beside it.
+ * The day the month has selected, as a card beside it.
  *
- * Everything on the day, whole — the cell shows what fits, this shows the rest
- * — with the circle to close each one; a line to write a task straight onto the
- * day; the multi-day tasks running through it; and, for a day that is not yet
- * behind us, the overdue ones, each a click away from landing here.
+ * The day as a line first — what holds it and what is free — then its tasks in
+ * the order of the hours, its classes, and at the foot what could be brought
+ * here: the overdue, and what has no day at all. What is closed goes down
+ * under "Done".
  */
 export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
     (
@@ -116,328 +79,292 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
             running,
             overdue,
             focus,
-            onOpenEntry,
+            closing,
+            onOpen,
             onOpenSpan,
             onStatus,
-            onAdd,
-            onBring,
-            onOpenNote,
-            onOpenWeek,
             onMenu,
-            readLine,
-            undated = [],
-            load,
             onCarry,
-            windows = [],
+            onAdd,
+            readLine,
+            undated,
+            load,
+            parts,
+            now,
+            windows,
             onWindow,
+            onBring,
+            missed,
+            onReplan,
             classes = [],
-            milestones = [],
+            milestones,
             ritual,
+            lateOpen,
+            onLateOpen,
         },
         ref
     ) => {
         const locale = intlLocale(t.locale);
-        const dayMonth = useMemo(
-            () => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }),
-            [locale]
-        );
-        const weekday = useMemo(
-            () => new Intl.DateTimeFormat(locale, { weekday: 'long' }),
-            [locale]
-        );
-        const short = useMemo(
-            () => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+        const format = useMemo(
+            () => ({
+                dayMonth: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }),
+                weekday: new Intl.DateTimeFormat(locale, { weekday: 'long' }),
+                short: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+            }),
             [locale]
         );
         const when = isoToDate(date);
-        const dayShort = short.format(when);
-        // The overdue are brought to a day still ahead, never into the past;
-        // so are the undated given one.
         const ahead = date >= today;
-        const bring = ahead ? overdue : [];
-        const [allUndated, setAllUndated] = useState(false);
+
+        const { open, done } = useMemo(() => readingOrder(entries), [entries]);
+        // Kept per day: another one opens as it would have by itself.
+        const [choice, setChoice] = useState<{ date: string; all?: boolean; done?: boolean }>({
+            date,
+        });
+        const chosen = choice.date === date ? choice : { date };
+        const [undatedOpen, setUndatedOpen] = useState(false);
+        // Today what is done is out of the way; on a day behind it is the day.
+        const doneOpen = chosen.done ?? date !== today;
+        const shown = chosen.all ? open : open.slice(0, ROWS_SHOWN);
+        const left = open.length - shown.length;
+
+        // The overdue are brought to a day still ahead, never into the past.
+        // On their own day they are in the list already.
+        const here = new Set(open.map((e) => e.task.id));
+        const bring = ahead ? overdue.filter((e) => !here.has(e.task.id)) : [];
         const waiting = ahead ? undated : [];
-        const shownUndated = allUndated ? waiting : waiting.slice(0, UNDATED_SHOWN);
-        const over = !!load && load.budget > 0 && load.minutes > load.budget * 60;
-        // Each one once: a task that starts and is due on the same day is one
-        // row with two reasons, not two rows.
-        const rows = useMemo(() => {
-            const seen = new Set<string>();
-            return entries.filter((e) => {
-                if (seen.has(e.task.id)) return false;
-                seen.add(e.task.id);
-                return true;
-            });
-        }, [entries]);
+
+        const names = useMemo(() => rowNames([...open, ...done]), [open, done]);
+        const bodyRef = useRef<HTMLDivElement>(null);
+        const drawn = (list: CalendarEntry[]) => list.map((e) => names.get(e)).join('\n');
+        const folded = useMemo(
+            () =>
+                new Map(doneOpen ? [] : done.map((e): [string, string] => [names.get(e)!, 'done'])),
+            [doneOpen, done, names]
+        );
+        useRowMotion(bodyRef, `${drawn(shown)}\0${doneOpen ? drawn(done) : done.length}`, {
+            folded,
+            scene: date,
+        });
+
+        const row = (entry: CalendarEntry, part: 'open' | 'done') => (
+            <EntryRow
+                key={names.get(entry)}
+                name={names.get(entry)}
+                part={part}
+                t={t}
+                entry={entry}
+                today={today}
+                closing={closing.has(entry.task.id)}
+                dim={focus !== null && entry.kind !== focus}
+                onOpen={onOpen}
+                onStatus={onStatus}
+                onMenu={onMenu}
+                onCarry={onCarry}
+            />
+        );
+        const bringRow = (entry: CalendarEntry) => (
+            <EntryRow
+                key={entry.key}
+                t={t}
+                entry={entry}
+                today={today}
+                closing={closing.has(entry.task.id)}
+                onOpen={onOpen}
+                onStatus={onStatus}
+                onMenu={onMenu}
+                onCarry={onCarry}
+                bring={{
+                    label: t('calendar.overdue.bring', { day: format.short.format(when) }),
+                    run: () => onBring([entry]),
+                }}
+            />
+        );
+
+        const over = load.budget > 0 && load.minutes > load.budget * 60;
+        const planned =
+            load.minutes > 0
+                ? t('calendar.lead.planned', { time: hoursWords(load.minutes, t) })
+                : ahead && open.length === 0 && classes.length === 0
+                  ? t('calendar.lead.free')
+                  : '';
 
         return (
-            <aside className="zenith-tcal__sheet" aria-label={dayMonth.format(when)}>
+            <aside className="zenith-tcal__sheet" aria-label={format.dayMonth.format(when)}>
                 <header className="zenith-tcal__sheet-head">
-                    <div className="zenith-tcal__sheet-titles">
-                        <h2 className="zenith-tcal__sheet-title">{dayMonth.format(when)}</h2>
-                        <DotLine
-                            className="zenith-tcal__sheet-sub"
-                            items={[
-                                <span className="zenith-tcal__sheet-weekday">
-                                    {weekday.format(when)}
-                                </span>,
-                                <span className={date === today ? 'zenith-tcal__sheet-today' : ''}>
-                                    {relativeDay(date, today, t)}
-                                </span>,
-                                load && load.minutes > 0 && (
-                                    <span
-                                        className={`zenith-tcal__sheet-load ${over ? 'is-over' : ''}`}
-                                        title={
-                                            load.budget > 0
-                                                ? t('calendar.load.of', { hours: load.budget })
-                                                : undefined
-                                        }
-                                    >
-                                        {hoursWords(load.minutes, t)}
-                                    </span>
-                                ),
-                            ]}
-                        />
-                    </div>
-                    <div className="zenith-tcal__sheet-marks">
-                        {ritual && (
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--word zenith-tcal__ritual"
-                                onClick={ritual.open}
+                    <h2 className="zenith-tcal__sheet-title">{format.dayMonth.format(when)}</h2>
+                    {ritual && (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--word zenith-tcal__ritual"
+                            onClick={ritual.open}
+                        >
+                            {t(`calendar.ritual.${ritual.kind}`)}
+                        </button>
+                    )}
+                    <p className="zenith-tcal__sheet-sub">
+                        {format.weekday.format(when)}
+                        {planned && ', '}
+                        {planned && (
+                            <span
+                                className={over ? 'is-over' : undefined}
+                                title={
+                                    over ? t('calendar.load.of', { hours: load.budget }) : undefined
+                                }
                             >
-                                {t(
-                                    ritual.kind === 'morning'
-                                        ? 'calendar.ritual.morning'
-                                        : 'calendar.ritual.evening'
-                                )}
-                            </button>
+                                {rollFigures(planned)}
+                            </span>
                         )}
-                        {onOpenWeek && (
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--ghost zenith-btn--fine"
-                                onClick={onOpenWeek}
-                                aria-label={t('calendar.openWeek')}
-                                title={t('calendar.openWeek')}
-                            >
-                                <Columns3 size={ICON.md} />
-                            </button>
-                        )}
-                        {onOpenNote && (
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--ghost zenith-btn--fine"
-                                onClick={onOpenNote}
-                                aria-label={t('calendar.openDailyNote')}
-                                title={t('calendar.openDailyNote')}
-                            >
-                                <FileText size={ICON.md} />
-                            </button>
-                        )}
-                    </div>
+                    </p>
                 </header>
 
-                <AddLine
-                    ref={ref}
-                    t={t}
-                    placeholder={t('calendar.day.placeholder', { day: dayShort })}
-                    onAdd={onAdd}
-                    readLine={readLine}
-                />
+                {(ahead || parts.length > 0) && (
+                    <DayLine
+                        key={date === today ? 'today' : 'day'}
+                        parts={parts}
+                        now={now}
+                        gaps={windows.map((w) => ({
+                            ...w,
+                            title: t('calendar.windows', {
+                                time: `${formatMinutes(w.start)}–${formatMinutes(w.end)}`,
+                            }),
+                        }))}
+                        onGap={onWindow}
+                        label={[format.dayMonth.format(when), planned].filter(Boolean).join(', ')}
+                    />
+                )}
 
-                {(milestones.length > 0 || classes.length > 0) && (
-                    <ul className="zenith-tcal__sheet-list zenith-tcal__sheet-fixed">
+                <div className="zenith-tcal__sheet-body" ref={bodyRef}>
+                    <ul className="zenith-tcal__sheet-list">
                         {milestones.map((m) => (
-                            <li key={m.title} className="zenith-tcal__srow is-milestone">
-                                <button
-                                    type="button"
-                                    className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-tcal__srow-title"
-                                    onClick={m.open}
-                                >
-                                    <span className="zenith-tcal__milestone" aria-hidden="true">
-                                        ◆
-                                    </span>
-                                    <span className="zenith-tcal__srow-words">
-                                        {t('calendar.milestone', { project: m.title })}
-                                    </span>
-                                </button>
-                            </li>
+                            <MarkRow
+                                key={`m:${m.title}`}
+                                kind="milestone"
+                                words={t('calendar.milestone', { project: m.title })}
+                                onOpen={m.open}
+                            />
                         ))}
+                        {running.map((span) => (
+                            <MarkRow
+                                key={span.key}
+                                kind="span"
+                                color={spanColor(span.task)}
+                                words={plainTitle(span.task.title)}
+                                meta={
+                                    span.to === date
+                                        ? t('calendar.kind.due')
+                                        : t('calendar.day.until', {
+                                              day: format.short.format(isoToDate(span.to)),
+                                          })
+                                }
+                                onOpen={(e) => onOpenSpan(span, e)}
+                            />
+                        ))}
+                        {shown.map((entry) => row(entry, 'open'))}
+                    </ul>
+
+                    {(left > 0 || (chosen.all && open.length > ROWS_SHOWN)) && (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--word zenith-tcal__sheet-more"
+                            data-row="more"
+                            onClick={() => setChoice({ ...chosen, all: !chosen.all })}
+                        >
+                            {left > 0
+                                ? t('calendar.sheet.more', { count: left })
+                                : t('calendar.undated.fewer')}
+                        </button>
+                    )}
+
+                    <AddLine
+                        // A line half written goes with its day.
+                        key={date}
+                        ref={ref}
+                        t={t}
+                        label={t('calendar.day.placeholder', { day: format.short.format(when) })}
+                        onAdd={onAdd}
+                        readLine={readLine}
+                    />
+
+                    {done.length > 0 && (
+                        <>
+                            <DoneFold
+                                t={t}
+                                count={done.length}
+                                open={doneOpen}
+                                row="done"
+                                onToggle={() => setChoice({ ...chosen, done: !doneOpen })}
+                            />
+                            {doneOpen && (
+                                <ul className="zenith-tcal__sheet-list">
+                                    {done.map((entry) => row(entry, 'done'))}
+                                </ul>
+                            )}
+                        </>
+                    )}
+                </div>
+
+                {classes.length > 0 && (
+                    <ul className="zenith-tcal__sheet-classes">
                         {classes.map((c) => (
-                            <li key={c.key} className="zenith-tcal__srow is-class">
-                                <span className="zenith-tcal__srow-time">
+                            <li key={c.key}>
+                                <span className="zenith-tcal__sheet-hours">
                                     {formatMinutes(c.start)}–{formatMinutes(c.end)}
                                 </span>
-                                <span className="zenith-tcal__srow-words">
-                                    {c.subject}
-                                    {c.room && (
-                                        <span className="zenith-tcal__srow-room"> · {c.room}</span>
-                                    )}
-                                </span>
+                                <span className="zenith-tcal__sheet-subject">{c.subject}</span>
+                                <span className="zenith-tcal__sheet-room">{c.room}</span>
                             </li>
                         ))}
                     </ul>
                 )}
 
-                {onWindow && windows.length > 0 && (
-                    <p className="zenith-tcal__windows">
-                        <span className="zenith-tcal__windows-label">{t('calendar.windows')}</span>
-                        {windows.slice(0, WINDOWS_SHOWN).map((w) => (
-                            <button
-                                key={w.start}
-                                type="button"
-                                className="zenith-btn zenith-btn--word zenith-tcal__window"
-                                title={t('calendar.windows.desc')}
-                                onClick={() => onWindow(w)}
-                            >
-                                {formatMinutes(w.start)}–{formatMinutes(w.end)}
-                            </button>
-                        ))}
-                    </p>
-                )}
-
-                <div className="zenith-tcal__sheet-body">
-                    {running.length > 0 && (
-                        <section className="zenith-tcal__sheet-part">
-                            <h3 className="zenith-tcal__sheet-label">
-                                {t('calendar.day.running')}
-                            </h3>
-                            <ul className="zenith-tcal__sheet-list">
-                                {running.map((span) => (
-                                    <li
-                                        key={span.key}
-                                        className="zenith-tcal__srow is-span"
-                                        style={{ ['--tcal-kind' as string]: spanColor(span.task) }}
-                                    >
-                                        <span
-                                            className="zenith-tcal__srow-bar"
-                                            aria-hidden="true"
-                                        />
-                                        <button
-                                            type="button"
-                                            className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-tcal__srow-title"
-                                            onClick={(e) => onOpenSpan(span, e)}
-                                            title={span.task.title}
-                                        >
-                                            <span className="zenith-tcal__srow-words">
-                                                {plainTitle(span.task.title)}
-                                            </span>
-                                        </button>
-                                        <span className="zenith-tcal__srow-meta">
-                                            {span.to === date
-                                                ? t('calendar.kind.due')
-                                                : t('calendar.day.until', {
-                                                      day: short.format(isoToDate(span.to)),
-                                                  })}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-
-                    <section className="zenith-tcal__sheet-part">
-                        {rows.length === 0 ? (
-                            <p className="zenith-tcal__sheet-empty">{t('calendar.day.empty')}</p>
-                        ) : (
-                            <ul className="zenith-tcal__sheet-list">
-                                {rows.map((entry) => (
-                                    <EntryRow
-                                        key={entry.key}
-                                        t={t}
-                                        entry={entry}
-                                        dim={focus !== null && entry.kind !== focus}
-                                        onOpen={onOpenEntry}
-                                        onStatus={onStatus}
-                                        onMenu={onMenu}
-                                        onCarry={onCarry}
-                                    />
-                                ))}
-                            </ul>
+                {(missed > 0 || bring.length > 0 || waiting.length > 0) && (
+                    <footer className="zenith-tcal__sheet-foot">
+                        {date === today && missed > 0 && (
+                            <FootLine
+                                tone="missed"
+                                words={t('calendar.missed')}
+                                count={missed}
+                                act={{
+                                    label: t('calendar.replan'),
+                                    hint: t('calendar.replan.desc'),
+                                    run: onReplan,
+                                }}
+                            />
                         )}
-                    </section>
-
-                    {bring.length > 0 && (
-                        <section className="zenith-tcal__sheet-part is-overdue">
-                            <div className="zenith-tcal__sheet-labelrow">
-                                <h3 className="zenith-tcal__sheet-label">
-                                    {t('calendar.kind.overdue')}
-                                    <span className="zenith-tcal__sheet-count">{bring.length}</span>
-                                </h3>
-                                {bring.length > 1 && (
-                                    <button
-                                        type="button"
-                                        className="zenith-btn zenith-btn--link"
-                                        onClick={() => onBring(bring)}
-                                    >
-                                        {t('calendar.overdue.bringAll', { day: dayShort })}
-                                    </button>
-                                )}
-                            </div>
-                            <ul className="zenith-tcal__sheet-list">
-                                {bring.map((entry) => (
-                                    <EntryRow
-                                        key={entry.key}
-                                        t={t}
-                                        entry={entry}
-                                        dim={false}
-                                        onOpen={onOpenEntry}
-                                        onStatus={onStatus}
-                                        onMenu={onMenu}
-                                        onCarry={onCarry}
-                                        bring={{
-                                            label: t('calendar.overdue.bring', { day: dayShort }),
-                                            run: () => onBring([entry]),
-                                        }}
-                                    />
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-
-                    {waiting.length > 0 && (
-                        <section className="zenith-tcal__sheet-part is-undated">
-                            <div className="zenith-tcal__sheet-labelrow">
-                                <h3 className="zenith-tcal__sheet-label">
-                                    {t('calendar.undated')}
-                                    <span className="zenith-tcal__sheet-count">
-                                        {waiting.length}
-                                    </span>
-                                </h3>
-                                {waiting.length > UNDATED_SHOWN && (
-                                    <button
-                                        type="button"
-                                        className="zenith-btn zenith-btn--link"
-                                        onClick={() => setAllUndated((v) => !v)}
-                                    >
-                                        {allUndated
-                                            ? t('calendar.undated.fewer')
-                                            : t('calendar.undated.all', { count: waiting.length })}
-                                    </button>
-                                )}
-                            </div>
-                            <ul className="zenith-tcal__sheet-list">
-                                {shownUndated.map((entry) => (
-                                    <EntryRow
-                                        key={entry.key}
-                                        t={t}
-                                        entry={entry}
-                                        dim={false}
-                                        onOpen={onOpenEntry}
-                                        onStatus={onStatus}
-                                        onMenu={onMenu}
-                                        onCarry={onCarry}
-                                        bring={{
-                                            label: t('calendar.overdue.bring', { day: dayShort }),
-                                            run: () => onBring([entry]),
-                                        }}
-                                    />
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-                </div>
+                        {bring.length > 0 && (
+                            <FootLine
+                                tone="late"
+                                words={t('calendar.kind.overdue')}
+                                count={bring.length}
+                                open={lateOpen}
+                                onToggle={() => onLateOpen(!lateOpen)}
+                                act={{
+                                    label:
+                                        date === today
+                                            ? t('tasks.overdue.toToday')
+                                            : t('calendar.overdue.bringAll', {
+                                                  day: format.short.format(when),
+                                              }),
+                                    run: () => onBring(bring),
+                                }}
+                            >
+                                {bring.map(bringRow)}
+                            </FootLine>
+                        )}
+                        {waiting.length > 0 && (
+                            <FootLine
+                                tone="undated"
+                                words={t('calendar.undated')}
+                                count={waiting.length}
+                                open={undatedOpen}
+                                onToggle={() => setUndatedOpen((v) => !v)}
+                            >
+                                {waiting.map(bringRow)}
+                            </FootLine>
+                        )}
+                    </footer>
+                )}
             </aside>
         );
     }
@@ -445,231 +372,68 @@ export const DaySheet = forwardRef<HTMLInputElement, DaySheetProps>(
 
 DaySheet.displayName = 'DaySheet';
 
-/** One task on the sheet: its circle, its hour, its words, why it is here. */
-export const EntryRow: FC<{
+/** "Done 3", which folds what is under it. */
+export const DoneFold: FC<{
     t: Translator;
-    entry: CalendarEntry;
-    dim: boolean;
-    onOpen: (entry: CalendarEntry, event?: React.MouseEvent) => void;
-    onStatus: (entry: CalendarEntry, status: TaskStatus) => void;
-    onMenu?: EntryMenuOpener;
-    onCarry?: (e: React.PointerEvent, entry: CalendarEntry) => void;
-    bring?: { label: string; run: () => void };
-}> = ({ t, entry, dim, onOpen, onStatus, onMenu, onCarry, bring }) => {
-    const { task, kind } = entry;
-    const rowRef = useRef<HTMLLIElement | null>(null);
-    const closed = task.status === 'done' || task.status === 'cancelled';
-    // A phone has no dragging a task to another day: a swipe right closes it,
-    // a swipe left offers the days it could go to, and so does a long press.
-    const menuAtRow = () => {
-        const r = rowRef.current?.getBoundingClientRect();
-        if (r && onMenu) onMenu(entry, { x: r.left + r.width / 2, y: r.bottom });
-    };
-    const swipe = useSwipeActions({
-        enabled: true,
-        onRight: () => onStatus(entry, closed ? 'todo' : 'done'),
-        onLeft: onMenu ? menuAtRow : undefined,
-    });
-    const press = useLongPress(
-        (x, y) => onMenu?.(entry, { x, y }),
-        (e) => {
-            if (!onMenu) return;
-            e.preventDefault();
-            onMenu(entry, e.nativeEvent);
-        }
+    count: number;
+    open: boolean;
+    row?: string;
+    onToggle: () => void;
+}> = ({ t, count, open, row, onToggle }) => (
+    <button
+        type="button"
+        className="zenith-btn zenith-btn--word zenith-tcal__donefold"
+        aria-expanded={open}
+        data-row={row}
+        onClick={onToggle}
+    >
+        <ChevronRight size={ICON.sm} />
+        {t('calendar.done')} <Rolling value={count} />
+    </button>
+);
+
+/** A line at the sheet's foot: how many there are, and what can be done with all of them. */
+const FootLine: FC<{
+    tone: 'missed' | 'late' | 'undated';
+    words: string;
+    count: number;
+    open?: boolean;
+    onToggle?: () => void;
+    act?: { label: string; hint?: string; run: () => void };
+    children?: ReactNode;
+}> = ({ tone, words, count, open, onToggle, act, children }) => {
+    const said = (
+        <>
+            {words}, <Rolling value={count} />
+        </>
     );
-    const swipeRowRef = swipe.rowRef;
-    const setRow = useCallback(
-        (el: HTMLLIElement | null) => {
-            rowRef.current = el;
-            swipeRowRef(el);
-        },
-        [swipeRowRef]
-    );
-    // The reason is said only when it is not the plain one — "due" is what a
-    // task on a day usually means.
-    const reason = kind !== 'due' && kind !== 'done' && kind !== 'overdue';
     return (
-        <li
-            ref={setRow}
-            className={[
-                'zenith-tcal__srow',
-                'is-entry',
-                `is-${kind}`,
-                entryMarks(entry),
-                dim ? 'is-dim' : '',
-                (task.priority === 'high' || task.priority === 'urgent') && !finished(task)
-                    ? `is-priority-${task.priority}`
-                    : '',
-                swipe.pulling ? `is-pulling-${swipe.pulling}` : '',
-                swipe.armed ? 'is-armed' : '',
-            ]
-                .filter(Boolean)
-                .join(' ')}
-            data-task={task.id}
-            onContextMenu={press.onContextMenu}
-        >
-            <div className="zenith-tcal__srow-under" aria-hidden="true">
-                <span className="zenith-tcal__srow-under-done">
-                    {t(closed ? 'calendar.swipe.reopen' : 'tasks.swipe.done')}
-                </span>
-                <span className="zenith-tcal__srow-under-move">{t('calendar.swipe.move')}</span>
-            </div>
-            <div
-                className="zenith-tcal__srow-line"
-                ref={swipe.sheetRef}
-                onPointerDown={(e) => {
-                    swipe.handlers.onPointerDown(e);
-                    press.onPointerDown(e);
-                    if (onCarry && e.pointerType === 'mouse' && e.button === 0) onCarry(e, entry);
-                }}
-                onPointerMove={(e) => {
-                    swipe.handlers.onPointerMove(e);
-                    press.onPointerMove(e);
-                }}
-                onPointerUp={(e) => {
-                    swipe.handlers.onPointerUp(e);
-                    press.onPointerUp();
-                }}
-                onPointerCancel={() => {
-                    swipe.handlers.onPointerCancel();
-                    press.onPointerCancel();
-                }}
-            >
-                <TaskStatusControl
-                    status={task.status}
-                    onChange={(s) => onStatus(entry, s)}
-                    size={ICON.md}
-                />
-                {entry.startMinutes !== undefined && (
-                    <span className="zenith-tcal__srow-time">
-                        {formatMinutes(entry.startMinutes)}
-                        {entry.endMinutes !== undefined && `–${formatMinutes(entry.endMinutes)}`}
-                    </span>
-                )}
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--flush zenith-tcal__srow-title"
-                    onClick={(e) => {
-                        if (swipe.swallowClick() || press.swallowClick()) return;
-                        onOpen(entry, e);
-                    }}
-                    title={`${plainTitle(task.title)}\n${noteName(task.filePath)}`}
-                >
-                    <span className="zenith-tcal__srow-words">{plainTitle(task.title)}</span>
-                    {task.goal && <span className="zenith-tcal__srow-goal">{task.goal}</span>}
-                </button>
-                {reason && (
-                    <span className="zenith-tcal__srow-kind" title={t(kindKey(kind))}>
-                        <KindIcon kind={kind} size={ICON.xs} />
-                        <span className="zenith-tcal__srow-kindword">{t(kindKey(kind))}</span>
-                    </span>
-                )}
-                {entry.overdueBy != null && entry.overdueBy > 0 && (
-                    <span className="zenith-tcal__chip-flag">
-                        {t('calendar.overdueBy', { days: entry.overdueBy })}
-                    </span>
-                )}
-                {bring && (
+        <section className={`zenith-tcal__footline is-${tone}`}>
+            <div className="zenith-tcal__footline-row">
+                {onToggle ? (
                     <button
                         type="button"
-                        className="zenith-btn zenith-btn--ghost zenith-btn--fine zenith-tcal__srow-bring"
-                        onClick={bring.run}
-                        aria-label={bring.label}
-                        title={bring.label}
+                        className="zenith-btn zenith-btn--word zenith-tcal__footline-words"
+                        aria-expanded={!!open}
+                        onClick={onToggle}
                     >
-                        <ArrowRight size={ICON.sm} />
+                        <span>{said}</span>
+                    </button>
+                ) : (
+                    <span className="zenith-tcal__footline-words">{said}</span>
+                )}
+                {act && (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word"
+                        title={act.hint}
+                        onClick={act.run}
+                    >
+                        {act.label}
                     </button>
                 )}
             </div>
-        </li>
+            {open && <ul className="zenith-tcal__sheet-list">{children}</ul>}
+        </section>
     );
 };
-
-/**
- * A task written straight onto the day. The phrase is read as the Tasks
- * page's line reads it — "15:00 call Anna" gets its hour — and the day is this
- * one unless the words name another. Shift+Enter, or the button at the end,
- * takes the words to the full sheet instead.
- */
-export const AddLine = forwardRef<
-    HTMLInputElement,
-    {
-        t: Translator;
-        placeholder: string;
-        onAdd: (add: DayAdd) => Promise<boolean>;
-        readLine?: (text: string) => string;
-    }
->(({ t, placeholder, onAdd, readLine }, ref) => {
-    const [text, setText] = useState('');
-    const [literal, setLiteral] = useState(false);
-    const [busy, setBusy] = useState(false);
-    // What the line will do, said before Enter: "в пятницу" used to carry a
-    // task off the selected day without a word.
-    const reading = !literal && readLine ? readLine(text) : '';
-
-    const send = async (expand: boolean) => {
-        if (busy || (!expand && !text.trim())) return;
-        setBusy(true);
-        try {
-            if (await onAdd({ text, expand, literal })) {
-                setText('');
-                setLiteral(false);
-            }
-        } finally {
-            setBusy(false);
-        }
-    };
-
-    return (
-        <div className="zenith-tcal__addline">
-            <input
-                ref={ref}
-                className="zenith-tcal__addline-input"
-                value={text}
-                placeholder={placeholder}
-                aria-label={placeholder}
-                autoComplete="off"
-                spellCheck={false}
-                enterKeyHint="done"
-                disabled={busy}
-                onChange={(e) => {
-                    setText(e.target.value);
-                    if (!e.target.value) setLiteral(false);
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                        e.preventDefault();
-                        void send(e.shiftKey || e.metaKey || e.ctrlKey);
-                    } else if (e.key === 'Escape' && text) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setText('');
-                    }
-                }}
-            />
-            {reading && (
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--link zenith-tcal__addline-read"
-                    title={t('tasks.quick.literal')}
-                    onClick={() => setLiteral(true)}
-                >
-                    {reading}
-                </button>
-            )}
-            <button
-                type="button"
-                className="zenith-btn zenith-btn--ghost zenith-btn--fine"
-                aria-label={t('tasks.quick.more')}
-                title={t('tasks.quick.more')}
-                disabled={busy}
-                onClick={() => void send(true)}
-            >
-                <SlidersHorizontal size={ICON.sm} />
-            </button>
-        </div>
-    );
-});
-
-AddLine.displayName = 'AddLine';

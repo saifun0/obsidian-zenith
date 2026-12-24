@@ -6,6 +6,7 @@ import type { CalendarClass } from '../../study/calendarClasses';
 import type { PrayerLine } from './useCalendarPrayers';
 import type { FrameBlock } from '../services/calendarFrames';
 import { formatMinutes, hourWindow, layoutDay, type TimedBlock } from '../services/calendarTime';
+import { hoursWords } from '../services/calendarWords';
 import { TimeBlock } from './TimeBlock';
 import type { ScheduleDrag, SlotAt } from './useScheduleDrag';
 
@@ -15,6 +16,10 @@ import type { ScheduleDrag, SlotAt } from './useScheduleDrag';
  * which holds no words; the others are for days planned by the quarter.
  */
 export const HOUR_HEIGHTS = [46, 72, 112] as const;
+/** A day under a finger starts taller. */
+const HOUR_TOUCH = 60;
+/** A free stretch this long is worth saying. */
+const FREE_SAID = 60;
 
 interface TimeGridProps {
     t: Translator;
@@ -44,6 +49,11 @@ interface TimeGridProps {
     zoom?: number;
     /** Ctrl and the wheel: a step in (1) or out (-1). */
     onZoom?: (delta: number) => void;
+    /** Tasks closed a moment ago: struck where they stand. */
+    closing: ReadonlySet<string>;
+    /** A day's free stretches, said on the grid; pressed, with `onFree`. */
+    free?: { date: string; windows: Array<{ start: number; end: number }> };
+    onFree?: (window: { start: number; end: number }) => void;
 }
 
 /**
@@ -81,8 +91,12 @@ export const TimeGrid: FC<TimeGridProps> = ({
     onMenu,
     zoom = 0,
     onZoom,
+    closing,
+    free,
+    onFree,
 }) => {
-    const HOUR_HEIGHT = HOUR_HEIGHTS[Math.max(0, Math.min(HOUR_HEIGHTS.length - 1, zoom))];
+    const step = HOUR_HEIGHTS[Math.max(0, Math.min(HOUR_HEIGHTS.length - 1, zoom))];
+    const HOUR_HEIGHT = onFree ? Math.max(HOUR_TOUCH, step) : step;
     const zoomRef = useRef(onZoom);
     zoomRef.current = onZoom;
     const now = useNow();
@@ -182,6 +196,12 @@ export const TimeGrid: FC<TimeGridProps> = ({
         };
     }
 
+    // On the week only the longest: a word per gap would fill what is free.
+    const longest = (free?.windows ?? [])
+        .filter((w) => w.end - w.start >= FREE_SAID)
+        .sort((a, b) => b.end - b.start - (a.end - a.start));
+    const said = onFree ? longest : longest.slice(0, 1);
+
     const nowTop = (nowMinutes - originMinutes) * pixelsPerMinute;
     const nowInWindow = nowMinutes >= originMinutes && nowMinutes <= visible.to * 60;
 
@@ -206,7 +226,7 @@ export const TimeGrid: FC<TimeGridProps> = ({
                             key={hour}
                             style={{ top: `${i * HOUR_HEIGHT}px` }}
                         >
-                            {formatMinutes(hour * 60)}
+                            {i === 0 ? '' : `${hour}:00`}
                         </span>
                     ))}
                 </div>
@@ -258,6 +278,33 @@ export const TimeGrid: FC<TimeGridProps> = ({
                             </div>
                         ))}
 
+                        {free?.date === date &&
+                            said.map((w) => {
+                                const place = {
+                                    top: `${(w.start - originMinutes) * pixelsPerMinute + 1}px`,
+                                    height: `${(w.end - w.start) * pixelsPerMinute - 3}px`,
+                                };
+                                const time = hoursWords(w.end - w.start, t);
+                                return onFree ? (
+                                    <button
+                                        key={w.start}
+                                        type="button"
+                                        className="zenith-btn zenith-btn--outline zenith-tcal__free"
+                                        style={place}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onFree(w);
+                                        }}
+                                    >
+                                        {t('calendar.free.write', { time })}
+                                    </button>
+                                ) : (
+                                    <span key={w.start} className="zenith-tcal__free" style={place}>
+                                        {t('calendar.free', { time })}
+                                    </span>
+                                );
+                            })}
+
                         {taken.map((c) => (
                             <div
                                 key={c.key}
@@ -267,10 +314,9 @@ export const TimeGrid: FC<TimeGridProps> = ({
                                     height: `${Math.max((c.end - c.start) * pixelsPerMinute - 2, 14)}px`,
                                 }}
                             >
-                                <span className="zenith-tcal__class-title">{c.subject}</span>
-                                {c.room && (
-                                    <span className="zenith-tcal__class-room">{c.room}</span>
-                                )}
+                                <span className="zenith-tcal__class-title">
+                                    {[c.subject, c.room].filter(Boolean).join(', ')}
+                                </span>
                             </div>
                         ))}
 
@@ -305,6 +351,12 @@ export const TimeGrid: FC<TimeGridProps> = ({
                                 date={date}
                                 t={t}
                                 dim={focus !== null && block.item.kind !== focus}
+                                closing={closing.has(block.item.task.id)}
+                                current={
+                                    date === today &&
+                                    block.start <= nowMinutes &&
+                                    nowMinutes < block.end
+                                }
                                 roomy={days.length === 1}
                                 originMinutes={originMinutes}
                                 pixelsPerMinute={pixelsPerMinute}
@@ -333,26 +385,25 @@ export const TimeGrid: FC<TimeGridProps> = ({
                                 {formatMinutes(drag.ghost.slot.end)}
                             </div>
                         )}
-
-                        {nowInWindow && (
-                            <div
-                                className={`zenith-tcal__now ${date === today ? 'is-today' : ''}`}
-                                style={{ top: `${nowTop}px` }}
-                                aria-hidden="true"
-                            />
-                        )}
                     </div>
                 ))}
 
                 {/* The clock reading, printed once in the gutter rather than on
                     every column — seven copies of "14:20" is noise. */}
                 {nowInWindow && showsToday && (
+                    <div
+                        className="zenith-tcal__now"
+                        style={{ top: `${nowTop}px` }}
+                        aria-hidden="true"
+                    />
+                )}
+                {nowInWindow && showsToday && (
                     <span
                         className="zenith-tcal__now-label"
                         style={{ top: `${nowTop}px` }}
                         title={t('calendar.now')}
                     >
-                        {formatMinutes(nowMinutes)}
+                        {formatMinutes(nowMinutes).replace(/^0/, '')}
                     </span>
                 )}
             </div>

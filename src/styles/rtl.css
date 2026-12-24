@@ -653,7 +653,19 @@ body.zenith-rtl .zenith-tw__say.is-quiet,
 body.zenith-rtl .zenith-tw__margin,
 body.zenith-rtl .zenith-subdlg__when,
 body.zenith-rtl .zenith-step__when,
-body.zenith-rtl .zenith-step__read {
+body.zenith-rtl .zenith-step__read,
+body.zenith-rtl .zenith-dayline__now,
+body.zenith-rtl .zenith-tcal__srow-when,
+body.zenith-rtl .zenith-tcal__srow-under,
+body.zenith-rtl .zenith-tcal__chip-time,
+body.zenith-rtl .zenith-tcal__sheet-hours,
+body.zenith-rtl .zenith-tcal__addline-read,
+body.zenith-rtl .zenith-tcal__picking-words,
+body.zenith-rtl .zenith-tcal__paper-write,
+body.zenith-rtl .zenith-tcal__agenda-near,
+body.zenith-rtl .zenith-tcal__free,
+body.zenith-rtl .zenith-tcal__frame-title,
+body.zenith-rtl .zenith-tcal__now-label {
     font-style: normal;
 }
 
@@ -688,7 +700,12 @@ body.zenith-rtl .zenith-trow__under {
 
 /* A name in Latin letters is cut at its own end, not at its beginning — that
    is `dir="auto"` on the element — and still stands on the page's side. */
-body.zenith-rtl .zenith-crow__title,
-body.zenith-rtl .zenith-tcal__row-item .zenith-tcal__row-title {
+body.zenith-rtl .zenith-crow__title {
+    text-align: right;
+}
+
+/* A class's hours are a range of figures, first to last, whatever the page. */
+body.zenith-rtl .zenith-tcal__sheet-hours {
+    direction: ltr;
     text-align: right;
 }

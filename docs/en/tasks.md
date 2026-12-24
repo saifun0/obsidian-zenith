@@ -279,6 +279,28 @@ center as missed, and the morning summary read late the same day is still today'
 **Reminder** plugin is on too, the settings say so — it reads `⏰` as well, and a task could
 be announced twice.
 
+## The calendar
+
+A sentence under the title says what the month or the week holds: how many tasks are open, done
+and overdue. Press the overdue to see their list.
+
+- **Month.** Weeks that are over are shorter, the current one is taller. A day shows its open tasks
+  as words and a count of what is done; today and the days ahead also show the line of the day and
+  how many hours are taken. The selected day is the card on the right.
+- **Week.** As a diary's spread or by the hour. The switch is at the right, over the week.
+- **Day.** The hours, with the tasks that have no time above them.
+- **Agenda.** Everything ahead, from today to the end of next month: tasks, classes and project
+  deadlines.
+- **Year.** A square a day: green is done, the accent is planned, an outline is a project deadline.
+
+**The line of the day** runs from eight to midnight: tasks in grey, classes in blue, a needle for
+now. Point at it to read the hour. Press a free stretch to put a task into it.
+
+**A closed task** stays where it was for about a second, with the word "undo", then goes down under
+"Done". Several closed in a row go together.
+
+Options, the frames of the week, the daily note and showing one kind of task are in the "…" menu.
+
 ## Moving tasks on the calendar's hour grid
 
 In the week and day views, a task's time can be changed where it is drawn:

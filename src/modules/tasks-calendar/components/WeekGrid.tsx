@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, type FC, useState } from 'react';
+import React, { useMemo, useRef, useState, type FC, type ReactNode } from 'react';
 import type { Translator } from '../../../core/i18n';
 import { intlLocale } from '../../../core/i18n';
 import { isoToDate } from '../../../core/calendarDates';
@@ -10,6 +10,7 @@ import {
     type SpanSegment,
 } from '../services/calendarTasks';
 import { splitTimed } from '../services/calendarTime';
+import { capital, hoursShort, readingOrder } from '../services/calendarWords';
 import { TaskChip } from './TaskChip';
 import { SpanRibbon } from './SpanRibbon';
 import { TimeGrid } from './TimeGrid';
@@ -20,6 +21,9 @@ import type { PrayerLine } from './useCalendarPrayers';
 import type { FrameBlock } from '../services/calendarFrames';
 import { useScheduleDrag, type ScheduleShift, type SlotAt } from './useScheduleDrag';
 import type { CalendarClass } from '../../study/calendarClasses';
+
+/** Tasks a day's band shows before "more". */
+const BAND_ROWS = 2;
 
 /** The hour gutter occupies column 1, so the first day starts at column 2. */
 const DAY_COLUMN_OFFSET = 2;
@@ -55,6 +59,16 @@ interface WeekGridProps {
     frames?: Map<string, FrameBlock[]> | null;
     zoom?: number;
     onZoom?: (delta: number) => void;
+    /** Tasks closed a moment ago: struck where they stand. */
+    closing: ReadonlySet<string>;
+    /** Minutes of a day that are spoken for. */
+    minutesOf: (date: string) => number;
+    /** What stands over the hours instead of the heads and the all-day band. */
+    top?: ReactNode;
+    /** Today's free stretches, said on the grid. */
+    free?: { date: string; windows: Array<{ start: number; end: number }> };
+    /** Set where a free stretch is a thing to press rather than a word. */
+    onFree?: (window: { start: number; end: number }) => void;
     /** A new task written at a stretch of the grid. */
     onCreate: (slot: GridSlot, text: string, ranged: boolean) => void;
 }
@@ -95,6 +109,11 @@ export const WeekGrid: FC<WeekGridProps> = ({
     frames,
     zoom,
     onZoom,
+    closing,
+    minutesOf,
+    top,
+    free,
+    onFree,
 }) => {
     const locale = intlLocale(t.locale);
     const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
@@ -115,7 +134,8 @@ export const WeekGrid: FC<WeekGridProps> = ({
     }, [days, calendar]);
 
     const slotAt = useRef<SlotAt | null>(null);
-    const [lateOpen, setLateOpen] = useState(false);
+    // A day's band opened past its first lines; one at a time.
+    const [bandOpen, setBandOpen] = useState('');
     const drag = useScheduleDrag({
         enabled: dragSchedule,
         t,
@@ -133,106 +153,129 @@ export const WeekGrid: FC<WeekGridProps> = ({
 
     return (
         <div className={`zenith-tcal__week${drag?.ghost ? ' is-scheduling' : ''}`} {...spotlight}>
-            <div className="zenith-tcal__week-heads" style={columns}>
-                <span className="zenith-tcal__gutter-head" aria-hidden="true" />
-                {days.map((date) => (
-                    <div
-                        className={`zenith-tcal__week-head ${date === today ? 'is-today' : ''}`}
-                        key={date}
-                    >
-                        <span className="zenith-tcal__col-weekday">
-                            {weekday.format(isoToDate(date))}
-                        </span>
-                        {onOpenDay ? (
-                            <button
-                                className="zenith-tcal__daynum"
-                                onClick={() => onOpenDay(date)}
-                                title={t('calendar.openDailyNote')}
-                            >
-                                {Number(date.slice(8, 10))}
-                            </button>
-                        ) : (
-                            <span className="zenith-tcal__daynum">{Number(date.slice(8, 10))}</span>
-                        )}
-                    </div>
-                ))}
-            </div>
-
-            <div
-                className="zenith-tcal__band"
-                style={{
-                    ...columns,
-                    // A lane per ribbon, then one row for the chip stacks.
-                    // `repeat()` rejects a count of zero, so a week with no bars
-                    // states the chip row alone.
-                    gridTemplateRows:
-                        lanes > 0 ? `repeat(${lanes}, var(--tcal-lane-h)) auto` : 'auto',
-                }}
-            >
-                <span className="zenith-tcal__band-label">{t('calendar.allDay')}</span>
-
-                {segments.map((segment) => (
-                    <SpanRibbon
-                        key={segment.span.key}
-                        segment={segment}
-                        t={t}
-                        dim={focus !== null && focus !== 'process'}
-                        columnOffset={DAY_COLUMN_OFFSET}
-                        rowOffset={1}
-                        onOpen={onOpenSpan}
-                    />
-                ))}
-
-                {days.map((date, i) => (
-                    <div
-                        className={`zenith-tcal__band-stack ${date === today ? 'is-today' : ''}`}
-                        key={`band-${date}`}
-                        style={{ gridColumn: DAY_COLUMN_OFFSET + i, gridRow: lanes + 1 }}
-                    >
-                        {(() => {
-                            const all = split.allDay.get(date) ?? [];
-                            const late = all.filter((e) => e.kind === 'overdue');
-                            // Two or more overdue fold into a line of their own,
-                            // so the day's own tasks are not under them.
-                            const fold = late.length >= 2 && !lateOpen;
+            {top ?? (
+                <>
+                    <div className="zenith-tcal__week-heads" style={columns}>
+                        <span aria-hidden="true" />
+                        {days.map((date) => {
+                            const minutes = minutesOf(date);
+                            const number = Number(date.slice(8, 10));
                             return (
-                                <>
-                                    {late.length >= 2 && (
+                                <div
+                                    className={`zenith-tcal__week-head ${date === today ? 'is-today' : ''}`}
+                                    key={date}
+                                >
+                                    {onOpenDay ? (
                                         <button
                                             type="button"
-                                            className="zenith-btn zenith-btn--word zenith-tcal__band-late"
-                                            aria-expanded={lateOpen}
-                                            onClick={() => setLateOpen((v) => !v)}
+                                            className="zenith-btn zenith-btn--word zenith-tcal__paper-num"
+                                            onClick={() => onOpenDay(date)}
+                                            title={t('calendar.openDailyNote')}
                                         >
-                                            {lateOpen ? '▾' : '▸'}{' '}
-                                            {t('calendar.widget.overdue', { count: late.length })}
+                                            {number}
+                                        </button>
+                                    ) : (
+                                        <span className="zenith-tcal__paper-num">{number}</span>
+                                    )}
+                                    <span className="zenith-tcal__paper-weekday">
+                                        {capital(weekday.format(isoToDate(date)), locale)}
+                                    </span>
+                                    {minutes > 0 && (
+                                        <span className="zenith-tcal__load">
+                                            {hoursShort(minutes, t)}
+                                        </span>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div
+                        className="zenith-tcal__band"
+                        style={{
+                            ...columns,
+                            // A lane per run, then one row for the lists.
+                            // `repeat()` rejects a count of zero, so a week with no runs
+                            // states the one row alone.
+                            gridTemplateRows:
+                                lanes > 0 ? `repeat(${lanes}, var(--tcal-lane-h)) auto` : 'auto',
+                        }}
+                    >
+                        <span className="zenith-tcal__band-label">{t('calendar.allDay')}</span>
+
+                        {segments.map((segment) => (
+                            <SpanRibbon
+                                key={segment.span.key}
+                                segment={segment}
+                                dim={focus !== null && focus !== 'process'}
+                                columnOffset={DAY_COLUMN_OFFSET}
+                                rowOffset={1}
+                                onOpen={onOpenSpan}
+                            />
+                        ))}
+
+                        {days.map((date, i) => {
+                            // What is late comes after the day's own, not over it.
+                            const { open, done } = readingOrder(split.allDay.get(date) ?? []);
+                            const list = [
+                                ...open.filter((e) => e.kind !== 'overdue'),
+                                ...open.filter((e) => e.kind === 'overdue'),
+                            ];
+                            const all = bandOpen === date;
+                            const shown =
+                                all || list.length <= BAND_ROWS + 1
+                                    ? list
+                                    : list.slice(0, BAND_ROWS);
+                            const hidden = list.length - shown.length;
+                            return (
+                                <div
+                                    className={`zenith-tcal__band-stack ${date === today ? 'is-today' : ''}`}
+                                    key={`band-${date}`}
+                                    style={{
+                                        gridColumn: DAY_COLUMN_OFFSET + i,
+                                        gridRow: lanes + 1,
+                                    }}
+                                >
+                                    {shown.map((entry) => (
+                                        <TaskChip
+                                            key={entry.key}
+                                            entry={entry}
+                                            t={t}
+                                            dim={focus !== null && entry.kind !== focus}
+                                            closing={closing.has(entry.task.id)}
+                                            onOpen={onOpenEntry}
+                                            onMenu={onMenu}
+                                            onPointerDown={
+                                                drag && canPlace(entry.task, date)
+                                                    ? (e) => drag.startChip(e, entry, date)
+                                                    : undefined
+                                            }
+                                            swallowClick={drag?.swallowClick}
+                                        />
+                                    ))}
+                                    {(hidden > 0 || all) && (
+                                        <button
+                                            type="button"
+                                            className="zenith-btn zenith-btn--word zenith-tcal__band-more"
+                                            aria-expanded={all}
+                                            onClick={() => setBandOpen(all ? '' : date)}
+                                        >
+                                            {all
+                                                ? t('calendar.undated.fewer')
+                                                : t('calendar.more', { count: hidden })}
                                         </button>
                                     )}
-                                    {(fold ? all.filter((e) => e.kind !== 'overdue') : all).map(
-                                        (entry) => (
-                                            <TaskChip
-                                                key={entry.key}
-                                                entry={entry}
-                                                t={t}
-                                                compact={days.length > 1}
-                                                dim={focus !== null && entry.kind !== focus}
-                                                onOpen={onOpenEntry}
-                                                onMenu={onMenu}
-                                                onPointerDown={
-                                                    drag && canPlace(entry.task, date)
-                                                        ? (e) => drag.startChip(e, entry, date)
-                                                        : undefined
-                                                }
-                                                swallowClick={drag?.swallowClick}
-                                            />
-                                        )
+                                    {done.length > 0 && (
+                                        <span className="zenith-tcal__band-done">
+                                            {t.plural('calendar.year.done', done.length)}
+                                        </span>
                                     )}
-                                </>
+                                </div>
                             );
-                        })()}
+                        })}
                     </div>
-                ))}
-            </div>
+                </>
+            )}
 
             <TimeGrid
                 t={t}
@@ -251,6 +294,9 @@ export const WeekGrid: FC<WeekGridProps> = ({
                 zoom={zoom}
                 onZoom={onZoom}
                 onMenu={onMenu}
+                closing={closing}
+                free={free}
+                onFree={onFree}
             />
         </div>
     );

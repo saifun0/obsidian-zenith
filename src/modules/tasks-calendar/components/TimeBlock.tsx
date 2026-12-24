@@ -3,15 +3,14 @@ import { entryMarks } from '../services/calendarGhosts';
 import type { Translator } from '../../../core/i18n';
 import type { CalendarEntry } from '../services/calendarTasks';
 import { formatMinutes, type TimedBlock } from '../services/calendarTime';
-import { KindIcon, kindKey } from './kindUi';
+import { kindKey } from './kindUi';
 import { finished, noteName } from './TaskChip';
 import type { ScheduleDrag } from './useScheduleDrag';
 import { plainTitle } from '../../tasks/services/titleLinks';
 
-import { ICON } from '../../../components/shared/iconSize';
 /** Below this many minutes a block has no room for a second line. */
 const COMPACT_MINUTES = 45;
-/** …and below this, not even for the title beside the time. */
+/** …and below this, only a sliver of one. */
 const TINY_MINUTES = 20;
 
 interface TimeBlockProps {
@@ -19,6 +18,10 @@ interface TimeBlockProps {
     t: Translator;
     /** Dimmed because the statistics popover is focusing another kind. */
     dim: boolean;
+    /** Just closed: struck where it stands. */
+    closing?: boolean;
+    /** On now: the one block in the accent. */
+    current?: boolean;
     /** The day view has a whole column to spend, so it also shows the note. */
     roomy: boolean;
     /** Minutes the grid's first row starts at, and pixels per minute. */
@@ -38,10 +41,10 @@ interface TimeBlockProps {
 /**
  * One task occupying a stretch of a day.
  *
- * Unlike a chip, this one is filled: it has to read as an object that owns
- * those two hours, and an outline can't say that. Its height is the duration,
- * so a glance at the column answers "how much of this day is already spoken
- * for" without reading a single title.
+ * Filled, where a chip is words: it has to read as an object that owns those
+ * two hours. Its height is the duration, so a glance at the column answers
+ * "how much of this day is already spoken for" without reading a title. The
+ * hour is where it stands and is not written on it; the tooltip has it exactly.
  *
  * A block whose end was never stated — a bare `⏰ 15:45` — is drawn with a
  * dashed foot. The default slot has to give it *some* height, and the dash is
@@ -52,6 +55,8 @@ export const TimeBlock: FC<TimeBlockProps> = ({
     block,
     t,
     dim,
+    closing,
+    current,
     roomy,
     originMinutes,
     pixelsPerMinute,
@@ -78,6 +83,8 @@ export const TimeBlock: FC<TimeBlockProps> = ({
                 `is-${kind}`,
                 entryMarks(block.item),
                 dim ? 'is-dim' : '',
+                closing ? 'is-closing' : '',
+                current && !finished(task) ? 'is-current' : '',
                 stated ? '' : 'is-open-end',
                 minutes < COMPACT_MINUTES ? 'is-compact' : '',
                 minutes < TINY_MINUTES ? 'is-tiny' : '',
@@ -116,12 +123,6 @@ export const TimeBlock: FC<TimeBlockProps> = ({
                 stated ? '' : `\n${t('calendar.openEnded')}`
             }`}
         >
-            <span className="zenith-tcal__event-head">
-                <span className="zenith-tcal__event-time">{label}</span>
-                <span className="zenith-tcal__event-icon">
-                    <KindIcon kind={kind} size={ICON.xs} />
-                </span>
-            </span>
             <span className="zenith-tcal__event-title">{plainTitle(task.title)}</span>
             {roomy && minutes >= 60 && (
                 <span className="zenith-tcal__event-note">{noteName(task.filePath)}</span>
