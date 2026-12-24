@@ -116,9 +116,11 @@ const visible = (el: Element | null): el is HTMLElement => {
  * Found by position rather than by class name, since those names are
  * Obsidian's to change: small things in the same modal, outside `el`, lying
  * across its top in the upper part of the screen. Anything tall is a panel,
- * not a button, and is left out.
+ * not a button, and is left out. So is anything drawn under `el`: Obsidian
+ * keeps the list of settings on the page beneath the one that is open, and a
+ * row of it, wherever the list was scrolled to, covers nothing.
  */
-function floatingChromeBottom(el: HTMLElement, screenHeight: number): number {
+export function floatingChromeBottom(el: HTMLElement, screenHeight: number): number {
     const root = el.closest('.modal-container') ?? el.closest('.modal');
     if (!root) return 0;
     const box = el.getBoundingClientRect();
@@ -130,9 +132,19 @@ function floatingChromeBottom(el: HTMLElement, screenHeight: number): number {
         if (r.top > screenHeight * 0.3 || r.bottom <= box.top || r.bottom <= bottom) return;
         if (r.right <= box.left || r.left >= box.right) return;
         if (getComputedStyle(node).visibility === 'hidden') return;
+        if (!drawnOver(node, r, el, box)) return;
         bottom = r.bottom;
     });
     return bottom;
+}
+
+/** Whether `node` is drawn over `el` where the two meet. */
+function drawnOver(node: HTMLElement, r: DOMRect, el: HTMLElement, box: DOMRect): boolean {
+    const x = (Math.max(r.left, box.left) + Math.min(r.right, box.right)) / 2;
+    const y = (Math.max(r.top, box.top) + Math.min(r.bottom, box.bottom)) / 2;
+    const stack = node.ownerDocument.elementsFromPoint(x, y);
+    const at = stack.indexOf(node);
+    return at >= 0 && at < stack.findIndex((n) => el.contains(n));
 }
 
 export class MobileInsets {
