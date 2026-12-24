@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, RotateCw } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../../core/i18n';
+import { SettingRow } from '../controls';
 import { CustomIcon, useIconSources } from '../../components/shared/CustomIcon';
 
 import { ICON } from '../../components/shared/iconSize';
@@ -37,34 +38,15 @@ export const IconPacksSettings: React.FC = () => {
 
     return (
         <>
-            <div className="zenith-settings__section-label">{t('settings.iconPacks')}</div>
-            <div className="zenith-settings__item-desc zenith-settings__item-desc--block">
+            <h3 className="zenith-settings__section-label">{t('settings.iconPacks')}</h3>
+            <p className="zenith-settings__item-desc zenith-settings__item-desc--block">
                 {t('settings.iconPacks.desc')}
-            </div>
+            </p>
 
-            <div className="zenith-settings__item">
-                <div className="zenith-settings__item-info">
-                    <span className="zenith-settings__item-name">{t('settings.iconPacks.reload')}</span>
-                    <span className="zenith-settings__item-desc">
-                        {t('settings.iconPacks.reload.desc')}
-                    </span>
-                </div>
-                <div className="zenith-settings__item-control">
-                    <button
-                        className="zenith-btn zenith-btn--outline"
-                        disabled={reloading}
-                        onClick={() => void reload()}
-                    >
-                        <RotateCw size={ICON.sm} className={reloading ? 'zenith-spin' : ''} />
-                        {t('common.refresh')}
-                    </button>
-                </div>
-            </div>
-
-            {sources.length === 0 ? (
-                <div className="zenith-settings__empty-note">{t('settings.iconPacks.empty')}</div>
-            ) : (
-                <div className="zenith-settings__widget-list">
+            <div className="zenith-settings__card">
+                {sources.length === 0 && (
+                    <div className="zenith-settings__empty-note">{t('settings.iconPacks.empty')}</div>
+                )}
                     {sources.map((source) => {
                         const report = reportFor(source.id);
                         return (
@@ -112,8 +94,23 @@ export const IconPacksSettings: React.FC = () => {
                             </div>
                         );
                     })}
-                </div>
-            )}
+                <SettingRow
+                    label={t('settings.iconPacks.reload')}
+                    desc={t('settings.iconPacks.reload.desc')}
+                    group
+                    compact
+                >
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--outline"
+                        disabled={reloading}
+                        onClick={() => void reload()}
+                    >
+                        <RotateCw size={ICON.sm} className={reloading ? 'zenith-spin' : ''} />
+                        {t('common.refresh')}
+                    </button>
+                </SettingRow>
+            </div>
         </>
     );
 };

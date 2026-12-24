@@ -3,19 +3,17 @@ export const NOTIFY_STRINGS: { en: Record<string, string>; ru: Record<string, st
     en: {
         'settings.notifications': 'Notifications',
         'settings.notifications.desc': 'Reminders, quiet hours and the notification center',
-        'settings.notify.delivery': 'How they reach you',
+        'settings.notify.delivery': 'Delivery',
         'settings.notify.delivery.desc':
-            'Reminders appear while Obsidian is open. On a phone they can only appear inside Obsidian — a plugin cannot use the phone’s notifications. Whatever you miss waits in the center.',
+            'Only while Obsidian is open. What you miss is kept in the notification center.',
         'settings.notifySystem': 'System notifications',
-        'settings.notifySystem.desc':
-            'Also show the computer’s own notification, so it reaches you in another window. On this device only.',
+        'settings.notifySystem.desc': 'Shown over other windows. On this computer only.',
         'settings.notifyQuietFrom': 'Quiet hours from',
-        'settings.notifyQuietFrom.desc':
-            'Nothing pops up in these hours; reminders wait in the center instead.',
+        'settings.notifyQuietFrom.desc': 'Reminders wait in the notification center.',
         'settings.notifyQuietTo': 'Quiet hours until',
         'settings.notifyQuiet.off': 'Off',
         'settings.notifyMuted': 'Only in the center',
-        'settings.notifyMuted.desc': 'These never pop up, and are still recorded.',
+        'settings.notifyMuted.desc': 'Kept in the notification center without a pop-up.',
 
         'notify.title': 'Notifications',
         'notify.empty': 'Nothing here yet.',
@@ -80,19 +78,17 @@ export const NOTIFY_STRINGS: { en: Record<string, string>; ru: Record<string, st
     ru: {
         'settings.notifications': 'Уведомления',
         'settings.notifications.desc': 'Напоминания, тихие часы и центр уведомлений',
-        'settings.notify.delivery': 'Как они до вас доходят',
+        'settings.notify.delivery': 'Доставка',
         'settings.notify.delivery.desc':
-            'Напоминания появляются, пока Obsidian открыт. На телефоне — только внутри Obsidian: плагину недоступны уведомления телефона. Всё пропущенное ждёт в центре.',
+            'Только пока Obsidian открыт. Пропущенное остаётся в центре уведомлений.',
         'settings.notifySystem': 'Системные уведомления',
-        'settings.notifySystem.desc':
-            'Показывать и уведомление самого компьютера, чтобы оно дошло и в другом окне. Только на этом устройстве.',
+        'settings.notifySystem.desc': 'Видны поверх других окон. Только на этом компьютере.',
         'settings.notifyQuietFrom': 'Тихие часы с',
-        'settings.notifyQuietFrom.desc':
-            'В эти часы ничего не всплывает — напоминания ждут в центре.',
+        'settings.notifyQuietFrom.desc': 'Напоминания остаются в центре уведомлений.',
         'settings.notifyQuietTo': 'Тихие часы до',
         'settings.notifyQuiet.off': 'Выключены',
         'settings.notifyMuted': 'Только в центре',
-        'settings.notifyMuted.desc': 'Эти не всплывают, но записываются.',
+        'settings.notifyMuted.desc': 'Остаются в центре уведомлений и не всплывают.',
 
         'notify.title': 'Уведомления',
         'notify.empty': 'Пока пусто.',

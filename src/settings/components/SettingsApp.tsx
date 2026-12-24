@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-    ChevronRight,
     ArrowLeft,
     Settings,
     LayoutGrid,
@@ -15,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useZenithStore } from '../../store';
 import { useApp } from '../../context/AppContext';
-import { useTranslation } from '../../core/i18n';
+import { intlLocale, useTranslation, type Translator } from '../../core/i18n';
 import { localizeModules } from '../../core/moduleLabels';
 import { CheckboxCard } from '../../components/ui/CheckboxCard';
 import { DynamicIcon } from '../../components/shared/DynamicIcon';
@@ -25,7 +24,11 @@ import { pickIcon } from '../../core/pickIcon';
 import { JournalSettings } from './JournalSettings';
 import { ProfilesSettings } from './ProfilesSettings';
 import { IconPacksSettings } from './IconPacksSettings';
-import { AboutPanel, ZenithMark } from './AboutPanel';
+import { AboutPanel } from './AboutPanel';
+import { MenuRow } from './MenuRow';
+import { ZenithMark } from './ZenithMark';
+import { ActionButton, SettingRow } from '../controls';
+import type { ZenithSettings } from '../../store/settingsSlice';
 import { DebugPanel } from './debug/DebugPanel';
 import { openFeedbackModal } from '../../core/feedback/FeedbackModal';
 import { configurableModules } from '../moduleMenu';
@@ -43,6 +46,28 @@ import {
 
 import { ICON } from '../../components/shared/iconSize';
 const CORE_FEATURES = featureOnlySchema(CORE_MODULE);
+
+/** «Казань, русский»: the two things General is opened for. */
+function generalSummary(settings: ZenithSettings, t: Translator): string {
+    const locale = intlLocale(t.locale);
+    let language: string | undefined;
+    try {
+        language = new Intl.DisplayNames([locale], { type: 'language' }).of(t.locale);
+    } catch {
+        // An old WebView without the names: the place alone will do.
+    }
+    return [settings.location?.name, language].filter(Boolean).join(', ');
+}
+
+/** When Zenith keeps quiet, if it does. */
+function quietHours(settings: ZenithSettings, t: Translator): string | undefined {
+    if (settings.notifyQuietFrom < 0) return undefined;
+    const hour = (h: number) => `${h}:00`;
+    return t('settings.notifications.quiet', {
+        from: hour(settings.notifyQuietFrom),
+        to: hour(settings.notifyQuietTo),
+    });
+}
 
 export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
     const { app, plugin } = useApp();
@@ -70,6 +95,7 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
     const [first] = useState(() => start ?? takeSettingsPlace() ?? SETTINGS_FRONT);
     const [activeCategory, setActiveCategory] = useState(first.category);
     const [activeModuleId, setActiveModuleId] = useState(first.moduleId);
+    const iconCount = Object.keys(settings.folderIcons).length;
     const toggleModule = (moduleId: string, checked: boolean) => {
         const active = settings.activeModuleIds;
         const newIds = checked
@@ -80,34 +106,31 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
 
     // ── Root menu ───────────────────────────────────────────────────────────
 
-    const MENU: Array<{ id: SettingsCategory; icon: React.ReactNode; titleKey: string; descKey: string }> = [
-        { id: 'general', icon: <Settings size={ICON.lg} />, titleKey: 'settings.general', descKey: 'settings.general.desc' },
-        { id: 'appearance', icon: <Palette size={ICON.lg} />, titleKey: 'settings.appearance', descKey: 'settings.appearance.desc' },
-        { id: 'notifications', icon: <Bell size={ICON.lg} />, titleKey: 'settings.notifications', descKey: 'settings.notifications.desc' },
-        { id: 'profiles', icon: <Layers size={ICON.lg} />, titleKey: 'settings.profiles', descKey: 'settings.profiles.desc' },
-        { id: 'vault', icon: <FolderTree size={ICON.lg} />, titleKey: 'settings.vault', descKey: 'settings.vault.desc' },
-        { id: 'modules', icon: <LayoutGrid size={ICON.lg} />, titleKey: 'settings.modules', descKey: 'settings.modules.desc' },
-        { id: 'about', icon: <Info size={ICON.lg} />, titleKey: 'settings.about', descKey: 'settings.about.desc' },
+    const MENU: Array<{ id: SettingsCategory; icon: React.ReactNode; value?: React.ReactNode }> = [
+        { id: 'general', icon: <Settings size={ICON.lg} />, value: generalSummary(settings, t) },
+        {
+            id: 'appearance',
+            icon: <Palette size={ICON.lg} />,
+            value: <span className="zenith-settings__accent" aria-hidden="true" />,
+        },
+        { id: 'notifications', icon: <Bell size={ICON.lg} />, value: quietHours(settings, t) },
+        { id: 'profiles', icon: <Layers size={ICON.lg} />, value: settings.profileUndo?.name },
+        {
+            id: 'vault',
+            icon: <FolderTree size={ICON.lg} />,
+            value: iconCount ? t.plural('settings.iconPacks.icons', iconCount) : undefined,
+        },
+        {
+            id: 'modules',
+            icon: <LayoutGrid size={ICON.lg} />,
+            value: t('settings.about.modulesCount', {
+                active: availableModules.filter((m) => settings.activeModuleIds.includes(m.id))
+                    .length,
+                total: availableModules.length,
+            }),
+        },
+        { id: 'about', icon: <Info size={ICON.lg} />, value: <bdi>{plugin.manifest.version}</bdi> },
     ];
-
-    const menuRow = (
-        key: string,
-        icon: React.ReactNode,
-        title: string,
-        desc: string,
-        onClick: () => void
-    ) => (
-        // A button, so that Tab reaches it and Enter opens it: as a `div` the
-        // whole of the settings was closed to anyone without a pointer.
-        <button key={key} type="button" className="zenith-settings__menu-item" onClick={onClick}>
-            <span className="zenith-settings__menu-icon">{icon}</span>
-            <span className="zenith-settings__menu-text">
-                <span className="zenith-settings__menu-title">{title}</span>
-                <span className="zenith-settings__menu-desc">{desc}</span>
-            </span>
-            <ChevronRight size={ICON.lg} className="zenith-settings__menu-chevron" />
-        </button>
-    );
 
     /**
      * Whether a module has anything to show on a settings page. It has to agree
@@ -125,26 +148,22 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
 
         return (
             <>
-                {/* The module list below announces itself with a label; the
-                    plugin's own settings sat above it unannounced, so the two
-                    groups read as one list with a caption stuck in the middle.
-                    Both are titled now, and the page is symmetric. */}
-                <div className="zenith-settings__menu-divider">
-                    {t('settings.pluginSettings')}
-                </div>
+                <h3 className="zenith-settings__section-label">{t('settings.pluginSettings')}</h3>
                 <div className="zenith-settings__menu">
-                    {MENU.map((m) =>
-                        menuRow(m.id, m.icon, t(m.titleKey), t(m.descKey), () =>
-                            setActiveCategory(m.id)
-                        )
-                    )}
-                    {menuRow(
-                        'feedback',
-                        <MessageSquarePlus size={ICON.lg} />,
-                        t('settings.about.feedback'),
-                        t('settings.about.feedback.desc'),
-                        () => openFeedbackModal(plugin)
-                    )}
+                    {MENU.map((m) => (
+                        <MenuRow
+                            key={m.id}
+                            icon={m.icon}
+                            title={t(`settings.${m.id}`)}
+                            value={m.value}
+                            onClick={() => setActiveCategory(m.id)}
+                        />
+                    ))}
+                    <MenuRow
+                        icon={<MessageSquarePlus size={ICON.lg} />}
+                        title={t('settings.about.feedback')}
+                        onClick={() => openFeedbackModal(plugin)}
+                    />
                 </div>
 
                 {/* Every module's settings, one click from the front door.
@@ -154,19 +173,24 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
                     and it was the only way to get here. */}
                 {modules.length > 0 && (
                     <>
-                        <div className="zenith-settings__menu-divider">
+                        <h3 className="zenith-settings__section-label">
                             {t('settings.moduleSettings')}
-                        </div>
+                        </h3>
                         <div className="zenith-settings__menu">
-                            {modules.map((m) =>
-                                menuRow(
-                                    m.id,
-                                    <DynamicIcon name={m.icon ?? ''} fallback={LayoutGrid} size={ICON.lg} />,
-                                    m.name,
-                                    m.description,
-                                    () => setActiveModuleId(m.id)
-                                )
-                            )}
+                            {modules.map((m) => (
+                                <MenuRow
+                                    key={m.id}
+                                    icon={
+                                        <DynamicIcon
+                                            name={m.icon ?? ''}
+                                            fallback={LayoutGrid}
+                                            size={ICON.lg}
+                                        />
+                                    }
+                                    title={m.name}
+                                    onClick={() => setActiveModuleId(m.id)}
+                                />
+                            ))}
                         </div>
                     </>
                 )}
@@ -203,66 +227,70 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
                 <CoreSettingsForm schema={CORE_FEATURES} />
 
                 {scaffoldOn && (
-                <div className="zenith-settings__item zenith-settings__item--stack">
-                    <div className="zenith-settings__item-info">
-                        <span className="zenith-settings__item-name">{t('settings.scaffold')}</span>
-                        <span className="zenith-settings__item-desc">{t('settings.scaffold.desc')}</span>
-                    </div>
-                    <div className="zenith-settings__item-control">
-                        <button
-                            className="zenith-btn zenith-btn--cta"
-                            onClick={() => new VaultScaffoldModal(app).open()}
+                    <div className="zenith-settings__card">
+                        <SettingRow
+                            label={t('settings.scaffold')}
+                            desc={t('settings.scaffold.desc')}
+                            group
+                            compact
                         >
-                            {t('settings.scaffold.button')}
-                        </button>
+                            <ActionButton
+                                label={t('settings.scaffold.button')}
+                                onClick={() => new VaultScaffoldModal(app).open()}
+                            />
+                        </SettingRow>
                     </div>
-                </div>
                 )}
 
                 {iconsOn && (
-                <>
-                <div className="zenith-settings__section-label">{t('settings.folderIcons')}</div>
-                <div className="zenith-settings__item-desc zenith-settings__item-desc--block">
-                    {t('settings.folderIcons.desc')}
-                </div>
-
-                {iconEntries.length === 0 ? (
-                    <div className="zenith-settings__empty-note">{t('settings.folderIcons.empty')}</div>
-                ) : (
-                    <div className="zenith-settings__widget-list">
-                        {iconEntries.map(([path, iconId]) => (
-                            <div key={path} className="zenith-settings__widget-row">
-                                <span className="zenith-settings__icon-row-left">
-                                    <ObsidianIcon name={iconId} size={ICON.md} />
-                                    <span className="zenith-settings__icon-row-path" title={path}>
-                                        {path}
-                                    </span>
-                                </span>
-                                <div className="zenith-settings__widget-actions">
-                                    <button
-                                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
-                                        aria-label={t('a11y.changeIcon')}
-                                        onClick={() =>
-                                            pickIcon(plugin, iconId, (id) =>
-                                                plugin.folderIconService.setIcon(path, id)
-                                            )
-                                        }
-                                    >
-                                        <Pencil size={ICON.sm} />
-                                    </button>
-                                    <button
-                                        className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
-                                        aria-label={t('a11y.removeIcon')}
-                                        onClick={() => plugin.folderIconService.removeIcon(path)}
-                                    >
-                                        <X size={ICON.sm} />
-                                    </button>
+                    <>
+                        <h3 className="zenith-settings__section-label">
+                            {t('settings.folderIcons')}
+                        </h3>
+                        <p className="zenith-settings__item-desc zenith-settings__item-desc--block">
+                            {t('settings.folderIcons.desc')}
+                        </p>
+                        <div className="zenith-settings__card">
+                            {iconEntries.length === 0 && (
+                                <div className="zenith-settings__empty-note">
+                                    {t('settings.folderIcons.empty')}
                                 </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-                </>
+                            )}
+                            {iconEntries.map(([path, iconId]) => (
+                                <div
+                                    key={path}
+                                    className="zenith-settings__item zenith-settings__item--compact"
+                                >
+                                    <span className="zenith-settings__icon-row-left">
+                                        <ObsidianIcon name={iconId} size={ICON.md} />
+                                        <span className="zenith-settings__icon-row-path" title={path}>
+                                            {path}
+                                        </span>
+                                    </span>
+                                    <div className="zenith-settings__widget-actions">
+                                        <button
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                                            aria-label={t('a11y.changeIcon')}
+                                            onClick={() =>
+                                                pickIcon(plugin, iconId, (id) =>
+                                                    plugin.folderIconService.setIcon(path, id)
+                                                )
+                                            }
+                                        >
+                                            <Pencil size={ICON.sm} />
+                                        </button>
+                                        <button
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                                            aria-label={t('a11y.removeIcon')}
+                                            onClick={() => plugin.folderIconService.removeIcon(path)}
+                                        >
+                                            <X size={ICON.sm} />
+                                        </button>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </>
                 )}
             </div>
         );
@@ -313,7 +341,11 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
                             iconName={module.icon}
                             checked={settings.activeModuleIds.includes(module.id)}
                             onChange={(checked) => toggleModule(module.id, checked)}
-                            onSettings={() => setActiveModuleId(module.id)}
+                            onSettings={
+                                settings.activeModuleIds.includes(module.id) && hasSettings(module.id)
+                                    ? () => setActiveModuleId(module.id)
+                                    : undefined
+                            }
                         />
                     ))}
                 </div>
@@ -328,9 +360,6 @@ export const SettingsApp: React.FC<{ start?: SettingsPlace }> = ({ start }) => {
             availableModules={availableModules}
             activeModuleIds={settings.activeModuleIds}
             onOpenModules={() => setActiveCategory('modules')}
-            onOpenModuleSettings={(id) =>
-                hasSettings(id) ? setActiveModuleId(id) : setActiveCategory('modules')
-            }
             onOpenDebug={() => setActiveCategory('debug')}
         />
     );

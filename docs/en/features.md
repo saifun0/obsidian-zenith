@@ -4,7 +4,7 @@
 
 Zenith is built so that anything you don't use can be switched off. There are two levels:
 
-- **Modules** — *Settings → Active modules*. A module that is off does nothing at all. Which
+- **Modules** — *Settings → Modules*. A module that is off does nothing at all. Which
   modules run is kept **per device**: the phone can run fewer than the desktop.
 - **Features** — the parts of a module someone might want without. Every module's settings
   page opens with a **Features** group listing them; a few sit beside the settings that

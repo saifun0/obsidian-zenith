@@ -42,9 +42,9 @@ const EN: Dict = {
     'settings.general.desc': 'Core preferences and default views',
     'settings.storage': 'Storage Paths',
     'settings.storage.desc': 'Locations for your tasks and content',
-    'settings.pluginSettings': 'Plugin settings',
-    'settings.moduleSettings': 'Module settings',
-    'settings.modules': 'Active Modules',
+    'settings.pluginSettings': 'Zenith',
+    'settings.moduleSettings': 'Modules',
+    'settings.modules': 'Modules',
     'settings.modules.desc': 'Enable or disable specific plugin features',
     'settings.appearance': 'Appearance',
     'settings.appearance.desc': 'Accent color and dashboard widgets',
@@ -55,12 +55,11 @@ const EN: Dict = {
 
     // Settings — general
     'settings.defaultView': 'Default View',
-    'settings.defaultView.desc': 'Which module opens when clicking the ribbon icon.',
+    'settings.defaultView.desc': 'Opened by the icon in the ribbon.',
     'settings.language': 'Language',
     'settings.language.auto': 'Automatic (Obsidian)',
     'settings.location': 'Location',
-    'settings.location.desc':
-        'Where you are, once, for the whole plugin — weather and prayer times both read it. Type in any language. Left empty, the device is asked.',
+    'settings.location.desc': 'For weather and prayer times. If empty, the device’s location is used.',
 
     // Settings — storage
     'settings.tasksFolder': 'Tasks Folder',
@@ -73,8 +72,7 @@ const EN: Dict = {
     'settings.contentFolder': 'Content Folder',
     'settings.projectsFolder': 'Projects Folder',
     'settings.projectsMoveAll': 'Projects as folders',
-    'settings.projectsMoveAll.desc':
-        'Give every project that is still a single note a folder of its own: Name.md becomes Name/Name.md. Links keep working. A new project is made as a folder already.',
+    'settings.projectsMoveAll.desc': 'Moves each single-note project into its own folder: Name/Name.md. Links are kept.',
     'settings.projectsMoveAll.button': 'Move all',
     // Counted, so here rather than in the projects' own strings: a module's
     // table has the same keys in every language, and Russian counts in three.
@@ -89,23 +87,19 @@ const EN: Dict = {
 
     // Settings — appearance
     'settings.accentColor': 'Accent Color',
-    'settings.accentColor.desc': "Overrides Zenith's accent. Leave empty to use Obsidian's.",
     'settings.hint.aria': 'Worth knowing about this setting',
     'settings.section.attention': 'Needs attention',
     'settings.secret.reveal': 'Show the value',
     'settings.secret.hide': 'Hide the value',
     'settings.reset': 'Reset',
     'settings.widgets': 'Dashboard Widgets',
-    'settings.widgets.desc':
-        'Arrange widgets on the dashboard itself: open it and press "Edit layout" (or hold a widget). There you can drag them, resize with S/M/L, and add or remove.',
+    'settings.widgets.desc': 'Widgets are arranged on the dashboard itself, with “Edit layout”.',
     'settings.widgets.reset': 'Reset layout',
-    'settings.widgets.reset.desc':
-        'Put every widget back on the dashboard at its default position and size.',
+    'settings.widgets.reset.desc': 'Restores the initial widgets, their places and sizes.',
 
     // Settings — weather
     'settings.weatherPlace': 'Location for the forecast',
-    'settings.weatherPlace.desc':
-        'Only if the forecast should be somewhere other than the general location. Empty follows that one.',
+    'settings.weatherPlace.desc': 'If empty, the place from General is used.',
     // Shared by every place picker (weather, prayer times).
     'settings.place.search': 'Search for a city…',
     'settings.place.searching': 'Searching…',
@@ -122,8 +116,7 @@ const EN: Dict = {
     'settings.place.fromGlobal': 'from General',
     'settings.place.useGlobal': 'Use the general location',
     'settings.weatherIpLookup': 'Fall back to IP lookup',
-    'settings.weatherIpLookup.desc':
-        'When the device declines to share its location, ask ipapi.co instead.',
+    'settings.weatherIpLookup.desc': 'If the device gives no location, it is requested from ipapi.co.',
     // Media
     'settings.mediaBanner': 'Banner image',
     'settings.mediaBanner.desc': 'Shown above the file-explorer folder tree. {count} saved.',
@@ -136,44 +129,36 @@ const EN: Dict = {
     'settings.density.comfortable': 'Comfortable',
     'settings.density.spacious': 'Spacious',
     'settings.animations': 'Animations',
-    'settings.animations.desc':
-        'Turn off to remove transitions and dialog motion. Only this switch decides, whatever the system motion setting says.',
+    'settings.animations.desc': 'The system’s motion setting is not used.',
 
     // Dashboard
     'settings.dashBgGroup': 'Background',
-    'settings.dashBgGroup.desc':
-        'A picture behind the board. The cards stay readable over it — that is what the dimming is for.',
+    'settings.dashBgGroup.desc': 'A picture behind the cards.',
     'settings.dashBgSource': 'Picture',
     'settings.dashBgUrl': 'Address',
-    'settings.dashBgUrl.note':
-        'The board fetches this from its host every time it opens, which tells that host your address.',
+    'settings.dashBgUrl.note': 'Loaded from its server each time the dashboard opens. The server sees your IP address.',
     'settings.dashBgPath': 'File',
-    'settings.dashBgPath.desc': 'A picture in the vault. Works offline and syncs with it.',
+    'settings.dashBgPath.desc': 'A picture from the vault. Works offline.',
     'settings.dashBgFit': 'Fit',
     'settings.dashBgDim': 'Dimming',
-    'settings.dashBgDim.desc':
-        'Black over the picture. Too little and the labels disappear into it.',
+    'settings.dashBgDim.desc': 'Darkens the picture so that text is readable.',
     'settings.dashBgBlur': 'Blur',
     'settings.dashCardOpacity': 'Card solidity',
-    'settings.dashCardOpacity.desc':
-        'How much of the picture the cards let through. A hundred is solid, and it shows only between them.',
+    'settings.dashCardOpacity.desc': 'How far the background shows through the cards. At 100% it does not.',
     'settings.dashBgMobile': 'Show on phone',
-    'settings.dashBgMobile.desc':
-        'Off keeps a heavy picture off a metered, battery-powered device.',
+    'settings.dashBgMobile.desc': 'When off, the picture is not loaded on a phone.',
     'settings.percentUnit': '%',
     'settings.pxUnit': 'px',
     'settings.phone': 'Phone',
     'settings.mobileInsets': 'Screen edges',
-    'settings.mobileInsets.desc':
-        'Keeps views clear of the camera at the top of the screen and of Obsidian’s buttons at the bottom. Automatic measures both. By hand, you give how tall each band is from the screen’s edge, and a view moves only as far as it lies under one. Hand-set values apply in portrait, on this device only.',
+    'settings.mobileInsets.desc': 'Space for the camera and Obsidian’s buttons. Manual values apply to this device only.',
     'settings.mobileInsets.auto': 'Automatic',
     'settings.mobileInsets.manual': 'By hand',
     'settings.mobileInsetTop': 'Top band (camera)',
     'settings.mobileInsetBottom': 'Bottom band (buttons)',
     'settings.mobileInsets.now': 'Now',
     'settings.mobileInsets.applied': 'top {top} px · bottom {bottom} px',
-    'settings.mobileInsets.measured':
-        'Measured: the system keeps {top} px at the top and {bottom} px at the bottom; Obsidian’s buttons take {navbar} px.',
+    'settings.mobileInsets.measured': 'System: {top} px at the top, {bottom} px at the bottom. Obsidian’s buttons: {navbar} px.',
     'dashboard.bg.source.none': 'None',
     'dashboard.bg.source.url': 'Link',
     'dashboard.bg.source.vault': 'Vault',
@@ -207,24 +192,19 @@ const EN: Dict = {
     'settings.dashHeading.greeting': 'Greeting',
     'settings.dashHeading.custom': 'My own',
     'settings.dashHeadingText': 'Your heading',
-    'settings.dashHeadingText.desc': 'Left empty, the dashboard opens with no heading at all.',
+    'settings.dashHeadingText.desc': 'If empty, the dashboard has no heading.',
 
     // Prayer times
     'settings.prayerPlace': 'Location for prayer times',
-    'settings.prayerPlace.desc':
-        'Only if you pray somewhere other than the general location. Empty follows that one.',
+    'settings.prayerPlace.desc': 'If empty, the place from General is used.',
     'settings.prayerCalcGroup': 'Calculation',
-    'settings.prayerCalcGroup.desc':
-        'Where the times come from, and — for the calculation — the points authorities differ on: twilight angles, and when asr begins.',
+    'settings.prayerCalcGroup.desc': 'The source of the times, twilight angles and the start of asr.',
     'settings.prayerSource': 'Times from',
-    'settings.prayerSource.desc':
-        'A published calendar, or this device working the sun out for itself. Without a network the calculation answers either way.',
+    'settings.prayerSource.desc': 'A published calendar or calculation on the device. Offline, the calculation is used.',
     'settings.prayerApiMidnight': 'Middle of the night',
-    'settings.prayerApiMidnight.desc':
-        'What the service measures midnight and the last third to. The local calculation always divides sunset to fajr.',
+    'settings.prayerApiMidnight.desc': 'The end point for midnight and the last third. The local calculation uses fajr.',
     'settings.prayerApiRefresh': 'Published times',
-    'settings.prayerApiRefresh.desc':
-        'Fetched a year at a time and kept on this device. Refresh if the published table has been corrected.',
+    'settings.prayerApiRefresh.desc': 'Loaded a year ahead and kept on this device.',
     'settings.prayerApiRefresh.button': 'Refresh',
     'settings.prayerMethod': 'Method',
     'settings.prayerMethod.desc': 'Sets the fajr and isha angles.',
@@ -235,20 +215,16 @@ const EN: Dict = {
     'settings.prayerAsr': 'Asr',
     'settings.prayerAsr.desc': "Shadow length that starts asr: an object's own, or twice it.",
     'settings.prayerHighLat': 'High latitudes',
-    'settings.prayerHighLat.desc':
-        'What to do in summer, where the sun never dips far enough for fajr and isha to exist.',
+    'settings.prayerHighLat.desc': 'For summer in the north, when there is no full night.',
     'settings.prayerAdjust': 'Adjustments',
-    'settings.prayerAdjust.desc':
-        'Minutes added to each time. For matching the mosque you actually pray at.',
+    'settings.prayerAdjust.desc': 'Minutes added to each time.',
     'settings.prayerDisplayGroup': 'What to show',
     'settings.prayerExtras': 'Voluntary prayers',
     'settings.prayerExtras.desc': 'Extra ticks alongside the five obligatory prayers.',
     'settings.prayerHijri': 'Hijri date offset',
-    'settings.prayerHijri.desc':
-        'Shift the Islamic date by a day or two, to match how your community sights the month.',
+    'settings.prayerHijri.desc': 'Shifts the Islamic date by a day or two.',
     'settings.prayerRemindGroup': 'Reminders',
-    'settings.prayerNotify.note':
-        'Only while Obsidian is running — this is a plugin, not an alarm clock, and there is no adhan.',
+    'settings.prayerNotify.note': 'Only while Obsidian is open. The adhan is not played.',
     'settings.prayerNotifyBefore': 'Warn before',
     'settings.prayerNotifyBefore.desc': 'Minutes of notice. Zero notifies at the time itself.',
     'settings.degreesUnit': '°',
@@ -257,25 +233,21 @@ const EN: Dict = {
 
     // Navigation launcher
     'settings.navPanel': 'Side panel',
-    'settings.navPanel.desc':
-        "A tab in the right sidebar: command buttons, and Zenith's views under them. The pencil at its top arranges both.",
+    'settings.navPanel.desc': 'A tab in the right sidebar with command buttons and Zenith’s sections.',
     'settings.navPanelOpen': 'Open the panel',
-    'settings.navPanelOpen.desc': 'Brings it back if its tab was closed.',
+    'settings.navPanelOpen.desc': 'Opens the tab again after it was closed.',
     'settings.navPanelOpen.button': 'Open',
     'settings.navPanelReset': 'Default buttons',
-    'settings.navPanelReset.desc':
-        "Replaces the panel's buttons with the ones it started with.",
+    'settings.navPanelReset.desc': 'Restores the initial buttons.',
     'settings.navPanelReset.button': 'Reset',
     'settings.navButtons': 'Buttons',
-    'settings.navButtons.desc':
-        'Every active module contributes its own. Pick the ones to leave out.',
+    'settings.navButtons.desc': 'Buttons of the active modules.',
     'settings.navHidden': 'Hidden buttons',
 
     // Tasks calendar
     'settings.calendarGridGroup': 'Hour grid',
     'settings.calendarSlot': 'Default length',
-    'settings.calendarSlot.desc':
-        'For a task with a start but no end. Those blocks get a dashed edge.',
+    'settings.calendarSlot.desc': 'For tasks with a start and no end.',
     'settings.calendarWidgetGroup': 'Week ahead widget',
     'settings.calendarRowLabel': 'Row label',
     'settings.calendarRowLabel.countdown': 'Time left',
@@ -284,14 +256,13 @@ const EN: Dict = {
     'settings.calendarRowLabel.none': 'Nothing',
     'settings.calendarHorizon': 'Days shown',
     'settings.calendarSpanColors': 'Colour multi-day tasks',
-    'settings.calendarSpanColors.desc':
-        'Give each multi-day task its own colour, so overlapping ones stay apart.',
+    'settings.calendarSpanColors.desc': 'Each multi-day task has a colour of its own.',
 
     'settings.weatherUnitsGroup': 'Units',
     'settings.weatherSectionsGroup': 'What to show',
     'settings.weatherUnit': 'Temperature unit',
     'settings.weatherForecast': 'Multi-day forecast',
-    'settings.weatherForecast.desc': 'How many days to show, or hide the section.',
+    'settings.weatherForecast.desc': 'How many days to show.',
     'settings.weatherForecast.off': 'Off',
     'settings.daysUnit': 'days',
     'settings.weatherPrivacy':
@@ -347,10 +318,10 @@ const EN: Dict = {
     // ── Debug tools ─────────────────────────────────
     'settings.about.reset': 'Put the test vault back',
     'settings.about.reset.ask': 'Put the test vault back as it was?',
-    'settings.about.reset.body': "Files to be restored: {write}. Added files to be moved to the trash: {trash}. Zenith's settings go back too, and Obsidian restarts.",
+    'settings.about.reset.body': 'Files to restore: {write}. Added files to move to the trash: {trash}. Zenith’s settings will be reset and Obsidian will restart.',
     'settings.about.reset.confirm': 'Put back',
     'settings.about.reset.failed': 'The test vault could not be put back. Details are in the console.',
-    'settings.about.debug': 'Debug tools',
+    'settings.about.debug': 'Debug',
     'settings.about.debug.desc':
         'Every control, the store, the module registry and the dictionary.',
     'debug.title': 'Debug tools',
@@ -547,33 +518,25 @@ const EN: Dict = {
 
     // Settings — vault
     'settings.scaffold': 'Vault structure',
-    'settings.scaffold.desc':
-        'Create a standard folder layout. Existing top-level files are moved into the archive first.',
+    'settings.scaffold.desc': 'Creates a set of folders with icons. Existing files are moved to the archive.',
     'settings.scaffold.button': 'Set up structure…',
     'settings.folderIcons': 'Folder & File Icons',
-    'settings.folderIcons.desc':
-        'Right-click any file or folder in the explorer to set an icon. Assigned icons are listed here.',
-    'settings.folderIcons.empty': 'No icons assigned yet. Right-click a file or folder to set one.',
-    'settings.iconPacks': 'Icon packs',
-    'settings.iconPacks.desc':
-        'Drop a folder of .svg files into the plugin’s "icons" folder and they appear in every icon picker. Add a pack.json with a "name" to label it. Modules can bring their own icons too.',
-    'settings.iconPacks.empty': 'No icon packs installed.',
-    'settings.iconPacks.reload': 'Re-read icon packs',
-    'settings.iconPacks.reload.desc': 'Pick up icons you added since Obsidian started.',
+    'settings.folderIcons.desc': 'Set from the menu of a file or folder in the explorer.',
+    'settings.folderIcons.empty': 'No icons assigned.',
+    'settings.iconPacks': 'Icon sets',
+    'settings.iconPacks.desc': 'A folder of .svg files inside the plugin’s “icons” folder.',
+    'settings.iconPacks.empty': 'No sets added.',
+    'settings.iconPacks.reload': 'Refresh the list',
+    'settings.iconPacks.reload.desc': 'Finds icons added since Obsidian started.',
     'settings.iconPacks.icons.one': '{count} icon',
     'settings.iconPacks.icons.other': '{count} icons',
 
     // Settings — about
     'settings.about': 'About',
     'settings.about.desc': 'Version, author and plugin info',
-    'settings.about.author': 'Author',
-    'settings.about.version': 'Version',
+    'settings.about.version': 'version {version}',
     'update.available': 'Zenith {version} is out',
     'update.open': 'Update',
-    'settings.about.minApp': 'Min. Obsidian',
-    'settings.about.modules': 'Built-in modules',
-    'settings.about.note':
-        'Your data stays as plain Markdown in your vault — Zenith never uses a hidden database.',
 
     // ── Common ──────────────────────────────────────
     'common.items.one': '{count} item',
@@ -693,17 +656,17 @@ const EN: Dict = {
     'tasks.repeat.week': 'about once a week',
     'tasks.repeat.month': 'about once a month',
     'feature.tasks.spreadOverdue': 'Spread overdue tasks',
-    'feature.tasks.spreadOverdue.desc': 'A button that gives every overdue task the nearest day with room, and can be undone.',
+    'feature.tasks.spreadOverdue.desc': 'Moves overdue tasks to the nearest free days. Can be undone.',
     'feature.tasks.repeatHints': 'Suggest repeats',
-    'feature.tasks.repeatHints.desc': 'When the same task keeps being written again, offer to make it repeat.',
+    'feature.tasks.repeatHints.desc': 'Offers to make a task recurring when it is written again and again.',
     'feature.journal.usualDay': 'Mark the day as usual',
-    'feature.journal.usualDay.desc': 'In the evening the Today card names what is not marked yet with its usual value, and one press writes it. In the morning it does the same for yesterday.',
+    'feature.journal.usualDay.desc': 'In the evening, offers to fill in unmarked trackers with their usual values.',
     'feature.journal.autoHabits': 'Habits tick themselves',
-    'feature.journal.autoHabits.desc': 'Finishing a task tagged like a habit (#sport) marks the habit, and so does progress in a book for reading. A mark of yours is never changed.',
+    'feature.journal.autoHabits.desc': 'A completed task with the habit’s tag marks the habit. Your own marks are kept.',
     'feature.journal.dayPlan': 'Plan of the day',
-    'feature.journal.dayPlan.desc': 'The morning ritual shows classes and tasks by the clock, and the Today card suggests the main task.',
+    'feature.journal.dayPlan.desc': 'Classes and timed tasks in the morning ritual, the main task on the Today card.',
     'feature.journal.autoReview': 'Weekly review by itself',
-    'feature.journal.autoReview.desc': 'When a week with at least three days written ends, its review note is created once.',
+    'feature.journal.autoReview.desc': 'Created at the end of a week with at least three recorded days.',
     'common.minShort': 'm',
 
     'weather.tab.now': 'Now',
@@ -1401,10 +1364,10 @@ const EN: Dict = {
     'calendar.frames.remove': 'Remove the frame',
     'calendar.frames.add': 'Add a frame',
     'settings.calendarFrames': 'Frames of the week',
-    'settings.calendarFrames.desc': 'Stretches kept for a kind of work, drawn behind the week and the day.',
+    'settings.calendarFrames.desc': 'Time for work of one kind. Shown behind the hour grid.',
     'settings.calendarFrames.button': 'Edit',
     'feature.calendar.prayers': 'Prayers in the calendar',
-    'feature.calendar.prayers.desc': 'The five prayers as lines on the hour grid, and "after asr" or "before maghrib" read as an hour when a task is written.',
+    'feature.calendar.prayers.desc': 'Prayers as lines on the hour grid. A task’s “after asr” is read as a time.',
     'calendar.lens': 'Search the calendar',
     'calendar.lens.placeholder': 'Words, #tag, !high',
     'calendar.lens.count.one': '{count} task',
@@ -1441,7 +1404,7 @@ const EN: Dict = {
     'calendar.load.of': 'Planned, of {hours} h the day has',
     'settings.calendarDayGroup': 'The day',
     'settings.calendarDayHours': 'Hours in a day',
-    'settings.calendarDayHours.desc': 'What a day’s planned hours and estimates are weighed against; past it, the sum turns amber.',
+    'settings.calendarDayHours.desc': 'A day planned beyond this is marked.',
     'settings.calendarDayHours.off': 'No limit',
     'calendar.menu.weekend': 'To the weekend',
     'calendar.menu.nextWeek': 'To next week',
@@ -1479,31 +1442,25 @@ const EN: Dict = {
 
     // ── Settings — journal ──────────────────────────
     'settings.journalFolder': 'Journal folder',
-    'settings.journalFolder.desc': 'Vault-relative path where daily notes are stored.',
+    'settings.journalFolder.desc': 'The folder of the daily notes.',
     'settings.journalFormat': 'Filename pattern',
     'settings.journalFormat.desc':
         'Tokens: YYYY, YY, MMMM, MMM, MM, M, DD, D, dddd, ddd. A "/" creates subfolders.',
     'settings.journalFormat.preview': "Today's note: {path}",
     'settings.journalTemplate': 'Template',
-    'settings.journalTemplate.desc':
-        'Vault path to a note used for new days. Supports {{date}}, {{date:FORMAT}}, {{time}} and {{title}}. Empty = a short built-in body.',
-    'settings.journalTemplate.block':
-        'Put a ```zenith-daily``` code block in the template (the built-in body already does) to get the check-in and day-to-day navigation inside the note itself.',
+    'settings.journalTemplate.desc': 'The template note. Supports {{date}}, {{date:FORMAT}}, {{time}} and {{title}}.',
+    'settings.journalTemplate.block': 'A ```zenith-daily``` block in the template shows the trackers inside the note.',
     'settings.journalWeekStart': 'Week starts on',
     'settings.journalWeekStart.desc': 'First column of the calendar.',
     'settings.journalWeekStart.mon': 'Monday',
     'settings.journalWeekStart.sun': 'Sunday',
     'settings.journalCapture': 'Capture tasks in the daily note',
-    'settings.journalCapture.desc':
-        "New tasks are written into today's note instead of the tasks inbox. Daily notes are then scanned for tasks too, so they still appear in the Tasks view.",
+    'settings.journalCapture.desc': 'New tasks go into today’s note and stay visible in Tasks.',
     'settings.journalTaskHeading': 'File tasks under',
-    'settings.journalTaskHeading.desc':
-        'Heading inside the daily note that captured tasks go under (text only, no #). Empty = the template\'s "Tasks" heading, or the end of the note.',
+    'settings.journalTaskHeading.desc': 'The heading for tasks in the daily note, without #. If empty, “Tasks” or the note’s end.',
     'settings.journalTrackers': 'What each day records',
-    'settings.journalTrackers.desc':
-        "Check-boxes, 1–5 scales and plain numbers. Each one stores its value under its own key in the note's frontmatter, so a day reads as ordinary Obsidian properties.",
-    'settings.journalTrackers.empty':
-        'Nothing tracked — the journal is prose only. Add a tracker below to start recording.',
+    'settings.journalTrackers.desc': 'Checks, 1–5 scales and numbers. Stored in the note’s properties.',
+    'settings.journalTrackers.empty': 'No trackers.',
     'settings.journalTrackers.name': 'Name',
     'settings.journalTrackers.kind': 'Type',
     'settings.journalTrackers.key': 'Property',
@@ -1517,10 +1474,9 @@ const EN: Dict = {
     'settings.journalTrackers.goal': 'Counts as done from',
     'settings.journalTrackers.disable': 'Stop keeping this one',
     'settings.journalTrackers.enable': 'Keep this one again',
-    'settings.journalTrackers.goal.desc': 'The score a day must reach for the habit grid.',
+    'settings.journalTrackers.goal.desc': 'From what value a day counts in the habit grid.',
     'settings.journalTrackers.reset': 'Restore defaults',
-    'settings.journalConflict':
-        'Obsidian’s own Daily notes is enabled and writes to "{folder}" with the pattern "{format}". Zenith writes elsewhere, so you will end up with two sets of daily notes — match the settings, or turn one of the two off.',
+    'settings.journalConflict': 'Obsidian’s Daily notes writes to “{folder}” with the format “{format}”. Use one folder and format for both, or turn one off.',
     'settings.journalConflict.rootFolder': 'the vault root',
 
     // Sync
@@ -1676,39 +1632,29 @@ const EN: Dict = {
     // Sync — file engine settings
     'sync.settings.stateGroup': 'Zenith settings',
     'sync.settings.statusGroup': 'State',
-    'sync.settings.statusGroup.desc': 'What sync is doing right now, and what it did last.',
+    'sync.settings.statusGroup.desc': 'The current state and the last run.',
     'sync.settings.openTab': 'Devices and history',
-    'sync.settings.openTab.desc': 'This device, the others, and what was synced when.',
+    'sync.settings.openTab.desc': 'Your devices and the latest syncs.',
     'sync.settings.filesGroup': 'Note storage',
-    'sync.settings.filesGroup.desc':
-        'Sync the vault itself to storage you control. Separate from settings sync, and off until you ask for it.',
+    'sync.settings.filesGroup.desc': 'Sync the vault’s notes with your own storage.',
     'sync.settings.auto': 'Keep it synced by itself',
-    'sync.settings.auto.desc':
-        'Runs on a timer, when you come back to the window, and shortly after you stop editing.',
-    'sync.settings.auto.note':
-        'A run that would delete more than the safety limit allows, or that is the first against this server, still stops and waits for you to look at it.',
+    'sync.settings.auto.desc': 'On a timer, on returning to the window and shortly after an edit.',
+    'sync.settings.auto.note': 'The first run with a server, and a run over the deletion limit, wait for your confirmation.',
     'sync.settings.autoInterval': 'Check the server every',
     'sync.settings.minutesUnit': 'min',
     'sync.settings.files': 'Sync note files',
-    'sync.settings.files.note':
-        'If another sync tool already covers this vault, leave this off — two engines on the same files will fight.',
+    'sync.settings.files.note': 'Do not use together with another sync of this vault.',
     'sync.settings.kind': 'Backend',
     'sync.settings.kind.dropbox': 'Dropbox',
     'sync.settings.kind.onedrive': 'OneDrive',
     'sync.settings.dropboxClientId': 'Dropbox app key',
-    'sync.settings.dropboxClientId.desc':
-        'The app key from an app you create at dropbox.com/developers — scoped access, app folder or full Dropbox. Grant it account_info.read, files.metadata.read, files.content.read and files.content.write.',
+    'sync.settings.dropboxClientId.desc': 'The App key of an app created at dropbox.com/developers.',
     'sync.settings.onedriveClientId': 'Application (client) ID',
-    'sync.settings.onedriveClientId.desc':
-        'From an app registration in the Azure portal. Register it as a public client and allow the device code flow.',
-    'sync.settings.dropboxClientId.optional':
-        'Leave empty to use the app Zenith ships with. To use your own instead: create one at dropbox.com/developers with scoped access, add obsidian://zenith-dropbox to its redirect URIs, and grant it account_info.read, files.metadata.read, files.content.read and files.content.write.',
-    'sync.settings.onedriveClientId.optional':
-        'Leave empty to use the app Zenith ships with. To use your own instead: register one in the Azure portal as a public client, and allow the device code flow.',
-    'sync.settings.ownApp.optional':
-        'Your own registration gets you your own rate limits and your own name on the consent screen, and leaves you unaffected if the shipped app is ever throttled. Changing an app’s permissions later does not change an authorization already granted: disconnect and connect again after you do.',
-    'sync.settings.ownApp.note':
-        'Your own registration, not one shipped with Zenith — a plugin cannot distribute someone else’s app identity. Changing an app’s permissions later does not change an authorization already granted: disconnect and connect again after you do.',
+    'sync.settings.onedriveClientId.desc': 'From an app registration in the Azure portal: public client, device code flow allowed.',
+    'sync.settings.dropboxClientId.optional': 'Leave empty to use Zenith’s app. For your own: scoped access, redirect URI obsidian://zenith-dropbox, and the permissions account_info.read, files.metadata.read, files.content.read, files.content.write.',
+    'sync.settings.onedriveClientId.optional': 'Leave empty to use Zenith’s app. For your own: a public client in the Azure portal with the device code flow allowed.',
+    'sync.settings.ownApp.optional': 'Gives you request limits of your own. After changing its permissions, connect again.',
+    'sync.settings.ownApp.note': 'An app registration of your own is required. After changing its permissions, connect again.',
     'sync.settings.oauthFolder': 'Folder in the account',
     'auth.connect': 'Connect',
     'auth.connected': 'This device is connected.',
@@ -1725,74 +1671,56 @@ const EN: Dict = {
     'auth.expired': 'The code expired before it was approved. Try again.',
     'auth.device.instructions': 'Open the page below and enter this code:',
     'auth.device.waiting': 'Waiting for you to approve it…',
-    'sync.settings.kind.desc':
-        'Dropbox and OneDrive authorize in the browser. S3 also covers MinIO, B2, R2 and Wasabi.',
+    'sync.settings.kind.desc': 'Dropbox and OneDrive sign in through the browser. S3 also covers MinIO, B2, R2 and Wasabi.',
     'sync.settings.server': 'Server',
-    'sync.settings.server.desc':
-        'Where the vault goes. Only the fields for the backend you pick are shown.',
+    'sync.settings.server.desc': 'Where the vault’s notes are kept.',
     'sync.settings.kind.webdav': 'WebDAV',
     'sync.settings.kind.s3': 'S3',
     'sync.settings.s3Endpoint': 'Endpoint',
     'sync.settings.s3Endpoint.desc': 'The service address, without the bucket name.',
     'sync.settings.s3Bucket': 'Bucket',
     'sync.settings.s3Region': 'Region',
-    'sync.settings.s3Region.desc':
-        'Left empty this becomes us-east-1, which servers that ignore the region still accept.',
+    'sync.settings.s3Region.desc': 'If empty, us-east-1. Suits servers that do not use regions.',
     'sync.settings.s3Access': 'Access key ID',
     'sync.settings.s3Secret': 'Secret access key',
     'sync.settings.s3Prefix': 'Folder in the bucket',
     'sync.settings.s3PathStyle': 'Path-style addressing',
-    'sync.settings.s3PathStyle.desc':
-        'Send requests to endpoint/bucket rather than bucket.endpoint. Needed by almost every S3-compatible server that is not AWS.',
+    'sync.settings.s3PathStyle.desc': 'Requests go to endpoint/bucket. Needed by most servers other than AWS.',
     'sync.settings.url': 'Server address',
     'sync.settings.url.desc': 'The WebDAV endpoint, without a trailing slash.',
     'sync.settings.user': 'Username',
     'sync.settings.password': 'Password',
-    'sync.settings.password.note':
-        'On Obsidian 1.11.4 and later it is kept in the app’s secret storage on this device, not in the vault. On older versions it sits in this plugin’s data file in plain text. Either way, use an app password rather than your main one.',
-    'sync.settings.plainHttp':
-        'This address is plain http to the internet: the password, and the notes unless encryption is on, travel unencrypted. Use https.',
+    'sync.settings.password.note': 'Kept on this device: in protected storage from Obsidian 1.11.4, before that in the plugin’s data file as plain text. Use an app password.',
+    'sync.settings.plainHttp': 'The address uses http: the password, and unencrypted notes, are sent in the open. Use https.',
     'sync.settings.remoteDir': 'Folder on the server',
-    'sync.settings.remoteDir.desc':
-        'Where this vault lives on the server. Created on the first upload.',
+    'sync.settings.remoteDir.desc': 'The vault’s folder on the server. Created at the first upload.',
     'sync.settings.encryption': 'Encryption',
     'sync.settings.encrypt': 'Encrypt everything before it is uploaded',
-    'sync.settings.encrypt.desc':
-        'Contents and filenames both. The server holds ciphertext and unreadable names, and never sees the password.',
-    'sync.settings.encrypt.note':
-        'Needs a folder of its own: encrypted and plain files cannot share one, so switching this on for a remote that already holds notes will be refused rather than mixed in. The first run afterwards is a reviewed first run.',
+    'sync.settings.encrypt.desc': 'File contents and names. The password is never sent to the server.',
+    'sync.settings.encrypt.note': 'Needs a separate folder on the server: encrypted and plain files are not mixed. The first run asks you to review the plan.',
     'sync.settings.encryptPassword': 'Encryption password',
-    'sync.settings.encryptPassword.desc':
-        'The same password on every device that syncs this vault. It is checked against the remote, so a typo is reported before anything is uploaded.',
-    'sync.settings.encryptPassword.required':
-        'Encryption is on but no password is set, so nothing will sync until there is one.',
-    'sync.settings.encryptPassword.note':
-        'Kept in Obsidian’s secret storage on this device (1.11.4 and later), or in data.json in plain text on older versions. Unlike the other credentials, there is no copy of it anywhere else: lose it and the notes on the server cannot be read by anyone, including you.',
+    'sync.settings.encryptPassword.desc': 'The same on every device. Checked before anything is uploaded.',
+    'sync.settings.encryptPassword.required': 'Set a password. Without it nothing will be synced.',
+    'sync.settings.encryptPassword.note': 'Kept on this device only. If it is lost, the notes on the server cannot be read by anyone. Before Obsidian 1.11.4 it is stored as plain text in data.json.',
     'sync.settings.scope': 'What gets synced',
     'sync.settings.localRoot': 'Folder to sync',
     'sync.settings.includeConfig': 'Carry Obsidian settings too',
     'sync.settings.includeConfig.desc': 'Themes, other plugins and workspace layout.',
-    'sync.settings.includeConfig.note':
-        'Zenith’s own settings are never carried this way — the settings merge above owns them.',
+    'sync.settings.includeConfig.note': 'Zenith’s settings are not included: they are synced separately.',
     'sync.settings.safety': 'Safety',
-    'sync.settings.safety.desc':
-        'This engine can delete files. These decide what it refuses to do without asking.',
+    'sync.settings.safety.desc': 'What sync will not do without asking.',
     'sync.settings.conflict': 'When a file changed on both sides',
-    'sync.settings.conflict.desc':
-        'Reconcile and Keep both never discard a version. Newer and Larger do.',
-    'sync.settings.conflict.smart': 'Reconcile',
+    'sync.settings.conflict.desc': '“Newer” and “Larger” discard one of the versions.',
+    'sync.settings.conflict.smart': 'Merge',
     'sync.settings.conflict.newer': 'Newer',
     'sync.settings.conflict.larger': 'Larger',
     'sync.settings.conflict.both': 'Keep both',
-    'sync.settings.conflict.note':
-        'Newer and Larger throw one of the two versions away, so an automatic run that hits a conflict stops and asks instead. Reconcile and Keep both never discard anything and go through unattended.',
+    'sync.settings.conflict.note': 'With “Newer” and “Larger”, automatic sync stops at a conflict and waits for your choice.',
     'sync.settings.protect': 'Refuse to delete more than',
-    'sync.settings.protect.desc':
-        'A run that would remove more than this share of known files stops and asks first.',
+    'sync.settings.protect.desc': 'Sync stops and asks when it would delete a larger share of the files.',
     'sync.settings.percentUnit': '%',
     'sync.settings.maxFile': 'Skip files larger than',
-    'sync.settings.maxFile.desc':
-        '0 means no limit. Skipped files are left untouched on both sides.',
+    'sync.settings.maxFile.desc': '0 means no limit. Larger files are skipped.',
     'sync.settings.mbUnit': 'MB',
     'sync.settings.concurrency': 'Parallel transfers',
     'sync.settings.concurrency.desc': 'Lower this if the server rejects requests.',
@@ -1859,16 +1787,13 @@ const EN: Dict = {
     'sync.files.namesTooLong':
         'Not synced, names too long once encrypted ({count}): {names}. Shorten them to bring them back.',
     'sync.settings.enabled': 'Sync settings between devices',
-    'sync.settings.enabled.desc':
-        'Merges settings field by field instead of letting the last device to save overwrite everything.',
+    'sync.settings.enabled.desc': 'Settings from different devices are merged field by field.',
     'sync.settings.pollSeconds': 'Check for changes every',
-    'sync.settings.pollSeconds.desc':
-        'How often to look at the other devices. Also checked whenever the window regains focus.',
+    'sync.settings.pollSeconds.desc': 'How often to check for changes from other devices.',
     'sync.settings.deviceGroup': 'This device',
     'sync.settings.whatSyncs': 'What travels',
     'sync.settings.open': 'Open sync',
-    'sync.settings.whatSyncs.desc':
-        'Folders, trackers, content types, which features are on, location, prayer and weather preferences and the running timer. Layout, density, active modules and where you left off stay on each device.',
+    'sync.settings.whatSyncs.desc': 'Each device keeps its own layout, density, active modules, open pages and sync connection.',
     'status.complete': 'Mark as done',
     'status.reopen': 'Open again',
     'status.menuHint': 'right-click for every status',
@@ -1932,7 +1857,7 @@ const EN: Dict = {
     'tasks.goals.quiet.one': 'quiet for {count} week',
     'tasks.goals.quiet.other': 'quiet for {count} weeks',
     'settings.tasksGoalTag': 'Goal tag',
-    'settings.tasksGoalTag.desc': 'A task with this tag is a goal, and so is one with a tag under it, like goal/health.',
+    'settings.tasksGoalTag.desc': 'Tasks with this tag are goals. Nested tags count too: goal/health.',
     'settings.tasksGoalsNote': 'Goals note',
     'settings.tasksGoalsNote.desc': 'The note in the tasks folder where a new goal is written. Empty means Goals.',
     'tasks.repeats': 'Repeats: {rule}',
@@ -2045,9 +1970,9 @@ const RU: Dict = {
     'settings.general.desc': 'Базовые настройки и вид по умолчанию',
     'settings.storage': 'Пути хранения',
     'settings.storage.desc': 'Расположение задач и контента',
-    'settings.pluginSettings': 'Настройки плагина',
-    'settings.moduleSettings': 'Настройки модулей',
-    'settings.modules': 'Активные модули',
+    'settings.pluginSettings': 'Zenith',
+    'settings.moduleSettings': 'Модули',
+    'settings.modules': 'Модули',
     'settings.modules.desc': 'Включение и отключение возможностей плагина',
     'settings.appearance': 'Оформление',
     'settings.appearance.desc': 'Акцентный цвет и виджеты дашборда',
@@ -2057,12 +1982,11 @@ const RU: Dict = {
     'settings.vault.desc': 'Структура папок и иконки в проводнике',
 
     'settings.defaultView': 'Вид по умолчанию',
-    'settings.defaultView.desc': 'Какой модуль открывается по клику на иконке в ленте.',
+    'settings.defaultView.desc': 'Открывается по иконке на ленте.',
     'settings.language': 'Язык',
     'settings.language.auto': 'Автоматически (Obsidian)',
     'settings.location': 'Местоположение',
-    'settings.location.desc':
-        'Место один раз на весь плагин — его читают и погода, и намаз. Вводить можно на любом языке. Пусто — спросим устройство.',
+    'settings.location.desc': 'Для погоды и времени намаза. Если пусто, берётся место устройства.',
 
     'settings.tasksFolder': 'Папка задач',
     'settings.taskImages': 'Вложенные картинки',
@@ -2074,8 +1998,7 @@ const RU: Dict = {
     'settings.contentFolder': 'Папка контента',
     'settings.projectsFolder': 'Папка проектов',
     'settings.projectsMoveAll': 'Проекты папками',
-    'settings.projectsMoveAll.desc':
-        'Дать каждому проекту, который пока одна заметка, свою папку: Имя.md станет Имя/Имя.md. Ссылки сохранятся. Новые проекты создаются папками сразу.',
+    'settings.projectsMoveAll.desc': 'Переносит проекты из одной заметки в свои папки: Имя/Имя.md. Ссылки сохранятся.',
     'settings.projectsMoveAll.button': 'Перенести все',
     'projects.card.notes.one': '{count} заметка',
     'projects.card.notes.few': '{count} заметки',
@@ -2090,22 +2013,18 @@ const RU: Dict = {
     'settings.createFolder': 'Создать',
 
     'settings.accentColor': 'Акцентный цвет',
-    'settings.accentColor.desc': 'Переопределяет акцент Zenith. Пусто — как в Obsidian.',
     'settings.hint.aria': 'Что стоит знать об этой настройке',
     'settings.section.attention': 'Требует внимания',
     'settings.secret.reveal': 'Показать значение',
     'settings.secret.hide': 'Скрыть значение',
     'settings.reset': 'Сбросить',
     'settings.widgets': 'Виджеты дашборда',
-    'settings.widgets.desc':
-        'Раскладка настраивается прямо на дашборде: откройте его и нажмите «Правка» (или удерживайте виджет). Там можно перетаскивать, менять размер S/M/L, добавлять и убирать.',
+    'settings.widgets.desc': 'Виджеты настраиваются на самом дашборде, кнопкой «Правка».',
     'settings.widgets.reset': 'Сбросить раскладку',
-    'settings.widgets.reset.desc':
-        'Вернуть все виджеты на дашборд в положение и размер по умолчанию.',
+    'settings.widgets.reset.desc': 'Возвращает исходные виджеты, их места и размеры.',
 
     'settings.weatherPlace': 'Место для погоды',
-    'settings.weatherPlace.desc':
-        'Только если погода нужна не там, где вы. Пусто — берётся место из «Основных».',
+    'settings.weatherPlace.desc': 'Если пусто, берётся место из «Основных».',
     'settings.place.search': 'Поиск города…',
     'settings.place.searching': 'Ищем…',
     'settings.place.none': 'Ничего не найдено.',
@@ -2120,8 +2039,7 @@ const RU: Dict = {
     'settings.place.fromGlobal': 'из «Основных»',
     'settings.place.useGlobal': 'Брать место из «Основных»',
     'settings.weatherIpLookup': 'Запасной вариант — по IP',
-    'settings.weatherIpLookup.desc':
-        'Если устройство не сообщает местоположение, спросить ipapi.co.',
+    'settings.weatherIpLookup.desc': 'Если устройство не сообщает место, оно запрашивается у ipapi.co.',
     // Медиа
     'settings.mediaBanner': 'Изображение баннера',
     'settings.mediaBanner.desc': 'Показывается над деревом папок. Сохранено: {count}.',
@@ -2134,42 +2052,36 @@ const RU: Dict = {
     'settings.density.comfortable': 'Обычно',
     'settings.density.spacious': 'Просторно',
     'settings.animations': 'Анимации',
-    'settings.animations.desc':
-        'Выключите, чтобы убрать переходы и движение диалогов. Решает только этот переключатель, а не системная настройка движения.',
+    'settings.animations.desc': 'Системная настройка движения не учитывается.',
 
     // Дашборд
     'settings.dashBgGroup': 'Фон',
-    'settings.dashBgGroup.desc':
-        'Картинка за доской. Карточки над ней остаются читаемыми — для этого и нужно затемнение.',
+    'settings.dashBgGroup.desc': 'Картинка за карточками.',
     'settings.dashBgSource': 'Картинка',
     'settings.dashBgUrl': 'Адрес',
-    'settings.dashBgUrl.note':
-        'Доска тянет её с чужого сервера при каждом открытии — сервер видит ваш адрес.',
+    'settings.dashBgUrl.note': 'Загружается с сервера при каждом открытии дашборда. Сервер видит ваш IP-адрес.',
     'settings.dashBgPath': 'Файл',
-    'settings.dashBgPath.desc': 'Картинка из хранилища. Работает оффлайн и ездит с ним.',
+    'settings.dashBgPath.desc': 'Картинка из хранилища. Работает без сети.',
     'settings.dashBgFit': 'Заполнение',
     'settings.dashBgDim': 'Затемнение',
-    'settings.dashBgDim.desc': 'Чёрный поверх картинки. Мало — и подписи в ней тонут.',
+    'settings.dashBgDim.desc': 'Затемняет картинку, чтобы текст читался.',
     'settings.dashBgBlur': 'Размытие',
     'settings.dashCardOpacity': 'Плотность карточек',
-    'settings.dashCardOpacity.desc':
-        'Сколько картинки карточки пропускают сквозь себя. Сто — непрозрачны, и фон виден только между ними.',
+    'settings.dashCardOpacity.desc': 'Насколько фон виден сквозь карточки. При 100 % не виден.',
     'settings.dashBgMobile': 'Показывать на телефоне',
-    'settings.dashBgMobile.desc': 'Выключено — тяжёлая картинка не грузится на мобильном трафике.',
+    'settings.dashBgMobile.desc': 'Если выключено, на телефоне картинка не загружается.',
     'settings.percentUnit': '%',
     'settings.pxUnit': 'px',
     'settings.phone': 'Телефон',
     'settings.mobileInsets': 'Края экрана',
-    'settings.mobileInsets.desc':
-        'Виды не заезжают под камеру вверху экрана и под кнопки Obsidian внизу. «Автоматически» измеряет обе полосы. «Вручную» — вы задаёте высоту каждой полосы от края экрана, и вид отступает ровно настолько, насколько под неё заходит. Ручные значения действуют в портретном режиме и только на этом устройстве.',
+    'settings.mobileInsets.desc': 'Отступы от камеры и кнопок Obsidian. Ручные значения — только для этого устройства.',
     'settings.mobileInsets.auto': 'Автоматически',
     'settings.mobileInsets.manual': 'Вручную',
     'settings.mobileInsetTop': 'Полоса сверху (камера)',
     'settings.mobileInsetBottom': 'Полоса снизу (кнопки)',
     'settings.mobileInsets.now': 'Сейчас',
     'settings.mobileInsets.applied': 'сверху {top} px · снизу {bottom} px',
-    'settings.mobileInsets.measured':
-        'Измерено: система держит {top} px сверху и {bottom} px снизу, кнопки Obsidian занимают {navbar} px.',
+    'settings.mobileInsets.measured': 'Система: {top} px сверху, {bottom} px снизу. Кнопки Obsidian: {navbar} px.',
     'dashboard.bg.source.none': 'Нет',
     'dashboard.bg.source.url': 'Ссылка',
     'dashboard.bg.source.vault': 'Хранилище',
@@ -2203,25 +2115,19 @@ const RU: Dict = {
     'settings.dashHeading.greeting': 'Приветствие',
     'settings.dashHeading.custom': 'Свой',
     'settings.dashHeadingText': 'Ваш заголовок',
-    'settings.dashHeadingText.desc':
-        'Если оставить пустым, дашборд откроется вообще без заголовка.',
+    'settings.dashHeadingText.desc': 'Если пусто, дашборд без заголовка.',
 
     // Намаз
     'settings.prayerPlace': 'Место для намаза',
-    'settings.prayerPlace.desc':
-        'Только если намаз не там, где вы. Пусто — берётся место из «Основных».',
+    'settings.prayerPlace.desc': 'Если пусто, берётся место из «Основных».',
     'settings.prayerCalcGroup': 'Расчёт',
-    'settings.prayerCalcGroup.desc':
-        'Откуда берутся времена и — для расчёта — то, в чём мнения расходятся: углы сумерек и начало аср-намаза.',
+    'settings.prayerCalcGroup.desc': 'Источник времени, углы сумерек и начало аср-намаза.',
     'settings.prayerSource': 'Времена',
-    'settings.prayerSource.desc':
-        'Из готового календаря или расчётом на устройстве. Без сети в обоих случаях отвечает расчёт.',
+    'settings.prayerSource.desc': 'Готовый календарь или расчёт на устройстве. Без сети используется расчёт.',
     'settings.prayerApiMidnight': 'Середина ночи',
-    'settings.prayerApiMidnight.desc':
-        'До чего сервис считает полночь и последнюю треть. Локальный расчёт всегда делит от заката до фаджра.',
+    'settings.prayerApiMidnight.desc': 'До чего считать полночь и последнюю треть. Локальный расчёт — до фаджра.',
     'settings.prayerApiRefresh': 'Готовые времена',
-    'settings.prayerApiRefresh.desc':
-        'Загружаются на год вперёд и хранятся на этом устройстве. Обновите, если опубликованную таблицу поправили.',
+    'settings.prayerApiRefresh.desc': 'Загружаются на год вперёд и хранятся на этом устройстве.',
     'settings.prayerApiRefresh.button': 'Обновить',
     'settings.prayerMethod': 'Метод',
     'settings.prayerMethod.desc': 'Задаёт углы для фаджра и иши.',
@@ -2233,20 +2139,16 @@ const RU: Dict = {
     'settings.prayerAsr.desc':
         'Длина тени, с которой начинается аср: своя длина предмета или двойная.',
     'settings.prayerHighLat': 'Высокие широты',
-    'settings.prayerHighLat.desc':
-        'Что делать летом, когда солнце не опускается достаточно низко и фаджр с ишей не наступают.',
+    'settings.prayerHighLat.desc': 'Для лета на севере, когда полной ночи не бывает.',
     'settings.prayerAdjust': 'Поправки',
-    'settings.prayerAdjust.desc':
-        'Минуты, прибавляемые к каждому времени. Чтобы сойтись с вашей мечетью.',
+    'settings.prayerAdjust.desc': 'Минуты, прибавляемые к каждому времени.',
     'settings.prayerDisplayGroup': 'Что показывать',
     'settings.prayerExtras': 'Дополнительные намазы',
     'settings.prayerExtras.desc': 'Отметки рядом с пятью обязательными.',
     'settings.prayerHijri': 'Сдвиг даты по хиджре',
-    'settings.prayerHijri.desc':
-        'Сдвинуть исламскую дату на день-два — по тому, как месяц начинают в вашей общине.',
+    'settings.prayerHijri.desc': 'Сдвигает исламскую дату на день-два.',
     'settings.prayerRemindGroup': 'Напоминания',
-    'settings.prayerNotify.note':
-        'Только пока Obsidian открыт — это плагин, а не будильник, и азан он не проигрывает.',
+    'settings.prayerNotify.note': 'Только пока Obsidian открыт. Азан не звучит.',
     'settings.prayerNotifyBefore': 'Предупреждать за',
     'settings.prayerNotifyBefore.desc': 'За сколько минут. Ноль — ровно во время намаза.',
     'settings.degreesUnit': '°',
@@ -2255,25 +2157,21 @@ const RU: Dict = {
 
     // Навигация
     'settings.navPanel': 'Боковая панель',
-    'settings.navPanel.desc':
-        'Вкладка в правой панели: кнопки команд, под ними разделы Zenith. Карандаш наверху настраивает и то, и другое.',
+    'settings.navPanel.desc': 'Вкладка в правой панели с кнопками команд и разделами Zenith.',
     'settings.navPanelOpen': 'Открыть панель',
-    'settings.navPanelOpen.desc': 'Вернёт её, если вкладку закрыли.',
+    'settings.navPanelOpen.desc': 'Открывает закрытую вкладку снова.',
     'settings.navPanelOpen.button': 'Открыть',
     'settings.navPanelReset': 'Кнопки по умолчанию',
-    'settings.navPanelReset.desc':
-        'Заменяет кнопки панели теми, с которых она начиналась.',
+    'settings.navPanelReset.desc': 'Возвращает исходный набор кнопок.',
     'settings.navPanelReset.button': 'Сбросить',
     'settings.navButtons': 'Кнопки',
-    'settings.navButtons.desc':
-        'Каждый активный модуль добавляет свою. Отметьте те, которые не нужны.',
+    'settings.navButtons.desc': 'Кнопки включённых модулей.',
     'settings.navHidden': 'Скрытые кнопки',
 
     // Календарь задач
     'settings.calendarGridGroup': 'Сетка часов',
     'settings.calendarSlot': 'Длительность по умолчанию',
-    'settings.calendarSlot.desc':
-        'Для задачи с началом, но без конца. У таких блоков пунктирный край.',
+    'settings.calendarSlot.desc': 'Для задач с началом без конца.',
     'settings.calendarWidgetGroup': 'Виджет «Неделя вперёд»',
     'settings.calendarRowLabel': 'Подпись строки',
     'settings.calendarRowLabel.countdown': 'Сколько осталось',
@@ -2282,14 +2180,13 @@ const RU: Dict = {
     'settings.calendarRowLabel.none': 'Ничего',
     'settings.calendarHorizon': 'Дней на оси',
     'settings.calendarSpanColors': 'Цвет многодневных задач',
-    'settings.calendarSpanColors.desc':
-        'Давать каждой многодневной задаче свой цвет, чтобы пересекающиеся не сливались.',
+    'settings.calendarSpanColors.desc': 'У каждой многодневной задачи свой цвет.',
 
     'settings.weatherUnitsGroup': 'Единицы',
     'settings.weatherSectionsGroup': 'Что показывать',
     'settings.weatherUnit': 'Единицы температуры',
     'settings.weatherForecast': 'Прогноз на несколько дней',
-    'settings.weatherForecast.desc': 'Сколько дней показывать или скрыть секцию.',
+    'settings.weatherForecast.desc': 'Сколько дней показывать.',
     'settings.weatherForecast.off': 'Выкл',
     'settings.daysUnit': 'дней',
     'settings.weatherPrivacy':
@@ -2353,10 +2250,10 @@ const RU: Dict = {
     // ── Инструменты отладки ─────────────────────────
     'settings.about.reset': 'Вернуть тестовое хранилище',
     'settings.about.reset.ask': 'Вернуть тестовое хранилище к исходному виду?',
-    'settings.about.reset.body': 'Будет восстановлено файлов: {write}. Добавленных файлов уйдёт в корзину: {trash}. Настройки Zenith тоже станут исходными, Obsidian перезапустится.',
+    'settings.about.reset.body': 'Будет восстановлено файлов: {write}. Добавленных уйдёт в корзину: {trash}. Настройки Zenith станут исходными, Obsidian перезапустится.',
     'settings.about.reset.confirm': 'Вернуть',
     'settings.about.reset.failed': 'Не удалось вернуть тестовое хранилище. Подробности в консоли.',
-    'settings.about.debug': 'Инструменты отладки',
+    'settings.about.debug': 'Отладка',
     'settings.about.debug.desc': 'Все контролы, состояние, реестр модулей и словарь.',
     'debug.title': 'Инструменты отладки',
     'debug.tab.components': 'Компоненты',
@@ -2555,20 +2452,16 @@ const RU: Dict = {
 
     // Settings — vault
     'settings.scaffold': 'Структура хранилища',
-    'settings.scaffold.desc':
-        'Создать стандартную структуру папок. Существующие файлы в корне сначала переносятся в архив.',
+    'settings.scaffold.desc': 'Создаёт набор папок с иконками. Прежние файлы переносятся в архив.',
     'settings.scaffold.button': 'Создать структуру…',
     'settings.folderIcons': 'Иконки папок и файлов',
-    'settings.folderIcons.desc':
-        'Кликните правой кнопкой по файлу или папке в проводнике, чтобы задать иконку. Назначенные иконки перечислены здесь.',
-    'settings.folderIcons.empty':
-        'Иконки ещё не назначены. Кликните правой кнопкой по файлу или папке.',
-    'settings.iconPacks': 'Паки иконок',
-    'settings.iconPacks.desc':
-        'Положите папку с .svg в папку «icons» внутри плагина — иконки появятся во всех выборах иконки. Добавьте pack.json с полем «name», чтобы дать паку название. Модули тоже могут привозить свои иконки.',
-    'settings.iconPacks.empty': 'Паки иконок не установлены.',
-    'settings.iconPacks.reload': 'Перечитать паки иконок',
-    'settings.iconPacks.reload.desc': 'Подхватить иконки, добавленные после запуска Obsidian.',
+    'settings.folderIcons.desc': 'Назначаются в меню файла или папки в проводнике.',
+    'settings.folderIcons.empty': 'Иконки не назначены.',
+    'settings.iconPacks': 'Наборы иконок',
+    'settings.iconPacks.desc': 'Папка с файлами .svg внутри папки «icons» плагина.',
+    'settings.iconPacks.empty': 'Наборы не добавлены.',
+    'settings.iconPacks.reload': 'Обновить список',
+    'settings.iconPacks.reload.desc': 'Находит иконки, добавленные после запуска Obsidian.',
     'settings.iconPacks.icons.one': '{count} иконка',
     'settings.iconPacks.icons.few': '{count} иконки',
     'settings.iconPacks.icons.many': '{count} иконок',
@@ -2576,14 +2469,9 @@ const RU: Dict = {
     // Settings — about
     'settings.about': 'О плагине',
     'settings.about.desc': 'Версия, автор и сведения о плагине',
-    'settings.about.author': 'Автор',
-    'settings.about.version': 'Версия',
+    'settings.about.version': 'версия {version}',
     'update.available': 'Вышел Zenith {version}',
     'update.open': 'Обновить',
-    'settings.about.minApp': 'Мин. Obsidian',
-    'settings.about.modules': 'Встроенные модули',
-    'settings.about.note':
-        'Все ваши данные хранятся как обычный Markdown в хранилище — Zenith не использует скрытую базу данных.',
 
     // ── Общее ───────────────────────────────────────
     'common.items.one': '{count} элемент',
@@ -2707,17 +2595,17 @@ const RU: Dict = {
     'tasks.repeat.week': 'примерно раз в неделю',
     'tasks.repeat.month': 'примерно раз в месяц',
     'feature.tasks.spreadOverdue': 'Раскладка просроченных',
-    'feature.tasks.spreadOverdue.desc': 'Кнопка, которая даёт каждой просроченной задаче ближайший свободный день. Можно отменить.',
+    'feature.tasks.spreadOverdue.desc': 'Переносит просроченные задачи на ближайшие свободные дни. Можно отменить.',
     'feature.tasks.repeatHints': 'Подсказка повторов',
-    'feature.tasks.repeatHints.desc': 'Если одна и та же задача пишется снова и снова, предложить сделать её повторяющейся.',
+    'feature.tasks.repeatHints.desc': 'Предлагает сделать повторяющейся задачу, которая записывается снова.',
     'feature.journal.usualDay': 'День «как обычно»',
-    'feature.journal.usualDay.desc': 'Вечером карточка «Сегодня» показывает, что ещё не отмечено, с обычными значениями, и записывает их одним нажатием. Утром — то же за вчера.',
+    'feature.journal.usualDay.desc': 'Вечером предлагает заполнить неотмеченное обычными значениями.',
     'feature.journal.autoHabits': 'Привычки отмечаются сами',
-    'feature.journal.autoHabits.desc': 'Выполненная задача с тегом привычки (#sport) отмечает привычку, а прогресс в книге — чтение. Ваши отметки не меняются.',
+    'feature.journal.autoHabits.desc': 'Выполненная задача с тегом привычки отмечает её. Ваши отметки не меняются.',
     'feature.journal.dayPlan': 'План дня',
-    'feature.journal.dayPlan.desc': 'Утренний ритуал показывает пары и задачи по времени, а карточка «Сегодня» предлагает главную задачу.',
+    'feature.journal.dayPlan.desc': 'Пары и задачи по времени в утреннем ритуале, главная задача в карточке «Сегодня».',
     'feature.journal.autoReview': 'Итоги недели сами',
-    'feature.journal.autoReview.desc': 'Когда заканчивается неделя, в которой записано хотя бы три дня, её заметка с итогами создаётся сама, один раз.',
+    'feature.journal.autoReview.desc': 'Создаётся в конце недели, если записано хотя бы три дня.',
     'common.minShort': ' мин',
 
     'weather.tab.now': 'Сейчас',
@@ -3366,10 +3254,10 @@ const RU: Dict = {
     'calendar.frames.remove': 'Убрать рамку',
     'calendar.frames.add': 'Добавить рамку',
     'settings.calendarFrames': 'Рамки недели',
-    'settings.calendarFrames.desc': 'Отрезки под один род дел, фоном на неделе и дне.',
+    'settings.calendarFrames.desc': 'Время для дел одного рода. Показывается фоном на сетке часов.',
     'settings.calendarFrames.button': 'Изменить',
     'feature.calendar.prayers': 'Намазы в календаре',
-    'feature.calendar.prayers.desc': 'Пять намазов линиями на сетке часов, а «после асра» или «до магриба» в строке задачи читаются как время.',
+    'feature.calendar.prayers.desc': 'Намазы линиями на сетке часов. «После асра» в задаче читается как время.',
     'calendar.lens': 'Поиск по календарю',
     'calendar.lens.placeholder': 'Слова, #тег, !высокий',
     'calendar.lens.count.one': '{count} задача',
@@ -3410,7 +3298,7 @@ const RU: Dict = {
     'calendar.load.of': 'Запланировано, из {hours} ч в дне',
     'settings.calendarDayGroup': 'День',
     'settings.calendarDayHours': 'Часов в дне',
-    'settings.calendarDayHours.desc': 'С чем сравниваются часы и оценки дня; сверх этого сумма становится янтарной.',
+    'settings.calendarDayHours.desc': 'День, где запланировано больше, отмечается цветом.',
     'settings.calendarDayHours.off': 'Без лимита',
     'calendar.menu.weekend': 'На выходные',
     'calendar.menu.nextWeek': 'На следующую неделю',
@@ -3508,31 +3396,25 @@ const RU: Dict = {
         'Zenith: не удалось открыть заметку за сегодня — задача сохранена во входящие.',
 
     'settings.journalFolder': 'Папка журнала',
-    'settings.journalFolder.desc': 'Путь относительно хранилища, где лежат ежедневные заметки.',
+    'settings.journalFolder.desc': 'Папка с заметками дней.',
     'settings.journalFormat': 'Шаблон имени файла',
     'settings.journalFormat.desc':
         'Токены: YYYY, YY, MMMM, MMM, MM, M, DD, D, dddd, ddd. Символ «/» создаёт подпапки.',
     'settings.journalFormat.preview': 'Заметка за сегодня: {path}',
     'settings.journalTemplate': 'Шаблон',
-    'settings.journalTemplate.desc':
-        'Путь к заметке-шаблону для новых дней. Поддерживает {{date}}, {{date:FORMAT}}, {{time}} и {{title}}. Пусто — короткий встроенный шаблон.',
-    'settings.journalTemplate.block':
-        'Добавьте в шаблон блок кода ```zenith-daily``` (во встроенном он уже есть), чтобы отметки и переход по дням были прямо внутри заметки.',
+    'settings.journalTemplate.desc': 'Заметка-шаблон. Поддерживает {{date}}, {{date:FORMAT}}, {{time}} и {{title}}.',
+    'settings.journalTemplate.block': 'Блок ```zenith-daily``` в шаблоне показывает отметки внутри заметки.',
     'settings.journalWeekStart': 'Неделя начинается с',
     'settings.journalWeekStart.desc': 'Первый столбец календаря.',
     'settings.journalWeekStart.mon': 'Понедельника',
     'settings.journalWeekStart.sun': 'Воскресенья',
     'settings.journalCapture': 'Новые задачи — в заметку дня',
-    'settings.journalCapture.desc':
-        'Созданные задачи пишутся в сегодняшнюю заметку, а не во входящие. Папка журнала при этом тоже сканируется на задачи, поэтому они остаются видны в модуле Задач.',
+    'settings.journalCapture.desc': 'Новые задачи пишутся в заметку дня и видны в разделе «Задачи».',
     'settings.journalTaskHeading': 'Заголовок для задач',
-    'settings.journalTaskHeading.desc':
-        'Под каким заголовком внутри заметки дня собирать задачи (только текст, без #). Пусто — заголовок «Задачи» из шаблона либо конец заметки.',
+    'settings.journalTaskHeading.desc': 'Заголовок для задач в заметке дня, без #. Если пусто — «Задачи» или конец заметки.',
     'settings.journalTrackers': 'Что фиксирует каждый день',
-    'settings.journalTrackers.desc':
-        'Галочки, шкалы 1–5 и обычные числа. Каждая отметка хранится под своим ключом во frontmatter заметки, поэтому день читается как обычные свойства Obsidian.',
-    'settings.journalTrackers.empty':
-        'Отметок нет — журнал остаётся чисто текстовым. Добавьте отметку ниже, чтобы начать собирать данные.',
+    'settings.journalTrackers.desc': 'Галочки, шкалы 1–5 и числа. Хранятся в свойствах заметки.',
+    'settings.journalTrackers.empty': 'Отметок нет.',
     'settings.journalTrackers.name': 'Название',
     'settings.journalTrackers.kind': 'Тип',
     'settings.journalTrackers.key': 'Свойство',
@@ -3546,10 +3428,9 @@ const RU: Dict = {
     'settings.journalTrackers.goal': 'Засчитывать от',
     'settings.journalTrackers.disable': 'Перестать вести',
     'settings.journalTrackers.enable': 'Вести снова',
-    'settings.journalTrackers.goal.desc': 'Оценка, с которой день идёт в сетку привычек.',
+    'settings.journalTrackers.goal.desc': 'С какой оценки день засчитывается в сетке привычек.',
     'settings.journalTrackers.reset': 'Вернуть стандартные',
-    'settings.journalConflict':
-        'Встроенный плагин «Ежедневные заметки» включён и пишет в «{folder}» по шаблону «{format}». Zenith пишет в другое место, поэтому получится два набора заметок — приведите настройки к одному виду или отключите одно из двух.',
+    'settings.journalConflict': '«Ежедневные заметки» Obsidian пишут в «{folder}» по шаблону «{format}». Выберите одну папку и шаблон для обоих или отключите одно из двух.',
     'settings.journalConflict.rootFolder': 'корень хранилища',
 
     // Синхронизация
@@ -3609,9 +3490,9 @@ const RU: Dict = {
     'sync.auto.held': 'Синхронизация ждёт вас',
     'sync.auto.held.open': 'Открыть синхронизацию',
     'sync.auto.held.first_run_requires_review':
-        'С этим сервером ещё ничего не синхронизировалось, поэтому первый прогон — {count} файлов — вам стоит просмотреть.',
+        'С этим сервером ещё ничего не синхронизировалось, поэтому первый запуск нужно подтвердить. Файлов: {count}.',
     'sync.auto.held.too_many_changes':
-        'Этот прогон удалил бы больше, чем разрешает предохранитель. Ждут {count} изменений.',
+        'Удалений больше заданного предела. Ждут подтверждения: {count}.',
     'sync.auto.held.forced_overwrite':
         'Принудительная перезапись ждёт подтверждения. Ждут {count} изменений.',
     'sync.auto.held.conflict_discards_a_version':
@@ -3703,40 +3584,29 @@ const RU: Dict = {
     // Синхронизация — настройки файлового движка
     'sync.settings.stateGroup': 'Настройки Zenith',
     'sync.settings.statusGroup': 'Состояние',
-    'sync.settings.statusGroup.desc':
-        'Что синхронизация делает сейчас и что сделала в прошлый раз.',
+    'sync.settings.statusGroup.desc': 'Текущее состояние и последний запуск.',
     'sync.settings.openTab': 'Устройства и история',
-    'sync.settings.openTab.desc': 'Это устройство, остальные и что когда синхронизировалось.',
+    'sync.settings.openTab.desc': 'Ваши устройства и последние синхронизации.',
     'sync.settings.filesGroup': 'Хранилище заметок',
-    'sync.settings.filesGroup.desc':
-        'Синхронизация самого волта с хранилищем, которым вы управляете. Отдельно от настроек и выключена, пока не попросите.',
+    'sync.settings.filesGroup.desc': 'Синхронизация заметок с вашим сервером или облаком.',
     'sync.settings.auto': 'Держать в синхроне самостоятельно',
-    'sync.settings.auto.desc':
-        'Запускается по таймеру, при возврате в окно и вскоре после того, как вы перестали править.',
-    'sync.settings.auto.note':
-        'Прогон, который удалил бы больше разрешённого предохранителем, или первый прогон с этим сервером, всё равно остановится и дождётся, пока вы на него посмотрите.',
+    'sync.settings.auto.desc': 'По таймеру, при возврате в окно и вскоре после правки.',
+    'sync.settings.auto.note': 'Первый запуск с сервером и запуск сверх предела удалений ждут вашего подтверждения.',
     'sync.settings.autoInterval': 'Проверять сервер каждые',
     'sync.settings.minutesUnit': 'мин',
     'sync.settings.files': 'Синхронизировать файлы заметок',
-    'sync.settings.files.note':
-        'Если волт уже ведёт другой синхронизатор, оставьте выключенным — два движка на одних файлах будут мешать друг другу.',
+    'sync.settings.files.note': 'Не включайте вместе с другой синхронизацией этого хранилища.',
     'sync.settings.kind': 'Backend',
     'sync.settings.kind.dropbox': 'Dropbox',
     'sync.settings.kind.onedrive': 'OneDrive',
     'sync.settings.dropboxClientId': 'App key приложения Dropbox',
-    'sync.settings.dropboxClientId.desc':
-        'App key приложения, созданного на dropbox.com/developers — scoped access, папка приложения или полный доступ. Выдайте ему account_info.read, files.metadata.read, files.content.read и files.content.write.',
+    'sync.settings.dropboxClientId.desc': 'App key приложения, созданного на dropbox.com/developers.',
     'sync.settings.onedriveClientId': 'Application (client) ID',
-    'sync.settings.onedriveClientId.desc':
-        'Из регистрации приложения в портале Azure. Зарегистрируйте как public client и разрешите device code flow.',
-    'sync.settings.dropboxClientId.optional':
-        'Оставьте пустым, чтобы использовать приложение, поставляемое с Zenith. Чтобы поставить своё: создайте его на dropbox.com/developers со scoped access, добавьте obsidian://zenith-dropbox в его redirect URIs и выдайте account_info.read, files.metadata.read, files.content.read и files.content.write.',
-    'sync.settings.onedriveClientId.optional':
-        'Оставьте пустым, чтобы использовать приложение, поставляемое с Zenith. Чтобы поставить своё: зарегистрируйте его в портале Azure как public client и разрешите device code flow.',
-    'sync.settings.ownApp.optional':
-        'Своя регистрация даёт собственные лимиты и своё имя на экране согласия, и вас не заденет, если поставляемое приложение когда-нибудь затроттлят. Изменение разрешений приложения не меняет уже выданную авторизацию: после правки отключитесь и подключитесь заново.',
-    'sync.settings.ownApp.note':
-        'Ваша собственная регистрация, а не поставляемая с Zenith — плагин не может распространять чужую идентичность приложения. Изменение разрешений приложения не меняет уже выданную авторизацию: после правки отключитесь и подключитесь заново.',
+    'sync.settings.onedriveClientId.desc': 'Из регистрации в портале Azure: public client, device code flow разрешён.',
+    'sync.settings.dropboxClientId.optional': 'Оставьте пустым, чтобы использовать приложение Zenith. Для своего: scoped access, redirect URI obsidian://zenith-dropbox и разрешения account_info.read, files.metadata.read, files.content.read, files.content.write.',
+    'sync.settings.onedriveClientId.optional': 'Оставьте пустым, чтобы использовать приложение Zenith. Для своего: public client в портале Azure с разрешённым device code flow.',
+    'sync.settings.ownApp.optional': 'Собственные лимиты запросов. После изменения разрешений подключитесь заново.',
+    'sync.settings.ownApp.note': 'Нужна собственная регистрация приложения. После изменения разрешений подключитесь заново.',
     'sync.settings.oauthFolder': 'Папка в аккаунте',
     'auth.connect': 'Подключить',
     'auth.connected': 'Это устройство подключено.',
@@ -3752,73 +3622,56 @@ const RU: Dict = {
     'auth.expired': 'Код истёк до подтверждения. Попробуйте снова.',
     'auth.device.instructions': 'Откройте страницу ниже и введите этот код:',
     'auth.device.waiting': 'Жду подтверждения…',
-    'sync.settings.kind.desc':
-        'Dropbox и OneDrive авторизуются через браузер. S3 покрывает также MinIO, B2, R2 и Wasabi.',
+    'sync.settings.kind.desc': 'Вход в Dropbox и OneDrive — через браузер. S3 подходит и для MinIO, B2, R2, Wasabi.',
     'sync.settings.server': 'Сервер',
-    'sync.settings.server.desc': 'Куда уезжает волт. Показаны только поля выбранного бэкенда.',
+    'sync.settings.server.desc': 'Где хранятся заметки этого хранилища.',
     'sync.settings.kind.webdav': 'WebDAV',
     'sync.settings.kind.s3': 'S3',
     'sync.settings.s3Endpoint': 'Адрес сервиса',
     'sync.settings.s3Endpoint.desc': 'Адрес сервиса, без имени бакета.',
     'sync.settings.s3Bucket': 'Бакет',
     'sync.settings.s3Region': 'Регион',
-    'sync.settings.s3Region.desc':
-        'Пусто — будет us-east-1: его принимают и те серверы, которые регион игнорируют.',
+    'sync.settings.s3Region.desc': 'Если пусто — us-east-1. Подходит серверам без регионов.',
     'sync.settings.s3Access': 'Access key ID',
     'sync.settings.s3Secret': 'Secret access key',
     'sync.settings.s3Prefix': 'Папка в бакете',
     'sync.settings.s3PathStyle': 'Адресация путём',
-    'sync.settings.s3PathStyle.desc':
-        'Слать запросы на endpoint/bucket, а не bucket.endpoint. Нужно почти всем S3-совместимым серверам кроме AWS.',
+    'sync.settings.s3PathStyle.desc': 'Запросы идут на endpoint/bucket. Нужно почти всем серверам, кроме AWS.',
     'sync.settings.url': 'Адрес сервера',
     'sync.settings.url.desc': 'Точка входа WebDAV, без слеша на конце.',
     'sync.settings.user': 'Пользователь',
     'sync.settings.password': 'Пароль',
-    'sync.settings.password.note':
-        'В Obsidian 1.11.4 и новее хранится в защищённом хранилище приложения на этом устройстве, а не в хранилище заметок. В более старых версиях — открытым текстом в файле данных плагина. В любом случае заведите отдельный пароль приложения, не основной.',
-    'sync.settings.plainHttp':
-        'Это адрес по открытому http в интернет: пароль, а без шифрования и заметки, передаются незашифрованными. Используйте https.',
+    'sync.settings.password.note': 'Хранится на этом устройстве: с Obsidian 1.11.4 в защищённом хранилище, раньше — открытым текстом в файле плагина. Используйте пароль приложения.',
+    'sync.settings.plainHttp': 'Адрес по http: пароль и незашифрованные заметки передаются открыто. Используйте https.',
     'sync.settings.remoteDir': 'Папка на сервере',
-    'sync.settings.remoteDir.desc':
-        'Где на сервере лежит этот волт. Создаётся при первой загрузке.',
+    'sync.settings.remoteDir.desc': 'Папка хранилища на сервере. Создаётся при первой загрузке.',
     'sync.settings.encryption': 'Шифрование',
     'sync.settings.encrypt': 'Шифровать всё перед отправкой',
-    'sync.settings.encrypt.desc':
-        'И содержимое, и имена файлов. На сервере лежит шифротекст и нечитаемые имена, пароль туда не попадает никогда.',
-    'sync.settings.encrypt.note':
-        'Нужна отдельная папка: зашифрованные и обычные файлы не уживаются в одной, поэтому включение для папки, где уже лежат заметки, будет отклонено, а не смешано. Первый запуск после включения — с обязательным просмотром плана.',
+    'sync.settings.encrypt.desc': 'Содержимое и имена файлов. Пароль на сервер не передаётся.',
+    'sync.settings.encrypt.note': 'Нужна отдельная папка на сервере: зашифрованные и обычные файлы не смешиваются. Первый запуск — с просмотром плана.',
     'sync.settings.encryptPassword': 'Пароль шифрования',
-    'sync.settings.encryptPassword.desc':
-        'Одинаковый на всех устройствах этого хранилища. Сверяется с удалённой папкой, так что опечатка вскроется до того, как что-то будет загружено.',
-    'sync.settings.encryptPassword.required':
-        'Шифрование включено, но пароль не задан — пока его нет, ничего синхронизироваться не будет.',
-    'sync.settings.encryptPassword.note':
-        'Хранится в защищённом хранилище Obsidian на этом устройстве (с версии 1.11.4), на более старых версиях — в data.json открытым текстом. В отличие от остальных паролей, копии этого нет больше нигде: потеряете — заметки на сервере не прочитает никто, включая вас.',
+    'sync.settings.encryptPassword.desc': 'Одинаковый на всех устройствах. Проверяется до начала загрузки.',
+    'sync.settings.encryptPassword.required': 'Задайте пароль. Без него синхронизация не начнётся.',
+    'sync.settings.encryptPassword.note': 'Хранится только на этом устройстве. Если его потерять, заметки на сервере не прочитает никто. До Obsidian 1.11.4 лежит открытым текстом в data.json.',
     'sync.settings.scope': 'Что синхронизируется',
     'sync.settings.localRoot': 'Папка для синхронизации',
     'sync.settings.includeConfig': 'Возить и настройки Obsidian',
     'sync.settings.includeConfig.desc': 'Темы, другие плагины и раскладка рабочего пространства.',
-    'sync.settings.includeConfig.note':
-        'Собственные настройки Zenith этим путём не поедут — ими ведает слияние настроек выше.',
+    'sync.settings.includeConfig.note': 'Настройки Zenith сюда не входят: они синхронизируются отдельно.',
     'sync.settings.safety': 'Предохранители',
-    'sync.settings.safety.desc':
-        'Движок умеет удалять файлы. Здесь задаётся, чего он не сделает, не спросив.',
+    'sync.settings.safety.desc': 'Чего синхронизация не сделает без вопроса.',
     'sync.settings.conflict': 'Если файл изменён с двух сторон',
-    'sync.settings.conflict.desc':
-        '«Свести» и «Оба» не теряют ни одной версии. «Новее» и «Больше» — теряют.',
-    'sync.settings.conflict.smart': 'Свести',
+    'sync.settings.conflict.desc': '«Новее» и «Больше» отбрасывают одну из версий.',
+    'sync.settings.conflict.smart': 'Объединить',
     'sync.settings.conflict.newer': 'Новее',
     'sync.settings.conflict.larger': 'Больше',
     'sync.settings.conflict.both': 'Оба',
-    'sync.settings.conflict.note':
-        '«Новее» и «Больше» выбрасывают одну из двух версий, поэтому автоматический прогон, наткнувшись на столкновение, останавливается и спрашивает. «Свести» и «Оба» ничего не выбрасывают и проходят без вас.',
+    'sync.settings.conflict.note': 'При «Новее» и «Больше» автоматическая синхронизация останавливается на конфликте и ждёт вашего выбора.',
     'sync.settings.protect': 'Не удалять больше',
-    'sync.settings.protect.desc':
-        'Прогон, который удалил бы больше этой доли известных файлов, остановится и спросит.',
+    'sync.settings.protect.desc': 'Синхронизация остановится и спросит, если удаляется большая доля файлов.',
     'sync.settings.percentUnit': '%',
     'sync.settings.maxFile': 'Пропускать файлы больше',
-    'sync.settings.maxFile.desc':
-        '0 — без ограничения. Пропущенные файлы не трогаются ни с одной стороны.',
+    'sync.settings.maxFile.desc': '0 — без ограничения. Файлы больше пропускаются.',
     'sync.settings.mbUnit': 'МБ',
     'sync.settings.concurrency': 'Параллельных передач',
     'sync.settings.concurrency.desc': 'Уменьшите, если сервер отклоняет запросы.',
@@ -3840,7 +3693,7 @@ const RU: Dict = {
     'sync.files.applyAnyway': 'Всё равно применить',
     'sync.files.discard': 'Отменить',
     'sync.files.forget': 'Забыть историю синхронизации',
-    'sync.files.forgetDone': 'История забыта. Следующий прогон будет показан заново.',
+    'sync.files.forgetDone': 'История очищена. Следующий запуск нужно будет подтвердить.',
     'sync.files.working': 'Работаю…',
     'sync.files.progress': '{done} из {total}',
     'sync.files.nothing': 'Делать нечего — обе стороны уже согласны.',
@@ -3859,7 +3712,7 @@ const RU: Dict = {
     'sync.files.blocked.forced_overwrite':
         'Вы попросили перезаписать одну сторону другой, так что вот все файлы, которых это коснётся — {actionable} из {known}. Прочитайте удаления, прежде чем разрешать.',
     'sync.files.blocked.first_run_requires_review':
-        'С этим сервером ещё ничего не синхронизировалось, поэтому первый прогон показан для проверки — пока ничего не перемещено.',
+        'С этим сервером ещё ничего не синхронизировалось, поэтому первый запуск нужно подтвердить. Файлы не изменены.',
     'sync.files.blocked.too_many_changes':
         'Этот прогон удалил бы {actionable} из {known} известных файлов, это больше предела в {limit}%. Прочитайте список, прежде чем разрешать.',
     'sync.files.lastRun': 'Последний прогон',
@@ -3887,16 +3740,13 @@ const RU: Dict = {
     'sync.files.namesTooLong':
         'Не синхронизируются, имя слишком длинное после шифрования ({count}): {names}. Сократите названия, чтобы вернуть их в синхронизацию.',
     'sync.settings.enabled': 'Синхронизировать настройки между устройствами',
-    'sync.settings.enabled.desc':
-        'Сливает настройки по полям вместо того, чтобы последнее сохранившее устройство затирало всё разом.',
+    'sync.settings.enabled.desc': 'Настройки с разных устройств объединяются по полям.',
     'sync.settings.pollSeconds': 'Проверять изменения каждые',
-    'sync.settings.pollSeconds.desc':
-        'Как часто заглядывать к другим устройствам. Также проверяется при возврате фокуса в окно.',
+    'sync.settings.pollSeconds.desc': 'Как часто проверять изменения с других устройств.',
     'sync.settings.deviceGroup': 'Это устройство',
     'sync.settings.whatSyncs': 'Что уезжает',
     'sync.settings.open': 'Открыть синхронизацию',
-    'sync.settings.whatSyncs.desc':
-        'Папки, трекеры, типы контента, включённые функции, локация, настройки намаза и погоды и запущенный таймер. Раскладка, плотность, активные модули и место, где вы остановились, остаются на каждом устройстве своими.',
+    'sync.settings.whatSyncs.desc': 'У каждого устройства свои раскладка, плотность, модули, открытые страницы и подключение.',
     'status.complete': 'Отметить выполненной',
     'status.reopen': 'Вернуть в работу',
     'status.menuHint': 'правый клик — все статусы',
@@ -3962,7 +3812,7 @@ const RU: Dict = {
     'tasks.goals.quiet.few': 'тихо {count} недели',
     'tasks.goals.quiet.many': 'тихо {count} недель',
     'settings.tasksGoalTag': 'Тег цели',
-    'settings.tasksGoalTag.desc': 'Задача с этим тегом — цель; с вложенным тегом, например goal/health, — тоже.',
+    'settings.tasksGoalTag.desc': 'Задачи с этим тегом — цели. Подходят и вложенные теги: goal/health.',
     'settings.tasksGoalsNote': 'Заметка целей',
     'settings.tasksGoalsNote.desc': 'Заметка в папке задач, куда записываются новые цели. Пусто — Goals.',
     'tasks.repeats': 'Повтор: {rule}',

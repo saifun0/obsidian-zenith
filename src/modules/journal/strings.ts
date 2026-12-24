@@ -6,10 +6,9 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
     en: {
         'feature.journal.goals': 'Weekly goals and limits',
         'feature.journal.goals.desc':
-            '“Three times a week”, “two coffees at most”, and days of rest (`sport: rest`) that neither break a streak nor add to it.',
+            '“Three times a week”, “no more than two cups”, and days of rest that keep a streak.',
         'feature.journal.quitHabits': 'Habits to quit',
-        'feature.journal.quitHabits.desc':
-            'A tracker for something you are giving up, counted over the days you recorded: “12 of 15 recorded days without it”.',
+        'feature.journal.quitHabits.desc': 'Counts recorded days without it: “12 of 15”.',
 
         'settings.journalTrackers.period': 'Goal',
         'settings.journalTrackers.period.day': 'Every day',
@@ -44,16 +43,16 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
 
         'feature.journal.dailyPrompt': 'Question of the day',
         'feature.journal.dailyPrompt.desc':
-            'One question a day in the check-in block, and in the template as {{prompt}}. Written into the note only when you ask.',
+            'One question a day in the trackers block, and {{prompt}} in the template.',
         'settings.journalPrompt': 'Questions',
         'settings.journalPrompt.desc':
-            'A note with one question a line. Empty: a small built-in set in the interface language.',
+            'A note with one question on each line. If empty, the built-in set is used.',
         'settings.journalPrompt.placeholder': 'Templates/Questions.md',
         'journal.prompt.insert': 'Write it into the note',
 
         'feature.journal.rituals': 'Morning and evening rituals',
         'feature.journal.rituals.desc':
-            'A short look at the day ahead in the morning, and at what got done in the evening. Commands, a dashboard card, and reminders if you want them.',
+            'The day’s plan in the morning and its summary in the evening.',
         'widget.ritual': 'Ritual',
         'ritual.off': 'Zenith: rituals are switched off (Journal → Features).',
         'ritual.morning.title': 'Morning',
@@ -90,7 +89,7 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'settings.ritual.evening': 'Evening at',
         'settings.ritual.reminders': 'Remind me',
         'settings.ritual.reminders.desc':
-            'At those hours, in the notification center. A ritual missed while Obsidian was closed is not kept.',
+            'Arrive in the notification center while Obsidian is open.',
         'settings.ritual.steps': 'Steps',
         'ritual.step.morning.today': 'Morning: today’s tasks',
         'ritual.step.morning.focus': 'Morning: the main thing',
@@ -100,10 +99,10 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'ritual.step.evening.tomorrow': 'Evening: a line for tomorrow',
         'feature.journal.reviews': 'Reviews',
         'feature.journal.reviews.desc':
-            'Notes for the week, month, quarter and year, with a zenith-summary block that counts the period live — and freezes it into the note on request.',
+            'Notes for the week, month, quarter and year, with the period’s totals.',
         'feature.journal.yearInReview': 'Year in review',
         'feature.journal.yearInReview.desc':
-            'The year read back from your notes: tasks, habits, mood, words, what you read, prayers and fasts. From 1 December, and for any past year.',
+            'The year’s totals from your notes. From 1 December, and for any past year.',
         'review.off': 'Reviews are switched off (Journal → Features).',
         'review.error.create':
             'Could not create the review note — check the folder and pattern in Journal settings.',
@@ -164,20 +163,19 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'review.year.imageFailed': 'Could not save the picture.',
         'settings.reviews': 'Review notes',
         'settings.reviews.desc':
-            'Folder (empty: the journal’s), name pattern and template for each period’s note. Patterns take YYYY, MM, Q, GGGG and WW. Created when you open one; last week’s also by itself.',
+            'Folder, name and template for each period. Names take YYYY, MM, Q, GGGG and WW.',
         'settings.reviews.folder': 'Folder',
         'settings.reviews.format': 'Name pattern',
         'settings.reviews.template': 'Template note',
         'settings.reviews.periodicNotes':
-            'Periodic Notes is on too. Its weekly and monthly notes and Zenith’s are two separate sets — point one at the other’s folder and pattern, or use only one.',
+            'Periodic Notes is on as well. Use one folder and name for both, or turn one off.',
     },
     ru: {
         'feature.journal.goals': 'Цели на неделю и пределы',
         'feature.journal.goals.desc':
-            '«Три раза в неделю», «не больше двух кофе» и дни отдыха (`sport: rest`), которые не рвут серию и не продлевают её.',
+            '«Три раза в неделю», «не больше двух чашек» и дни отдыха, не прерывающие серию.',
         'feature.journal.quitHabits': 'Привычки «бросить»',
-        'feature.journal.quitHabits.desc':
-            'Трекер для того, от чего отказываетесь, считается по записанным дням: «12 из 15 записанных дней без него».',
+        'feature.journal.quitHabits.desc': 'Считает записанные дни без неё: «12 из 15».',
 
         'settings.journalTrackers.period': 'Цель',
         'settings.journalTrackers.period.day': 'Каждый день',
@@ -213,16 +211,15 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
 
         'feature.journal.dailyPrompt': 'Вопрос дня',
         'feature.journal.dailyPrompt.desc':
-            'Один вопрос в день в блоке отметок и в шаблоне как {{prompt}}. В заметку пишется только по вашей просьбе.',
+            'Один вопрос на день в блоке отметок и {{prompt}} в шаблоне.',
         'settings.journalPrompt': 'Вопросы',
         'settings.journalPrompt.desc':
-            'Заметка с вопросами, по одному в строке. Пусто — небольшой встроенный набор на языке интерфейса.',
+            'Заметка с вопросами, по одному в строке. Если пусто — встроенный набор.',
         'settings.journalPrompt.placeholder': 'Шаблоны/Вопросы.md',
         'journal.prompt.insert': 'Записать в заметку',
 
         'feature.journal.rituals': 'Ритуалы утра и вечера',
-        'feature.journal.rituals.desc':
-            'Короткий взгляд на день утром и на сделанное вечером. Команды, карточка на дашборде и напоминания, если нужны.',
+        'feature.journal.rituals.desc': 'План дня утром и итог дня вечером.',
         'widget.ritual': 'Ритуал',
         'ritual.off': 'Zenith: ритуалы выключены (Дневник → Функции).',
         'ritual.morning.title': 'Утро',
@@ -259,8 +256,7 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'settings.ritual.morning': 'Утро в',
         'settings.ritual.evening': 'Вечер в',
         'settings.ritual.reminders': 'Напоминать',
-        'settings.ritual.reminders.desc':
-            'В эти часы, в центре уведомлений. Ритуал, пропущенный пока Obsidian был закрыт, не сохраняется.',
+        'settings.ritual.reminders.desc': 'Приходят в центр уведомлений, пока Obsidian открыт.',
         'settings.ritual.steps': 'Шаги',
         'ritual.step.morning.today': 'Утро: задачи на сегодня',
         'ritual.step.morning.focus': 'Утро: главное',
@@ -270,10 +266,10 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'ritual.step.evening.tomorrow': 'Вечер: строка на завтра',
         'feature.journal.reviews': 'Обзоры',
         'feature.journal.reviews.desc':
-            'Заметки недели, месяца, квартала и года с блоком zenith-summary: он считает период живьём и по кнопке фиксирует итог в заметке.',
+            'Заметки недели, месяца, квартала и года с итогами периода.',
         'feature.journal.yearInReview': 'Итоги года',
         'feature.journal.yearInReview.desc':
-            'Год, прочитанный из ваших заметок: задачи, привычки, настроение, слова, прочитанное, намазы и пост. С 1 декабря — и за любой прошлый год.',
+            'Итоги года по вашим заметкам. С 1 декабря и за любой прошлый год.',
         'review.off': 'Обзоры выключены (Дневник → Функции).',
         'review.error.create':
             'Не удалось создать заметку обзора — проверьте папку и шаблон имени в настройках дневника.',
@@ -341,11 +337,11 @@ export const JOURNAL_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'review.year.imageFailed': 'Не удалось сохранить картинку.',
         'settings.reviews': 'Заметки обзоров',
         'settings.reviews.desc':
-            'Папка (пусто — папка дневника), шаблон имени и шаблон заметки для каждого периода. В именах работают YYYY, MM, Q, GGGG и WW. Заметка создаётся, когда вы её открываете, а за прошлую неделю — ещё и сама.',
+            'Папка, имя и шаблон для каждого периода. В именах работают YYYY, MM, Q, GGGG и WW.',
         'settings.reviews.folder': 'Папка',
         'settings.reviews.format': 'Шаблон имени',
         'settings.reviews.template': 'Заметка-шаблон',
         'settings.reviews.periodicNotes':
-            'Включён и Periodic Notes. Его заметки недели и месяца и заметки Zenith — два разных комплекта: направьте один на папку и шаблон другого или пользуйтесь одним.',
+            'Periodic Notes тоже включён. Выберите одну папку и имя для обоих или отключите одно из двух.',
     },
 };

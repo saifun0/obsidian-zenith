@@ -1,0 +1,283 @@
+/* ── About ──
+   The author's page: graphite, a grid of dots, the mark in dots and a
+   signature, as on saifun.space. It is dark on a light theme too, so its
+   colours are its own and not the theme's. */
+.zenith-about {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-16);
+    container: zenith-about / inline-size;
+}
+
+.zenith-about > .zenith-settings__menu:not(#_) {
+    margin-bottom: 0;
+}
+
+.zenith-about__hero {
+    --about-paper: radial-gradient(120% 130% at 78% -10%, #2b2b2e 0, #161617 46%, #0e0e0f 100%);
+    --about-ink: #d6d6d8;
+    --about-soft: #a9a9ad;
+    --about-metal: linear-gradient(176deg, #ffffff 12%, #c9c9cc 46%, #77777c 92%);
+    --about-ball: radial-gradient(circle at 34% 28%, #ffffff 0, #bdbdc1 34%, #55555a 78%, #2c2c30);
+    --about-edge: rgb(255 255 255 / 0.08);
+
+    position: relative;
+    min-height: 296px;
+    box-sizing: border-box;
+    border-radius: var(--zenith-radius-xl);
+    overflow: hidden;
+    background: var(--about-paper);
+    color: var(--about-ink);
+}
+
+/* Over the picture, so the edge is there on every side of it. */
+.zenith-about__hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--about-edge);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.zenith-about__dots {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.zenith-about__words {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 296px;
+    box-sizing: border-box;
+    padding: var(--zenith-space-24) var(--zenith-space-32);
+}
+
+.zenith-about__name:not(#_) {
+    margin: 0;
+    padding: 0 0 0.12em;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-8xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-none);
+    letter-spacing: var(--zenith-track-tight);
+    background: var(--about-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.zenith-about__version {
+    font-size: var(--zenith-fs-md);
+    font-variant-numeric: tabular-nums;
+    color: var(--about-soft);
+}
+
+.zenith-about__lead {
+    max-width: 320px;
+    margin: var(--zenith-space-16) 0 var(--zenith-space-20);
+    font-size: var(--zenith-fs-xl);
+    line-height: var(--zenith-lh-text);
+    text-wrap: pretty;
+}
+
+.zenith-about__sign:not(#_) {
+    display: inline-flex;
+    align-items: baseline;
+    margin-top: auto;
+    font-size: var(--zenith-fs-3xl);
+    line-height: var(--zenith-lh-none);
+    letter-spacing: var(--zenith-track-tight);
+    text-decoration: none;
+    direction: ltr;
+}
+
+.zenith-about__sign b {
+    font-weight: 700;
+    background: var(--about-metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.zenith-about__sign i {
+    width: 0.3em;
+    height: 0.3em;
+    margin-inline-start: 0.08em;
+    border-radius: 50%;
+    background: var(--about-ball);
+}
+
+/* The logo over the words, where there is no room beside them. The width is
+   the one HorizonDots.tsx goes by. */
+@container zenith-about (max-width: 599px) {
+    .zenith-about__words {
+        align-items: center;
+        min-height: 430px;
+        padding: var(--zenith-space-20);
+        text-align: center;
+    }
+
+    .zenith-about__words::before {
+        content: '';
+        height: 192px;
+    }
+}
+
+/* ── The rows ── */
+.zenith-about__update {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-8) var(--zenith-space-16);
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: var(--zenith-space-8) var(--zs-pad-card);
+}
+
+.zenith-about__answer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--zenith-space-8);
+    margin-inline-start: auto;
+}
+
+.zenith-about__status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-6);
+    font-size: var(--zenith-fs-lg);
+    color: var(--text-muted);
+}
+
+.zenith-about__status.is-ok svg {
+    color: var(--zenith-success);
+}
+
+/* One dot a module, filled while it is on. */
+.zenith-about__modules {
+    display: inline-flex;
+    gap: var(--zenith-space-4);
+    margin-inline-end: var(--zenith-space-12);
+}
+
+.zenith-about__modules i {
+    width: 6px;
+    height: 6px;
+    box-sizing: border-box;
+    border: 1px solid var(--zenith-text-faint);
+    border-radius: 50%;
+}
+
+.zenith-about__modules i.is-on {
+    border-color: var(--interactive-accent);
+    background: var(--interactive-accent);
+}
+
+@container zenith-about (max-width: 420px) {
+    .zenith-about__modules {
+        display: none;
+    }
+}
+
+.zenith-about__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--zenith-space-8) var(--zenith-space-16);
+    padding: 0 var(--zenith-space-4);
+    font-size: var(--zenith-fs-md);
+    color: var(--text-muted);
+}
+
+.zenith-about__foot-links {
+    display: flex;
+    gap: var(--zenith-space-16);
+}
+
+/* ── A sample of the look ──
+   Appearance shows what it changes. Drawn with the tokens of the views. */
+.zenith-look {
+    margin-bottom: var(--zs-gap-section);
+    padding: var(--zenith-space-16) var(--zenith-space-20);
+    border-radius: var(--zenith-radius-lg);
+    background: var(--background-secondary);
+    color: var(--text-normal);
+}
+
+.zenith-look__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    margin-bottom: var(--zenith-space-8);
+}
+
+.zenith-look__date {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+}
+
+.zenith-look__date::first-letter {
+    text-transform: uppercase;
+}
+
+.zenith-look__add {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-6) var(--zenith-space-12);
+    border-radius: var(--zenith-radius-md);
+    background: var(--zenith-accent);
+    color: var(--text-on-accent);
+    font-size: var(--zenith-fs-md);
+    transition: background var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+
+.zenith-look__row {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-12);
+    padding: var(--zenith-space-8) 0;
+    font-size: var(--zenith-fs-xl);
+    line-height: var(--zenith-lh-snug);
+}
+
+.zenith-look__row + .zenith-look__row {
+    border-top: 1px solid var(--zenith-line);
+}
+
+.zenith-look__time {
+    flex: 0 0 48px;
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    text-align: end;
+    color: var(--text-muted);
+}
+
+.zenith-look__row:last-child .zenith-look__time {
+    color: var(--zenith-danger);
+}
+
+.zenith-look__row.is-now .zenith-look__time {
+    color: var(--zenith-accent);
+}
+
+.zenith-look__box {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1.5px solid var(--text-muted);
+    border-radius: 50%;
+}
+
+.zenith-look__row.is-now .zenith-look__box {
+    border-color: var(--zenith-accent);
+}

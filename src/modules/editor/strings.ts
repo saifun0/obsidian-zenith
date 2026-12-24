@@ -11,15 +11,14 @@ export const EDITOR_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'editor.code.fold': 'Fold',
         'editor.code.unfold': 'Unfold',
         'settings.editorCodeFold': 'Blocks start',
-        'settings.editorCodeFold.desc':
-            'For a block with no `+` or `-` after its language. The arrow folds or opens any block afterwards.',
+        'settings.editorCodeFold.desc': 'For blocks without `+` or `-` after the language.',
         'settings.editorCodeFold.open': 'Open',
         'settings.editorCodeFold.closed': 'Folded',
         'settings.editorCodeFold.long': 'Folded when long',
         'settings.editorCodeFoldLines': 'Long means more lines than',
         'editor.codeStyler': 'Code Styler is on',
         'editor.codeStyler.desc':
-            'It draws code blocks too, so Zenith leaves them to it. Switch Code Styler off in Community plugins to use Zenith’s.',
+            'Code Styler is on, so Zenith does not style code blocks. Turn it off to use Zenith’s.',
     },
     ru: {
         'editor.code.plain': 'Текст',
@@ -29,14 +28,13 @@ export const EDITOR_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'editor.code.fold': 'Свернуть',
         'editor.code.unfold': 'Развернуть',
         'settings.editorCodeFold': 'Блоки открываются',
-        'settings.editorCodeFold.desc':
-            'Для блока без `+` или `-` после языка. Потом стрелка сворачивает и разворачивает любой блок.',
+        'settings.editorCodeFold.desc': 'Для блоков без `+` или `-` после языка.',
         'settings.editorCodeFold.open': 'Развёрнутыми',
         'settings.editorCodeFold.closed': 'Свёрнутыми',
         'settings.editorCodeFold.long': 'Свёрнутыми, если длинные',
         'settings.editorCodeFoldLines': 'Длинный — это больше строк, чем',
         'editor.codeStyler': 'Включён Code Styler',
         'editor.codeStyler.desc':
-            'Он тоже оформляет блоки кода, поэтому Zenith их не трогает. Выключите Code Styler в сторонних плагинах, чтобы работало оформление Zenith.',
+            'Включён Code Styler, поэтому Zenith не оформляет блоки кода. Чтобы оформлял, выключите его.',
     },
 };

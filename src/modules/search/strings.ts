@@ -34,8 +34,7 @@ export const SEARCH_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'search.ribbon': 'Search Zenith',
 
         'settings.searchHotkey': 'Hotkey',
-        'settings.searchHotkey.desc':
-            'Opens Search from anywhere. None is set to begin with, so it cannot clash with another plugin’s.',
+        'settings.searchHotkey.desc': 'Opens search from anywhere. Not set by default.',
         'settings.searchHotkey.none': 'Not set',
         'settings.searchHotkey.set': 'Set…',
         'settings.searchHotkey.phone':
@@ -85,8 +84,7 @@ export const SEARCH_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'search.ribbon': 'Поиск по Zenith',
 
         'settings.searchHotkey': 'Горячая клавиша',
-        'settings.searchHotkey.desc':
-            'Открывает Search откуда угодно. Сначала не назначена, чтобы не столкнуться с клавишей другого плагина.',
+        'settings.searchHotkey.desc': 'Открывает поиск откуда угодно. По умолчанию не назначена.',
         'settings.searchHotkey.none': 'Не назначена',
         'settings.searchHotkey.set': 'Назначить…',
         'settings.searchHotkey.phone':

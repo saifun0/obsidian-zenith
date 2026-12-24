@@ -101,16 +101,24 @@ export function parseLatest(raw: unknown): LatestRelease | null {
     };
 }
 
-/** Whether `candidate` is a later `x.y.z` than `current`. Anything unreadable is not. */
+/**
+ * Whether `candidate` is a later `x.y.z` than `current`. Anything unreadable is not.
+ *
+ * A test build (`0.9.0-503.8342b52`) comes before the release of its number,
+ * so 0.9.0 is newer than it.
+ */
 export function isNewer(candidate: string, current: string): boolean {
+    const test = TEST_BUILD.exec(current.trim());
     const a = parseVersion(candidate);
-    const b = parseVersion(current);
+    const b = parseVersion(test ? test[1] : current);
     if (!a || !b) return false;
     for (let i = 0; i < 3; i++) {
         if (a[i] !== b[i]) return a[i] > b[i];
     }
-    return false;
+    return test !== null;
 }
+
+const TEST_BUILD = /^(\d+\.\d+\.\d+)-\d+\.[\w.]+$/;
 
 function parseVersion(version: string): [number, number, number] | null {
     const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());

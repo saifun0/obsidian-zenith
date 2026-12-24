@@ -8,6 +8,7 @@ import { getTodayString } from '../../core/dateUtils';
 import { PromptModal } from '../../core/PromptModal';
 import { Modal } from '../../components/shared/Modal';
 import { ActionButton, SettingRow, Toggle } from '../controls';
+import { MenuRow } from './MenuRow';
 import { ProfilePreview } from '../../core/profiles/ProfilePreview';
 import {
     captureProfile,
@@ -36,6 +37,17 @@ interface Previewing {
 /** A stored profile's name as shown — the upgrade snapshot is named by the interface. */
 export function storedName(p: StoredProfile, t: Translator): string {
     return p.kind === 'before' ? t('profiles.before') : p.name;
+}
+
+/** The day a profile was saved, in words. */
+function savedOn(day: string, t: Translator): string {
+    const date = new Date(`${day}T00:00`);
+    if (Number.isNaN(date.getTime())) return day;
+    return date.toLocaleDateString(intlLocale(t.locale), {
+        day: 'numeric',
+        month: 'long',
+        year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+    });
 }
 
 /** Pick a JSON file from the vault. */
@@ -149,7 +161,7 @@ export const ProfilesSettings: FC = () => {
     return (
         <div className="zenith-settings__content">
             {undo && (
-                <div className="zenith-settings__card">
+                <div className="zenith-settings__card is-accent">
                     <SettingRow
                         label={t('profiles.undo', { name: undo.name })}
                         desc={new Date(undo.at).toLocaleString(intlLocale(t.locale))}
@@ -167,28 +179,22 @@ export const ProfilesSettings: FC = () => {
             )}
 
             <h3 className="zenith-settings__section-label">{t('profiles.templates')}</h3>
-            <div className="zenith-settings__card">
+            <div className="zenith-settings__menu">
                 {TEMPLATES.map((tpl) => {
                     const name = t(`profiles.template.${tpl.id}`);
                     return (
-                        <SettingRow
+                        <MenuRow
                             key={tpl.id}
-                            label={name}
+                            title={name}
                             desc={t(`profiles.template.${tpl.id}.desc`)}
-                            group
-                            compact
-                        >
-                            <ActionButton
-                                label={t('profiles.review')}
-                                onClick={() =>
-                                    setPreviewing({
-                                        profile: templateProfile(tpl, name, today),
-                                        name,
-                                        template: true,
-                                    })
-                                }
-                            />
-                        </SettingRow>
+                            onClick={() =>
+                                setPreviewing({
+                                    profile: templateProfile(tpl, name, today),
+                                    name,
+                                    template: true,
+                                })
+                            }
+                        />
                     );
                 })}
             </div>
@@ -216,26 +222,22 @@ export const ProfilesSettings: FC = () => {
                             <ActionButton label={t('common.cancel')} onClick={() => setDeleting(null)} />
                         </SettingRow>
                     ) : (
-                        <SettingRow
+                        <MenuRow
                             key={p.id}
-                            label={storedName(p, t)}
-                            desc={p.createdAt}
-                            group
-                            compact
-                        >
-                            <ActionButton
-                                label={t('profiles.review')}
-                                onClick={() => setPreviewing({ profile: p, name: storedName(p, t) })}
-                            />
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md"
-                                aria-label={t('profiles.more')}
-                                onClick={(e) => menu(p, e)}
-                            >
-                                <MoreHorizontal size={ICON.md} />
-                            </button>
-                        </SettingRow>
+                            title={storedName(p, t)}
+                            value={savedOn(p.createdAt, t)}
+                            onClick={() => setPreviewing({ profile: p, name: storedName(p, t) })}
+                            aside={
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                                    aria-label={t('profiles.more')}
+                                    onClick={(e) => menu(p, e)}
+                                >
+                                    <MoreHorizontal size={ICON.md} />
+                                </button>
+                            }
+                        />
                     )
                 )}
                 <SettingRow label={t('profiles.save')} desc={t('profiles.save.desc')} group compact>

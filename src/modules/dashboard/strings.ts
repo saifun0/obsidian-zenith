@@ -7,17 +7,15 @@
 export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string, string> } = {
     en: {
         'feature.dashboard.openOnStartup': 'Open on startup',
-        'feature.dashboard.openOnStartup.desc':
-            'Show the dashboard when Obsidian starts — the tab from last time if it is still there, never a second one.',
+        'feature.dashboard.openOnStartup.desc': 'Opens the dashboard when Obsidian starts.',
         'feature.dashboard.periodProgress': 'Period progress',
         'feature.dashboard.periodProgress.desc':
-            'A card with how far through the day, week, month and year you are — and the Hijri month, if you like.',
+            'How much of the day, week, month and year has passed.',
         'feature.dashboard.countdowns': 'Countdowns',
         'feature.dashboard.countdowns.desc':
-            'A card with the days until your own dates, tasks tagged #countdown, project targets, Ramadan and Eid.',
+            'Days left until your dates, #countdown tasks, project deadlines, Ramadan and the Eids.',
         'feature.dashboard.lifeWeeks': 'Life in weeks',
-        'feature.dashboard.lifeWeeks.desc':
-            'A card with your life as a grid of weeks. Needs your birth date; no template ever switches it on.',
+        'feature.dashboard.lifeWeeks.desc': 'A grid of the weeks of a life. Needs a date of birth.',
         'dashboard.startup.homepage':
             'The Homepage plugin decides what opens at startup. To start on the dashboard, add the “Zenith: Open Dashboard” command in its settings.',
 
@@ -74,23 +72,20 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
         'lifeWeeks.aria': '{lived} weeks lived of {total}',
         'settings.dashBirthDate': 'Birth date',
         'settings.dashBirthDate.desc':
-            'For this card only. Kept in this vault’s settings and synced between your devices — never put in a profile.',
+            'For this card only. Synced between your devices, never put in a profile.',
         'settings.dashBirthDate.invalid': 'Write it as YYYY-MM-DD.',
         'settings.dashLifeYears': 'Years in the grid',
     },
     ru: {
         'feature.dashboard.openOnStartup': 'Открывать при запуске',
-        'feature.dashboard.openOnStartup.desc':
-            'Показывать дашборд при запуске Obsidian — вкладку с прошлого раза, если она осталась, и никогда вторую.',
+        'feature.dashboard.openOnStartup.desc': 'Открывает дашборд при запуске Obsidian.',
         'feature.dashboard.periodProgress': 'Прогресс периода',
-        'feature.dashboard.periodProgress.desc':
-            'Карточка: сколько прошло от дня, недели, месяца и года — и, по желанию, от месяца хиджры.',
+        'feature.dashboard.periodProgress.desc': 'Сколько прошло от дня, недели, месяца и года.',
         'feature.dashboard.countdowns': 'Обратные отсчёты',
         'feature.dashboard.countdowns.desc':
-            'Карточка с днями до ваших дат, задач с тегом #countdown, сроков проектов, Рамадана и Идов.',
+            'Дни до ваших дат, задач с #countdown, сроков проектов, Рамадана и Идов.',
         'feature.dashboard.lifeWeeks': 'Жизнь в неделях',
-        'feature.dashboard.lifeWeeks.desc':
-            'Карточка: жизнь как сетка недель. Нужна дата рождения; ни один шаблон её не включает.',
+        'feature.dashboard.lifeWeeks.desc': 'Сетка недель жизни. Нужна дата рождения.',
         'dashboard.startup.homepage':
             'Что открывать при запуске, решает плагин Homepage. Чтобы начинать с дашборда, добавьте в его настройках команду «Zenith: Open Dashboard».',
 
@@ -151,7 +146,7 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
         'lifeWeeks.aria': 'Прожито {lived} недель из {total}',
         'settings.dashBirthDate': 'Дата рождения',
         'settings.dashBirthDate.desc':
-            'Только для этой карточки. Хранится в настройках хранилища и синхронизируется между вашими устройствами — в профиль не попадает никогда.',
+            'Только для этой карточки. Синхронизируется между устройствами, в профиль не попадает.',
         'settings.dashBirthDate.invalid': 'В формате ГГГГ-ММ-ДД.',
         'settings.dashLifeYears': 'Лет в сетке',
     },

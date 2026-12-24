@@ -1,140 +1,51 @@
-/* ── Module tiles ──
-   Two or three per row instead of one full-width row each: seven built-in
-   modules as a list is a screen of mostly empty space, and the names are short
-   enough to scan in a grid. `auto-fill` rather than a fixed column count, so a
-   narrow settings pane on a phone degrades to a single column on its own. */
+/* ── Modules ──
+   Two in a row, one where the pane has no room for two: the names are short,
+   and a list of them one to a line is a screen of mostly empty space. */
 .zenith-settings__module-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     gap: var(--zenith-space-8);
     margin-bottom: var(--zenith-space-12);
 }
 
-/* A tile plus whatever has to be said about it (a module that cannot run, and
-   why). Stacked in one cell so the warning stays attached to its module. */
-
 .zenith-checkbox-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-6);
-    /* Fills its grid cell, so tiles in a row line up regardless of how long
-       their descriptions are. */
-    height: 100%;
-    padding: var(--zenith-space-12);
-    border-radius: var(--zenith-radius-md);
-    border: 1px solid var(--zenith-frame);
-    background: transparent;
-    cursor: pointer;
-    user-select: none;
-    transition:
-        background var(--zenith-dur-base) var(--zenith-ease-standard),
-        border-color var(--zenith-dur-base) var(--zenith-ease-standard);
-}
-
-@media (hover: hover) {
-    .zenith-checkbox-card:hover {
-        background: color-mix(in srgb, var(--background-modifier-hover) 50%, transparent);
-    }
-}
-
-.zenith-checkbox-card.is-checked {
-    border-color: var(--interactive-accent);
-    background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
-}
-
-.zenith-checkbox-card__input:not(#_) {
-    display: none;
-}
-
-/* Icon on the left, state on the right, gear between them. */
-.zenith-checkbox-card__head {
     display: flex;
     align-items: center;
     gap: var(--zenith-space-8);
-    margin-bottom: var(--zenith-space-2);
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 0 var(--zenith-space-12);
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-lg);
+    background: var(--background-primary);
 }
 
-/* A tinted square gives the icon somewhere to belong. Loose in the row it read
-   as decoration attached to neither the checkbox nor the title. */
-.zenith-checkbox-card__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--zenith-radius-md);
-    background: var(--background-secondary);
-    color: var(--text-muted);
-    transition:
-        background var(--zenith-dur-base) var(--zenith-ease-standard),
-        color var(--zenith-dur-base) var(--zenith-ease-standard);
-}
-
-.zenith-checkbox-card.is-checked .zenith-checkbox-card__icon {
-    background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
-    color: var(--interactive-accent);
-}
-
-.zenith-checkbox-card__indicator {
+/* The name fills the row, so most of the card is the switch. */
+.zenith-checkbox-card__name {
     display: flex;
+    flex: 1;
     align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    border-radius: var(--zenith-radius-sm);
-    border: 1px solid var(--text-muted);
-    color: transparent;
-    transition:
-        background var(--zenith-dur-base) var(--zenith-ease-standard),
-        border-color var(--zenith-dur-base) var(--zenith-ease-standard);
-}
-
-.zenith-checkbox-card.is-checked .zenith-checkbox-card__indicator {
-    background: var(--interactive-accent);
-    border-color: var(--interactive-accent);
-    /* The colour meant for text sitting on the accent, not the page colour —
-       which in a dark theme drew a near-black tick on a bright square. */
-    color: var(--text-on-accent, #fff);
-}
-
-/* `margin-left: auto` pushes the pair to the right edge; the gear keeps its
-   place in the row whether or not it is visible, so revealing it never nudges
-   the checkbox sideways. */
-.zenith-checkbox-card__settings {
-    margin-left: auto;
-}
-
-/* Hidden until the tile is hovered — but ONLY where hovering exists. On a
-   touch screen there is no hover to reveal it with, so it stays visible; a
-   control you cannot reach is worse than a slightly busier tile. Focus keeps it
-   visible too, so it is reachable from the keyboard. */
-@media (hover: hover) {
-    .zenith-checkbox-card__settings {
-        opacity: 0;
-    }
-
-    .zenith-checkbox-card:hover .zenith-checkbox-card__settings,
-    .zenith-checkbox-card__settings:focus-visible {
-        opacity: 1;
-    }
-}
-
-.zenith-checkbox-card__title {
+    align-self: stretch;
+    gap: var(--zenith-space-12);
+    min-width: 0;
     font-size: var(--zenith-fs-xl);
     font-weight: 500;
     line-height: var(--zenith-lh-snug);
-    color: var(--text-normal);
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
     transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
-.zenith-checkbox-card.is-checked .zenith-checkbox-card__title {
-    color: var(--interactive-accent);
+.zenith-checkbox-card.is-checked .zenith-checkbox-card__name {
+    color: var(--text-normal);
 }
 
-.zenith-checkbox-card__desc {
-    font-size: var(--zenith-fs-md);
-    line-height: var(--zenith-lh-text);
-    color: var(--text-muted);
+.zenith-checkbox-card__icon {
+    flex: none;
+    transition: color var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+
+.zenith-checkbox-card.is-checked .zenith-checkbox-card__icon {
+    color: var(--interactive-accent);
 }

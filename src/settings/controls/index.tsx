@@ -556,11 +556,46 @@ export const ColorInput: React.FC<{
     value: string;
     fallback?: string;
     allowEmpty?: boolean;
+    /** Swatches to choose from at once; the picker stays for any other colour. */
+    presets?: ChoiceOption[];
     resetLabel: string;
     disabled?: boolean;
     onChange: (v: string) => void;
-}> = ({ value, fallback = '#7c6cff', allowEmpty, resetLabel, disabled, onChange }) => {
+}> = ({ value, fallback = '#7c6cff', allowEmpty, presets, resetLabel, disabled, onChange }) => {
     const ids = useFieldIds();
+
+    if (presets) {
+        const own = !presets.some((p) => p.value === value);
+        return (
+            <div className="zenith-settings__swatches" role="group" aria-labelledby={ids?.labelId}>
+                {presets.map((p) => (
+                    <button
+                        key={p.value}
+                        type="button"
+                        className="zenith-settings__swatch"
+                        aria-label={p.label}
+                        aria-pressed={p.value === value}
+                        title={p.label}
+                        disabled={disabled}
+                        style={
+                            {
+                                '--zenith-chip': p.value || 'var(--interactive-accent)',
+                            } as React.CSSProperties
+                        }
+                        onClick={() => onChange(p.value)}
+                    />
+                ))}
+                <ColorField
+                    id={ids?.id}
+                    className={own ? 'is-chosen' : ''}
+                    value={own ? value : ''}
+                    fallback=""
+                    disabled={disabled}
+                    onChange={onChange}
+                />
+            </div>
+        );
+    }
 
     return (
         <div className="zenith-settings__color-control">

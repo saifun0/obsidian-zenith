@@ -17,7 +17,7 @@ icons/
 ```
 
 They appear at the top of every icon picker, above the built-in set. **Settings →
-Appearance → Icon packs** lists what loaded, and — more usefully — names any file that was
+Appearance → Icon sets** lists what loaded, and — more usefully — names any file that was
 rejected and why. Loose files rather than a manifest is deliberate: the common case is
 unzipping something you downloaded.
 

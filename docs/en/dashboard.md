@@ -83,7 +83,7 @@ The data keeps itself current. *Zenith: Refresh data* in the command palette rel
 hand.
 
 To see every widget at every size it offers without resizing cards on the board, open
-*Settings → About → Debug tools → Widgets*: each one in the board's own card, on your own
+*Settings → About → Debug → Widgets*: each one in the board's own card, on your own
 data, drawn for the board or for a phone's column. **Width** and **Height** there draw every
 widget in a cell of any size — a third of the board and one row tall, say.
 

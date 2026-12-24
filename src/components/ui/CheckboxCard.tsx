@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { Box, Settings2 } from 'lucide-react';
 import { DynamicIcon } from '../shared/DynamicIcon';
 import { useTranslation } from '../../core/i18n';
@@ -6,6 +6,7 @@ import { useTranslation } from '../../core/i18n';
 import { ICON } from '../shared/iconSize';
 interface CheckboxCardProps {
     title: string;
+    /** Said on hover and to a screen reader: the names carry the list. */
     description: string;
     iconName?: string;
     checked: boolean;
@@ -14,15 +15,7 @@ interface CheckboxCardProps {
     onSettings?: () => void;
 }
 
-/**
- * A module tile: icon, name, description, an on/off state and a way into its
- * settings.
- *
- * Laid out as a tile rather than a full-width row because there are seven
- * built-in modules and a list of them fills the screen with mostly empty space.
- * The icon leads the header instead of sitting wedged between the checkbox and
- * the title, where it read as decoration attached to neither.
- */
+/** A module: its icon and name, a way into its settings, and the switch. */
 export const CheckboxCard: React.FC<CheckboxCardProps> = ({
     title,
     description,
@@ -32,62 +25,39 @@ export const CheckboxCard: React.FC<CheckboxCardProps> = ({
     onSettings,
 }) => {
     const t = useTranslation();
+    const id = useId();
 
     return (
-    <label className={`zenith-checkbox-card ${checked ? 'is-checked' : ''}`}>
-        <input
-            type="checkbox"
-            className="zenith-checkbox-card__input"
-            checked={checked}
-            onChange={(e) => onChange(e.target.checked)}
-        />
-
-        <div className="zenith-checkbox-card__head">
-            <span className="zenith-checkbox-card__icon">
-                {/* Shared resolver rather than a second kebab→Pascal lookup of
-                    its own, which is what this used to carry. */}
-                <DynamicIcon name={iconName ?? ''} fallback={Box} size={ICON.lg} strokeWidth={2} />
-            </span>
-
+        <div className={`zenith-checkbox-card ${checked ? 'is-checked' : ''}`}>
+            <label className="zenith-checkbox-card__name" htmlFor={id} title={description}>
+                <DynamicIcon
+                    name={iconName ?? ''}
+                    fallback={Box}
+                    size={ICON.lg}
+                    className="zenith-checkbox-card__icon"
+                />
+                {title}
+            </label>
             {onSettings && (
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--outline zenith-btn--icon zenith-btn--md zenith-checkbox-card__settings"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
                     aria-label={t('checkboxCard.settings', { name: title })}
                     title={t('checkboxCard.settings', { name: title })}
-                    onClick={(e) => {
-                        // Don't let the click toggle the surrounding label.
-                        e.preventDefault();
-                        e.stopPropagation();
-                        onSettings();
-                    }}
+                    onClick={onSettings}
                 >
                     <Settings2 size={ICON.md} />
                 </button>
             )}
-
-            <span className="zenith-checkbox-card__indicator">
-                {/* Drawn here rather than taken from the icon set: the path's
-                    bounding box is centred on 10,10 of a 20-unit square, so the
-                    tick lands dead centre of the box at any size — and it is
-                    the same mark the settings checkboxes draw in CSS. */}
-                {checked && (
-                    <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
-                        <path
-                            d="M5.5 10.2 8.6 13.3 14.5 6.7"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                )}
+            <span className="zenith-settings__toggle-label">
+                <input
+                    type="checkbox"
+                    id={id}
+                    aria-description={description}
+                    checked={checked}
+                    onChange={(e) => onChange(e.target.checked)}
+                />
             </span>
         </div>
-
-        <div className="zenith-checkbox-card__title">{title}</div>
-        <div className="zenith-checkbox-card__desc">{description}</div>
-    </label>
     );
 };

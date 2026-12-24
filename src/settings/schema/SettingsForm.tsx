@@ -218,6 +218,10 @@ export const SettingsForm: React.FC<SettingsFormProps> = ({ schema, values, onCh
                             value={fieldValue<string>(field, values)}
                             fallback={field.fallback}
                             allowEmpty={field.allowEmpty}
+                            presets={field.presets?.map((p) => ({
+                                value: p.value,
+                                label: t(p.labelKey),
+                            }))}
                             resetLabel={t('settings.reset')}
                             disabled={disabled}
                             onChange={set}

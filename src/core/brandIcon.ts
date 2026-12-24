@@ -1,39 +1,43 @@
 import { addIcon } from 'obsidian';
 
 /**
- * Zenith's own mark: a ball at the zenith over a cut stone of obsidian.
+ * Zenith's own mark, «Horizon»: a sun half over the line of the day, and the
+ * line's reflections under it.
  *
- * It is what the ribbon shows. Until it was drawn the ribbon borrowed Lucide's
- * `brain`, which says nothing about a dashboard and which other plugins use.
- * The logo (docs/images/logo.svg, the About page) is the same mark in pixels,
- * graphite and silver on a dark tile.
+ * It is what the ribbon, the head of the settings and `docs/images/icon.svg`
+ * show. The logo (docs/images/logo.svg, the About page) is the same mark in
+ * dots — see `core/brandPixels.ts`.
  */
 export const ZENITH_ICON = 'zenith';
 
+/** The sun, cut by the horizon: a half disc on a 24-unit grid. */
+export const ICON_SUN = 'M4 12.6A8 8 0 0 1 20 12.6Z';
+
+/** The horizon and its reflections, each shorter and fainter than the one above. */
+export const ICON_LINES: ReadonlyArray<{ x: number; y: number; width: number; opacity: number }> = [
+    { x: 1.2, y: 14.4, width: 21.6, opacity: 0.85 },
+    { x: 4.2, y: 17.6, width: 15.6, opacity: 0.55 },
+    { x: 7.6, y: 20.8, width: 8.8, opacity: 0.35 },
+];
+export const ICON_LINE_HEIGHT = 1.8;
+
 /**
- * The logo cut down to what holds at ribbon size: no pixels and no greys, which
- * blur to mush at 18 px, but the two shapes solid, and the stone's lit facet —
- * top left, where the logo's light falls — in full colour against the rest of
- * the stone at half. Lines alone (the stone's outline and a facet's edge) read
- * as a scribble at that size; a lone dot read as a notification badge.
+ * The shapes as SVG markup; the settings header draws the same ones
+ * (`ZenithMark`).
  *
- * In `currentColor`, so it is the theme's colour like the icons beside it, and
- * with no stroke, so Obsidian's icon stroke width has nothing to thicken.
- * Drawn on a 24-unit grid; Obsidian wraps a registered icon in a `0 0 100 100`
- * box, so the drawing is scaled up to it.
+ * In `currentColor`, so the mark is the theme's colour like the icons beside
+ * it, and with no stroke, so Obsidian's icon stroke width has nothing to
+ * thicken.
  */
-export const ICON_BALL = { cx: 12, cy: 3.6, r: 2.6 } as const;
-/** The stone, drawn at half strength. */
-export const ICON_STONE = 'M12 8.4 20.4 14.2 18.3 20.2 12 23.4 5.7 20.2 3.6 14.2Z';
-/** Its lit facet, at full strength over it. */
-export const ICON_FACET = 'M12 8.4 3.6 14.2 11.4 16.2Z';
-
-/** The shapes as SVG markup; the settings header draws the same three (ZenithMark). */
 export const ICON_SHAPES =
-    `<circle cx="${ICON_BALL.cx}" cy="${ICON_BALL.cy}" r="${ICON_BALL.r}"/>` +
-    `<path fill-opacity=".5" d="${ICON_STONE}"/>` +
-    `<path d="${ICON_FACET}"/>`;
+    `<path d="${ICON_SUN}"/>` +
+    ICON_LINES.map(
+        (l) =>
+            `<rect x="${l.x}" y="${l.y}" width="${l.width}" height="${ICON_LINE_HEIGHT}" ` +
+            `rx="${ICON_LINE_HEIGHT / 2}" fill-opacity="${l.opacity}"/>`
+    ).join('');
 
+/** Obsidian wraps a registered icon in a `0 0 100 100` box. */
 const DRAWING = `<g transform="scale(4.16667)" fill="currentColor" stroke="none">${ICON_SHAPES}</g>`;
 
 /** Make the mark known to Obsidian. Safe to call again: the last drawing wins. */

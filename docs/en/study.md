@@ -118,7 +118,7 @@ two subgroups share it.
 
 ## Checking the card at another time
 
-*Settings → About → Debug tools → Study* sets the time the Study card and view take as
+*Settings → About → Debug → Study* sets the time the Study card and view take as
 now: any date and minute, or one of the moments of that day — before classes, in a class,
 a break, after classes, the next day off. The clock keeps running from there, so
 countdowns still count. While it is on, the card and the view show the preview time in

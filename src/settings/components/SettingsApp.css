@@ -117,7 +117,11 @@
 
 .zenith-settings__back-btn {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
+}
+
+[dir='rtl'] .zenith-settings__back-btn svg {
+    scale: -1 1;
 }
 
 .zenith-settings__back-text:not(#_) {
@@ -136,100 +140,116 @@
     overflow: hidden; /* Ensure rounded corners for children */
 }
 
-/* The line between "settings of the plugin" and "settings of its modules".
-   Labelled rather than a bare rule: two identical cards stacked with nothing
-   between them read as one list that happens to have a gap in it. */
-.zenith-settings__menu-divider {
+/* A row that opens something (MenuRow.tsx), in the menu's own list or among
+   the rows of a card. */
+.zenith-settings__menu-item:not(#_) {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-12);
-    margin: var(--zenith-space-24) var(--zenith-space-4) var(--zenith-space-8);
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    letter-spacing: var(--zenith-track-caps);
-    text-transform: uppercase;
-    color: var(--zenith-text-faint);
-}
-
-.zenith-settings__menu-divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--background-modifier-border);
-}
-
-/* The topmost label already has the header's bottom margin above it; its own
-   would stack on top and push the first card an obvious notch further down
-   than the second group sits below its label. */
-.zenith-settings__body > .zenith-settings__menu-divider:first-child {
-    margin-top: 0;
-}
-
-.zenith-settings__menu .zenith-settings__menu-item {
-    display: flex;
-    align-items: center;
+    justify-content: flex-start;
+    gap: var(--zenith-space-16);
     width: 100%;
     height: auto;
-    padding: var(--zenith-space-16) var(--zenith-space-20);
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: var(--zenith-space-8) var(--zs-pad-card);
     border: none;
-    border-bottom: 1px solid var(--zenith-line);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
     font: inherit;
+    color: var(--text-normal);
     text-align: start;
+    text-decoration: none;
     white-space: normal;
     cursor: pointer;
     transition: background var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 /* Inside the row: the card clips what is drawn outside it. */
-.zenith-settings__menu .zenith-settings__menu-item:focus-visible {
+.zenith-settings__menu-item:focus-visible {
     --zenith-focus-offset: -2px;
 }
 
-.zenith-settings__menu .zenith-settings__menu-item:last-child {
-    border-bottom: none;
+.zenith-settings__menu > :not(:last-child, #_),
+.zenith-settings__card > .zenith-settings__menu-item:not(:last-child, #_),
+.zenith-settings__card > .zenith-settings__menu-pair:not(:last-child, #_) {
+    border-bottom: 1px solid var(--zenith-line);
 }
 
 @media (hover: hover) {
-    .zenith-settings__menu .zenith-settings__menu-item:hover {
+    .zenith-settings__menu-item:hover:not(#_) {
         background: var(--background-modifier-hover);
     }
+}
+
+/* The row, and a button of its own beside it. */
+.zenith-settings__menu-pair {
+    display: flex;
+    align-items: center;
+    padding-inline-end: var(--zenith-space-12);
 }
 
 .zenith-settings__menu-icon {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     width: 32px;
     height: 32px;
     background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
     color: var(--interactive-accent);
     border-radius: var(--zenith-radius-sm);
-    margin-right: var(--zenith-space-16);
 }
 
+/* The name first: a long value is cut before the name wraps. */
 .zenith-settings__menu-text {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-2);
 }
 
+.zenith-settings__menu-text.is-described {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
 .zenith-settings__menu-title {
-    font-size: var(--zenith-fs-2xl);
+    font-size: var(--zenith-fs-xl);
     font-weight: 500;
+    line-height: var(--zenith-lh-snug);
     color: var(--text-normal);
 }
 
 .zenith-settings__menu-desc {
-    font-size: var(--zenith-fs-lg);
+    font-size: var(--zenith-fs-md);
+    line-height: var(--zenith-lh-text);
     color: var(--text-muted);
 }
 
+.zenith-settings__menu-value {
+    flex: 0 100 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--zenith-fs-lg);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+/* The accent in use, as itself. */
+.zenith-settings__accent {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--zenith-accent);
+}
+
 .zenith-settings__menu-chevron {
+    flex: none;
     color: var(--zenith-text-faint);
     transition:
         transform var(--zenith-dur-base) var(--zenith-ease-standard),
@@ -239,6 +259,14 @@
 .zenith-settings__menu-item:hover .zenith-settings__menu-chevron {
     transform: translateX(2px);
     color: var(--text-normal);
+}
+
+[dir='rtl'] .zenith-settings__menu-chevron {
+    scale: -1 1;
+}
+
+[dir='rtl'] .zenith-settings__menu-item:hover .zenith-settings__menu-chevron {
+    transform: translateX(-2px);
 }
 
 /* ── Content (Drill-down views) ── */
@@ -286,6 +314,21 @@
 }
 
 .zenith-settings__card:last-child {
+    margin-bottom: 0;
+}
+
+/* What has just been done, and the way back. */
+.zenith-settings__card.is-accent {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+}
+
+/* The menu's list and a form's card stand the same distance apart. */
+.zenith-settings__content > .zenith-settings__menu {
+    margin-bottom: var(--zs-gap-section);
+}
+
+.zenith-settings__content > .zenith-settings__menu:last-child {
     margin-bottom: 0;
 }
 
@@ -677,44 +720,108 @@ button.zenith-settings__noteMark:not(#_) {
 /* ── Color control ── */
 .zenith-settings__color-control {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--zenith-space-8);
     width: 100%;
 }
 
+/* Colours to take at once, and the picker for any other. */
+.zenith-settings__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-12);
+}
+
+.zenith-settings__swatch:not(#_) {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--zenith-chip);
+    box-shadow: none;
+    cursor: pointer;
+}
+
+/* A finger's worth of room round each. */
+.zenith-settings__swatch::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--zenith-space-6));
+    border: 2px solid transparent;
+    border-radius: 50%;
+}
+
+.zenith-settings__swatch[aria-pressed='true']::after {
+    inset: -4px;
+    border-color: var(--zenith-chip);
+}
+
+/* Any other colour: the picker, round as they are. */
+.zenith-settings__swatches .zenith-colorfield:not(#_) {
+    --zs-spectrum: conic-gradient(#ef4444, #eab308, #22c55e, #06b6d4, #6366f1, #ec4899, #ef4444);
+    width: 24px;
+    height: 24px;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    box-shadow: none;
+}
+
+.zenith-settings__swatches .zenith-colorfield__chip {
+    border-radius: 50%;
+}
+
+.zenith-settings__swatches .zenith-colorfield__chip.is-empty {
+    background: var(--zs-spectrum);
+}
+
+.zenith-settings__swatches .zenith-colorfield.is-chosen .zenith-colorfield__chip {
+    box-shadow:
+        0 0 0 2px var(--background-primary),
+        0 0 0 4px var(--zenith-chip);
+}
+
 /* ── Section label ──
-   A real heading element now — `h3` for a group, `h4` for a heading field
-   inside one — so the page has an outline a screen reader can jump through
-   instead of a column of shouting divs. Which means fighting the theme's own
-   heading type: `!important` on the two properties Obsidian sets from
-   `--h3-size` and `--h3-color`, because a settings label at heading size would
-   be three times the height of the card it names. */
+   A real heading — `h3` for a group, `h4` for a heading field inside one — so
+   the page has an outline a screen reader can jump through. Which means
+   fighting the theme's own heading type: a settings label at heading size
+   would be three times the height of the card it names.
+
+   A line runs from it to the edge, so two cards one under the other read as
+   two groups and not as one list with a gap in it. */
 .zenith-settings__section-label {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-6);
+    gap: var(--zenith-space-12);
     line-height: var(--zenith-lh-text);
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
-    font-weight: 600;
-    /* The distance between one section and the next is paid for once, here,
-       and it meets the card's own bottom margin in a block container — where
-       equal adjacent margins collapse to one rather than stacking to two.
-
-       The top margin used to be 4px, with the whole rhythm leaning on the card
-       above. That works right up until a section ends in a paragraph instead
-       of a card — "what travels" is a heading and a description and nothing
-       else — and then the next heading arrived 12px later while every other
-       pair on the page stood 24px apart. */
+    font-weight: 500;
 }
 .zenith-settings__section-label:not(#_) {
-    font-size: var(--zenith-fs-lg);
-    color: var(--text-muted);
-    margin: var(--zs-gap-section) 0 var(--zs-gap-label);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
+    letter-spacing: normal;
+    margin: var(--zs-gap-section) var(--zenith-space-4) var(--zs-gap-label);
+    /* Obsidian indents its own group headings. */
+    padding: 0;
+}
+
+.zenith-settings__section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--zenith-line);
 }
 
 /* Except at the very top, where the page header has already paid for it. */
-.zenith-settings__body > .zenith-settings__section-label:first-child {
+.zenith-settings__body > .zenith-settings__section-label:first-child:not(#_),
+.zenith-settings__content > .zenith-settings__section-label:first-child:not(#_) {
     margin-top: 0;
 }
 
@@ -789,26 +896,6 @@ button.zenith-settings__noteMark:not(#_) {
 }
 
 /* ── Widget list ── */
-.zenith-settings__widget-list {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zenith-radius-md);
-    overflow: hidden;
-}
-
-.zenith-settings__widget-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--zenith-space-8) var(--zenith-space-12);
-    border-bottom: 1px solid var(--zenith-line);
-}
-
-.zenith-settings__widget-row:last-child {
-    border-bottom: none;
-}
-
 .zenith-settings__widget-name {
     font-size: var(--zenith-fs-xl);
     color: var(--text-normal);
@@ -833,6 +920,11 @@ button.zenith-settings__noteMark:not(#_) {
     text-align: center;
 }
 
+/* The card has drawn the edge already. */
+.zenith-settings__card > .zenith-settings__empty-note {
+    border: none;
+}
+
 /* ── Vault settings: icon rows ── */
 
 .zenith-settings__icon-row-left {
@@ -848,398 +940,6 @@ button.zenith-settings__noteMark:not(#_) {
     white-space: nowrap;
     font-size: var(--zenith-fs-lg);
     color: var(--text-normal);
-}
-
-/* ── About section ── */
-.zenith-about {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-16);
-}
-
-.zenith-about__hero-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-12);
-    padding: var(--zenith-space-16);
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zs-radius-card);
-    background: var(--background-primary);
-}
-
-.zenith-about__hero {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-12);
-}
-
-.zenith-about__logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    border-radius: var(--zenith-radius-lg);
-    overflow: hidden;
-    flex-shrink: 0;
-    box-shadow: var(--zenith-elev-1);
-}
-
-.zenith-about__logo svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.zenith-about__heading {
-    flex: 1;
-    min-width: 160px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-}
-
-.zenith-about__title-row {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-}
-
-.zenith-about__name {
-    font-size: var(--zenith-fs-4xl);
-    font-weight: 700;
-    color: var(--text-normal);
-    line-height: var(--zenith-lh-tight);
-    letter-spacing: var(--zenith-track-tight);
-}
-
-.zenith-about__version-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: var(--zenith-space-2) var(--zenith-space-8);
-    border-radius: var(--zenith-radius-pill);
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    background: color-mix(in srgb, var(--interactive-accent) 15%, transparent);
-    color: var(--interactive-accent);
-}
-
-.zenith-about__byline {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6);
-    font-size: var(--zenith-fs-md);
-    color: var(--text-muted);
-}
-
-.zenith-about__dot {
-    color: var(--zenith-text-faint);
-}
-
-.zenith-about__author-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    color: var(--interactive-accent);
-    text-decoration: none;
-    font-weight: 500;
-}
-
-@media (hover: hover) {
-    .zenith-about__author-link:hover {
-        text-decoration: underline;
-    }
-}
-
-.zenith-about__hero-action {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-}
-
-.zenith-about__status-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-6) var(--zenith-space-8);
-    border-radius: var(--zenith-radius-pill);
-    font-size: var(--zenith-fs-sm);
-    font-weight: 500;
-    background: var(--background-secondary);
-    color: var(--text-muted);
-}
-
-.zenith-about__status-pill.is-ok {
-    background: color-mix(in srgb, var(--color-green, #22c55e) 14%, transparent);
-    color: var(--color-green, #22c55e);
-}
-
-.zenith-about__spin {
-    animation: zenithAboutSpin 0.9s linear infinite;
-}
-
-@keyframes zenithAboutSpin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.zenith-about__desc {
-    font-size: var(--zenith-fs-lg);
-    line-height: var(--zenith-lh-text);
-    color: var(--text-normal);
-    margin: 0;
-}
-
-.zenith-about__trust {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-8) var(--zenith-space-12);
-    border-radius: var(--zs-radius-control);
-    background: var(--background-secondary);
-    font-size: var(--zenith-fs-md);
-    line-height: var(--zenith-lh-text);
-    color: var(--text-muted);
-}
-
-.zenith-about__trust-icon {
-    flex-shrink: 0;
-    color: var(--interactive-accent);
-}
-
-/* ── Action & link cards ── */
-.zenith-about__links {
-    display: grid;
-    /* Two columns where the PANEL has room for two, one where it does not.
-       The breakpoint was the window's: a phone's settings pane at 390px was
-       still under it only once the sidebar was gone, and a narrow settings
-       window on a desktop never was. */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: var(--zenith-space-8);
-    min-width: 0;
-}
-
-.zenith-about__link-card:not(#_) {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--zenith-space-12);
-    width: 100%;
-    /* Padding inside the width, and free to be narrower than its words — a
-       button's own sizing kept it at the width of its text, past a phone's
-       edge. */
-    box-sizing: border-box;
-    min-width: 0;
-    max-width: 100%;
-    white-space: normal;
-    height: auto;
-    padding: var(--zenith-space-12) var(--zenith-space-12);
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zs-radius-card);
-    background: var(--background-primary);
-    box-shadow: none;
-    text-align: left;
-    text-decoration: none;
-    color: var(--text-normal);
-    cursor: pointer;
-    transition:
-        background var(--zenith-dur-fast) var(--zenith-ease-standard),
-        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
-        transform var(--zenith-dur-fast) var(--zenith-ease-standard);
-}
-
-@media (hover: hover) {
-    .zenith-about__link-card:hover:not(#_) {
-        background: var(--background-modifier-hover);
-        border-color: color-mix(in srgb, var(--interactive-accent) 42%, var(--zenith-frame));
-    }
-}
-
-.zenith-about__link-card.is-accent:not(#_) {
-    border-color: color-mix(in srgb, var(--interactive-accent) 35%, var(--zenith-frame));
-    background: color-mix(in srgb, var(--interactive-accent) 6%, var(--background-primary));
-}
-
-@media (hover: hover) {
-    .zenith-about__link-card.is-accent:hover:not(#_) {
-        background: color-mix(in srgb, var(--interactive-accent) 12%, var(--background-primary));
-        border-color: var(--interactive-accent);
-    }
-}
-
-.zenith-about__link-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--zenith-radius-md);
-    flex-shrink: 0;
-    background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
-    color: var(--interactive-accent);
-}
-
-.zenith-about__link-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-}
-
-.zenith-about__link-title {
-    font-size: var(--zenith-fs-lg);
-    font-weight: 600;
-    color: var(--text-normal);
-    line-height: var(--zenith-lh-snug);
-}
-
-.zenith-about__link-desc {
-    font-size: var(--zenith-fs-sm);
-    color: var(--text-muted);
-    line-height: var(--zenith-lh-snug);
-    /* Wrapped, not cut: in Russian three of the four lines ended in "…". */
-    overflow-wrap: anywhere;
-}
-
-.zenith-about__link-trail {
-    flex-shrink: 0;
-    color: var(--zenith-text-faint);
-    transition:
-        transform var(--zenith-dur-fast) var(--zenith-ease-standard),
-        color var(--zenith-dur-fast) var(--zenith-ease-standard);
-}
-
-.zenith-about__link-card:hover .zenith-about__link-trail {
-    color: var(--text-normal);
-    transform: translateX(2px);
-}
-
-/* ── Modules overview card ── */
-.zenith-about__section-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-12);
-    padding: var(--zenith-space-12) var(--zenith-space-16);
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zs-radius-card);
-    background: var(--background-primary);
-}
-
-.zenith-about__section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--zenith-space-8);
-}
-
-.zenith-about__section-title {
-    font-size: var(--zenith-fs-md);
-    font-weight: 600;
-    color: var(--text-normal);
-}
-
-.zenith-about__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6);
-}
-
-.zenith-about__chip:not(#_) {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    height: auto;
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zenith-radius-pill);
-    background: transparent;
-    box-shadow: none;
-    font-size: var(--zenith-fs-sm);
-    font-weight: 500;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-    transition:
-        background var(--zenith-dur-fast) var(--zenith-ease-standard),
-        border-color var(--zenith-dur-fast) var(--zenith-ease-standard),
-        color var(--zenith-dur-fast) var(--zenith-ease-standard);
-}
-
-.zenith-about__chip.is-active:not(#_) {
-    border-color: color-mix(in srgb, var(--interactive-accent) 32%, var(--zenith-frame));
-    background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
-    color: var(--text-normal);
-}
-
-@media (hover: hover) {
-    .zenith-about__chip:hover:not(#_) {
-        background: var(--background-modifier-hover);
-        color: var(--text-normal);
-    }
-}
-
-/* ── Facts & bottom bar ── */
-.zenith-about__facts {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zs-radius-card);
-    background: var(--background-primary);
-    overflow: hidden;
-}
-
-.zenith-about__fact {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--zenith-space-16);
-    padding: var(--zenith-space-8) var(--zenith-space-12);
-    border-bottom: 1px solid var(--zenith-line);
-}
-
-.zenith-about__fact:last-child {
-    border-bottom: none;
-}
-
-.zenith-about__fact-key {
-    font-size: var(--zenith-fs-md);
-    color: var(--text-muted);
-    flex-shrink: 0;
-}
-
-.zenith-about__fact-val {
-    font-size: var(--zenith-fs-lg);
-    color: var(--text-normal);
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-about__fact-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    color: var(--interactive-accent);
-    text-decoration: none;
-}
-
-@media (hover: hover) {
-    .zenith-about__fact-link:hover {
-        text-decoration: underline;
-    }
-}
-
-.zenith-about__actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-8);
 }
 
 /* ━━━ Schema form controls ━━━
@@ -1624,10 +1324,6 @@ button.zenith-settings__noteMark:not(#_) {
     gap: var(--zenith-space-8);
     padding: var(--zenith-space-12) var(--zenith-space-12);
     border-bottom: 1px solid var(--zenith-line);
-}
-
-.zenith-iconpack:last-child {
-    border-bottom: none;
 }
 
 .zenith-iconpack__head {

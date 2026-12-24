@@ -6,7 +6,7 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
     en: {
         'feature.tasks.naturalInput': 'Natural input',
         'feature.tasks.naturalInput.desc':
-            '“Call mom tomorrow at 6pm !” fills in the date, the time and the priority.',
+            'The date, time and priority are read from the text: “Call home tomorrow at 18 !”.',
 
         'tasks.quickAdd.placeholderNatural': 'Call mom tomorrow at 6pm !',
         'tasks.quickAdd.understood': 'Understood from the text',
@@ -16,7 +16,7 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
 
         'feature.tasks.uriCapture': 'Capture from links',
         'feature.tasks.uriCapture.desc':
-            'obsidian://zenith links — from a phone shortcut, say — add tasks and log today’s trackers. Any web page can open such a link, so this stays off until you switch it on.',
+            'obsidian://zenith links add tasks and marks. Any web page can open such a link.',
         'uri.off':
             'Zenith: a link asked to add something, but capture from links is off (Tasks → Features).',
         'uri.tooMany': 'Zenith: too many requests from links — ignoring them for a minute.',
@@ -37,16 +37,15 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
 
         'feature.tasks.reminders': 'Reminders',
         'feature.tasks.reminders.desc':
-            'At a task’s ⏰ time, and a morning summary of the day’s tasks without one. In the notification center; only while Obsidian is open.',
+            'At the task’s ⏰ time, and a morning summary. Only while Obsidian is open.',
         'settings.taskRemindGroup': 'Reminders',
         'settings.taskRemind.note':
-            'Only while Obsidian is running — a plugin cannot wake a sleeping phone. What came while it was closed waits in the notification center.',
+            'Only while Obsidian is open. What you miss is kept in the notification center.',
         'settings.taskRemindBefore': 'Warn before',
         'settings.taskRemindBefore.desc':
             'Minutes before a task’s ⏰ time. Zero reminds at the time itself.',
         'settings.taskDigestHour': 'Morning summary',
-        'settings.taskDigestHour.desc':
-            'Today’s tasks that have no time, and how many are overdue — the ones no reminder would mention.',
+        'settings.taskDigestHour.desc': 'Today’s tasks without a time, and the number overdue.',
         'settings.taskDigest.off': 'None',
         'settings.taskReminderPlugin':
             'The Reminder plugin is on too. Tasks it also reads may be reminded twice.',
@@ -60,7 +59,7 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
 
         'feature.calendar.dragSchedule': 'Move on the hour grid',
         'feature.calendar.dragSchedule.desc':
-            'Drag a task to another hour or day, stretch it by its foot, drop an all-day task onto an hour. A tap on an empty slot gives one of that day’s tasks an hour; the arrow keys move a focused one.',
+            'Drag a task to an hour or a day, or stretch its bottom edge to change the length.',
         'tasks.menu.more': 'More actions',
         'tasks.stats.range.week': 'Week',
         'tasks.stats.range.month': 'Month',
@@ -79,7 +78,7 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
     ru: {
         'feature.tasks.naturalInput': 'Ввод обычной фразой',
         'feature.tasks.naturalInput.desc':
-            '«Позвонить маме завтра в 18 !» — дата, время и приоритет заполнятся сами.',
+            'Дата, время и приоритет берутся из текста: «Позвонить маме завтра в 18 !».',
 
         'tasks.quickAdd.placeholderNatural': 'Позвонить маме завтра в 18 !',
         'tasks.quickAdd.understood': 'Понято из текста',
@@ -89,7 +88,7 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
 
         'feature.tasks.uriCapture': 'Захват по ссылкам',
         'feature.tasks.uriCapture.desc':
-            'Ссылки obsidian://zenith — например, из быстрой команды на телефоне — добавляют задачи и отмечают трекеры за сегодня. Такую ссылку может открыть любая веб-страница, поэтому это выключено, пока вы не включите.',
+            'Ссылки obsidian://zenith добавляют задачи и отметки. Открыть их может любая веб-страница.',
         'uri.off':
             'Zenith: ссылка попросила что-то добавить, но захват по ссылкам выключен (Задачи → Функции).',
         'uri.tooMany': 'Zenith: слишком много запросов по ссылкам — минуту они не принимаются.',
@@ -110,15 +109,14 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
 
         'feature.tasks.reminders': 'Напоминания',
         'feature.tasks.reminders.desc':
-            'В ⏰-время задачи и утренняя сводка задач дня без времени. В центре уведомлений; только пока Obsidian открыт.',
+            'В ⏰-время задачи и утренняя сводка. Только пока Obsidian открыт.',
         'settings.taskRemindGroup': 'Напоминания',
         'settings.taskRemind.note':
-            'Только пока Obsidian запущен — плагин не может разбудить спящий телефон. То, что пришлось на время, когда он был закрыт, ждёт в центре уведомлений.',
+            'Только пока Obsidian открыт. Пропущенное остаётся в центре уведомлений.',
         'settings.taskRemindBefore': 'Предупреждать за',
         'settings.taskRemindBefore.desc': 'Минут до ⏰-времени задачи. Ноль — ровно в срок.',
         'settings.taskDigestHour': 'Утренняя сводка',
-        'settings.taskDigestHour.desc':
-            'Задачи на сегодня без времени и сколько просрочено — то, о чём ни одно напоминание не скажет.',
+        'settings.taskDigestHour.desc': 'Задачи на сегодня без времени и число просроченных.',
         'settings.taskDigest.off': 'Нет',
         'settings.taskReminderPlugin':
             'Плагин Reminder тоже включён. Задачи, которые читает и он, могут напоминаться дважды.',
@@ -134,7 +132,7 @@ export const TASK_STRINGS: { en: Record<string, string>; ru: Record<string, stri
 
         'feature.calendar.dragSchedule': 'Перенос по часовой сетке',
         'feature.calendar.dragSchedule.desc':
-            'Перетащите задачу на другой час или день, растяните за нижний край, бросьте задачу без времени на час. Касание пустого слота даёт время одной из задач дня; стрелки двигают выбранную.',
+            'Перетащите задачу на час или день. Нижний край меняет длительность.',
         'tasks.menu.more': 'Ещё действия',
         'tasks.stats.range.week': 'Неделя',
         'tasks.stats.range.month': 'Месяц',

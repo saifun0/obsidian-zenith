@@ -4,6 +4,7 @@ import { NOTIFICATIONS_MODULE } from '../../core/features';
 import { localizeModule } from '../../core/moduleLabels';
 import { createPlaceField } from '../components/PlaceField';
 import { InsetsReadout } from '../components/InsetsReadout';
+import { LookSample } from '../components/LookSample';
 
 /**
  * The three categories that are not modules.
@@ -72,16 +73,27 @@ export const appearanceSchema: CoreSettingsSchema = coreSchema({
         {
             id: 'appearance',
             fields: [
+                // What the settings below change, changing as they are changed.
+                { type: 'custom', key: 'lookSample', render: LookSample },
                 {
                     type: 'color',
                     key: 'accentColor',
                     labelKey: 'settings.accentColor',
-                    descKey: 'settings.accentColor.desc',
                     default: '',
                     // Empty means "follow Obsidian's accent", which is a real
                     // choice and not the same as picking black.
                     allowEmpty: true,
                     fallback: '#7c6cff',
+                    // Of one lightness, so each reads both as text on a page
+                    // and as a button under white words, on either theme.
+                    presets: [
+                        { value: '', labelKey: 'settings.accent.theme' },
+                        { value: '#7c63d6', labelKey: 'settings.accent.violet' },
+                        { value: '#2279dc', labelKey: 'settings.accent.blue' },
+                        { value: '#00964a', labelKey: 'settings.accent.green' },
+                        { value: '#b76200', labelKey: 'settings.accent.amber' },
+                        { value: '#cb4644', labelKey: 'settings.accent.red' },
+                    ],
                 },
                 {
                     type: 'segmented',
@@ -199,6 +211,7 @@ export const notificationsSchema: CoreSettingsSchema = coreSchema({
                     key: 'notifyMuted',
                     labelKey: 'settings.notifyMuted',
                     descKey: 'settings.notifyMuted.desc',
+                    layout: 'stack',
                     default: [],
                     // Whatever is registered right now: the sources are the
                     // modules that are on, and they are asked rather than

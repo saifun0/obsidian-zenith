@@ -164,8 +164,8 @@ export const ComponentGallery: React.FC = () => {
                             onSettings={() => undefined}
                         />
                         <CheckboxCard
-                            title="Without one, and with a description long enough to wrap onto a third line"
-                            description="Tiles in a row line up regardless of how long their descriptions are — this is the one that proves it."
+                            title="Without one, and with a name long enough to wrap onto a second line"
+                            description="Said on hover."
                             iconName="not-a-real-icon"
                             checked={tiles.two}
                             onChange={(v) => setTiles((s) => ({ ...s, two: v }))}
@@ -306,8 +306,8 @@ export const ComponentGallery: React.FC = () => {
                 <Demo label="empty-note" wide>
                     <div className="zenith-settings__empty-note">Nothing installed yet.</div>
                 </Demo>
-                <Demo label="menu-divider" wide>
-                    <div className="zenith-settings__menu-divider">Section label</div>
+                <Demo label="section-label" wide>
+                    <h3 className="zenith-settings__section-label">Section label</h3>
                 </Demo>
                 <Demo label="disclosure" wide>
                     <details className="zenith-settings__disclosure">

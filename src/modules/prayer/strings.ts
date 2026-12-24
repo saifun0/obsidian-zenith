@@ -7,12 +7,11 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'prayer.rounding.nearest': 'Nearest minute',
         'prayer.rounding.floor': 'Seconds dropped',
         'settings.prayerRounding': 'Rounding',
-        'settings.prayerRounding.desc':
-            'Timetables lose the seconds in one of two ways. A time that is always a minute out is usually this.',
+        'settings.prayerRounding.desc': 'Change this if the times are always a minute out.',
 
         'settings.prayerMatch': 'Match my app',
         'settings.prayerMatch.desc':
-            'Type the times from the app or mosque timetable you trust, and Zenith finds the calculation that gives them.',
+            'Enter the times from your mosque’s timetable, and Zenith will find the matching calculation.',
         'settings.prayerMatch.button': 'Match…',
 
         'prayer.match.title': 'Match my app',
@@ -57,7 +56,7 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
 
         'settings.prayerFallback': 'Without the table',
         'settings.prayerFallback.desc':
-            'Before the year’s table has loaded, or when it cannot: show the calculation — right, but maybe a minute or two from what the table prints — or a dash.',
+            'What to show without the table. The calculation may differ by a minute or two.',
         'prayer.fallback.calc': 'Calculation',
         'prayer.fallback.none': 'Dash',
         'prayer.table.calcPending': 'calculated · table loading',
@@ -73,8 +72,7 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'feature.prayer.fasting.desc':
             'The day’s fast in its note (`fast: ramadan`), Ramadan’s progress, and how many fasts were made up.',
         'feature.prayer.fastingHints': 'Voluntary fast days',
-        'feature.prayer.fastingHints.desc':
-            'Says when a day is a recommended voluntary fast: Mondays and Thursdays, the white days, Ashura, Arafah.',
+        'feature.prayer.fastingHints.desc': 'Monday and Thursday, the white days, Ashura, Arafah.',
         'fast.title': 'Fast',
         'fast.kind.ramadan': 'Fasted',
         'fast.kind.broken': 'Broken',
@@ -91,23 +89,22 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
 
         'feature.prayer.iftarSuhoor': 'Iftar and suhoor',
         'feature.prayer.iftarSuhoor.desc':
-            'In Ramadan and on days with a fast in the note, the countdown to maghrib reads “until iftar” and the one to fajr “suhoor ends in”.',
+            'In Ramadan and on days of fasting: time until iftar and the end of suhoor.',
         'prayer.iftarIn': '{time} until iftar',
         'prayer.suhoorIn': 'suhoor ends in {time}',
         'settings.prayerImsak': 'Imsak',
         'settings.prayerImsak.desc':
-            'How many minutes before fajr suhoor ends. Zero follows the timetable; some stop eating ten minutes early to be safe.',
+            'How many minutes before fajr suhoor ends. Zero follows the timetable.',
     },
     ru: {
         'prayer.rounding.nearest': 'До ближайшей минуты',
         'prayer.rounding.floor': 'Секунды отбрасываются',
         'settings.prayerRounding': 'Округление',
-        'settings.prayerRounding.desc':
-            'Расписания теряют секунды одним из двух способов. Время, которое всегда отличается на минуту, — обычно это.',
+        'settings.prayerRounding.desc': 'Измените, если время всегда расходится на минуту.',
 
         'settings.prayerMatch': 'Подобрать под моё приложение',
         'settings.prayerMatch.desc':
-            'Введите времена из приложения или расписания мечети, которому вы доверяете, — Zenith найдёт расчёт, который их даёт.',
+            'Введите времена из расписания мечети — Zenith подберёт подходящий расчёт.',
         'settings.prayerMatch.button': 'Подобрать…',
 
         'prayer.match.title': 'Подобрать под моё приложение',
@@ -151,7 +148,7 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
 
         'settings.prayerFallback': 'Без таблицы',
         'settings.prayerFallback.desc':
-            'Пока таблица года не загружена или недоступна: показывать расчёт — верный, но на минуту-другую может расходиться с таблицей — или прочерк.',
+            'Что показывать без таблицы. Расчёт может отличаться на одну-две минуты.',
         'prayer.fallback.calc': 'Расчёт',
         'prayer.fallback.none': 'Прочерк',
         'prayer.table.calcPending': 'расчёт · таблица загружается',
@@ -167,8 +164,7 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'feature.prayer.fasting.desc':
             'Пост дня в его заметке (`fast: ramadan`), прогресс Рамадана и число восполненных постов.',
         'feature.prayer.fastingHints': 'Дни добровольного поста',
-        'feature.prayer.fastingHints.desc':
-            'Подсказывает, когда день — желательный добровольный пост: понедельник и четверг, белые дни, Ашура, Арафа.',
+        'feature.prayer.fastingHints.desc': 'Понедельник и четверг, белые дни, Ашура, Арафа.',
         'fast.title': 'Пост',
         'fast.kind.ramadan': 'Постился',
         'fast.kind.broken': 'Прерван',
@@ -186,11 +182,11 @@ export const PRAYER_STRINGS: { en: Record<string, string>; ru: Record<string, st
 
         'feature.prayer.iftarSuhoor': 'Ифтар и сухур',
         'feature.prayer.iftarSuhoor.desc':
-            'В Рамадан и в дни с постом в заметке отсчёт до магриба подписан «до ифтара», до фаджра — «сухур заканчивается через».',
+            'В Рамадан и в дни поста: время до ифтара и до конца сухура.',
         'prayer.iftarIn': '{time} до ифтара',
         'prayer.suhoorIn': 'сухур заканчивается через {time}',
         'settings.prayerImsak': 'Имсак',
         'settings.prayerImsak.desc':
-            'За сколько минут до фаджра заканчивается сухур. Ноль — по таблице; некоторые прекращают есть на десять минут раньше, для надёжности.',
+            'За сколько минут до фаджра заканчивается сухур. Ноль — по таблице.',
     },
 };

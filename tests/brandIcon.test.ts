@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ICON_SHAPES, ZENITH_ICON, registerZenithIcon } from '../src/core/brandIcon';
-import { LOGO_PATHS, LOGO_TILE } from '../src/core/brandPixels';
+import { LOGO_DOTS, LOGO_ROWS, LOGO_SIZE, logoSvg } from '../src/core/brandPixels';
 import { mockAddedIcons } from './mocks/obsidian';
 
 /**
@@ -16,9 +16,6 @@ import { mockAddedIcons } from './mocks/obsidian';
 const IMAGES = join(__dirname, '..', 'docs', 'images');
 const read = (name: string) => readFileSync(join(IMAGES, name), 'utf8');
 
-/** Every `d` in an SVG, as written. */
-const pathData = (svg: string): string[] => [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
-
 describe("Zenith's own icon", () => {
     registerZenithIcon();
     const drawing = mockAddedIcons.get(ZENITH_ICON) ?? '';
@@ -27,9 +24,9 @@ describe("Zenith's own icon", () => {
         expect(drawing).toContain(ICON_SHAPES);
     });
 
-    it('is a ball over a stone with its lit facet', () => {
-        expect(drawing.match(/<circle /g)).toHaveLength(1);
-        expect(drawing.match(/<path /g)).toHaveLength(2);
+    it('is a sun over three lines', () => {
+        expect(drawing.match(/<path /g)).toHaveLength(1);
+        expect(drawing.match(/<rect /g)).toHaveLength(3);
     });
 
     it('is filled in the theme colour, with nothing for a stroke width to thicken', () => {
@@ -51,10 +48,10 @@ describe("Zenith's own icon", () => {
         expect(drawing).not.toContain('aria-label=');
     });
 
-    it('is the only mark drawn: the ring-and-Z one is gone from every view', () => {
-        // The settings header drew its own copy of the old mark and was missed
-        // when the ribbon's changed. Its ring's arc and its Z, wherever they are.
-        const old = /8.74 2.54|M8.5 8.5h7/;
+    it('is the only mark drawn: the earlier ones are gone from every view', () => {
+        // The settings header drew its own copy of the first mark and was missed
+        // when the ribbon's changed. The ring's arc, its Z, and the cut stone.
+        const old = /8.74 2.54|M8.5 8.5h7|M12 8.4/;
         const sources = (dir: string): string[] =>
             readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
                 e.isDirectory()
@@ -75,25 +72,19 @@ describe("Zenith's own icon", () => {
 });
 
 describe("Zenith's logo", () => {
-    it('is the same cells in the README and on the About page', () => {
-        const logo = read('logo.svg');
-        expect(logo).toContain(`fill="${LOGO_TILE}"`);
-        expect(pathData(logo)).toEqual(LOGO_PATHS.map(([, d]) => d));
-        expect(logo.match(/fill="(#[0-9a-f]{6})" d=/g)?.map((m) => m.slice(6, 13))).toEqual(
-            LOGO_PATHS.map(([fill]) => fill)
-        );
+    it('is the same dots in the README and on the About page', () => {
+        expect(read('logo.svg')).toBe(logoSvg());
     });
 
-    it('is drawn in greys only, as the avatar is', () => {
-        for (const [fill] of LOGO_PATHS) expect(fill).toMatch(/^#([0-9a-f]{2})\1\1$/);
+    it('fills its 32×32 tile', () => {
+        expect(LOGO_ROWS).toHaveLength(LOGO_SIZE);
+        for (const row of LOGO_ROWS) expect(row).toMatch(/^[.1-9a-f]{32}$/);
     });
 
-    it('stays inside its 32×32 tile', () => {
-        for (const [, d] of LOGO_PATHS) {
-            for (const m of d.matchAll(/M(\d+) (\d+)h(\d+)/g)) {
-                expect(Number(m[1]) + Number(m[3])).toBeLessThanOrEqual(32);
-                expect(Number(m[2])).toBeLessThan(32);
-            }
+    it('keeps every dot inside its cell', () => {
+        for (const d of LOGO_DOTS) {
+            expect(d.r).toBeLessThanOrEqual(0.5);
+            expect(d.a).toBeLessThanOrEqual(1);
         }
     });
 });

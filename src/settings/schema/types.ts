@@ -150,6 +150,8 @@ export interface ColorField<K extends string> extends FieldBase<K> {
     /** Empty means "follow the theme" rather than "black". */
     allowEmpty?: boolean;
     fallback?: string;
+    /** Offered as swatches in the row, before the picker. `''` is the theme's own. */
+    presets?: ReadonlyArray<{ value: string; labelKey: string }>;
 }
 export interface MultiselectField<K extends string> extends FieldBase<K> {
     type: 'multiselect';

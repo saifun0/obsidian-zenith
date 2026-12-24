@@ -18,6 +18,12 @@ describe('comparing versions', () => {
         expect(isNewer('0.2.6', '0.2.7')).toBe(false);
     });
 
+    it('puts a test build before the release of its number', () => {
+        expect(isNewer('0.9.0', '0.9.0-503.8342b52')).toBe(true);
+        expect(isNewer('0.9.1', '0.9.0-503.8342b52.edited')).toBe(true);
+        expect(isNewer('0.8.0', '0.9.0-503.8342b52')).toBe(false);
+    });
+
     it('offers nothing for a version it cannot read', () => {
         expect(isNewer('0.2.6a', '0.2.5')).toBe(false);
         expect(isNewer('latest', '0.2.5')).toBe(false);
