@@ -646,12 +646,14 @@ body.zenith-rtl .zenith-goal__when,
 body.zenith-rtl .zenith-goal__quiet,
 body.zenith-rtl .zenith-gw__when,
 body.zenith-rtl .zenith-tsheet__kicker,
+body.zenith-rtl .zenith-tsheet__tally,
 body.zenith-rtl .zenith-taskpick__none,
 body.zenith-rtl .zenith-heatmap__month,
 body.zenith-rtl .zenith-tw__say.is-quiet,
 body.zenith-rtl .zenith-tw__margin,
 body.zenith-rtl .zenith-subdlg__when,
-body.zenith-rtl .zenith-subdlg__time {
+body.zenith-rtl .zenith-step__when,
+body.zenith-rtl .zenith-step__read {
     font-style: normal;
 }
 
@@ -665,6 +667,7 @@ body.zenith-rtl .zenith-trow__tags,
 body.zenith-rtl .zenith-trow__goalname,
 body.zenith-rtl .zenith-tw__title,
 body.zenith-rtl .zenith-subtask__title,
+body.zenith-rtl .zenith-step__name,
 body.zenith-rtl .zenith-tagchip__text {
     unicode-bidi: plaintext;
 }

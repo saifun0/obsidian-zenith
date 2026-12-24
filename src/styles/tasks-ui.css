@@ -653,6 +653,11 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-tsheet__field.is-wide {
     width: 100%;
 }
+.zenith-tsheet__times {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+}
 .zenith-tsheet__dash {
     color: var(--zenith-text-faint);
 }
@@ -732,14 +737,14 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     gap: var(--zenith-space-6);
 }
 .zenith-tsheet__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     margin: 0;
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-2xl);
     font-weight: 400;
     color: var(--text-muted);
-}
-.zenith-tsheet__tree {
-    padding-inline-start: var(--zenith-space-4);
 }
 .zenith-tsheet__sub {
     display: flex;
@@ -768,6 +773,13 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 }
 .zenith-dialog button.zenith-tsheet__add {
     align-self: flex-start;
+}
+
+.zenith-tsheet__tally {
+    font-style: italic;
+    font-size: var(--zenith-fs-lg);
+    color: var(--zenith-text-faint);
+    font-variant-numeric: oldstyle-nums;
 }
 
 /* Attachments, in the sheet's voice: a heading in the planner's hand, the
@@ -1721,91 +1733,132 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
     color: var(--zenith-text-normal);
 }
 
-/* The rule under the head, inked as far as the task has got. */
-.zenith-subdlg__progress {
+/* ══════════════════════════════════════════════════════
+   The subtasks of a task, in its window (StepList)
+   ──────────────────────────────────────────────────────
+   Ruled lines: what is open, the line for the next one, and at the very
+   bottom, under a heading that folds, what is done. The same list in the
+   task's window and in the dialog the dashboard opens.
+   ══════════════════════════════════════════════════════ */
+
+/* A dash for each, inked as they are closed; one line of ink when there are
+   too many to tell apart. */
+.zenith-steps__progress {
+    display: flex;
+    gap: var(--zenith-space-4);
+    margin-bottom: var(--zenith-space-6);
+}
+.zenith-steps__progress > i {
     position: relative;
-    height: 2px;
+    flex: 1 1 0;
+    min-width: 3px;
+    height: 3px;
     border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
     overflow: hidden;
 }
-.zenith-subdlg__progress > span {
+.zenith-steps__progress > i::after,
+.zenith-steps__progress > i > span {
+    content: '';
     position: absolute;
     inset-block: 0;
-    inset-inline: 0 auto;
+    inset-inline-start: 0;
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-text-normal);
-    transition: width var(--zenith-dur-draw) var(--zenith-ease-settle);
+    transition: width var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-steps__progress > i::after {
+    width: 0;
+}
+.zenith-steps__progress > i.is-on::after {
+    width: 100%;
 }
 
-.zenith-subdlg__list {
-    margin: var(--zenith-space-6) 0 0;
+.zenith-steps {
+    position: relative;
+    margin: 0;
     padding: 0;
     list-style: none;
     outline: none;
 }
-.zenith-subdlg__row,
-.zenith-subdlg__add {
+.zenith-step {
+    position: relative;
+    margin: 0;
+    /* A subtask of a subtask stands under its parent's name. */
+    padding-inline-start: calc(var(--step-depth, 0) * 30px);
+}
+/* A long name goes on to the next line, and everything else stays on the
+   first: each part is as tall as one line of the row. */
+.zenith-step__line {
+    --step-h: 40px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--zenith-space-8);
-    min-height: 40px;
-    border-bottom: 1px solid var(--zenith-line);
+    min-height: var(--step-h);
 }
-/* A subtask of a subtask stands under its parent's title. */
-.zenith-subdlg__row {
-    padding: var(--zenith-space-6) 0;
-    padding-inline-start: calc(var(--subdlg-depth, 0) * 26px);
+.zenith-step__line > .zenith-status,
+.zenith-step__line > .zenith-timer,
+.zenith-step__line > .zenith-step__ring,
+.zenith-root .zenith-step__line > .zenith-step__undo,
+.zenith-root .zenith-step__line > .zenith-step__read,
+.zenith-step__line > .zenith-step__when,
+.zenith-step__line > .zenith-step__end {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--step-h);
 }
-.zenith-subdlg__name {
+.zenith-step__name {
+    display: flex;
     flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--zenith-space-8);
     min-width: 0;
+    padding: calc((var(--step-h) - 1em * var(--zenith-lh-snug)) / 2) 0;
     font-size: var(--zenith-fs-xl);
     line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-normal);
+    cursor: pointer;
+}
+/* The strike is ink laid under the words, as on the list's rows. */
+.zenith-step__words {
+    min-width: 0;
     overflow-wrap: anywhere;
 }
-.zenith-subdlg__row.is-closed .zenith-subdlg__name {
-    color: var(--zenith-text-faint);
-    text-decoration: line-through;
+.zenith-step__ink {
+    background: linear-gradient(currentcolor, currentcolor) no-repeat 0 58% / 0 1px;
 }
-/* The pencil that turns a name into a field: at the end of the row, there
-   when the row is pointed at or reached by the keyboard — and always where
-   there is no pointer to point with. */
-.zenith-subdlg__row button.zenith-subdlg__edit {
-    flex: none;
-    opacity: 0;
-}
-.zenith-subdlg__row:hover button.zenith-subdlg__edit,
-.zenith-subdlg__row button.zenith-subdlg__edit:focus-visible {
-    opacity: 1;
-}
-@media (pointer: coarse) {
-    .zenith-subdlg__row button.zenith-subdlg__edit {
-        opacity: 1;
-    }
-}
-/* The name as a field: the same line it stood on, with a rule under it while
-   it is being written. */
-.zenith-subdlg__row input.zenith-subdlg__rename {
-    flex: 1;
+.zenith-step__note {
+    flex: 1 1 80px;
     min-width: 0;
-    height: 28px;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: inset 0 -1px 0 var(--zenith-accent);
-    font-family: inherit;
-    font-size: var(--zenith-fs-xl);
-    color: var(--zenith-text-normal);
+    overflow: hidden;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
-.zenith-subdlg__row input.zenith-subdlg__rename:focus {
-    outline: none;
-    box-shadow: inset 0 -1px 0 var(--zenith-accent);
+.zenith-step.is-closed .zenith-step__name {
+    color: var(--zenith-text-faint);
+}
+.zenith-step.is-closed .zenith-step__ink {
+    background-size: 100% 1px;
+}
+.zenith-step.is-held .zenith-step__ink {
+    animation: zenith-strike var(--zenith-dur-slow) var(--zenith-ease-standard) both;
 }
 
-.zenith-subdlg__time {
+/* The end of the row: when it is, or how far along what is under it. */
+.zenith-step__end {
+    flex: none;
+    gap: var(--zenith-space-4);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
+    font-variant-numeric: tabular-nums;
+}
+.zenith-step__end.is-ready {
+    color: var(--zenith-text-normal);
+}
+.zenith-step__when {
     flex: none;
     font-family: var(--zenith-font-ink);
     font-style: italic;
@@ -1813,26 +1866,88 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
     color: var(--zenith-text-faint);
     font-variant-numeric: oldstyle-nums;
 }
-
-/* The line the next one is written on: a circle not yet drawn in, and the
-   words in the planner's hand until something is typed over them. */
-.zenith-subdlg__add {
-    border-bottom-color: transparent;
+.zenith-step__when.is-overdue {
+    color: var(--color-red, #e5534b);
 }
-/* Under the circles above it: those stand in a 28px control, six pixels in. */
-.zenith-subdlg__ring {
+.zenith-step__when.is-today {
+    color: var(--zenith-text-normal);
+}
+.zenith-step__undo {
     flex: none;
-    width: 16px;
-    height: 16px;
-    margin: 0 var(--zenith-space-6);
-    border: 1.5px solid var(--zenith-text-faint);
-    border-radius: 50%;
+}
+.zenith-root .zenith-subtask > .zenith-step__undo {
+    display: inline-flex;
+    align-items: center;
+    height: auto;
+    min-height: 26px;
+}
+/* The timer comes up with the row; a running one is always there. */
+.zenith-root .zenith-step button.zenith-timer {
+    flex: none;
+}
+.zenith-step .zenith-timer:not(.is-running) {
+    display: none;
+}
+.zenith-step__line:hover .zenith-timer:not(.is-running),
+.zenith-step__line:focus-within .zenith-timer:not(.is-running) {
+    display: inline-flex;
+}
+
+/* The grip hangs in the window's margin, so the names keep their edge. */
+.zenith-dialog .zenith-step > .zenith-step__grip {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: calc(var(--step-depth, 0) * 30px - 20px);
+    width: 20px;
+    height: 24px;
+    min-width: 0;
+    padding: 0;
+    opacity: 0;
+    transition: opacity var(--zenith-dur-fast) var(--zenith-ease-standard);
+}
+.zenith-step:hover > .zenith-step__grip.zenith-step__grip,
+.zenith-step > .zenith-step__grip.zenith-step__grip:focus-visible {
+    opacity: 1;
+}
+.zenith-step.is-dragging {
     opacity: 0.5;
 }
-.zenith-subdlg__add input.zenith-subdlg__input {
+.zenith-step.is-drop-before {
+    box-shadow: inset 0 2px 0 var(--zenith-accent);
+}
+.zenith-step.is-drop-after {
+    box-shadow: inset 0 -2px 0 var(--zenith-accent);
+}
+
+/* On its way between what is open and what is done, over the others. */
+.zenith-steps > [data-flying] {
+    z-index: 2;
+    border-radius: var(--zenith-radius-md);
+    background: var(--zenith-bg-primary);
+    box-shadow: var(--zenith-elev-1);
+}
+.zenith-subtasks > [data-flying] {
+    z-index: 2;
+}
+
+/* Opened: its name is a field, and what else it can have is under it. */
+.zenith-step__open {
+    outline: none;
+}
+.zenith-step__more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-8);
+    padding-block: 0 var(--zenith-space-12);
+    /* Under the name, past the 28px checkbox. */
+    padding-inline-start: calc(28px + var(--zenith-space-8));
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard) both;
+}
+.zenith-dialog .zenith-step input.zenith-step__rename,
+.zenith-dialog .zenith-step input.zenith-step__input {
     flex: 1;
     min-width: 0;
-    height: 28px;
+    height: 32px;
     padding: 0;
     border: none;
     border-radius: 0;
@@ -1841,14 +1956,150 @@ body.zenith-no-motion .zenith-tw__row.is-closing .zenith-tw__ink {
     font-family: inherit;
     font-size: var(--zenith-fs-xl);
     color: var(--zenith-text-normal);
+    margin: calc((var(--step-h) - 32px) / 2) 0;
 }
-.zenith-subdlg__add input.zenith-subdlg__input:focus {
-    box-shadow: none;
+.zenith-dialog .zenith-step input.zenith-step__rename {
+    box-shadow: inset 0 -1px 0 var(--zenith-line);
+}
+.zenith-dialog .zenith-step input.zenith-step__rename:focus {
     outline: none;
+    box-shadow: inset 0 -1px 0 var(--zenith-accent);
 }
-.zenith-subdlg__input::placeholder {
+.zenith-dialog .zenith-step input.zenith-step__input:focus {
+    outline: none;
+    box-shadow: none;
+}
+.zenith-dialog .zenith-step input.zenith-step__input::placeholder {
     font-family: var(--zenith-font-ink);
     font-style: italic;
     color: var(--zenith-text-faint);
     opacity: 1;
+}
+.zenith-dialog .zenith-step textarea.zenith-step__notefield {
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    resize: none;
+    field-sizing: content;
+    font-family: inherit;
+    font-size: var(--zenith-fs-lg);
+    line-height: var(--zenith-lh-text);
+    color: var(--zenith-text-muted);
+}
+.zenith-dialog .zenith-step textarea.zenith-step__notefield:focus {
+    outline: none;
+    box-shadow: none;
+}
+.zenith-step__props {
+    gap: var(--zenith-space-4) var(--zenith-space-16);
+}
+/* Under the name, to the letter: the word's own padding hangs out. */
+.zenith-dialog .zenith-step__props > .zenith-tsheet__prop.is-unset {
+    margin-inline-start: -4px;
+}
+.zenith-dialog .zenith-step__props > .zenith-step__delete.is-unset {
+    margin-inline-start: auto;
+}
+/* Its files are headed by what they are; the heading of a section is too much. */
+.zenith-step__more .zenith-field__label {
+    display: none;
+}
+
+/* The line the next one is written on: a circle not yet drawn in, in the
+   place of the 28px control the circles above it stand in. */
+.zenith-step__ring {
+    flex: none;
+    width: 28px;
+    justify-content: center;
+}
+.zenith-step__ring::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 1.25px solid var(--zenith-text-faint);
+    border-radius: 50%;
+    opacity: 0.5;
+}
+.zenith-step .zenith-step__read {
+    flex: none;
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    font-size: var(--zenith-fs-lg);
+}
+
+/* Everything is done: the task itself is offered, and waits to be asked. */
+.zenith-steps__all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-8) var(--zenith-space-16);
+    margin: 0;
+    min-height: 56px;
+}
+.zenith-steps__all > span {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
+}
+
+.zenith-steps__fold {
+    margin: var(--zenith-space-6) 0 0;
+}
+.zenith-steps__foldbtn > svg {
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+.zenith-steps__foldbtn[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
+}
+body.zenith-rtl .zenith-steps__foldbtn[aria-expanded='false'] > svg {
+    transform: rotate(180deg);
+}
+.zenith-steps__count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Under a finger: taller rows, 44px to press, and nothing that waits for a
+   pointer to come by. A long press is the menu. */
+@media (pointer: coarse) {
+    .zenith-step__line {
+        --step-h: 48px;
+    }
+    .zenith-step__name {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+    .zenith-dialog .zenith-step > .zenith-step__grip {
+        display: none;
+    }
+    .zenith-step__line .zenith-timer:not(.is-running) {
+        display: none;
+    }
+    .zenith-step .zenith-status__btn {
+        width: 44px;
+        height: 44px;
+        margin-inline: -8px;
+    }
+    .zenith-step .zenith-step__undo {
+        padding-inline-start: var(--zenith-space-12);
+    }
+    .zenith-dialog .zenith-step input.zenith-step__rename,
+    .zenith-dialog .zenith-step input.zenith-step__input {
+        height: 44px;
+        margin-block: calc((var(--step-h) - 44px) / 2);
+        font-size: 16px;
+    }
+    .zenith-dialog .zenith-step textarea.zenith-step__notefield {
+        font-size: 16px;
+    }
+    .zenith-step__props > .zenith-tsheet__prop.zenith-tsheet__prop.zenith-tsheet__prop {
+        min-height: 44px;
+    }
+    .zenith-dialog .zenith-steps__fold > .zenith-steps__foldbtn {
+        min-height: 44px;
+    }
 }

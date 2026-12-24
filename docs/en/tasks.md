@@ -125,17 +125,26 @@ first.
 writing line, <kbd>/</kbd> to search, <kbd>Esc</kbd> clears the search.
 
 Subtasks and attachments **fold** behind their arc (or the paperclip) and stay as you left
-them on this device. A subtask is a thinner line; a tap opens its own editor, and its menu
-is behind the same gesture.
+them on this device. A subtask is a thinner line; a tap opens the task's window at that
+subtask, and its menu is behind the same gesture.
 
 **The editor** opens the task as a page: its title large, and under it one line of what it
 is — *○ To do · Oct 31, 15:00 · High · ↻ every week · Zenith* — where each word is the
 control for itself: a click opens just that question under the line. What is not set waits
 at the end of the line as *+ due*, *+ repeat*, *+ start*… Then the tags (type and press
 <kbd>Enter</kbd>, a space or a comma; <kbd>Backspace</kbd> in the empty field takes the last
-one back), the note, the subtasks — ticked and added straight into the note while you edit —
-and the attachments. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> saves; closing with
+one back), the note, the subtasks — written straight into the note as you change them — and
+the attachments. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> saves; closing with
 changes asks first.
+
+**Subtasks** stand open first, closed last. A ticked one is struck through at once, stays in
+its place for a moment with *undo* beside it, then goes down under *Done*; several ticked in
+a row go together. Untick it and it is back where it was: only the view changes, the lines of
+the note keep their order. A nested subtask goes down within its own, and a closed one takes
+what is under it along as a single row. When everything is done, the window offers to close
+the task. A tap on a name opens the subtask in its row, with its due date, timer, note and
+file. A pasted list becomes one subtask per line, and *tomorrow 15:00* at the end of a line
+becomes its due date.
 
 **⋯ → Statistics** swaps the list for a short **report**: what the period amounted to, in a
 sentence — *In the past year, 62 of 104 closed — 60%. 19 in progress, 7 overdue.* — the
@@ -195,8 +204,8 @@ What a drop means depends on where it lands:
 
 Empty groups appear as drop targets only while a drag they'd accept is in flight.
 Reordering tasks needs **Order: Manual**, since every other order derives from the task data
-and a dragged row would snap straight back. Subtasks are never sorted — they stand in the
-order the file has them — so theirs can be changed under any order. The handle is also
+and a dragged row would snap straight back. Subtasks follow the order of
+the file, the closed ones below the open ones, so theirs can be changed under any order. The handle is also
 focusable: press
 <kbd>↑</kbd>/<kbd>↓</kbd> to move a row without a pointer.
 

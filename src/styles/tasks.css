@@ -1268,12 +1268,10 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 .zenith-subtask__time.is-spent {
     color: var(--zenith-text-faint);
 }
-.zenith-subtask__time.is-overdue,
-.zenith-subdlg__time.is-overdue {
+.zenith-subtask__time.is-overdue {
     color: var(--color-red, #e5534b);
 }
-.zenith-subtask__time.is-today,
-.zenith-subdlg__time.is-today {
+.zenith-subtask__time.is-today {
     color: var(--text-normal);
 }
 

@@ -16,10 +16,11 @@ import { askForTask, detailKey } from '../src/modules/tasks/services/taskViewSta
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 (globalThis as { activeDocument?: Document }).activeDocument = document;
-(HTMLElement.prototype as { setCssStyles?: (styles: Record<string, string>) => void }).setCssStyles =
-    function (this: HTMLElement, styles: Record<string, string>) {
-        Object.assign(this.style, styles);
-    };
+(
+    HTMLElement.prototype as { setCssStyles?: (styles: Record<string, string>) => void }
+).setCssStyles = function (this: HTMLElement, styles: Record<string, string>) {
+    Object.assign(this.style, styles);
+};
 
 const sub = (lineNumber: number, title: string, over: Partial<SubTask> = {}): SubTask => ({
     title,
@@ -69,7 +70,13 @@ function open(): void {
 }
 
 const panel = () => document.querySelector<HTMLElement>('.zenith-subdlg');
-const rows = () => [...document.querySelectorAll<HTMLElement>('.zenith-subdlg__row')];
+/** The subtasks on the page, without the lines they are written on. */
+const rows = () => [
+    ...document.querySelectorAll<HTMLElement>('.zenith-step:not(.zenith-step--add)'),
+];
+const names = () => rows().map((row) => row.querySelector('.zenith-step__ink')?.textContent);
+const rowOf = (name: string) =>
+    rows().find((row) => row.querySelector('.zenith-step__ink')?.textContent === name);
 
 describe('the subtasks dialog', () => {
     beforeEach(() => {
@@ -88,33 +95,45 @@ describe('the subtasks dialog', () => {
 
     it('is headed by the task, and says how far along it is', () => {
         open();
-        expect(panel()?.querySelector('.zenith-subdlg__title')?.textContent).toBe('Quarterly report');
+        expect(panel()?.querySelector('.zenith-subdlg__title')?.textContent).toBe(
+            'Quarterly report'
+        );
         // Nested ones count: one of four is done.
-        expect(panel()?.querySelector('.zenith-subdlg__tally')?.textContent).toContain('1 of 4 subtasks');
-        expect(panel()?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('1');
+        expect(panel()?.querySelector('.zenith-subdlg__tally')?.textContent).toContain(
+            '1 of 4 subtasks'
+        );
+        expect(panel()?.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe(
+            '1'
+        );
     });
 
-    it('lists every subtask in the note’s order, done ones too', () => {
+    it('lists what is open in the note’s order, and what is done under it', () => {
         open();
-        expect(rows().map((row) => row.querySelector('.zenith-subdlg__name')?.textContent)).toEqual([
-            'Collect the numbers',
+        expect(names()).toEqual([
             'Draft the introduction',
             'Outline',
             'Send to review',
+            'Collect the numbers',
         ]);
-        expect(rows().map((row) => row.classList.contains('is-closed'))).toEqual([
-            true,
-            false,
-            false,
-            false,
-        ]);
+        expect(rows().map((row) => row.dataset.part)).toEqual(['open', 'open', 'open', 'done']);
+        expect(rows()[3].classList.contains('is-closed')).toBe(true);
         // A subtask of a subtask stands a step in.
-        expect(rows().map((row) => row.style.getPropertyValue('--subdlg-depth'))).toEqual([
-            '0',
+        expect(rows().map((row) => row.style.getPropertyValue('--step-depth'))).toEqual([
             '0',
             '1',
             '0',
+            '0',
         ]);
+    });
+
+    it('folds what is done under its heading', () => {
+        open();
+        const fold = document.querySelector<HTMLElement>('.zenith-steps__foldbtn');
+        expect(fold?.getAttribute('aria-expanded')).toBe('true');
+        act(() => fold?.click());
+        expect(fold?.getAttribute('aria-expanded')).toBe('false');
+        expect(names()).not.toContain('Collect the numbers');
+        expect(rows()).toHaveLength(3);
     });
 
     it('does not open with the cursor in its field', async () => {
@@ -122,7 +141,7 @@ describe('the subtasks dialog', () => {
         await settle();
         // On a phone that would raise the keyboard over a list someone came to tick.
         expect(document.activeElement?.tagName).not.toBe('INPUT');
-        expect(document.activeElement?.classList.contains('zenith-subdlg__list')).toBe(true);
+        expect(document.activeElement?.classList.contains('zenith-steps')).toBe(true);
     });
 
     it('follows the task as it changes', () => {
@@ -133,7 +152,9 @@ describe('the subtasks dialog', () => {
         } as Task;
         act(() => useZenithStore.setState({ tasks: [next] }));
         expect(rows()).toHaveLength(5);
-        expect(panel()?.querySelector('.zenith-subdlg__tally')?.textContent).toContain('1 of 5 subtasks');
+        expect(panel()?.querySelector('.zenith-subdlg__tally')?.textContent).toContain(
+            '1 of 5 subtasks'
+        );
     });
 
     it('closes when its task is gone', () => {
@@ -143,27 +164,27 @@ describe('the subtasks dialog', () => {
         expect(panel()).toBeNull();
     });
 
-    it('turns a name into a field at its pencil, and Escape there keeps the dialog', () => {
+    it('opens a subtask where it stands, and Escape there keeps the dialog', () => {
         open();
-        const pencils = () => [...document.querySelectorAll<HTMLElement>('.zenith-subdlg__edit')];
-        expect(pencils()).toHaveLength(4);
-        act(() => pencils()[1].click());
+        act(() =>
+            rowOf('Draft the introduction')
+                ?.querySelector<HTMLElement>('.zenith-step__name')
+                ?.click()
+        );
 
-        const field = rows()[1].querySelector<HTMLInputElement>('input.zenith-subdlg__rename');
+        const field = document.querySelector<HTMLInputElement>('input.zenith-step__rename');
         expect(field?.value).toBe('Draft the introduction');
-        // One row is being renamed; the others still have their pencils.
-        expect(pencils()).toHaveLength(3);
+        // One at a time: the others are still rows.
+        expect(rows().filter((row) => row.classList.contains('is-selected'))).toHaveLength(1);
 
         act(() => {
             field?.dispatchEvent(
                 new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
             );
         });
-        expect(rows()[1].querySelector('input')).toBeNull();
-        expect(rows()[1].querySelector('.zenith-subdlg__name')?.textContent).toBe(
-            'Draft the introduction'
-        );
-        // The Escape was the field's: the dialog is still there.
+        expect(document.querySelector('input.zenith-step__rename')).toBeNull();
+        expect(rowOf('Draft the introduction')).toBeDefined();
+        // The Escape was the row's: the dialog is still there.
         expect(onClose).not.toHaveBeenCalled();
         expect(panel()).not.toBeNull();
     });

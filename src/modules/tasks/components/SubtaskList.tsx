@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type FC } from 'react';
+import React, { useEffect, useRef, useState, type FC } from 'react';
 import { Notice } from 'obsidian';
 import { GripVertical, Paperclip } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
@@ -16,7 +16,6 @@ import { subtaskWhen } from '../services/taskMargin';
 import { getTodayString } from '../../../core/dateUtils';
 import { TaskStatusControl } from './taskStatusUi';
 import { TaskTimerButton } from './TaskTimerButton';
-import { SubtaskEditorModal } from './SubtaskEditorModal';
 import { TaskAttachments } from './TaskAttachments';
 import { TaskLinkPickerModal } from './TaskLinkPickerModal';
 import { showLineMenu } from './taskMenu';
@@ -24,6 +23,9 @@ import type { SortableApi, SortableRow } from './useSortableRows';
 import { TaskTitle } from './TaskTitle';
 import { useZenithStore } from '../../../store';
 import { linkTaskToLine } from '../services/taskLink';
+import { isClosed, sinkOrder } from '../services/stepOrder';
+import { useRowMotion } from './useRowMotion';
+import { useSteps } from './useSteps';
 import { plainTitle } from '../services/titleLinks';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -46,6 +48,8 @@ interface SubtaskTreeProps {
     openAdd?: number;
     /** The list is in manual order, so the rows carry a handle to drag by. */
     reorderable?: boolean;
+    /** Open one of them: the task's own window, with this subtask unfolded in it. */
+    onEdit: (sub: SubTask) => void;
 }
 
 /** Every subtask in render order — the order a drag reads rows in. */
@@ -75,8 +79,10 @@ const firstLine = (text: string) =>
 /**
  * SubtaskTree — a task's subtasks, as thin lines hanging off its checkbox.
  *
- * A tap opens a subtask's own editor (title, hour, timer, notes, attachments);
- * a right-click or a long press opens the rest — a subtask of its own, the
+ * What is closed goes under what is open, at each level (`useSteps`), after a
+ * moment in its place with a way back.
+ *
+ * A tap opens the task's window at that subtask; a right-click or a long press opens the rest — a subtask of its own, the
  * timer, the note it lives in, deleting it. Nothing is laid out as buttons: a
  * tree of five subtasks with four buttons each was the busiest part of the
  * whole view on a phone.
@@ -92,6 +98,7 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
     sortable,
     openAdd = 0,
     reorderable = false,
+    onEdit,
 }) => {
     const { app, plugin } = useApp();
     const t = useTranslation();
@@ -100,8 +107,6 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
     // `parentLine` for the root add row). null = not adding.
     const [addUnder, setAddUnder] = useState<number | null>(null);
     const [addText, setAddText] = useState('');
-    // The subtask whose editor is open.
-    const [detailing, setDetailing] = useState<SubTask | null>(null);
     // The subtask currently picking another task to link to.
     const [linking, setLinking] = useState<SubTask | null>(null);
     /* The row under the pointer, by its line. The stylesheet lights the elbow
@@ -113,6 +118,13 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
         onMouseEnter: () => setHoverLine(line),
         onMouseLeave: () => setHoverLine((prev) => (prev === line ? null : prev)),
     });
+    const listRef = useRef<HTMLUListElement>(null);
+    const steps = useSteps(filePath, subtasks);
+    const ordered = sinkOrder(subtasks, steps.sunk);
+    useRowMotion(
+        listRef,
+        ordered.map((s) => `${steps.idOf(s)}${steps.sunk(s) ? '-' : ''}`).join(' ')
+    );
     // The field for a new subtask at the root, which the last group stands above.
     const addingAtRoot = depth === 0 && addUnder === parentLine;
 
@@ -127,15 +139,6 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
 
     const reload = () => plugin.dataService.reloadTasks();
     const writer = () => new TaskWriter(app);
-
-    const setStatus = async (sub: SubTask, status: TaskStatus) => {
-        try {
-            if (await writer().setStatusInFile(filePath, sub.lineNumber, status, sub.title))
-                await reload();
-        } catch (err) {
-            console.error('Zenith: failed to set subtask status:', err);
-        }
-    };
 
     const remove = async (sub: SubTask) => {
         // The same question a task is asked with: a subtask takes its own
@@ -189,10 +192,12 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
     );
 
     return (
-        <ul className={`zenith-subtasks${subtasks.length > 0 ? ' has-rows' : ''}`}>
-            {subtasks.map((sub, i) => (
+        <ul ref={listRef} className={`zenith-subtasks${subtasks.length > 0 ? ' has-rows' : ''}`}>
+            {ordered.map((sub, i) => (
                 <li
-                    key={sub.lineNumber}
+                    key={steps.idOf(sub)}
+                    data-row={steps.idOf(sub)}
+                    data-part={steps.sunk(sub) ? 'done' : 'open'}
                     className={[
                         'zenith-subtask-group',
                         addingAtRoot && i === subtasks.length - 1 ? 'is-before-add' : '',
@@ -202,13 +207,15 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
                         .join(' ')}
                 >
                     <SubtaskRow
-                        sub={sub}
+                        sub={steps.shown(sub)}
+                        held={steps.held(sub)}
+                        onUndo={() => steps.undo(sub)}
                         hover={hoverOf(sub.lineNumber)}
                         filePath={filePath}
                         sortable={sortable}
                         reorderable={reorderable}
-                        onStatus={(s) => void setStatus(sub, s)}
-                        onEdit={() => setDetailing(sub)}
+                        onStatus={(s) => steps.setStatus(sub, s)}
+                        onEdit={() => onEdit(sub)}
                         onAddChild={() => {
                             setAddUnder(sub.lineNumber);
                             setAddText('');
@@ -249,6 +256,7 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
                             depth={depth + 1}
                             sortable={sortable}
                             reorderable={reorderable}
+                            onEdit={onEdit}
                         />
                     )}
                 </li>
@@ -258,14 +266,6 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
                 adding is one of the task's actions. */}
             {addingAtRoot && (
                 <li className="zenith-subtask zenith-subtask--add is-open">{addInput}</li>
-            )}
-            {detailing && (
-                <SubtaskEditorModal
-                    filePath={filePath}
-                    subtask={detailing}
-                    onClose={() => setDetailing(null)}
-                    onSaved={reload}
-                />
             )}
             {linking && (
                 <TaskLinkPickerModal
@@ -293,6 +293,9 @@ export const SubtaskTree: FC<SubtaskTreeProps> = ({
 
 interface SubtaskRowProps {
     sub: SubTask;
+    /** Closed a moment ago and still in its place, with a way back beside it. */
+    held: boolean;
+    onUndo: () => void;
     filePath: string;
     sortable: SortableApi;
     reorderable: boolean;
@@ -309,6 +312,8 @@ interface SubtaskRowProps {
 /** One subtask's line: its checkbox, its title and what it is quietly carrying. */
 const SubtaskRow: FC<SubtaskRowProps> = ({
     sub,
+    held,
+    onUndo,
     filePath,
     sortable,
     reorderable,
@@ -326,7 +331,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
     const dragOn = useFeature('tasks.dragDrop');
     const { dragKey, dropTarget, handleProps, registerRow } = sortable;
 
-    const dim = sub.status === 'done' || sub.status === 'cancelled';
+    const dim = isClosed(sub.status);
     const key = `${filePath}:${sub.lineNumber}`;
     const dropEdge =
         dropTarget?.kind === 'row' && dropTarget.key === key ? dropTarget.position : null;
@@ -363,6 +368,7 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
             className={[
                 'zenith-subtask',
                 dim ? 'is-done' : '',
+                held ? 'is-held' : '',
                 dragKey === key ? 'is-dragging' : '',
                 dropEdge ? `is-drop-${dropEdge}` : '',
             ]
@@ -393,6 +399,16 @@ const SubtaskRow: FC<SubtaskRowProps> = ({
                 </span>
                 {note && <span className="zenith-subtask__note">{note}</span>}
             </span>
+            {held && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--link zenith-btn--inline zenith-step__undo"
+                    aria-label={t('tasks.undo.label', { name: sub.title })}
+                    onClick={onUndo}
+                >
+                    {t('tasks.undo')}
+                </button>
+            )}
             {/* Its day or hour, time spent, and a paperclip — quiet, and only when set. */}
             {when.text && (
                 <span className={`zenith-subtask__time is-${when.tone}`}>{when.text}</span>

@@ -148,6 +148,8 @@ export const TaskItem: FC<TaskItemProps> = ({
     const { app } = useApp();
     const t = useTranslation();
     const [editing, setEditing] = useState(false);
+    // The subtask the editor was opened from, by its line.
+    const [editingStep, setEditingStep] = useState<number>();
     const [linkingTask, setLinkingTask] = useState(false);
     const [openedLinked, setOpenedLinked] = useState<LinkableItem | null>(null);
     // Bumped by "add subtask"; the tree opens its field in response.
@@ -569,6 +571,10 @@ export const TaskItem: FC<TaskItemProps> = ({
                                         sortable={subtaskSortable}
                                         openAdd={addSignal}
                                         reorderable={dragOn && subtasksReorderable}
+                                        onEdit={(sub) => {
+                                            setEditingStep(sub.lineNumber);
+                                            setEditing(true);
+                                        }}
                                     />
                                 )}
                             </div>
@@ -580,7 +586,11 @@ export const TaskItem: FC<TaskItemProps> = ({
             {editing && (
                 <TaskEditorModal
                     editTask={task}
-                    onClose={() => setEditing(false)}
+                    openLine={editingStep}
+                    onClose={() => {
+                        setEditing(false);
+                        setEditingStep(undefined);
+                    }}
                     onSaved={() => reload()}
                 />
             )}

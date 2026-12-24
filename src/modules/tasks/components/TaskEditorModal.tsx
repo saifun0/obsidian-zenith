@@ -5,8 +5,9 @@ import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { PRIORITIES, TASK_STATUSES } from '../../../core/constants';
 import type { Priority, TaskStatus } from '../../../core/constants';
-import type { Task } from '../../../store/taskSlice';
+import type { SubTask, Task } from '../../../store/taskSlice';
 import { TaskWriter } from '../services/taskWriter';
+import { plainTitle } from '../services/titleLinks';
 import { useFeature } from '../../../core/useFeature';
 import { getTodayString } from '../../../core/dateUtils';
 import { ConfirmModal } from '../../../core/ConfirmModal';
@@ -22,20 +23,25 @@ import { formatHours, quotaInputText, readQuotaInput } from '../services/taskHou
 import type { TaskAttachment, TaskDetails } from '../services/taskDetails';
 import { addDays } from '../services/taskBuckets';
 import { shortDate } from '../services/taskMargin';
+import { subtasksAt } from '../services/stepOrder';
+import { countSubtasks } from '../services/taskStats';
+import { undoNotice } from '../../../core/undoNotice';
 import { AttachmentField } from './AttachmentField';
 import { splitProjectLink, withProjectLink } from '../../projects/services/projectLink';
 import { Modal } from '../../../components/shared/Modal';
-import { DateField, TimeField } from '../../../components/ui/fields';
+import { DateField } from '../../../components/ui/fields';
 import { useTranslation, type Translator } from '../../../core/i18n';
 import type { TaskDraft } from './TaskQuickLine';
 import { STATUS_I18N, StatusBox } from './taskStatusUi';
-import { SubtaskTree, flattenSubtasks } from './SubtaskList';
-import { useSortableRows } from './useSortableRows';
+import { StepList, type StepListHandle } from './StepList';
+import { Choice, DuePanel, QuotaPanel } from './propertyPanels';
 
 import { ICON } from '../../../components/shared/iconSize';
 interface TaskEditorModalProps {
     /** When provided, edits this task; otherwise creates a new one. */
     editTask?: Task;
+    /** The line of a subtask to open in it from the start. */
+    openLine?: number;
     /** For a new task: what has been written so far, from the list's line. */
     initial?: TaskDraft;
     onClose: () => void;
@@ -52,6 +58,9 @@ const PRIORITY_KEY: Record<Priority, string> = {
 
 /** Repeats the engine reads, offered as words; anything else is typed. */
 const REPEATS = ['every day', 'every week', 'every month', 'every year'] as const;
+
+/** A task with no subtasks: one array, so it is the same one on every render. */
+const NONE: SubTask[] = [];
 
 /** The properties a click on the line opens, one at a time. */
 type Panel =
@@ -94,11 +103,12 @@ function dayWord(iso: string, t: Translator): string {
  */
 export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     editTask,
+    openLine,
     initial,
     onClose,
     onSaved,
 }) => {
-    const { app } = useApp();
+    const { app, plugin } = useApp();
     const t = useTranslation();
     const tasks = useZenithStore((s) => s.tasks);
     const settings = useZenithStore((s) => s.settings);
@@ -113,14 +123,20 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     const projectLinksOn = useFeature('projects.taskLinks');
     const projects = useZenithStore((s) => s.projects);
 
-    // The task as the store has it now, for the subtasks, which are written as
-    // they are ticked rather than on Save.
-    const live = useZenithStore((s) =>
-        editTask ? s.tasks.find((x) => x.id === editTask.id) : undefined
-    );
+    // The subtasks as the store has them now: they are written as they are
+    // ticked rather than on Save. Found by the line, because a goal's step has
+    // the list's row but is not one of the store's tasks.
+    const liveSubs =
+        useZenithStore((s) =>
+            editTask ? subtasksAt(s.tasks, editTask.filePath, editTask.lineNumber) : undefined
+        ) ??
+        editTask?.subtasks ??
+        NONE;
+    const steps = useRef<StepListHandle>(null);
+    const counted = { ...countSubtasks(liveSubs) };
 
     const [title, setTitle] = useState(editTask?.title ?? initial?.title ?? '');
-    const [status, setStatus] = useState<TaskStatus>(editTask?.status ?? 'todo');
+    const [chosenStatus, setStatus] = useState<TaskStatus>(editTask?.status ?? 'todo');
     const [priority, setPriority] = useState<Priority>(
         editTask?.priority ?? initial?.priority ?? 'none'
     );
@@ -203,7 +219,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     const snapshot = () =>
         JSON.stringify([
             title.trim(),
-            status,
+            chosenStatus,
             priority,
             tags,
             dueDate,
@@ -240,7 +256,9 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
 
     // ── Saving ───────────────────────────────────────
 
-    const handleSubmit = async () => {
+    /** @param closing Save it, and close the task itself with it. */
+    const handleSubmit = async (closing = false) => {
+        const status = closing ? 'done' : chosenStatus;
         const trimmed = title.trim();
         if (!trimmed || submitting) {
             if (!trimmed) new Notice(t('tasks.error.titleRequired'));
@@ -281,6 +299,11 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
 
         setSubmitting(true);
         try {
+            // A subtask still being typed into is saved by leaving its field,
+            // and the lines it moves are moved before this looks for its own.
+            const focused = activeDocument.activeElement;
+            if (focused instanceof HTMLElement) focused.blur();
+            await steps.current?.idle();
             const writer = new TaskWriter(app);
             if (isEdit && editTask) {
                 const ok = await writer.updateTaskInFile(
@@ -299,18 +322,29 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                 );
                 // Status last, and against the new title: marking done may
                 // insert the next occurrence above, which moves the line.
-                const settled =
-                    ok &&
-                    (status === editTask.status ||
-                        (await writer.setStatusInFile(
-                            editTask.filePath,
-                            editTask.lineNumber,
-                            status,
-                            trimmed
-                        )));
-                if (!settled) {
+                const stamped =
+                    ok && status !== editTask.status
+                        ? await writer.setStatusUndoable(
+                              editTask.filePath,
+                              editTask.lineNumber,
+                              status,
+                              trimmed
+                          )
+                        : { ok };
+                if (!stamped.ok) {
                     new Notice(t('tasks.error.update'));
                     return;
+                }
+                const undo = 'undo' in stamped ? stamped.undo : undefined;
+                if (closing && undo) {
+                    undoNotice(t('tasks.closed', { name: plainTitle(trimmed) }), () => {
+                        void undo()
+                            .then((done) => {
+                                if (!done) new Notice(t('tasks.undo.failed'));
+                                return plugin.dataService.reloadTasks();
+                            })
+                            .catch((err) => console.error('Zenith: failed to undo:', err));
+                    });
                 }
             } else {
                 // With journal capture on this is today's daily note; otherwise
@@ -328,25 +362,11 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
         }
     };
 
-    // ── The live subtasks of a task being edited ─────
-
-    const liveSubs = useMemo(() => live?.subtasks ?? editTask?.subtasks ?? [], [live, editTask]);
-    const subtaskRows = useMemo(
-        () => (editTask ? flattenSubtasks(liveSubs, editTask.filePath) : []),
-        [liveSubs, editTask]
-    );
-    // Ticking and adding only: putting subtasks in order is the list's to do.
-    const subtaskSortable = useSortableRows({
-        rows: subtaskRows,
-        onMove: async () => {},
-        disabled: true,
-    });
-    const [addSubSignal, setAddSubSignal] = useState(0);
-
     // ── The property line ────────────────────────────
 
     const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
     const today = getTodayString();
+    const status = chosenStatus;
 
     const dueText = dueDate
         ? [dayWord(dueDate, t), dueTime && (dueEndTime ? `${dueTime}–${dueEndTime}` : dueTime)]
@@ -434,15 +454,9 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     const shownProps = [...props.filter((p) => p.set), ...props.filter((p) => !p.set)];
 
     const choice = (active: boolean, label: React.ReactNode, onPick: () => void, key: string) => (
-        <button
-            key={key}
-            type="button"
-            className={`zenith-btn zenith-btn--word zenith-tsheet__choice ${active ? 'is-on' : ''}`}
-            aria-pressed={active}
-            onClick={onPick}
-        >
+        <Choice key={key} active={active} onPick={onPick}>
             {label}
-        </button>
+        </Choice>
     );
 
     const renderPanel = (): React.ReactNode => {
@@ -468,66 +482,15 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                 );
             case 'due':
                 return (
-                    <>
-                        <div className="zenith-tsheet__choices">
-                            {choice(
-                                dueDate === today,
-                                t('date.today'),
-                                () => setDueDate(today),
-                                'today'
-                            )}
-                            {choice(
-                                dueDate === addDays(today, 1),
-                                t('date.tomorrow'),
-                                () => setDueDate(addDays(today, 1)),
-                                'tomorrow'
-                            )}
-                            {choice(
-                                dueDate === addDays(today, 7),
-                                t('tasks.editor.inAWeek'),
-                                () => setDueDate(addDays(today, 7)),
-                                'week'
-                            )}
-                            {dueDate &&
-                                choice(
-                                    false,
-                                    t('tasks.menu.nodate'),
-                                    () => {
-                                        setDueDate('');
-                                        setDueTime('');
-                                        setDueEndTime('');
-                                    },
-                                    'clear'
-                                )}
-                        </div>
-                        <div className="zenith-tsheet__fields">
-                            <DateField
-                                className="zenith-tsheet__field"
-                                aria-label={t('tasks.editor.due')}
-                                value={dueDate}
-                                onChange={setDueDate}
-                            />
-                            <TimeField
-                                className="zenith-tsheet__field is-time"
-                                aria-label={t('tasks.editor.dueTime')}
-                                value={dueTime}
-                                disabled={!dueDate}
-                                title={!dueDate ? t('tasks.editor.dueTimeHint') : undefined}
-                                onChange={setDueTime}
-                            />
-                            <span className="zenith-tsheet__dash" aria-hidden="true">
-                                –
-                            </span>
-                            <TimeField
-                                className="zenith-tsheet__field is-time"
-                                aria-label={t('tasks.editor.dueEndTime')}
-                                value={dueEndTime}
-                                disabled={!dueDate || !dueTime}
-                                title={!dueTime ? t('tasks.editor.dueEndTimeHint') : undefined}
-                                onChange={setDueEndTime}
-                            />
-                        </div>
-                    </>
+                    <DuePanel
+                        value={{ dueDate, dueTime, dueEndTime }}
+                        timeNeedsDay
+                        onChange={(next) => {
+                            if (next.dueDate !== undefined) setDueDate(next.dueDate);
+                            if (next.dueTime !== undefined) setDueTime(next.dueTime);
+                            if (next.dueEndTime !== undefined) setDueEndTime(next.dueEndTime);
+                        }}
+                    />
                 );
             case 'priority':
                 return (
@@ -629,50 +592,15 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                 );
             case 'hours':
                 return (
-                    <div className="zenith-tsheet__fields">
-                        <input
-                            className="zenith-input zenith-tsheet__field"
-                            placeholder={t(
-                                quotaCount
-                                    ? 'tasks.editor.countPlaceholder'
-                                    : 'tasks.editor.hoursPlaceholder'
-                            )}
-                            aria-label={t(quotaCount ? 'tasks.editor.count' : 'tasks.editor.hours')}
-                            inputMode={quotaCount ? 'numeric' : 'decimal'}
-                            value={hoursText}
-                            onChange={(e) => setHoursText(e.target.value)}
-                        />
-                        {timerOn && (
-                            <div className="zenith-tsheet__choices">
-                                {choice(
-                                    !quotaCount,
-                                    t('tasks.editor.unitHours'),
-                                    () => setQuotaCount(false),
-                                    'hours'
-                                )}
-                                {choice(
-                                    quotaCount,
-                                    t('tasks.editor.unitCount'),
-                                    () => setQuotaCount(true),
-                                    'count'
-                                )}
-                            </div>
-                        )}
-                        <div className="zenith-tsheet__choices">
-                            {choice(
-                                hoursWeekly,
-                                t('tasks.editor.hoursWeekly'),
-                                () => setHoursWeekly(true),
-                                'weekly'
-                            )}
-                            {choice(
-                                !hoursWeekly,
-                                t('tasks.editor.hoursTotal'),
-                                () => setHoursWeekly(false),
-                                'total'
-                            )}
-                        </div>
-                    </div>
+                    <QuotaPanel
+                        value={{ text: hoursText, count: quotaCount, weekly: hoursWeekly }}
+                        timerOn={timerOn}
+                        onChange={(next) => {
+                            if (next.text !== undefined) setHoursText(next.text);
+                            if (next.count !== undefined) setQuotaCount(next.count);
+                            if (next.weekly !== undefined) setHoursWeekly(next.weekly);
+                        }}
+                    />
                 );
             default:
                 return null;
@@ -855,26 +783,28 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
 
                 {subtasksOn && (
                     <section className="zenith-tsheet__section">
-                        <h3 className="zenith-tsheet__heading">{t('tasks.editor.subtasks')}</h3>
+                        <h3 className="zenith-tsheet__heading">
+                            {t('tasks.editor.subtasks')}
+                            {isEdit && counted.total > 0 && (
+                                <span className="zenith-tsheet__tally">
+                                    {t('tasks.subtasks.tally', counted)}
+                                </span>
+                            )}
+                        </h3>
                         {isEdit && editTask ? (
-                            // Live: ticked and added straight into the note, as in the list.
-                            <div className="zenith-tsheet__tree">
-                                <SubtaskTree
-                                    filePath={editTask.filePath}
-                                    parentLine={editTask.lineNumber}
-                                    subtasks={liveSubs}
-                                    sortable={subtaskSortable}
-                                    openAdd={addSubSignal}
-                                    reorderable={false}
-                                />
-                                <button
-                                    type="button"
-                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tsheet__add"
-                                    onClick={() => setAddSubSignal((n) => n + 1)}
-                                >
-                                    <Plus size={ICON.sm} /> {t('tasks.subtask.add')}
-                                </button>
-                            </div>
+                            // Live: written into the note as they are ticked and added.
+                            <StepList
+                                handle={steps}
+                                filePath={editTask.filePath}
+                                parentLine={editTask.lineNumber}
+                                subtasks={liveSubs}
+                                openLine={openLine}
+                                onCloseTask={
+                                    status === 'done' || status === 'cancelled'
+                                        ? undefined
+                                        : () => void handleSubmit(true)
+                                }
+                            />
                         ) : (
                             <>
                                 {subtasks.map((s, i) => (
