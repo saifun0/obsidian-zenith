@@ -76,6 +76,12 @@ export class Modal {
     onClose(): void {}
 }
 
+/** Extended at import time by the views, like `Modal` above. */
+export class ItemView {
+    containerEl = {} as HTMLElement;
+    onPaneMenu(): void {}
+}
+
 export class SuggestModal<T> extends Modal {
     getSuggestions(_query: string): T[] {
         return [];

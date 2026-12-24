@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { App } from 'obsidian';
 import type ZenithPlugin from '../main';
+import type { ViewMenu } from '../core/viewMenu';
 
 // ── Context Type ─────────────────────────────────────
 
@@ -9,6 +10,8 @@ interface AppContextValue {
     app: App;
     /** ZenithPlugin instance — access module manager, settings */
     plugin: ZenithPlugin;
+    /** The "…" menu of the view this tree is the page of, if it is one */
+    menu?: ViewMenu;
 }
 
 // ── Context ──────────────────────────────────────────

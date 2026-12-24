@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_STUDY } from '../../core/constants';
@@ -6,9 +6,10 @@ import { AppContext } from '../../context/AppContext';
 import { StudyApp } from './components/StudyApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 
 /** The timetable as a tab of its own. */
-export class StudyView extends ItemView {
+export class StudyView extends ZenithItemView {
     private root: Root | null = null;
 
     constructor(
@@ -38,7 +39,7 @@ export class StudyView extends ItemView {
         this.root.render(
             createElement(
                 AppContext.Provider,
-                { value: { app: this.app, plugin: this.plugin } },
+                { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                 createElement(StudyApp)
             )
         );

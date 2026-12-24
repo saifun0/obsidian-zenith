@@ -30,6 +30,8 @@ export class ZenithSettingTab extends PluginSettingTab {
     plugin: ZenithPlugin;
     private reactRoot: Root | null = null;
     private host: HTMLElement | null = null;
+    /** Stops measuring what the phone's header covers of this page. */
+    private unwatch?: () => void;
     /** Goes up with every page opened from outside, so the app starts over on it. */
     private visit = 0;
     /** What the search can find, by the name it is listed under. */
@@ -136,11 +138,7 @@ export class ZenithSettingTab extends PluginSettingTab {
         this.reactRoot = createRoot(this.host);
         this.show();
 
-        const insets = this.plugin.mobileInsets;
-        if (insets) {
-            insets.schedule();
-            window.setTimeout(() => insets.schedule(), 400);
-        }
+        this.unwatch = this.plugin.mobileInsets?.watchSettings(containerEl);
     }
 
     /**
@@ -161,6 +159,8 @@ export class ZenithSettingTab extends PluginSettingTab {
         this.reactRoot?.unmount();
         this.reactRoot = null;
         this.host = null;
+        this.unwatch?.();
+        this.unwatch = undefined;
         this.containerEl.removeClass('zenith-custom-settings-container');
         this.containerEl.removeClass('is-mobile-settings');
     }

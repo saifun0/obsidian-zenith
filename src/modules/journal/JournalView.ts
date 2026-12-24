@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_JOURNAL } from '../../core/constants';
@@ -6,11 +6,12 @@ import { AppContext } from '../../context/AppContext';
 import { JournalApp } from './components/JournalApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 
 /**
  * JournalView — Obsidian ItemView that mounts the React JournalApp.
  */
-export class JournalView extends ItemView {
+export class JournalView extends ZenithItemView {
     private root: Root | null = null;
 
     constructor(
@@ -43,7 +44,7 @@ export class JournalView extends ItemView {
         this.root.render(
             createElement(
                 AppContext.Provider,
-                { value: { app: this.app, plugin: this.plugin } },
+                { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                 createElement(JournalApp)
             )
         );

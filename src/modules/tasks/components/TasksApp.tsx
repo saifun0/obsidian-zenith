@@ -19,6 +19,8 @@ import { RepeatHintLine } from './RepeatHintLine';
 import { GoalTree } from './GoalTree';
 import { listedTasks, openGoals } from '../services/goalTree';
 import { showMenuAt } from '../../../core/menuAt';
+import { fillMenu, type ViewActionGroup } from '../../../core/viewMenu';
+import { useViewActions } from '../../../context/useViewActions';
 
 import { DotLine } from '../../../components/shared/DotLine';
 import { ICON } from '../../../components/shared/iconSize';
@@ -297,70 +299,113 @@ export const TasksApp: FC = () => {
 
     const reload = useCallback(() => plugin.dataService.reloadTasks(), [plugin]);
 
+    const viewGroups: ViewActionGroup[] = [
+        {
+            id: 'page',
+            actions: [
+                ...(statsOn
+                    ? [
+                          {
+                              id: 'stats',
+                              title: t('common.statistics'),
+                              icon: 'bar-chart-3',
+                              checked: showStats,
+                              run: () => setShowStats((v) => !v),
+                          },
+                      ]
+                    : []),
+                ...(calendarOn
+                    ? [
+                          {
+                              id: 'calendar',
+                              title: t('tasks.openCalendar'),
+                              icon: 'calendar-days',
+                              run: () =>
+                                  void plugin.moduleManager.get('tasks-calendar')?.activateView(),
+                          },
+                      ]
+                    : []),
+            ],
+        },
+        {
+            id: 'sort',
+            label: t('tasks.view.sort'),
+            actions: SORTS.map((sort) => ({
+                id: sort,
+                title: t(`tasks.sort.${sort}`),
+                checked: filters.sort === sort,
+                run: () => setFilters((f) => ({ ...f, sort })),
+            })),
+        },
+        {
+            id: 'group',
+            label: t('tasks.view.group'),
+            actions:
+                groups.length > 1
+                    ? groups.map((group) => ({
+                          id: group,
+                          title: t(`tasks.group.${group}`),
+                          checked: filters.group === group,
+                          run: () => setFilters((f) => ({ ...f, group })),
+                      }))
+                    : [],
+        },
+        {
+            // On a touch screen the handles stay hidden until asked for: there
+            // a row swipes, and a handle on every row read as clutter. Offered
+            // under a sort as well — it then brings out the subtasks' handles
+            // only, the tasks' own order being the sort's (see `reorderScope`).
+            id: 'reorder',
+            actions:
+                dragOn && Platform.isMobile
+                    ? [
+                          {
+                              id: 'reorder',
+                              title: t(
+                                  reorderMode ? 'tasks.view.reorderDone' : 'tasks.view.reorder'
+                              ),
+                              icon: 'grip-vertical',
+                              run: () => setReorderMode(!reorderMode),
+                          },
+                      ]
+                    : [],
+        },
+        {
+            id: 'refresh',
+            actions: [
+                {
+                    id: 'refresh',
+                    title: t('common.refresh'),
+                    icon: 'rotate-cw',
+                    disabled: tasksLoading,
+                    run: () => void reload(),
+                },
+            ],
+        },
+    ];
+
     const openMenu = (e: React.MouseEvent) => {
         const menu = new Menu();
-        if (statsOn) {
-            menu.addItem((item) =>
-                item
-                    .setTitle(t('common.statistics'))
-                    .setIcon('bar-chart-3')
-                    .setChecked(showStats)
-                    .onClick(() => setShowStats((v) => !v))
-            );
-        }
-        if (calendarOn) {
-            menu.addItem((item) =>
-                item
-                    .setTitle(t('tasks.openCalendar'))
-                    .setIcon('calendar-days')
-                    .onClick(() => void plugin.moduleManager.get('tasks-calendar')?.activateView())
-            );
-        }
-        menu.addSeparator();
-        menu.addItem((item) => item.setTitle(t('tasks.view.sort')).setIsLabel(true));
-        for (const sort of ['manual', 'dueDate', 'priority', 'created'] as const) {
-            menu.addItem((item) =>
-                item
-                    .setTitle(t(`tasks.sort.${sort}`))
-                    .setChecked(filters.sort === sort)
-                    .onClick(() => setFilters((f) => ({ ...f, sort })))
-            );
-        }
-        if (groups.length > 1) {
-            menu.addSeparator();
-            menu.addItem((item) => item.setTitle(t('tasks.view.group')).setIsLabel(true));
-            for (const group of groups) {
-                menu.addItem((item) =>
-                    item
-                        .setTitle(t(`tasks.group.${group}`))
-                        .setChecked(filters.group === group)
-                        .onClick(() => setFilters((f) => ({ ...f, group })))
-                );
-            }
-        }
-        // On a touch screen the handles stay hidden until asked for: there a
-        // row swipes, and a handle on every row read as clutter. Offered under
-        // a sort as well — it then brings out the subtasks' handles only, the
-        // tasks' own order being the sort's (see `reorderScope`).
-        if (dragOn && Platform.isMobile) {
-            menu.addSeparator();
-            menu.addItem((item) =>
-                item
-                    .setTitle(t(reorderMode ? 'tasks.view.reorderDone' : 'tasks.view.reorder'))
-                    .setIcon('grip-vertical')
-                    .onClick(() => setReorderMode(!reorderMode))
-            );
-        }
-        menu.addSeparator();
-        menu.addItem((item) =>
-            item
-                .setTitle(t('common.refresh'))
-                .setIcon('rotate-cw')
-                .setDisabled(tasksLoading)
-                .onClick(() => void reload())
-        );
+        fillMenu(menu, viewGroups);
         showMenuAt(menu, e);
     };
+
+    // On a phone all of it is in Obsidian's own "…", the search first.
+    const inMenu = useViewActions([
+        {
+            id: 'search',
+            actions: [
+                {
+                    id: 'search',
+                    title: t('tasks.searchOpen'),
+                    icon: 'search',
+                    checked: searchOpen,
+                    run: () => (searchOpen ? closeSearch() : openSearch()),
+                },
+            ],
+        },
+        ...viewGroups,
+    ]);
 
     // ── The keyboard, while focus is in this view ────
 
@@ -429,27 +474,29 @@ export const TasksApp: FC = () => {
                 <header className="zenith-tasks-head">
                     <div className="zenith-tasks-head__top">
                         <h2 className="zenith-tasks-head__day">{dayHeading(t.locale)}</h2>
-                        <div className="zenith-tasks-head__actions">
-                            <button
-                                type="button"
-                                className={`zenith-phead__btn ${searchOpen ? 'is-on' : ''}`}
-                                aria-label={t('tasks.searchOpen')}
-                                title={`${t('tasks.searchOpen')} (/)`}
-                                aria-pressed={searchOpen}
-                                onClick={() => (searchOpen ? closeSearch() : openSearch())}
-                            >
-                                <Search size={ICON.md} />
-                            </button>
-                            <button
-                                type="button"
-                                className="zenith-phead__btn"
-                                aria-label={t('tasks.view.menu')}
-                                title={t('tasks.view.menu')}
-                                onClick={openMenu}
-                            >
-                                <MoreHorizontal size={ICON.lg} />
-                            </button>
-                        </div>
+                        {!inMenu && (
+                            <div className="zenith-tasks-head__actions">
+                                <button
+                                    type="button"
+                                    className={`zenith-phead__btn ${searchOpen ? 'is-on' : ''}`}
+                                    aria-label={t('tasks.searchOpen')}
+                                    title={`${t('tasks.searchOpen')} (/)`}
+                                    aria-pressed={searchOpen}
+                                    onClick={() => (searchOpen ? closeSearch() : openSearch())}
+                                >
+                                    <Search size={ICON.md} />
+                                </button>
+                                <button
+                                    type="button"
+                                    className="zenith-phead__btn"
+                                    aria-label={t('tasks.view.menu')}
+                                    title={t('tasks.view.menu')}
+                                    onClick={openMenu}
+                                >
+                                    <MoreHorizontal size={ICON.lg} />
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     <nav className="zenith-tasks-tally" aria-label={t('tasks.title')}>

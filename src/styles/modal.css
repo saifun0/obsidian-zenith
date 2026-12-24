@@ -287,7 +287,18 @@
 /* ── Mobile: the panel becomes a bottom sheet ───── */
 @media (max-width: 640px) {
     .zenith-dialog {
-        padding: 0;
+        /* The keyboard lies over the page rather than shrinking it, and Obsidian
+           says how tall it is. The sheet stands on it, and needs no room for
+           the home indicator while it does. */
+        --zenith-sheet-foot: max(
+            0px,
+            calc(
+                var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)) -
+                    var(--keyboard-height, 0px)
+            )
+        );
+
+        padding: 0 0 var(--keyboard-height, 0px);
         align-items: flex-end;
     }
 
@@ -303,18 +314,18 @@
     /* Tall as the screen allows, short of the camera's band. */
     @supports (height: 100dvh) {
         .zenith-dialog__panel {
-            max-height: calc(100dvh - var(--zenith-safe-top, 0px) - 16px);
+            max-height: calc(
+                100dvh - var(--keyboard-height, 0px) - var(--zenith-safe-top, 0px) - 16px
+            );
         }
     }
 
     .zenith-dialog__body {
-        padding: var(--zenith-space-16) var(--zenith-space-12)
-            calc(16px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
+        padding: var(--zenith-space-16) var(--zenith-space-12) calc(16px + var(--zenith-sheet-foot));
     }
 
     .zenith-dialog__footer {
-        padding: var(--zenith-space-8) var(--zenith-space-12)
-            calc(10px + var(--zenith-safe-bottom, env(safe-area-inset-bottom, 0px)));
+        padding: var(--zenith-space-8) var(--zenith-space-12) calc(10px + var(--zenith-sheet-foot));
     }
 
     .zenith-dialog__footer .zenith-btn {

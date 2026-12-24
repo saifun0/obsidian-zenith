@@ -304,6 +304,8 @@ export const Popover: FC<PopoverProps> = ({
             className={`zenith-pop zenith-surface ${className}${leaving ? ' is-leaving' : ''}`}
             data-side={box.side}
             data-align={align}
+            // A native bar it would lie under steps aside (see `Modal`).
+            data-covers-native-chrome
             role={role}
             aria-label={label}
             style={{

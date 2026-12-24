@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { Root, createRoot } from 'react-dom/client';
 import { StrictMode, createElement } from 'react';
 import { VIEW_TYPE_CONTENT } from '../../core/constants';
@@ -6,11 +6,12 @@ import { AppContext } from '../../context/AppContext';
 import { ContentApp } from './components/ContentApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 
 /**
  * ContentView — Obsidian ItemView that mounts the React Content UI.
  */
-export class ContentView extends ItemView {
+export class ContentView extends ZenithItemView {
     private root: Root | null = null;
     private plugin: ZenithPlugin;
 
@@ -41,7 +42,7 @@ export class ContentView extends ItemView {
         this.root.render(
             createElement(StrictMode, null,
                 createElement(AppContext.Provider,
-                    { value: { app: this.app, plugin: this.plugin } },
+                    { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                     createElement(ContentApp)
                 )
             )

@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { Root, createRoot } from 'react-dom/client';
 import { StrictMode, createElement } from 'react';
 import { VIEW_TYPE_DASHBOARD } from '../../core/constants';
@@ -6,6 +6,7 @@ import { AppContext } from '../../context/AppContext';
 import { DashboardApp } from './components/DashboardApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 import { useZenithStore } from '../../store';
 
 /**
@@ -14,7 +15,7 @@ import { useZenithStore } from '../../store';
  * Mounts a React 18 root on open, passes the Obsidian App and ZenithPlugin
  * via AppContext.Provider, and unmounts cleanly on close.
  */
-export class DashboardView extends ItemView {
+export class DashboardView extends ZenithItemView {
     private root: Root | null = null;
     private plugin: ZenithPlugin;
     private unsubscribeLocale?: () => void;
@@ -69,7 +70,7 @@ export class DashboardView extends ItemView {
         this.root.render(
             createElement(StrictMode, null,
                 createElement(AppContext.Provider,
-                    { value: { app: this.app, plugin: this.plugin } },
+                    { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                     createElement(DashboardApp)
                 )
             )

@@ -214,22 +214,58 @@ export const CalendarToolbar: FC<ToolbarProps> = ({
                     </button>
                 ),
             ]}
+            tools={[
+                ...(onLens
+                    ? [
+                          {
+                              id: 'lens',
+                              icon: Search,
+                              glyph: 'search',
+                              label: t('calendar.lens'),
+                              hint: `${t('calendar.lens')} (/)`,
+                              pressed: !!lensOn,
+                              onClick: onLens,
+                          },
+                      ]
+                    : []),
+                {
+                    id: 'today',
+                    icon: CalendarCheck,
+                    glyph: 'calendar-check',
+                    label: t('calendar.today'),
+                    pressed: atCurrent,
+                    onClick: onToday,
+                },
+            ]}
+            // What the two popovers below hold, for the "…" menu.
+            menu={[
+                {
+                    id: 'options',
+                    label: t('calendar.options'),
+                    actions: [
+                        ...options.map((o) => ({
+                            id: o.key,
+                            title: o.label,
+                            checked: o.on,
+                            run: () => onToggle(o.key),
+                        })),
+                        ...(onFrames
+                            ? [{ id: 'frames', title: `${t('calendar.frames')}…`, run: onFrames }]
+                            : []),
+                    ],
+                },
+                {
+                    id: 'focus',
+                    label: t('calendar.stats', { percent: counts.percentDone }),
+                    actions: ENTRY_KINDS.filter((kind) => counts.byKind[kind] > 0).map((kind) => ({
+                        id: kind,
+                        title: `${t(kindKey(kind))}, ${counts.byKind[kind]}`,
+                        checked: focus === kind,
+                        run: () => onFocus(focus === kind ? null : kind),
+                    })),
+                },
+            ]}
         >
-            {onLens && (
-                <PageHeadButton
-                    icon={Search}
-                    label={`${t('calendar.lens')} (/)`}
-                    pressed={!!lensOn}
-                    onClick={onLens}
-                />
-            )}
-            <PageHeadButton
-                icon={CalendarCheck}
-                label={t('calendar.today')}
-                pressed={atCurrent}
-                onClick={onToday}
-            />
-
             <button
                 {...stats.anchorProps}
                 type="button"

@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { Root, createRoot } from 'react-dom/client';
 import { StrictMode, createElement } from 'react';
 import { VIEW_TYPE_PROJECTS } from '../../core/constants';
@@ -6,11 +6,12 @@ import { AppContext } from '../../context/AppContext';
 import { ProjectsApp } from './components/ProjectsApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 
 /**
  * ProjectsView — Obsidian ItemView that mounts the React Projects UI.
  */
-export class ProjectsView extends ItemView {
+export class ProjectsView extends ZenithItemView {
     private root: Root | null = null;
     private plugin: ZenithPlugin;
 
@@ -44,7 +45,7 @@ export class ProjectsView extends ItemView {
                 null,
                 createElement(
                     AppContext.Provider,
-                    { value: { app: this.app, plugin: this.plugin } },
+                    { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                     createElement(ProjectsApp)
                 )
             )

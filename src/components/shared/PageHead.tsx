@@ -1,6 +1,8 @@
 import React, { type FC, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 
+import { useViewActions } from '../../context/useViewActions';
+import type { ViewActionGroup } from '../../core/viewMenu';
 import { DotLine } from './DotLine';
 import { ICON } from './iconSize';
 
@@ -20,8 +22,27 @@ interface PageHeadProps {
      * month's page to the month before or after.
      */
     beside?: ReactNode;
-    /** The marks at the far end — {@link PageHeadButton}s. */
+    /** The marks at the far end — on a phone, lines of the view's "…" menu. */
+    tools?: PageTool[];
+    /** Marks that need more than a press, beside the tools; the menu gets `menu` for them. */
     children?: ReactNode;
+    /** What stands in the "…" menu for `children`. */
+    menu?: ViewActionGroup[];
+}
+
+/** One mark at the end of a {@link PageHead}. */
+export interface PageTool {
+    id: string;
+    icon: LucideIcon;
+    /** The same icon by name, for Obsidian's menu. */
+    glyph: string;
+    label: string;
+    /** The tooltip, where it says more than the label: a key. */
+    hint?: string;
+    onClick: () => void;
+    disabled?: boolean;
+    /** For a mark that is a switch: whether it is on. */
+    pressed?: boolean;
 }
 
 /**
@@ -31,7 +52,29 @@ interface PageHeadProps {
  * It is the head the Tasks view has, for the views that had a glyph, the
  * module's name in bold and a row of bordered buttons.
  */
-export const PageHead: FC<PageHeadProps> = ({ title, tally, beside, children }) => {
+export const PageHead: FC<PageHeadProps> = ({
+    title,
+    tally,
+    beside,
+    tools = [],
+    children,
+    menu = [],
+}) => {
+    const inMenu = useViewActions([
+        {
+            id: 'page',
+            actions: tools.map((tool) => ({
+                id: tool.id,
+                title: tool.label,
+                icon: tool.glyph,
+                checked: tool.pressed,
+                disabled: tool.disabled,
+                run: tool.onClick,
+            })),
+        },
+        ...menu,
+    ]);
+    const marks = !inMenu && (tools.length > 0 || !!children);
     return (
         <header className="zenith-phead">
             <div className="zenith-phead__top">
@@ -43,7 +86,22 @@ export const PageHead: FC<PageHeadProps> = ({ title, tally, beside, children }) 
                 ) : (
                     <h1 className="zenith-phead__title">{title}</h1>
                 )}
-                {children && <div className="zenith-phead__actions">{children}</div>}
+                {marks && (
+                    <div className="zenith-phead__actions">
+                        {tools.map((tool) => (
+                            <PageHeadButton
+                                key={tool.id}
+                                icon={tool.icon}
+                                label={tool.label}
+                                hint={tool.hint}
+                                pressed={tool.pressed}
+                                disabled={tool.disabled}
+                                onClick={tool.onClick}
+                            />
+                        ))}
+                        {children}
+                    </div>
+                )}
             </div>
             <DotLine className="zenith-phead__tally" items={tally ?? []} />
         </header>
@@ -54,7 +112,9 @@ interface PageHeadButtonProps {
     icon: LucideIcon;
     /** What it does — its tooltip and its name for a screen reader. */
     label: string;
-    onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    /** The tooltip, where it says more than the label. */
+    hint?: string;
+    onClick: () => void;
     disabled?: boolean;
     /** For a mark that is a switch: whether it is on. */
     pressed?: boolean;
@@ -64,6 +124,7 @@ interface PageHeadButtonProps {
 export const PageHeadButton: FC<PageHeadButtonProps> = ({
     icon: Icon,
     label,
+    hint,
     onClick,
     disabled,
     pressed,
@@ -72,7 +133,7 @@ export const PageHeadButton: FC<PageHeadButtonProps> = ({
         type="button"
         className={`zenith-phead__btn${pressed ? ' is-on' : ''}`}
         aria-label={label}
-        title={label}
+        title={hint ?? label}
         aria-pressed={pressed}
         disabled={disabled}
         onClick={onClick}

@@ -75,6 +75,7 @@ export const ImageLightbox: FC<ImageLightboxProps> = ({ attachment, src, onClose
             role="dialog"
             aria-modal={!inline}
             aria-label={attachment.label ?? attachment.target}
+            data-covers-native-chrome={inline ? undefined : true}
             // Only a click on the backdrop itself closes — one that started on
             // the picture and drifted off it is not a click on the backdrop.
             onClick={(e) => {

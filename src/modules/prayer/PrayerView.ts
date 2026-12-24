@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_PRAYER } from '../../core/constants';
@@ -6,6 +6,7 @@ import { AppContext } from '../../context/AppContext';
 import { PrayerApp } from './components/PrayerApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 
 /**
  * PrayerView — the tracker as a page of its own, beside the journal and the
@@ -17,7 +18,7 @@ import { translateNow } from '../../core/i18n';
  * reached like every other part of Zenith, and it was the one screen that
  * looked like a dialog among pages.
  */
-export class PrayerView extends ItemView {
+export class PrayerView extends ZenithItemView {
     private root: Root | null = null;
 
     constructor(
@@ -50,7 +51,7 @@ export class PrayerView extends ItemView {
         this.root.render(
             createElement(
                 AppContext.Provider,
-                { value: { app: this.app, plugin: this.plugin } },
+                { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                 createElement(PrayerApp)
             )
         );

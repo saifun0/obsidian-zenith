@@ -117,14 +117,23 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                         </span>
                     ),
                 ]}
-            >
-                <PageHeadButton icon={CalendarCheck} label={t('prayer.today')} onClick={onToday} />
-                <PageHeadButton
-                    icon={PenLine}
-                    label={isToday ? t('prayer.openNote') : t('prayer.openDayNote')}
-                    onClick={onOpenNote}
-                />
-            </PageHead>
+                tools={[
+                    {
+                        id: 'today',
+                        icon: CalendarCheck,
+                        glyph: 'calendar-check',
+                        label: t('prayer.today'),
+                        onClick: onToday,
+                    },
+                    {
+                        id: 'note',
+                        icon: PenLine,
+                        glyph: 'pen-line',
+                        label: isToday ? t('prayer.openNote') : t('prayer.openDayNote'),
+                        onClick: onOpenNote,
+                    },
+                ]}
+            />
             <PrayerTimeline times={times} record={record} nowMinutes={nowMinutes} />
         </div>
     );

@@ -263,6 +263,9 @@ export const Modal: React.FC<ModalProps> = ({
             <div
                 className={`zenith-root zenith-dialog${inline ? ' zenith-dialog--inline' : ''}${leaving ? ' is-leaving' : ''}`}
                 data-modal-depth={inline ? undefined : depth}
+                // Obsidian's native bars stand over the page; this is how they
+                // are told to step aside for what is drawn over the app.
+                data-covers-native-chrome={inline ? undefined : true}
                 style={!inline && depth > 0 ? { zIndex: 100 + depth * 10 } : undefined}
                 role="presentation"
                 onMouseDown={inline ? undefined : requestClose}

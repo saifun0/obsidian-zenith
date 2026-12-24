@@ -21,18 +21,16 @@
    them to its own padding, inside the scroll: it opens clear of the chrome,
    and what scrolls past goes on under it.
 
-   A stuck header stops below Obsidian's header — or, while that has slid away
-   on a scroll (`is-hidden-nav`), below the status bar. */
+   A stuck header stops below Obsidian's header. */
 .view-content.zenith-root {
     --zenith-sticky-top: var(--zenith-inset-top, 0px);
 }
 
-body.is-hidden-nav .view-content.zenith-root {
-    --zenith-sticky-top: min(var(--zenith-inset-top, 0px), var(--zenith-safe-top, 0px));
-}
-
 /* Reads the system's bands for `mobileInsets.ts`: Obsidian's own variables,
-   which it fills where the WebView's `env()` reports nothing, or `env()`. */
+   which it fills where the WebView's `env()` reports nothing, or `env()`. The
+   borders read what the native interface (Obsidian 1.16) draws over the page:
+   the header's lower edge and the bottom bar with the gap under it — as the
+   system reports them, or, where it does not, as Obsidian's own views count. */
 .zenith-inset-probe {
     position: fixed;
     top: 0;
@@ -41,6 +39,12 @@ body.is-hidden-nav .view-content.zenith-root {
     height: 0;
     padding-top: max(var(--safe-area-inset-top, 0px), env(safe-area-inset-top, 0px));
     padding-bottom: max(var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+    border: 0 solid transparent;
+    border-top-width: var(--native-header-bottom, 0px);
+    border-bottom-width: var(
+        --native-toolbar-clearance,
+        calc(var(--safe-area-inset-bottom, 0px) + var(--navbar-height, 0px))
+    );
     visibility: hidden;
     pointer-events: none;
 }

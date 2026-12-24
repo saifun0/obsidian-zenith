@@ -1,4 +1,4 @@
-import { ItemView, WorkspaceLeaf } from 'obsidian';
+import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_TASKS_CALENDAR } from '../../core/constants';
@@ -6,11 +6,12 @@ import { AppContext } from '../../context/AppContext';
 import { TasksCalendarApp } from './components/TasksCalendarApp';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
+import { ZenithItemView } from '../../core/viewMenu';
 
 /**
  * TasksCalendarView — Obsidian ItemView that mounts the React calendar.
  */
-export class TasksCalendarView extends ItemView {
+export class TasksCalendarView extends ZenithItemView {
     private root: Root | null = null;
 
     constructor(
@@ -47,7 +48,7 @@ export class TasksCalendarView extends ItemView {
         this.root.render(
             createElement(
                 AppContext.Provider,
-                { value: { app: this.app, plugin: this.plugin } },
+                { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
                 createElement(TasksCalendarApp)
             )
         );

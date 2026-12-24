@@ -35,3 +35,38 @@ body.is-phone .zenith-tcal {
 .is-phone.is-floating-nav .mod-root .workspace-leaf-content[data-type^='zenith-'] .view-content {
     mask-image: var(--view-top-fade-mask);
 }
+/* The header stays while a view scrolls, so its title is always there to be read:
+   the text is gone by the time it reaches it, where a note's only pales. The
+   board keeps the note's fade — its wallpaper goes on to the top of the screen. */
+.is-phone.auto-full-screen
+    .mod-root
+    .workspace-leaf-content[data-type^='zenith-']:not([data-type='zenith-dashboard-view'])
+    .view-content.zenith-root,
+.is-phone.is-floating-nav
+    .mod-root
+    .workspace-leaf-content[data-type^='zenith-']:not([data-type='zenith-dashboard-view'])
+    .view-content.zenith-root {
+    mask-image: linear-gradient(
+        to bottom,
+        transparent calc(var(--zenith-inset-top, 0px) - 14px),
+        #000 calc(var(--zenith-inset-top, 0px) + 10px)
+    );
+}
+
+/* A native sheet (settings, in Obsidian 1.16) is a document of its own, with a
+   header the system draws over its top. What Zenith draws over the sheet stays
+   below that header; the band measured for the main screen does not apply. */
+body.is-native-sheet > * {
+    --zenith-safe-top: var(--native-sheet-header-height, 0px);
+}
+body.is-native-sheet.is-android > * {
+    --zenith-safe-top: calc(var(--safe-area-inset-top, 0px) + 64px);
+}
+
+/* On its side, with the camera to the right: Obsidian keeps the workspace clear
+   of the left edge on an iPhone and leaves the right one to the view. */
+body.is-phone:not(.is-android):not(.has-trailing-rail)
+    .mod-root
+    .workspace-leaf-content[data-type^='zenith-'] {
+    padding-right: var(--safe-area-inset-right, 0px);
+}

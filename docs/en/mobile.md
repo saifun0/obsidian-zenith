@@ -10,12 +10,22 @@ Obsidian's header, and the last one scrolls to above the buttons. The space is o
 layout, not a band: whatever you scroll past goes on under the header and the buttons, as
 in a note — faded at the top and seen around the buttons when Obsidian's navigation floats. On a phone the sides are narrower too, 12px.
 
-## Hiding on scroll
+## Header and buttons
 
-Zenith's views hand their scrolling to Obsidian the way a note does. Scroll down and the
-header and buttons slide away; scroll up, or tap, and they come back. This follows Obsidian's
-own setting for it, *Full screen* ("automatically hide interface elements while reading"),
-found in Obsidian's settings on a phone: with that off, they stay.
+Obsidian's header and bottom buttons stay in place in Zenith's views and do not hide on
+scroll, even with Obsidian's own *Full screen* on. Notes go on as set in Obsidian.
+
+A view's actions — search, sorting, statistics, refresh, arranging the dashboard — are in
+the "…" menu of that header on a phone, not in a row of icons under it. If a theme hides the
+header, the icons stay on the page.
+
+## Native interface (Obsidian 1.16)
+
+With *Settings → Interface → Native interface* on, the system itself draws the header, the
+bottom bar and the menus. Zenith takes their sizes from Obsidian. The system's bars step
+aside for Zenith's dialogs, and the keyboard lifts a dialog rather than covering it.
+
+## How the space is measured
 
 **Automatic** (the default) measures what actually covers each view:
 - the safe-area insets that Obsidian and the phone report;

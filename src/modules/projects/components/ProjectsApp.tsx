@@ -15,7 +15,7 @@ import { ProjectCard } from './ProjectCard';
 import { ProjectTimeline } from './ProjectTimeline';
 import { TaskWriter } from '../../tasks/services/taskWriter';
 import { useFeature } from '../../../core/useFeature';
-import { PageHead, PageHeadButton } from '../../../components/shared';
+import { PageHead } from '../../../components/shared';
 import { SearchField } from '../../../components/ui/fields';
 import type { Task } from '../../../store/taskSlice';
 import type { TaskStatus } from '../../../core/constants';
@@ -250,19 +250,24 @@ export const ProjectsApp: FC = () => {
                                       }),
                               ]
                     }
-                >
-                    <PageHeadButton
-                        icon={ChartGantt}
-                        label={t('projects.timeline.toggle')}
-                        pressed={timeline}
-                        onClick={() => setTimeline((on) => !on)}
-                    />
-                    <PageHeadButton
-                        icon={Plus}
-                        label={t('projects.new')}
-                        onClick={() => openForm()}
-                    />
-                </PageHead>
+                    tools={[
+                        {
+                            id: 'timeline',
+                            icon: ChartGantt,
+                            glyph: 'gantt-chart',
+                            label: t('projects.timeline.toggle'),
+                            pressed: timeline,
+                            onClick: () => setTimeline((on) => !on),
+                        },
+                        {
+                            id: 'new',
+                            icon: Plus,
+                            glyph: 'plus',
+                            label: t('projects.new'),
+                            onClick: () => openForm(),
+                        },
+                    ]}
+                />
 
                 <div className="zenith-projects__controls">
                     <SearchField

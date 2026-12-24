@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { LayoutGrid, Check, Bell, Plus } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
+import { useViewActions } from '../../../context/useViewActions';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
@@ -115,6 +116,37 @@ export const DashboardApp: React.FC = () => {
         [panelHost]
     );
 
+    // On a phone the rail's errands are in Obsidian's "…". What stays on the
+    // page is the way out of arranging, and a bell with something unread.
+    const inMenu = useViewActions([
+        {
+            id: 'page',
+            actions: [
+                {
+                    id: 'arrange',
+                    title: editing ? t('dashboard.doneEditing') : t('dashboard.editLayout'),
+                    icon: editing ? 'check' : 'layout-grid',
+                    run: () => setEditing((v) => !v),
+                },
+                ...(bell
+                    ? [
+                          {
+                              id: 'notifications',
+                              title:
+                                  unread > 0
+                                      ? `${t('notify.title')} · ${unread}`
+                                      : t('notify.title'),
+                              icon: 'bell',
+                              run: () => new NotificationCenterModal(plugin).open(),
+                          },
+                      ]
+                    : []),
+            ],
+        },
+    ]);
+    const arrangeMark = !inMenu || editing;
+    const bellMark = bell && (!inMenu || unread > 0);
+
     // Esc is the quickest way out of edit mode.
     useEffect(() => {
         if (!editing) return;
@@ -218,6 +250,7 @@ export const DashboardApp: React.FC = () => {
                     into the flow and belongs above the board. On a wide one it is
                     lifted out of the flow and stands at the board's own right
                     edge — see the stylesheet. */}
+                {(arrangeMark || bellMark) && (
                 <div className="zenith-dashboard__railwrap" ref={railRef}>
                     {/* A rail beside the board rather than a row above it. Above, the
                     buttons owned a full line of the dashboard's width to hold three
@@ -231,7 +264,7 @@ export const DashboardApp: React.FC = () => {
                         control. Refreshing used to stand under them; the data keeps
                         itself current, so it is a command now (`refresh-data`)
                         rather than a quarter of the rail. */}
-                        <div className="zenith-dashboard__group">
+                        {arrangeMark && (<div className="zenith-dashboard__group">
                             <button
                                 className={`zenith-btn zenith-btn--ghost zenith-btn--icon${
                                     editing ? ' zenith-btn--active' : ''
@@ -247,7 +280,7 @@ export const DashboardApp: React.FC = () => {
                             >
                                 {editing ? <Check size={ICON.md} /> : <LayoutGrid size={ICON.md} />}
                             </button>
-                        </div>
+                        </div>)}
                         {/* What arranging needs besides the board: the gallery, the grid,
                             the saved arrangements. */}
                         {editing && (
@@ -267,7 +300,7 @@ export const DashboardApp: React.FC = () => {
                         )}
                         {/* Only once there is something in it: a bell over an empty
                             center is a control that has nothing to say. */}
-                        {bell && (
+                        {bellMark && (
                             <div className="zenith-dashboard__group zenith-dashboard__bell">
                                 <button
                                     className="zenith-btn zenith-btn--ghost zenith-btn--icon"
@@ -286,6 +319,7 @@ export const DashboardApp: React.FC = () => {
                         )}
                     </div>
                 </div>
+                )}
 
                 {/* Both halves are optional and by default neither is there — a
                 wall of cards says what it is without a caption — so the header

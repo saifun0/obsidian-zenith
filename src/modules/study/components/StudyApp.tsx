@@ -9,7 +9,7 @@ import React, {
 import { ClipboardPaste, Pencil, Sparkles } from 'lucide-react';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { addDays, dayTitle, isoToDate, startOfWeek } from '../../../core/calendarDates';
-import { PageHead, PageHeadButton } from '../../../components/shared';
+import { PageHead } from '../../../components/shared';
 import { useZenithStore } from '../../../store';
 import { slotOf, timeOf } from '../studyModel';
 import {
@@ -160,23 +160,33 @@ export const StudyApp: FC = () => {
         <div className="zenith-study zenith-study-view" ref={rootRef}>
             {/* Headed by the day, as the Tasks page is: the timetable is read
                 from today, and the tab above already says "Study". */}
-            <PageHead title={dayTitle(today, intlLocale(t.locale))} tally={tally}>
-                <PageHeadButton
-                    icon={Sparkles}
-                    label={t('study.copyPrompt')}
-                    onClick={() => void copyPrompt(t)}
-                />
-                <PageHeadButton
-                    icon={ClipboardPaste}
-                    label={t('study.import')}
-                    onClick={() => setDialog({ kind: 'import' })}
-                />
-                <PageHeadButton
-                    icon={Pencil}
-                    label={t('study.edit')}
-                    onClick={() => setDialog({ kind: 'edit' })}
-                />
-            </PageHead>
+            <PageHead
+                title={dayTitle(today, intlLocale(t.locale))}
+                tally={tally}
+                tools={[
+                    {
+                        id: 'prompt',
+                        icon: Sparkles,
+                        glyph: 'sparkles',
+                        label: t('study.copyPrompt'),
+                        onClick: () => void copyPrompt(t),
+                    },
+                    {
+                        id: 'import',
+                        icon: ClipboardPaste,
+                        glyph: 'clipboard-paste',
+                        label: t('study.import'),
+                        onClick: () => setDialog({ kind: 'import' }),
+                    },
+                    {
+                        id: 'edit',
+                        icon: Pencil,
+                        glyph: 'pencil',
+                        label: t('study.edit'),
+                        onClick: () => setDialog({ kind: 'edit' }),
+                    },
+                ]}
+            />
 
             {!schedule.lessons.length ? (
                 <StudySetup

@@ -25,15 +25,23 @@ import type { ZenithSettings } from '../store/settingsSlice';
  * it: the view opens clear of the chrome, and what scrolls past goes on under
  * it, seen round Obsidian's buttons rather than cut off at a band.
  *
- * Scrolling a view also hands its position to Obsidian's navbar, the way a
- * note does, so on a phone the header and the buttons slide away while you
- * scroll down and come back when you scroll up — or not, if Obsidian's own
- * "Full screen" (`autoFullScreen`) is off. While they are away nothing is re-measured:
- * their slid-away position is not where they cover.
+ * The bars stay where they are while a view scrolls. They used to slide away
+ * with it, as they do in a note under Obsidian's "Full screen"; a view is
+ * worked in rather than read, and its menu should not have to be scrolled back
+ * for. A header that is away all the same — hidden by a note a moment ago — is
+ * not measured: where it slid to is not where it covers.
+ *
+ * With Obsidian's native interface (1.16, `has-native-chrome`) the system draws
+ * the header and the bottom bar over the WebView. The elements that stood for
+ * them are laid out still but no longer the size of what is seen, so the edges
+ * are taken from the variables Obsidian fills with the bars' real metrics.
+ *
  * The settings page gets `--zenith-inset-top` too: Obsidian floats its back
  * button, title and close button over the settings' scroll area, below the
  * status bar, so what covers its top is measured from those
- * (`SettingsApp.css`).
+ * (`SettingsApp.css`). The native interface opens the settings as a sheet, a
+ * document of its own with a header the system draws; the page hands its
+ * element over (`watchSettings`), as no search of the main document finds it.
  * Overlays drawn over everything — dialogs, sheets, the lightbox — only need
  * the system's bands, and read `--zenith-safe-top` / `--zenith-safe-bottom`
  * from `body`.
@@ -57,6 +65,22 @@ export function overlap(
     };
 }
 
+/**
+ * How far Obsidian's bottom bar reaches up from the screen's bottom edge.
+ *
+ * `box` is its element's, or null when there is none on the page: a tablet, a
+ * keyboard up in its place. `native` is what the system's own bar covers, when
+ * that is what is drawn over the element.
+ */
+export function barHeight(
+    screenHeight: number,
+    box: { top: number; height: number } | null,
+    native: number | null
+): number {
+    if (!box || box.height <= 0) return 0;
+    return Math.max(0, Math.round(native ?? screenHeight - box.top));
+}
+
 /** What was measured, for the settings readout and the device check. */
 export interface InsetReading {
     /** The system's bands: the cut-out and status bar, the gesture bar. */
@@ -70,18 +94,17 @@ export interface InsetReading {
 }
 
 const VIEW_SELECTOR = '.workspace-leaf-content > .view-content.zenith-root';
-
-/** Obsidian's navbar, as notes use it: `onScroll` hides or restores it. */
+/** Obsidian's navbar; not in the published typings. */
 interface MobileNavbar {
-    onScroll?: (el: HTMLElement, scrollTop: number) => void;
+    hiddenForKeyboard?: boolean;
+    restoreNavigation?: () => void;
 }
-const SETTINGS_SELECTOR = '.zenith-custom-settings-container.is-mobile-settings';
 
 /** Portrait: the only orientation the hand-set bands are meant for. */
 const portrait = () => window.innerHeight >= window.innerWidth;
 
 const visible = (el: Element | null): el is HTMLElement => {
-    if (!(el instanceof HTMLElement)) return false;
+    if (!el) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
 };
@@ -114,10 +137,13 @@ function floatingChromeBottom(el: HTMLElement, screenHeight: number): number {
 
 export class MobileInsets {
     private probe: HTMLElement | null = null;
+    /** The settings pages now open, each in whichever document it is shown. */
+    private settings = new Set<HTMLElement>();
+    private bodyWatch: MutationObserver | null = null;
     private frame = 0;
+    private settling = 0;
     private observer: ResizeObserver | null = null;
     private observed = new Set<Element>();
-    private scrolling = new Map<HTMLElement, (e: Event) => void>();
     private disposers: Array<() => void> = [];
     private listeners = new Set<() => void>();
     reading: InsetReading = {
@@ -138,7 +164,12 @@ export class MobileInsets {
         probe.setAttribute('aria-hidden', 'true');
         this.probe = probe;
 
-        const refresh = () => this.schedule();
+        // Now, and once more when nothing is moving: the header and the buttons
+        // slide to their places, and an edge caught on the way is nowhere's.
+        const refresh = () => {
+            this.schedule();
+            this.settle();
+        };
         window.addEventListener('resize', refresh);
         window.addEventListener('orientationchange', refresh);
         this.disposers.push(() => {
@@ -160,22 +191,29 @@ export class MobileInsets {
             )
         );
         if (typeof ResizeObserver !== 'undefined') this.observer = new ResizeObserver(refresh);
+        // The native interface switched on or off, a header back from a note
+        // that had hidden it, a phone unfolded: all are classes on the body,
+        // and all of them set the bars moving.
+        this.bodyWatch = new MutationObserver(() => {
+            if (document.body.hasClass('is-hidden-nav')) this.schedule();
+            this.settle();
+        });
+        this.bodyWatch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         // Obsidian's chrome settles after the plugin loads.
         workspace.onLayoutReady(refresh);
-        this.schedule();
+        refresh();
     }
 
     stop(): void {
         window.cancelAnimationFrame(this.frame);
+        window.clearTimeout(this.settling);
         this.disposers.forEach((d) => d());
         this.disposers = [];
         this.observer?.disconnect();
         this.observer = null;
         this.observed.clear();
-        this.scrolling.forEach((listener, el) =>
-            el.removeEventListener('scroll', listener, { capture: true })
-        );
-        this.scrolling.clear();
+        this.bodyWatch?.disconnect();
+        this.bodyWatch = null;
         this.probe?.remove();
         this.probe = null;
         document.body.style.removeProperty('--zenith-safe-top');
@@ -184,15 +222,20 @@ export class MobileInsets {
             el.style.removeProperty('--zenith-inset-top');
             el.style.removeProperty('--zenith-inset-bottom');
         });
-        document.querySelectorAll<HTMLElement>(SETTINGS_SELECTOR).forEach((el) => {
-            el.style.removeProperty('--zenith-inset-top');
-        });
+        this.settings.forEach((el) => el.style.removeProperty('--zenith-inset-top'));
+        this.settings.clear();
     }
 
     /** Re-read on every change, once a frame at most. */
     schedule(): void {
         window.cancelAnimationFrame(this.frame);
         this.frame = window.requestAnimationFrame(() => this.measure());
+    }
+
+    /** Re-read once the bars' own transitions, 300ms at the longest, are over. */
+    private settle(): void {
+        window.clearTimeout(this.settling);
+        this.settling = window.setTimeout(() => this.schedule(), 400);
     }
 
     subscribe(listener: () => void): () => void {
@@ -206,30 +249,46 @@ export class MobileInsets {
         this.observer.observe(el);
     }
 
+    /** Keep the settings page's first row clear of the header, until told to stop. */
+    watchSettings(el: HTMLElement): () => void {
+        this.settings.add(el);
+        this.schedule();
+        this.settle();
+        return () => this.settings.delete(el);
+    }
+
+    /** What covers the top of the settings page `el`, in its own window. */
+    private settingsTop(el: HTMLElement, screenTop: number): number {
+        const { body, defaultView } = el.ownerDocument;
+        const height = (defaultView ?? window).innerHeight;
+        const floating = floatingChromeBottom(el, height);
+        if (!body.classList.contains('is-native-sheet')) return Math.max(screenTop, floating);
+        // The status bar is above the sheet, and the header is the system's.
+        const header = getComputedStyle(body).getPropertyValue('--native-sheet-header-height');
+        return Math.max(parseFloat(header) || 0, floating);
+    }
+
     /**
-     * Pass a view's scrolling on to Obsidian's navbar. Caught on the way down
-     * (`capture`), so a view that scrolls an inner box — the task list, the
-     * calendar's hours — counts as well as one that scrolls as a whole.
+     * Undo a hiding a note left behind, now that a Zenith view is in front.
+     * Obsidian's own reason to hide them — a keyboard up in landscape — stands.
      */
-    private followScroll(el: HTMLElement): void {
-        if (this.scrolling.has(el)) return;
-        const listener = (e: Event) => {
-            const navbar = (this.plugin.app as unknown as { mobileNavbar?: MobileNavbar })
-                .mobileNavbar;
-            const target = e.target;
-            if (typeof navbar?.onScroll !== 'function' || !(target instanceof HTMLElement)) return;
-            navbar.onScroll(target, target.scrollTop);
-        };
-        el.addEventListener('scroll', listener, { capture: true, passive: true });
-        this.scrolling.set(el, listener);
+    private bringBarsBack(): void {
+        const { app } = this.plugin;
+        const { mobileNavbar } = app as unknown as { mobileNavbar?: MobileNavbar };
+        const type = app.workspace.getMostRecentLeaf()?.view.getViewType();
+        if (!type?.startsWith('zenith-') || mobileNavbar?.hiddenForKeyboard) return;
+        mobileNavbar?.restoreNavigation?.();
     }
 
     private measure(): void {
         const probe = this.probe;
         if (!probe) return;
-        // Header and navbar slid away while scrolling: measured now, they
-        // would cover nothing, and every view would jump up by their height.
-        if (document.body.hasClass('is-hidden-nav')) return;
+        // Header and navbar slid away: measured now, they would cover nothing,
+        // and every view would jump up by their height.
+        if (document.body.hasClass('is-hidden-nav')) {
+            this.bringBarsBack();
+            return;
+        }
         const settings: ZenithSettings = useZenithStore.getState().settings;
         const height = window.innerHeight;
 
@@ -238,11 +297,21 @@ export class MobileInsets {
             top: parseFloat(style.paddingTop) || 0,
             bottom: parseFloat(style.paddingBottom) || 0,
         };
+        // The system's own bars, where Obsidian has them drawn (base.css).
+        const nativeOn = document.body.hasClass('has-native-chrome');
+        const native = nativeOn
+            ? {
+                  top: parseFloat(style.borderTopWidth) || 0,
+                  bottom: parseFloat(style.borderBottomWidth) || 0,
+              }
+            : null;
 
         const navbarEl = document.querySelector('.mobile-navbar');
-        const navbar = visible(navbarEl)
-            ? Math.max(0, Math.round(height - navbarEl.getBoundingClientRect().top))
-            : 0;
+        const navbar = barHeight(
+            height,
+            navbarEl && (native || visible(navbarEl)) ? navbarEl.getBoundingClientRect() : null,
+            native && native.bottom
+        );
         if (navbarEl) this.watch(navbarEl);
 
         const manual = settings.mobileInsets === 'manual' && portrait();
@@ -261,12 +330,12 @@ export class MobileInsets {
         const applied: Bands = { top: 0, bottom: 0 };
         document.querySelectorAll<HTMLElement>(VIEW_SELECTOR).forEach((el) => {
             this.watch(el);
-            this.followScroll(el);
             if (!visible(el)) return;
             const box = el.getBoundingClientRect();
             // A header drawn over its own view's content covers it too.
             const header = el.parentElement?.querySelector(':scope > .view-header') ?? null;
             let top = screen.top;
+            if (!manual && native) top = Math.max(top, native.top);
             if (!manual && visible(header)) {
                 const bottom = header.getBoundingClientRect().bottom;
                 if (bottom > box.top + 1) top = Math.max(top, bottom);
@@ -279,10 +348,10 @@ export class MobileInsets {
         });
 
         // The settings page: the status bar, and Obsidian's buttons over it.
-        document.querySelectorAll<HTMLElement>(SETTINGS_SELECTOR).forEach((el) => {
+        this.settings.forEach((el) => {
             this.watch(el);
             if (!visible(el)) return;
-            const top = Math.max(screen.top, floatingChromeBottom(el, height));
+            const top = this.settingsTop(el, screen.top);
             const inset = Math.max(0, Math.round(top - el.getBoundingClientRect().top));
             el.style.setProperty('--zenith-inset-top', `${inset}px`);
             applied.top = Math.max(applied.top, inset);

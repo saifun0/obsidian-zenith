@@ -192,43 +192,54 @@ export const JournalApp: FC = () => {
                             />
                         </>
                     }
-                >
-                    <PageHeadButton
-                        icon={CalendarCheck}
-                        label={t('journal.goToday')}
-                        onClick={goToday}
-                    />
-                    {yearPixelsOn && (
-                        <PageHeadButton
-                            icon={Grid3x3}
-                            label={t('journal.year.open')}
-                            pressed={showYear}
-                            onClick={() => {
-                                if (showYear) {
-                                    setScale('month');
-                                    return;
-                                }
-                                setPixelYear(Number(monthAnchor.slice(0, 4)));
-                                setScale('year');
-                            }}
-                        />
-                    )}
-                    {/* A notice, not a panel: reading it moves nothing on the
-                        page, and it goes away by itself once read. A toggle
-                        pushed the whole calendar down and had to be turned off
-                        again by hand. */}
-                    <PageHeadButton
-                        icon={Info}
-                        label={t('habits.explain')}
-                        onClick={() => new Notice(t('habits.legend'), 12000)}
-                    />
-                    <PageHeadButton
-                        icon={RotateCw}
-                        label={t('common.refresh')}
-                        onClick={() => void refresh()}
-                        disabled={journalLoading}
-                    />
-                </PageHead>
+                    tools={[
+                        {
+                            id: 'today',
+                            icon: CalendarCheck,
+                            glyph: 'calendar-check',
+                            label: t('journal.goToday'),
+                            onClick: goToday,
+                        },
+                        ...(yearPixelsOn
+                            ? [
+                                  {
+                                      id: 'year',
+                                      icon: Grid3x3,
+                                      glyph: 'grid',
+                                      label: t('journal.year.open'),
+                                      pressed: showYear,
+                                      onClick: () => {
+                                          if (showYear) {
+                                              setScale('month');
+                                              return;
+                                          }
+                                          setPixelYear(Number(monthAnchor.slice(0, 4)));
+                                          setScale('year');
+                                      },
+                                  },
+                              ]
+                            : []),
+                        // A notice, not a panel: reading it moves nothing on the
+                        // page, and it goes away by itself once read. A toggle
+                        // pushed the whole calendar down and had to be turned
+                        // off again by hand.
+                        {
+                            id: 'explain',
+                            icon: Info,
+                            glyph: 'info',
+                            label: t('habits.explain'),
+                            onClick: () => new Notice(t('habits.legend'), 12000),
+                        },
+                        {
+                            id: 'refresh',
+                            icon: RotateCw,
+                            glyph: 'rotate-cw',
+                            label: t('common.refresh'),
+                            onClick: () => void refresh(),
+                            disabled: journalLoading,
+                        },
+                    ]}
+                />
                 {/* Where the tally's days fall, oldest on the left: the line
                     under the head, drawn out of the thirty days themselves. */}
                 {statsOn && <CoverageStrip stats={stats} today={today} height={3} />}

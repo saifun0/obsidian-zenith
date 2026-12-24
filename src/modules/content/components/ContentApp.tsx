@@ -8,7 +8,7 @@ import { useTranslation } from '../../../core/i18n';
 import { ContentForm } from './ContentForm';
 import { ContentImportModal } from './ContentImportModal';
 import { SeriesSuggestModal } from './SeriesSuggestModal';
-import { PageHead, PageHeadButton } from '../../../components/shared';
+import { PageHead } from '../../../components/shared';
 import { ContentGallery } from './ContentGallery';
 import { ContentStats } from './ContentStats';
 import { Plus } from 'lucide-react';
@@ -88,40 +88,57 @@ export const ContentApp: React.FC = () => {
                         </span>
                     ),
                 ]}
-            >
-                <PageHeadButton
-                    icon={Plus}
-                    label={t('content.addItem')}
-                    onClick={() => setShowForm(true)}
-                />
-                {seriesOn && (
-                    <PageHeadButton
-                        icon={Layers}
-                        label={t('content.series.find')}
-                        onClick={() => setShowFindSeries(true)}
-                    />
-                )}
-                {importOn && (
-                    <PageHeadButton
-                        icon={FileUp}
-                        label={t('content.import.title')}
-                        onClick={() => setShowImport(true)}
-                    />
-                )}
-                {statsOn && (
-                    <PageHeadButton
-                        icon={showStats ? LayoutGrid : BarChart3}
-                        label={t(showStats ? 'content.galleryView' : 'common.statistics')}
-                        onClick={() => setShowStats(!showStats)}
-                    />
-                )}
-                <PageHeadButton
-                    icon={RotateCw}
-                    label={t('common.refresh')}
-                    onClick={() => void loadContent()}
-                    disabled={contentLoading}
-                />
-            </PageHead>
+                tools={[
+                    {
+                        id: 'add',
+                        icon: Plus,
+                        glyph: 'plus',
+                        label: t('content.addItem'),
+                        onClick: () => setShowForm(true),
+                    },
+                    ...(seriesOn
+                        ? [
+                              {
+                                  id: 'series',
+                                  icon: Layers,
+                                  glyph: 'layers',
+                                  label: t('content.series.find'),
+                                  onClick: () => setShowFindSeries(true),
+                              },
+                          ]
+                        : []),
+                    ...(importOn
+                        ? [
+                              {
+                                  id: 'import',
+                                  icon: FileUp,
+                                  glyph: 'file-up',
+                                  label: t('content.import.title'),
+                                  onClick: () => setShowImport(true),
+                              },
+                          ]
+                        : []),
+                    ...(statsOn
+                        ? [
+                              {
+                                  id: 'stats',
+                                  icon: showStats ? LayoutGrid : BarChart3,
+                                  glyph: showStats ? 'layout-grid' : 'bar-chart-3',
+                                  label: t(showStats ? 'content.galleryView' : 'common.statistics'),
+                                  onClick: () => setShowStats(!showStats),
+                              },
+                          ]
+                        : []),
+                    {
+                        id: 'refresh',
+                        icon: RotateCw,
+                        glyph: 'rotate-cw',
+                        label: t('common.refresh'),
+                        onClick: () => void loadContent(),
+                        disabled: contentLoading,
+                    },
+                ]}
+            />
 
             {showForm && (
                 <ContentForm
