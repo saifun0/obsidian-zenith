@@ -6,6 +6,9 @@
 npm install            # install dependencies
 npm run dev            # watch build into the dev vault (see below)
 npm run build          # typecheck + production build, then deploy
+npm run build:test     # production build for trying out, into the dev vault only
+npm run release:test   # the same build, as a release for BRAT in saifun0/zenith-test
+npm run test:baseline  # remember the dev vault as it is, for the way back to it
 npm run deploy         # copy the last build into the other vaults
 npm run clean          # remove the built main.js and styles.css
 npm run typecheck      # tsc --noEmit
@@ -35,6 +38,14 @@ Where builds go is set in `deploy.local.json` (not in git):
   Reload) picks it up.
 - **`vaults`.** `npm run build` then copies those four files into each of these too. Each vault
   keeps its own `data.json`, sync state and icon packs. `npm run dev` does not deploy.
+
+- **`npm run build:test`** goes to `devVault` alone and names itself after its commit:
+  `0.9.0-500.102b789` is the next minor release, the number of commits, and the commit.
+  `.edited` at the end means it holds changes that are not committed. The version in the
+  repository's `manifest.json` stays as released.
+- **`npm run test:baseline`** copies the dev vault's notes and Zenith's settings into its
+  `.obsidian/zenith-baseline/`. In a vault with that folder, a test build has a button on the
+  *About* page that puts everything back; files added since go to the vault's `.trash`.
 
 Without `deploy.local.json` the build goes to `dist/`.
 

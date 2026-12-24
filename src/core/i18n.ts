@@ -345,6 +345,11 @@ const EN: Dict = {
     'checkboxCard.settings': '{name} settings',
 
     // ── Debug tools ─────────────────────────────────
+    'settings.about.reset': 'Put the test vault back',
+    'settings.about.reset.ask': 'Put the test vault back as it was?',
+    'settings.about.reset.body': "Files to be restored: {write}. Added files to be moved to the trash: {trash}. Zenith's settings go back too, and Obsidian restarts.",
+    'settings.about.reset.confirm': 'Put back',
+    'settings.about.reset.failed': 'The test vault could not be put back. Details are in the console.',
     'settings.about.debug': 'Debug tools',
     'settings.about.debug.desc':
         'Every control, the store, the module registry and the dictionary.',
@@ -2346,6 +2351,11 @@ const RU: Dict = {
     'checkboxCard.settings': 'Настройки: {name}',
 
     // ── Инструменты отладки ─────────────────────────
+    'settings.about.reset': 'Вернуть тестовое хранилище',
+    'settings.about.reset.ask': 'Вернуть тестовое хранилище к исходному виду?',
+    'settings.about.reset.body': 'Будет восстановлено файлов: {write}. Добавленных файлов уйдёт в корзину: {trash}. Настройки Zenith тоже станут исходными, Obsidian перезапустится.',
+    'settings.about.reset.confirm': 'Вернуть',
+    'settings.about.reset.failed': 'Не удалось вернуть тестовое хранилище. Подробности в консоли.',
     'settings.about.debug': 'Инструменты отладки',
     'settings.about.debug.desc': 'Все контролы, состояние, реестр модулей и словарь.',
     'debug.title': 'Инструменты отладки',

@@ -1,13 +1,16 @@
 import esbuild from "esbuild";
 import process from "process";
 import { builtinModules } from "module";
-import { copyFileSync, mkdirSync, existsSync } from "fs";
+import { copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "fs";
 import { dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { outputDir } from "./scripts/paths.mjs";
+import { testVersionOf } from "./scripts/testVersion.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const prod = process.argv[2] === "production";
+// A test build is a production one that says which commit it was made from.
+const test = process.argv[2] === "test";
+const prod = test || process.argv[2] === "production";
 
 // Ensure output directory exists
 if (!existsSync(outputDir)) {
@@ -15,7 +18,16 @@ if (!existsSync(outputDir)) {
 }
 
 // Copy manifest.json
-copyFileSync(resolve(__dirname, "manifest.json"), resolve(outputDir, "manifest.json"));
+const manifest = JSON.parse(readFileSync(resolve(__dirname, "manifest.json"), "utf-8"));
+const buildVersion = test ? testVersionOf(__dirname, manifest.version) : "";
+if (test) {
+    writeFileSync(
+        resolve(outputDir, "manifest.json"),
+        JSON.stringify({ ...manifest, version: buildVersion }, null, 4) + "\n"
+    );
+} else {
+    copyFileSync(resolve(__dirname, "manifest.json"), resolve(outputDir, "manifest.json"));
+}
 
 // Copy versions.json (maps plugin version → minAppVersion for Obsidian)
 if (existsSync(resolve(__dirname, "versions.json"))) {
@@ -61,6 +73,7 @@ const jsContext = await esbuild.context({
     treeShaking: true,
     define: {
         "process.env.NODE_ENV": prod ? '"production"' : '"development"',
+        ZENITH_TEST_VERSION: JSON.stringify(buildVersion),
     },
     outfile: resolve(outputDir, "main.js"),
 });
@@ -80,7 +93,7 @@ if (prod) {
     console.log("\n🔨 Zenith: Production build...\n");
     await jsContext.rebuild();
     await cssContext.rebuild();
-    console.log(`\n✅ Zenith: Build complete → ${outputDir}\n`);
+    console.log(`\n✅ Zenith${test ? ` ${buildVersion}` : ""}: Build complete → ${outputDir}\n`);
     process.exit(0);
 } else {
     console.log("\n👁️  Zenith: Watch mode started...\n");

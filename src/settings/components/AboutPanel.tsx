@@ -24,6 +24,7 @@ import {
     GITHUB_REPO,
     GITHUB_REPO_URL,
 } from '../../core/links';
+import { TEST_VERSION } from '../../core/testBuild';
 import { checkUpdateStatus, type ManualUpdateStatus } from '../../core/updateCheck';
 import { openFeedbackModal } from '../../core/feedback/FeedbackModal';
 import {
@@ -31,6 +32,7 @@ import {
     formatDiagnosticsLine,
 } from '../../core/feedback/feedbackService';
 import { DynamicIcon } from '../../components/shared/DynamicIcon';
+import { TestVaultReset } from './TestVaultReset';
 import { LOGO_PATHS, LOGO_TILE } from '../../core/brandPixels';
 import { ICON_BALL, ICON_FACET, ICON_STONE } from '../../core/brandIcon';
 
@@ -412,6 +414,7 @@ export const AboutPanel: React.FC<AboutPanelProps> = ({
                     <Bug size={ICON.sm} />
                     {t('settings.about.debug')}
                 </button>
+                {TEST_VERSION ? <TestVaultReset /> : null}
             </div>
         </div>
     );

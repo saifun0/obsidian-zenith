@@ -30,6 +30,7 @@ import type { FileSyncAuto } from './modules/sync/services/fileSyncAuto';
 import { PendingAuthStore } from './modules/sync/services/remotes/oauthPending';
 import { ZenithSettingTab } from './settings/ZenithSettingTab';
 import { registerUriCapture } from './core/uri/uriCapture';
+import { TEST_VERSION } from './core/testBuild';
 import { scheduleUpdateCheck } from './core/updateCheck';
 import { scheduleFeedbackPrompt } from './core/feedback/feedbackPrompt';
 import { openFeedbackModal } from './core/feedback/FeedbackModal';
@@ -155,11 +156,36 @@ export default class ZenithPlugin extends Plugin {
      */
     private persistData = debounce(
         () => {
-            void this.saveData(this.pluginData);
+            if (!this.restarting) void this.saveData(this.pluginData);
         },
         500,
         true
     );
+
+    /** data.json was just replaced, and Obsidian is on its way to reading it again. */
+    private restarting = false;
+
+    /**
+     * Start Obsidian again on other settings: the last step of putting a test
+     * vault back (`core/testBaseline.ts`). What is in memory is not saved over
+     * them on the way out, and what settings sync remembers of the old ones
+     * goes too, or it would bring them back.
+     */
+    async restartWith(data: Record<string, unknown> | null): Promise<void> {
+        if (data) {
+            this.restarting = true;
+            this.persistData.cancel();
+            await this.saveData(data);
+            const memory = `${this.manifest.dir ?? ''}/sync`;
+            const { adapter } = this.app.vault;
+            if (this.manifest.dir && (await adapter.exists(memory))) {
+                await adapter.rmdir(memory, true);
+            }
+        }
+        (
+            this.app as unknown as { commands: { executeCommandById(id: string): boolean } }
+        ).commands.executeCommandById('app:reload');
+    }
 
     /** What covers each view on a phone; `null` on desktop. */
     mobileInsets: MobileInsets | null = null;
@@ -203,6 +229,11 @@ export default class ZenithPlugin extends Plugin {
 
     async onload(): Promise<void> {
         const startedAt = Date.now();
+
+        // A test build says which commit is running (scripts/testVersion.mjs).
+        // Obsidian reads the manifest at its own start only, so after a reload
+        // in place it would still name the build before this one.
+        if (TEST_VERSION) this.manifest.version = TEST_VERSION;
 
         // The store is a module-level singleton that outlives the plugin, so a
         // re-enable would otherwise start on whatever the last instance left
