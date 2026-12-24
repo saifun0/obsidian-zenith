@@ -531,9 +531,21 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     font-size: var(--zenith-fs-lg);
     color: var(--zenith-text-faint);
 }
+/* Its circle, and its words. */
+.zenith-tsheet__top {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zenith-space-8);
+}
+.zenith-tsheet__top > .zenith-status {
+    flex: none;
+    margin-top: var(--zenith-space-4);
+    margin-inline-start: -3px;
+}
 .zenith-dialog textarea.zenith-tsheet__title {
+    flex: 1;
     width: 100%;
-    margin: -8px 0 0;
+    margin: 0;
     padding: 0;
     border: none;
     border-radius: 0;
@@ -548,6 +560,10 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     font-weight: 400;
     line-height: var(--zenith-lh-snug);
     color: var(--text-normal);
+}
+/* Clear of the way out, in the corner. */
+.zenith-dialog .zenith-tsheet__top > textarea.zenith-tsheet__title {
+    padding-inline-end: var(--zenith-space-32);
 }
 .zenith-dialog textarea.zenith-tsheet__title::placeholder {
     color: var(--zenith-text-faint);
@@ -686,8 +702,7 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 .zenith-tsheet__suggest {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--zenith-space-2) var(--zenith-space-12);
-    margin-top: -6px;
+    gap: var(--zenith-space-4) var(--zenith-space-12);
 }
 .zenith-dialog button.zenith-tsheet__suggest-item {
     height: auto;
@@ -706,25 +721,30 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     }
 }
 
-/* The note: written in the planner's hand, on the page, with no box. */
+/* What it is, a chip each. A chip is its own control: what it asks opens
+   under the line. */
+.zenith-tsheet__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-8);
+}
+
+/* The note: on the page, with no box. */
 .zenith-dialog textarea.zenith-tsheet__note {
     width: 100%;
-    min-height: 72px;
-    padding: var(--zenith-space-12) 0 0;
+    min-height: 44px;
+    padding: var(--zenith-space-4) 0;
     border: none;
-    border-top: 1px solid var(--zenith-line);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    resize: vertical;
+    resize: none;
     field-sizing: content;
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-2xl);
+    font-size: var(--zenith-fs-lg);
     line-height: var(--zenith-lh-text);
     color: var(--text-normal);
 }
 .zenith-dialog textarea.zenith-tsheet__note::placeholder {
-    font-style: italic;
     color: var(--zenith-text-faint);
 }
 .zenith-dialog textarea.zenith-tsheet__note:focus {
@@ -805,7 +825,57 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     gap: var(--zenith-space-4) var(--zenith-space-16);
 }
 
-/* The footer: a quiet hint, "Cancel" as a word, "Save" in ink. */
+/* The head is a phone's: ✕, what this is, and ✓, where the keyboard does not
+   reach. Elsewhere all of it that is drawn is the way out, in the corner. */
+.zenith-ttask-dialog .zenith-dialog__header {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    z-index: 3;
+    padding: 0;
+    border: none;
+}
+.zenith-tsheet__bar {
+    display: none;
+}
+@media (max-width: 640px) {
+    .zenith-ttask-dialog .zenith-dialog__header {
+        position: static;
+        gap: var(--zenith-space-8);
+        padding: var(--zenith-space-12) var(--zenith-space-12) 0;
+    }
+    .zenith-ttask-dialog .zenith-dialog__close {
+        order: -1;
+    }
+    .zenith-tsheet__bar {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        min-width: 0;
+    }
+    .zenith-tsheet__bartitle {
+        flex: 1;
+        margin: 0;
+        text-align: center;
+        font-size: var(--zenith-fs-xl);
+        font-weight: 600;
+        color: var(--text-normal);
+    }
+    .zenith-dialog .zenith-tsheet__bar > .zenith-tsheet__check {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+    }
+    .zenith-dialog .zenith-tsheet__top > textarea.zenith-tsheet__title {
+        padding-inline-end: 0;
+    }
+    .zenith-ttask-dialog .zenith-dialog__footer {
+        display: none;
+    }
+}
+
+/* The footer: a quiet hint, "Cancel" as a word, and "Save". */
 .zenith-tsheet-dialog .zenith-dialog__footer {
     align-items: center;
 }
@@ -813,19 +883,6 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     margin-inline-end: auto;
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
-}
-.zenith-dialog button.zenith-btn--cta.zenith-tsheet__save {
-    background: var(--text-normal);
-    color: var(--background-primary);
-    border-color: transparent;
-}
-@media (hover: hover) {
-    .zenith-dialog button.zenith-btn--cta.zenith-tsheet__save:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--text-normal) 86%, var(--background-primary));
-    }
-}
-.zenith-dialog button.zenith-btn--cta.zenith-tsheet__save:disabled {
-    background: color-mix(in srgb, var(--text-normal) 30%, transparent);
 }
 @media (pointer: coarse) {
     .zenith-tsheet__keys {
@@ -1129,143 +1186,116 @@ button.zenith-add-row {
     color: var(--zenith-text-faint);
 }
 
-/* ── Statistics, as a report ────────────────────── */
-/* A paragraph with its figures in italic, then a line of ink, a list with
-   dotted leaders and a heatmap in the same ink. It takes the list's place in
-   the tasks view, and lines up with its titles. */
+/* ── Statistics ─────────────────────────────────── */
+/* It takes the list's place in the tasks view, and lines up with its titles. */
 .zenith-trep {
     padding-inline-start: var(--zenith-tcolumn, 0px);
     padding-bottom: var(--zenith-space-8);
     animation: zenith-fade-in var(--zenith-transition-slow);
 }
-.zenith-ink-figure {
-    font-family: var(--zenith-font-ink);
-    font-style: italic;
-    font-variant-numeric: oldstyle-nums;
-}
-
-.zenith-trep__range {
+.zenith-trep__head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--zenith-space-2) var(--zenith-space-8);
+    justify-content: space-between;
+    gap: var(--zenith-space-8) var(--zenith-space-24);
     font-size: var(--zenith-fs-lg);
 }
-.zenith-trep__sep {
-    color: var(--zenith-text-faint);
-}
-
 .zenith-trep__lead {
-    max-width: 36em;
-    margin: var(--zenith-space-24) 0 0;
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-4xl);
-    line-height: var(--zenith-lh-snug);
-    color: var(--text-normal);
-    text-wrap: pretty;
-}
-.zenith-trep__lead .zenith-ink-figure {
-    font-size: 1.08em;
-}
-.zenith-trep__lead-rest {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
 }
-.zenith-trep__lead .is-danger {
-    color: var(--color-red, #e5534b);
+.zenith-trep__range {
+    display: flex;
+    gap: var(--zenith-space-16);
 }
-.zenith-trep__line {
-    margin: var(--zenith-space-8) 0 0;
+
+/* The figures, each over what it counts. */
+.zenith-trep__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--zenith-space-20) var(--zenith-space-24);
+    margin: var(--zenith-space-24) 0 0;
+}
+.zenith-trep__figure {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+}
+.zenith-trep__figure > dt {
     font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-faint);
+    font-weight: 400;
+    color: var(--text-muted);
+}
+.zenith-trep__figure > dd {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-7xl);
+    line-height: var(--zenith-lh-snug);
+    font-variant-numeric: lining-nums;
+    color: var(--text-normal);
 }
 
 .zenith-trep__section {
     margin-top: var(--zenith-space-32);
+    min-width: 0;
 }
 .zenith-trep__title {
-    margin: 0 0 var(--zenith-space-8);
+    margin: 0 0 var(--zenith-space-12);
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-3xl);
     font-weight: 400;
-    color: var(--text-muted);
-}
-
-/* The statuses, as one line of ink in four shades. */
-.zenith-trep__stack {
-    display: flex;
-    gap: var(--zenith-space-2);
-    height: 4px;
-}
-.zenith-trep__stack > span {
-    min-width: 2px;
-    border-radius: var(--zenith-radius-2xs);
-}
-.zenith-trep__stack > .is-done {
-    background: var(--text-normal);
-}
-.zenith-trep__stack > .is-in-progress {
-    background: var(--text-muted);
-}
-.zenith-trep__stack > .is-todo {
-    background: color-mix(in srgb, var(--zenith-text-faint) 55%, transparent);
-}
-.zenith-trep__stack > .is-cancelled {
-    background: repeating-linear-gradient(
-        -45deg,
-        var(--zenith-text-faint) 0 1px,
-        transparent 1px 4px
-    );
-}
-.zenith-trep__legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-4) var(--zenith-space-16);
-    margin-top: var(--zenith-space-8);
-    font-size: var(--zenith-fs-md);
-    color: var(--text-muted);
-}
-.zenith-trep__legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-}
-.zenith-trep__legend-item .zenith-ink-figure {
     color: var(--text-normal);
 }
+.zenith-trep__pair {
+    display: grid;
+    gap: 0 var(--zenith-space-48);
+}
+@container zenith-tasks (min-width: 900px) {
+    .zenith-trep__pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
 
-/* Tags: the name, a dotted leader, the count — and under each, a hairline as
-   long as its share. */
+/* The tags, each with a bar as long as its share. */
 .zenith-trep__tags {
-    list-style: none;
     margin: 0;
     padding: 0;
-    max-width: 30em;
+    list-style: none;
 }
 .zenith-trep__tag {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-4) 0 var(--zenith-space-6);
+    display: grid;
+    grid-template-columns: minmax(0, 110px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--zenith-space-12);
+    min-height: 34px;
+    margin: 0;
     font-size: var(--zenith-fs-lg);
-    color: var(--text-normal);
 }
-.zenith-trep__tag-leader {
-    flex: 1;
-    min-width: 12px;
-    border-bottom: 1px dotted color-mix(in srgb, var(--zenith-text-faint) 70%, transparent);
-    transform: translateY(-4px);
-}
-.zenith-trep__tag .zenith-ink-figure {
-    color: var(--text-muted);
+.zenith-trep__tag-label {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 .zenith-trep__tag-share {
-    position: absolute;
-    inset-inline-start: 0;
-    bottom: 0;
-    height: 1px;
+    height: 3px;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
+    overflow: hidden;
+}
+.zenith-trep__tag-share > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
     background: var(--text-muted);
-    opacity: 0.6;
+    transition: width var(--zenith-dur-draw) var(--zenith-ease-settle);
+}
+.zenith-trep__tag-count {
+    min-width: 2ch;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
 }
 
 /* The newest week at the right edge, as many before it as fit — never a
@@ -1314,11 +1344,13 @@ button.zenith-add-row {
 }
 
 @container zenith-tasks (max-width: 560px) {
+    /* Under the day's name, as the page's head is there. */
     .zenith-trep {
-        padding-inline-start: 0;
+        padding-inline-start: calc(var(--zenith-tcircle-x) + 5px);
     }
-    .zenith-trep__lead {
-        font-size: var(--zenith-fs-3xl);
+    /* Two and two. */
+    .zenith-trep__figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 

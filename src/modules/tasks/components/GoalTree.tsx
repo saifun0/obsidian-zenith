@@ -32,12 +32,12 @@ import { TaskWriter } from '../services/taskWriter';
 import { marginText, subtaskWhen } from '../services/taskMargin';
 import { quickParse } from '../services/quickParse';
 import { countSubtasks } from '../services/taskStats';
+import { taskHolding } from '../services/taskOverview';
 import { amountTowards, formatHours, quotaShown } from '../services/taskHours';
 import { isRunningFor } from '../services/taskTimer';
 import { TimerService } from '../services/timerService';
 import { TaskStatusControl } from './taskStatusUi';
 import { TaskEditorModal } from './TaskEditorModal';
-import { SubtaskEditorModal } from './SubtaskEditorModal';
 import { GoalLinkPicker } from './GoalLinkPicker';
 import { GoalProjectPicker } from './GoalProjectPicker';
 import { projectSteps } from '../../projects/services/projectGoals';
@@ -420,6 +420,7 @@ const NodeRow: FC<{
         isRunningFor(s.settings.activeTimer, node.filePath, node.lineNumber)
     );
     const closed = isClosed(node.status);
+    const edited = node.task ?? taskHolding(tasks, node.filePath, node.lineNumber);
     const stage = !head && node.children.length > 0;
     // A goal's day is under its name; a step's is in the margin — a subtask's
     // own, or the hour it has of its task's day.
@@ -711,17 +712,11 @@ const NodeRow: FC<{
                 </button>
             </div>
 
-            {editing && node.task && (
+            {editing && edited && (
                 <TaskEditorModal
-                    editTask={node.task}
-                    onClose={() => setEditing(false)}
-                    onSaved={reload}
-                />
-            )}
-            {editing && !node.task && node.sub && (
-                <SubtaskEditorModal
-                    filePath={node.filePath}
-                    subtask={node.sub}
+                    editTask={edited}
+                    // A step written under its goal opens there, in the goal's own window.
+                    openLine={node.task ? undefined : node.lineNumber}
                     onClose={() => setEditing(false)}
                     onSaved={reload}
                 />

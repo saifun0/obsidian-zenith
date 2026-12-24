@@ -4,7 +4,7 @@ import { MoreHorizontal, RotateCw, Search } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { reorderScope } from '../services/reorderScope';
-import { intlLocale, useTranslation, type Locale } from '../../../core/i18n';
+import { intlLocale, useTranslation, type Locale, type Translator } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
 import { TASK_TABS } from '../../../core/constants';
 import { getTodayString } from '../../../core/dateUtils';
@@ -18,11 +18,15 @@ import { TaskQuickLine, type TaskDraft } from './TaskQuickLine';
 import { RepeatHintLine } from './RepeatHintLine';
 import { GoalTree } from './GoalTree';
 import { listedTasks, openGoals } from '../services/goalTree';
+import { daySummary, type DaySummary } from '../services/taskOverview';
+import { lateTasks } from '../services/spreadOverdue';
+import { runSpreadOverdue } from '../services/spreadRun';
+import { TimerCard } from './TimerCard';
+import { TasksSide } from './TasksSide';
 import { showMenuAt } from '../../../core/menuAt';
 import { fillMenu, type ViewActionGroup } from '../../../core/viewMenu';
 import { useViewActions } from '../../../context/useViewActions';
 
-import { DotLine } from '../../../components/shared/DotLine';
 import { ICON } from '../../../components/shared/iconSize';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
 // ── View state ───────────────────────────────────────
@@ -59,7 +63,7 @@ function restoreFilters(saved: { sort: string; group: string }): TaskFilterState
     };
 }
 
-/** A list of tasks, or — `goals` — the goals' tree, which the tally turns to as well. */
+/** A list of tasks, or — `goals` — the goals' tree, which the tabs turn to as well. */
 type Tab = (typeof TASK_TABS)[number]['id'] | 'goals';
 
 /** "Thursday, 2 October" in the interface's language, capitalised as a heading is. */
@@ -73,6 +77,23 @@ function dayHeading(locale: Locale): string {
     return text.charAt(0).toLocaleUpperCase(tag) + text.slice(1);
 }
 
+/** The hour it is, as tasks write theirs: "09:05". */
+const clockNow = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+
+/** "9 tasks for today, 2 more overdue. The next is at 9:30". */
+function leadLine({ today, late, done, next }: DaySummary, t: Translator): string {
+    let lead =
+        today > 0
+            ? t.plural('tasks.lead.today', today)
+            : t(done > 0 ? 'tasks.lead.clear' : 'tasks.lead.none');
+    if (late > 0)
+        lead = t('tasks.lead.and', { day: lead, late: t.plural('tasks.lead.late', late) });
+    return next ? t('tasks.lead.next', { day: lead, time: next }) : lead;
+}
+
 /** What the keyboard is typing into, which the list's own keys must leave alone. */
 const isTyping = (el: EventTarget | null) =>
     el instanceof HTMLElement &&
@@ -83,18 +104,15 @@ const isTyping = (el: EventTarget | null) =>
 /**
  * The tasks view, as a page of a planner.
  *
- * At the top, the day, and under it one line of what is on the page — "42
- * active · 19 in progress · 62 done" — which is also how the page is turned:
- * each figure shows its tasks, and the one shown is underlined. Search and
- * everything else wait behind two quiet marks on the right. Then a line to
- * write the next task on, and the tasks themselves.
- *
- * It replaced a title, five icon buttons, four pill tabs with counters, a
- * search box that took a line whether it was used or not, and a panel of five
- * dropdowns.
+ * At the top, the day, and under it what it holds, in a sentence: "9 tasks
+ * for today, 2 more overdue. The next is at 9:30". Then the tabs — words, each
+ * with its count, the one shown underlined — and a line to write the next task
+ * on, and the tasks themselves. Search and everything else wait behind two
+ * quiet marks on the right. A pane with room to spare has a column beside the
+ * list: the task being timed, the goals, the week (`TasksSide`).
  */
 export const TasksApp: FC = () => {
-    const { plugin } = useApp();
+    const { app, plugin } = useApp();
     const t = useTranslation();
     const tasks = useZenithStore((s) => s.tasks);
     const tasksLoading = useZenithStore((s) => s.tasksLoading);
@@ -106,6 +124,7 @@ export const TasksApp: FC = () => {
     const smartOn = useFeature('tasks.smartGroups');
     const fileOn = useFeature('tasks.fileGroups');
     const repeatsOn = useFeature('tasks.repeatHints');
+    const spreadOn = useFeature('tasks.spreadOverdue');
     const groups = useMemo(() => groupModes(smartOn, fileOn), [smartOn, fileOn]);
 
     // Restored from settings; read once via getState because this component
@@ -233,29 +252,40 @@ export const TasksApp: FC = () => {
 
     // ── The line under the day ───────────────────────
 
-    const counts = useMemo(() => {
-        let active = 0;
-        let doing = 0;
-        let done = 0;
-        for (const task of listed) {
-            if (task.status === 'todo' || task.status === 'in-progress') active++;
-            if (task.status === 'in-progress') doing++;
-            if (task.status === 'done') done++;
-        }
-        return { active, doing, done };
-    }, [listed]);
+    // The minute, so that "the next is at 9:30" is not said at ten.
+    const [now, setNow] = useState(clockNow);
+    useEffect(() => {
+        const id = window.setInterval(() => setNow(clockNow()), 30_000);
+        return () => window.clearInterval(id);
+    }, []);
+    const lead = useMemo(
+        () => leadLine(daySummary(listed, getTodayString(), now), t),
+        [listed, now, t]
+    );
+    const late = useMemo(() => lateTasks(listed, getTodayString()).length, [listed]);
 
-    const tally: Array<{ id: Tab; text: string }> = [
-        { id: 'active', text: t.plural('tasks.tally.active', counts.active) },
-        { id: 'in-progress', text: t('tasks.tally.doing', { count: counts.doing }) },
-        { id: 'done', text: t('tasks.tally.done', { count: counts.done }) },
-        // The goals are another page of the same planner, turned to the same
-        // way. Said only once there is one — the tree is reached from a
-        // task's menu ("make it a goal") before that.
-        ...(goalCount > 0 || showGoals
-            ? [{ id: 'goals' as Tab, text: t.plural('tasks.tally.goals', goalCount) }]
-            : []),
-    ];
+    const tabs: Array<{ id: Tab; text: string; count?: number }> = useMemo(
+        () => [
+            { id: 'all', text: t('tasks.tab.all') },
+            {
+                id: 'in-progress',
+                text: t('status.inProgress'),
+                count: listed.filter((task) => task.status === 'in-progress').length,
+            },
+            {
+                id: 'done',
+                text: t('status.done'),
+                count: listed.filter((task) => task.status === 'done').length,
+            },
+            // The goals are another page of the same planner, turned to the same
+            // way. Said only once there is one — the tree is reached from a
+            // task's menu ("make it a goal") before that.
+            ...(goalCount > 0 || showGoals
+                ? [{ id: 'goals' as Tab, text: t('tasks.tab.goals'), count: goalCount }]
+                : []),
+        ],
+        [listed, goalCount, showGoals, t]
+    );
 
     // ── All existing tags, by use ────────────────────
 
@@ -326,6 +356,20 @@ export const TasksApp: FC = () => {
                       ]
                     : []),
             ],
+        },
+        {
+            id: 'overdue',
+            actions:
+                spreadOn && late > 1
+                    ? [
+                          {
+                              id: 'spread',
+                              title: t('tasks.spread'),
+                              icon: 'calendar-range',
+                              run: () => void runSpreadOverdue(app, plugin),
+                          },
+                      ]
+                    : [],
         },
         {
             id: 'sort',
@@ -470,7 +514,7 @@ export const TasksApp: FC = () => {
         <div className="zenith-tasks" ref={rootRef} tabIndex={-1} onKeyDown={onKeyDown}>
             {/* The page inside the scroller: the scroller is the container the
                 layout asks how wide it is, and a container cannot restyle itself. */}
-            <div className="zenith-tasks__page">
+            <div className={`zenith-tasks__page ${statsShown ? 'is-stats' : ''}`}>
                 <header className="zenith-tasks-head">
                     <div className="zenith-tasks-head__top">
                         <h2 className="zenith-tasks-head__day">{dayHeading(t.locale)}</h2>
@@ -499,34 +543,33 @@ export const TasksApp: FC = () => {
                         )}
                     </div>
 
-                    <nav className="zenith-tasks-tally" aria-label={t('tasks.title')}>
-                        <DotLine
-                            /* A blank page is not told it has three kinds of nothing. */
-                            items={[
-                                ...(listed.length ? tally : []).map((item) => (
-                                    <button
-                                        key={item.id}
-                                        type="button"
-                                        className={`zenith-btn zenith-btn--word zenith-tasks-tally__item ${tab === item.id && !statsShown ? 'is-on' : ''}`}
-                                        aria-pressed={tab === item.id}
-                                        title={tab === item.id ? t('tasks.tally.all') : undefined}
-                                        onClick={() => {
-                                            setShowStats(false);
-                                            setTab((cur) => (cur === item.id ? 'all' : item.id));
-                                        }}
-                                    >
-                                        {item.text}
-                                    </button>
-                                )),
-                                tasksLoading && (
-                                    <RotateCw
-                                        key="busy"
-                                        size={ICON.xs}
-                                        className="zenith-spin zenith-tasks-tally__busy"
-                                    />
-                                ),
-                            ]}
-                        />
+                    {/* A blank page is not told it has three kinds of nothing. */}
+                    {listed.length > 0 && <p className="zenith-tasks-head__lead">{lead}</p>}
+
+                    <nav className="zenith-wordtabs" aria-label={t('tasks.title')}>
+                        {(tasks.length ? tabs : []).map((item) => (
+                            <button
+                                key={item.id}
+                                type="button"
+                                className={`zenith-wordtabs__tab ${tab === item.id && !statsShown ? 'is-on' : ''}`}
+                                aria-pressed={tab === item.id && !statsShown}
+                                onClick={() => {
+                                    setShowStats(false);
+                                    setTab(item.id);
+                                }}
+                            >
+                                {item.text}
+                                {!!item.count && (
+                                    <span className="zenith-wordtabs__count">{item.count}</span>
+                                )}
+                            </button>
+                        ))}
+                        {tasksLoading && (
+                            <RotateCw
+                                size={ICON.xs}
+                                className="zenith-spin zenith-wordtabs__busy"
+                            />
+                        )}
                     </nav>
 
                     {searchOpen && !statsShown && (
@@ -572,50 +615,64 @@ export const TasksApp: FC = () => {
                     )}
                 </header>
 
-                {statsShown ? (
-                    <TaskStats tasks={tasks} />
-                ) : showGoals ? (
-                    <GoalTree tasks={tasks} goalTag={goalTag} />
-                ) : (
-                    <>
-                        {tab !== 'done' && <TaskQuickLine ref={quickRef} onExpand={setDraft} />}
-                        {repeatsOn && tab === 'all' && !filtering && (
-                            <RepeatHintLine tasks={tasks} />
-                        )}
-                        {reorderMode && (
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tasks-reorder"
-                                onClick={() => setReorderMode(false)}
-                            >
-                                {t('tasks.view.reorderDone')}
-                            </button>
-                        )}
-                        {tasksLoading && tasks.length === 0 ? (
-                            <div
-                                className="zenith-tasks-loading"
-                                role="status"
-                                aria-label={t('tasks.loading')}
-                            >
-                                {[62, 48, 71, 40].map((w) => (
-                                    <span
-                                        key={w}
-                                        className="zenith-skeleton zenith-tasks-loading__row"
-                                        style={{ width: `${w}%` }}
-                                    />
-                                ))}
-                            </div>
-                        ) : (
-                            <TaskList
-                                tasks={shown}
-                                groupMode={groupMode}
-                                sort={filters.sort}
-                                reorderable={byHand.tasks}
-                                subtasksReorderable={byHand.subtasks}
-                                empty={empty}
-                            />
-                        )}
-                    </>
+                <div className="zenith-tasks__main">
+                    {statsShown ? (
+                        <TaskStats tasks={tasks} />
+                    ) : showGoals ? (
+                        <>
+                            <TimerCard line />
+                            <GoalTree tasks={tasks} goalTag={goalTag} />
+                        </>
+                    ) : (
+                        <>
+                            {tab !== 'done' && <TaskQuickLine ref={quickRef} onExpand={setDraft} />}
+                            <TimerCard line />
+                            {repeatsOn && tab === 'all' && !filtering && (
+                                <RepeatHintLine tasks={tasks} />
+                            )}
+                            {reorderMode && (
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tasks-reorder"
+                                    onClick={() => setReorderMode(false)}
+                                >
+                                    {t('tasks.view.reorderDone')}
+                                </button>
+                            )}
+                            {tasksLoading && tasks.length === 0 ? (
+                                <div
+                                    className="zenith-tasks-loading"
+                                    role="status"
+                                    aria-label={t('tasks.loading')}
+                                >
+                                    {[62, 48, 71, 40].map((w) => (
+                                        <span
+                                            key={w}
+                                            className="zenith-skeleton zenith-tasks-loading__row"
+                                            style={{ width: `${w}%` }}
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <TaskList
+                                    tasks={shown}
+                                    groupMode={groupMode}
+                                    sort={filters.sort}
+                                    reorderable={byHand.tasks}
+                                    subtasksReorderable={byHand.subtasks}
+                                    empty={empty}
+                                />
+                            )}
+                        </>
+                    )}
+                </div>
+
+                {tasks.length > 0 && !statsShown && (
+                    <TasksSide
+                        tasks={tasks}
+                        listed={listed}
+                        onGoals={showGoals ? undefined : () => setTab('goals')}
+                    />
                 )}
 
                 {draft && (

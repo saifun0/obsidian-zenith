@@ -978,11 +978,6 @@ body.is-phone .zenith-ptl__grid {
     gap: var(--zenith-space-4);
     min-width: 0;
 }
-/* The kicker's own negative margin pulls the title up to it; beside the mark
-   there is no kicker directly above, so the title sits where it falls. */
-.zenith-dialog .zenith-psheet textarea.zenith-tsheet__title {
-    margin: 0;
-}
 .zenith-dialog input.zenith-psheet__summary {
     width: 100%;
     height: auto;

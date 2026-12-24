@@ -1,13 +1,28 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
 import { Notice } from 'obsidian';
-import { Plus, Trash2, X } from 'lucide-react';
+import {
+    CalendarClock,
+    CalendarDays,
+    CalendarPlus,
+    Check,
+    Flag,
+    Folder,
+    Hash,
+    MoreHorizontal,
+    Plus,
+    Repeat,
+    Target,
+    Timer,
+    Trash2,
+    X,
+    type LucideIcon,
+} from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { PRIORITIES, TASK_STATUSES } from '../../../core/constants';
 import type { Priority, TaskStatus } from '../../../core/constants';
 import type { SubTask, Task } from '../../../store/taskSlice';
 import { TaskWriter } from '../services/taskWriter';
-import { plainTitle } from '../services/titleLinks';
 import { useFeature } from '../../../core/useFeature';
 import { getTodayString } from '../../../core/dateUtils';
 import { ConfirmModal } from '../../../core/ConfirmModal';
@@ -25,14 +40,14 @@ import { addDays } from '../services/taskBuckets';
 import { shortDate } from '../services/taskMargin';
 import { subtasksAt } from '../services/stepOrder';
 import { countSubtasks } from '../services/taskStats';
-import { undoNotice } from '../../../core/undoNotice';
+import { closedNotice } from '../services/closedNotice';
 import { AttachmentField } from './AttachmentField';
 import { splitProjectLink, withProjectLink } from '../../projects/services/projectLink';
 import { Modal } from '../../../components/shared/Modal';
 import { DateField } from '../../../components/ui/fields';
-import { useTranslation, type Translator } from '../../../core/i18n';
+import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
 import type { TaskDraft } from './TaskQuickLine';
-import { STATUS_I18N, StatusBox } from './taskStatusUi';
+import { STATUS_I18N, StatusBox, TaskStatusControl } from './taskStatusUi';
 import { StepList, type StepListHandle } from './StepList';
 import { Choice, DuePanel, QuotaPanel } from './propertyPanels';
 
@@ -72,34 +87,45 @@ type Panel =
     | 'start'
     | 'scheduled'
     | 'timer'
-    | 'hours';
+    | 'hours'
+    | 'tags';
 
-/** A day as the property line says it: "Today", "Tomorrow", "Oct 12". */
+/** What a property is known by beside its words. The status draws its own circle. */
+const PANEL_ICON: Partial<Record<Panel, LucideIcon>> = {
+    due: CalendarDays,
+    priority: Flag,
+    repeat: Repeat,
+    project: Folder,
+    start: CalendarPlus,
+    scheduled: CalendarClock,
+    timer: Timer,
+    hours: Target,
+    tags: Hash,
+};
+
+/** A day as a property says it: "today", "tomorrow", "Oct 12". */
 function dayWord(iso: string, t: Translator): string {
     const today = getTodayString();
-    if (iso === today) return t('date.today');
-    if (iso === addDays(today, 1)) return t('date.tomorrow');
-    if (iso === addDays(today, -1)) return t('date.yesterday');
+    const word = (key: string) => t(key).toLocaleLowerCase(intlLocale(t.locale));
+    if (iso === today) return word('date.today');
+    if (iso === addDays(today, 1)) return word('date.tomorrow');
+    if (iso === addDays(today, -1)) return word('date.yesterday');
     return shortDate(iso, today, t);
 }
 
 /**
  * The task, opened as a page.
  *
- * At the top, the task's own words, large, with no box around them. Under them,
- * one line of what it is — "○ To do · Oct 31, 15:00 · High · ↻ every week ·
- * Zenith" — where each word is the control for itself: a click opens just that
- * question under the line. What has not been set waits at the end of the line
- * as a faint "+ due", "+ repeat"; what is rarely set (a start, a schedule, a
- * timer) waits there too, and joins the line once it has a value. Then the
- * tags, the note — written in the planner's hand, without a box — the
- * subtasks, live, and the attachments.
- *
- * It replaced a form of fourteen labelled fields, every one of them shown
- * every time, half of them used once a month.
+ * At the top, its circle and its own words, large, with no box around them.
+ * Under them a chip for each thing it has — its day, its project, its tags —
+ * and each chip is the control for itself: a click opens just that question
+ * under the line. The day is always offered; what is rarely set (a repeat, a
+ * start, a timer) waits behind "…". Then the note, the subtasks, live, and the
+ * attachments.
  *
  * Saved by "Save" or Ctrl/⌘+Enter. Escape, the scrim and the ✕ close it — and
- * ask first, when something has been changed and would be lost.
+ * ask first, when something has been changed and would be lost. On a phone the
+ * two stand at the top, within reach over the keyboard.
  */
 export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     editTask,
@@ -166,6 +192,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     const [subtasks, setSubtasks] = useState<string[]>([]);
     const [submitting, setSubmitting] = useState(false);
     const [panel, setPanel] = useState<Panel | null>(null);
+    const [allProps, setAllProps] = useState(false);
     const tagRef = useRef<HTMLInputElement>(null);
 
     /**
@@ -336,16 +363,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                     return;
                 }
                 const undo = 'undo' in stamped ? stamped.undo : undefined;
-                if (closing && undo) {
-                    undoNotice(t('tasks.closed', { name: plainTitle(trimmed) }), () => {
-                        void undo()
-                            .then((done) => {
-                                if (!done) new Notice(t('tasks.undo.failed'));
-                                return plugin.dataService.reloadTasks();
-                            })
-                            .catch((err) => console.error('Zenith: failed to undo:', err));
-                    });
-                }
+                if (closing && undo) closedNotice(plugin, trimmed, undo);
             } else {
                 // With journal capture on this is today's daily note; otherwise
                 // null, and the writer falls back to the tasks inbox.
@@ -381,20 +399,17 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
         text: string;
         set: boolean;
         danger?: boolean;
+        /** Offered before it is set, without asking for the rest. */
+        offered?: boolean;
     }
+    const rule = recurrence.trim();
     const props: Prop[] = [
-        { id: 'status', text: t(STATUS_I18N[status]), set: true },
-        { id: 'due', text: dueText || t('tasks.editor.add.due'), set: !!dueDate, danger: overdue },
         {
-            id: 'priority',
-            text: priority === 'none' ? t('tasks.editor.add.priority') : t(PRIORITY_KEY[priority]),
-            set: priority !== 'none',
-            danger: priority === 'urgent',
-        },
-        {
-            id: 'repeat',
-            text: recurrence.trim() ? `↻ ${recurrence.trim()}` : t('tasks.editor.add.repeat'),
-            set: !!recurrence.trim(),
+            id: 'due',
+            text: dueText || t('tasks.editor.add.due'),
+            set: !!dueDate,
+            danger: overdue,
+            offered: true,
         },
         ...(projectLinksOn
             ? [
@@ -402,9 +417,32 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                       id: 'project' as const,
                       text: projectName || t('tasks.editor.add.project'),
                       set: !!projectName,
+                      offered: !isEdit,
                   },
               ]
             : []),
+        {
+            id: 'priority',
+            text: priority === 'none' ? t('tasks.editor.add.priority') : t(PRIORITY_KEY[priority]),
+            set: priority !== 'none',
+            danger: priority === 'urgent',
+            offered: !isEdit,
+        },
+        // The circle says it; in words only where the circle needs them.
+        {
+            id: 'status',
+            text: t(STATUS_I18N[status]),
+            set: status === 'in-progress' || status === 'cancelled',
+        },
+        {
+            id: 'repeat',
+            text: !rule
+                ? t('tasks.editor.add.repeat')
+                : (REPEATS as readonly string[]).includes(rule)
+                  ? t(`tasks.editor.repeat.${rule.split(' ')[1]}`)
+                  : rule,
+            set: !!rule,
+        },
         {
             id: 'start',
             text: startDate
@@ -423,9 +461,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
             ? [
                   {
                       id: 'timer' as const,
-                      text: timerText.trim()
-                          ? `⏲ ${timerText.trim()}`
-                          : t('tasks.editor.add.timer'),
+                      text: timerText.trim() || t('tasks.editor.add.timer'),
                       set: !!timerText.trim(),
                   },
               ]
@@ -450,8 +486,36 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
             set: !!quota,
         },
     ];
-    // What is set reads as a sentence first; what is not waits at the end.
-    const shownProps = [...props.filter((p) => p.set), ...props.filter((p) => !p.set)];
+    const shownProps = props.filter((p) => p.set || p.offered || p.id === panel || allProps);
+    const waiting = props.length - shownProps.length;
+
+    const chip = ({ id, text, set, danger }: Prop) => {
+        const Icon = PANEL_ICON[id];
+        return (
+            <button
+                key={id}
+                type="button"
+                className={[
+                    'zenith-chip',
+                    set ? '' : 'is-unset',
+                    set && id === 'due' && !danger ? 'is-accent' : '',
+                    danger ? 'is-danger' : '',
+                    panel === id ? 'is-open' : '',
+                ]
+                    .filter(Boolean)
+                    .join(' ')}
+                aria-expanded={panel === id}
+                onClick={() => toggle(id)}
+            >
+                {id === 'status' ? (
+                    <StatusBox status={status} size={ICON.sm} />
+                ) : (
+                    Icon && <Icon size={ICON.sm} aria-hidden="true" />
+                )}
+                <span className="zenith-chip__text">{text}</span>
+            </button>
+        );
+    };
 
     const choice = (active: boolean, label: React.ReactNode, onPick: () => void, key: string) => (
         <Choice key={key} active={active} onPick={onPick}>
@@ -602,6 +666,58 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                         }}
                     />
                 );
+            case 'tags':
+                return (
+                    <>
+                        <input
+                            ref={tagRef}
+                            className="zenith-input zenith-tsheet__field is-wide"
+                            placeholder={t('tasks.editor.tagPlaceholder')}
+                            aria-label={t('tasks.editor.tags')}
+                            value={tagInput}
+                            autoFocus
+                            onChange={(e) => {
+                                // A space or a comma finishes a tag: tags have neither.
+                                const v = e.target.value;
+                                if (/[\s,]$/.test(v) && v.trim())
+                                    addTag(v.trim().replace(/,$/, ''));
+                                else setTagInput(v);
+                            }}
+                            onKeyDown={(e) => {
+                                if (
+                                    e.key === 'Enter' &&
+                                    !e.ctrlKey &&
+                                    !e.metaKey &&
+                                    tagInput.trim()
+                                ) {
+                                    e.preventDefault();
+                                    addTag(tagInput);
+                                } else if (e.key === 'Backspace' && !tagInput && tags.length) {
+                                    setTags(tags.slice(0, -1));
+                                }
+                            }}
+                        />
+                        {tagSuggestions.length > 0 && (
+                            <div
+                                className="zenith-tsheet__suggest"
+                                role="group"
+                                aria-label={t('tasks.quickAdd.tagSuggestions')}
+                            >
+                                {tagSuggestions.map((tag) => (
+                                    <button
+                                        key={tag}
+                                        type="button"
+                                        className="zenith-tsheet__suggest-item"
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={() => addTag(tag)}
+                                    >
+                                        #{tag}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </>
+                );
             default:
                 return null;
         }
@@ -610,7 +726,11 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     const footer = (
         <>
             <span className="zenith-tsheet__keys" aria-hidden="true">
-                {t('tasks.editor.saveKeys')}
+                {t(
+                    subtasksOn && counted.total > 0
+                        ? 'tasks.editor.subtasksSaved'
+                        : 'tasks.editor.saveKeys'
+                )}
             </span>
             <button
                 type="button"
@@ -632,14 +752,31 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
         </>
     );
 
+    // Drawn on a phone, where the footer is not: the keyboard would stand on it.
+    const header = (
+        <div className="zenith-tsheet__bar">
+            <h2 className="zenith-tsheet__bartitle">
+                {t(isEdit ? 'tasks.editor.editTask' : 'tasks.editor.newTask')}
+            </h2>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--cta zenith-btn--icon zenith-tsheet__check"
+                onClick={() => void handleSubmit()}
+                disabled={!title.trim() || submitting}
+                aria-label={t(isEdit ? 'common.save' : 'common.create')}
+            >
+                <Check size={ICON.lg} />
+            </button>
+        </div>
+    );
+
     return (
         <Modal
             title={t(isEdit ? 'tasks.editor.editTask' : 'tasks.editor.newTask')}
-            header={null}
-            closeOn="paper"
+            header={header}
             onClose={() => void requestClose()}
             size="md"
-            className="zenith-tsheet-dialog"
+            className="zenith-tsheet-dialog zenith-ttask-dialog"
             footer={footer}
         >
             <div
@@ -651,54 +788,58 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                     }
                 }}
             >
-                <span className="zenith-tsheet__kicker">
-                    {t(isEdit ? 'tasks.editor.editTask' : 'tasks.editor.newTask')}
-                </span>
-                <textarea
-                    className="zenith-tsheet__title"
-                    placeholder={t('tasks.editor.descriptionPlaceholder')}
-                    aria-label={t('tasks.editor.description')}
-                    value={title}
-                    rows={1}
-                    autoFocus={!isEdit}
-                    onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
-                    onKeyDown={(e) => {
-                        // A task is one line of a note: Enter is not a new line here.
-                        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) e.preventDefault();
-                    }}
-                />
+                <div className="zenith-tsheet__top">
+                    <TaskStatusControl status={status} size={24} onChange={setStatus} />
+                    <textarea
+                        className="zenith-tsheet__title"
+                        placeholder={t('tasks.editor.descriptionPlaceholder')}
+                        aria-label={t('tasks.editor.description')}
+                        value={title}
+                        rows={1}
+                        autoFocus={!isEdit}
+                        onChange={(e) => setTitle(e.target.value.replace(/\n/g, ' '))}
+                        onKeyDown={(e) => {
+                            // A task is one line of a note: Enter is not a new line here.
+                            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) e.preventDefault();
+                        }}
+                    />
+                </div>
 
-                {/* The property line: each word is its own control. */}
+                {/* What it is, a chip each: a chip is its own control. */}
                 <div
-                    className="zenith-tsheet__props"
+                    className="zenith-tsheet__chips"
                     role="group"
                     aria-label={t('tasks.editor.properties')}
                 >
-                    {shownProps.map((p, i) => (
-                        <React.Fragment key={p.id}>
-                            {i > 0 && p.set && (
-                                <span className="zenith-tsheet__sep" aria-hidden="true">
-                                    ·
-                                </span>
-                            )}
+                    {shownProps.map(chip)}
+                    {tags.map((tag) => (
+                        <span key={tag} className="zenith-chip is-held">
+                            <Hash size={ICON.sm} aria-hidden="true" />
+                            <span className="zenith-chip__text">{tag}</span>
                             <button
                                 type="button"
-                                className={[
-                                    'zenith-tsheet__prop',
-                                    p.set ? 'is-set' : 'is-unset',
-                                    panel === p.id ? 'is-open' : '',
-                                    p.danger ? 'is-danger' : '',
-                                ]
-                                    .filter(Boolean)
-                                    .join(' ')}
-                                aria-expanded={panel === p.id}
-                                onClick={() => toggle(p.id)}
+                                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-chip__out"
+                                onClick={() => setTags(tags.filter((x) => x !== tag))}
+                                aria-label={t('tasks.editor.removeTag', { name: tag })}
+                                title={t('tasks.editor.removeTag', { name: tag })}
                             >
-                                {p.id === 'status' && <StatusBox status={status} size={ICON.sm} />}
-                                {p.set ? p.text : `+ ${p.text}`}
+                                <X size={ICON.xs} />
                             </button>
-                        </React.Fragment>
+                        </span>
                     ))}
+                    {chip({ id: 'tags', text: t('tasks.editor.add.tag'), set: false })}
+                    {(waiting > 0 || allProps) && (
+                        <button
+                            type="button"
+                            className="zenith-chip is-unset zenith-tsheet__more"
+                            aria-expanded={allProps}
+                            aria-label={t('tasks.editor.moreProperties')}
+                            title={t('tasks.editor.moreProperties')}
+                            onClick={() => setAllProps((v) => !v)}
+                        >
+                            <MoreHorizontal size={ICON.sm} />
+                        </button>
+                    )}
                 </div>
 
                 {panel && (
@@ -707,81 +848,16 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
                     </div>
                 )}
 
-                {/* Tags: each a word that can be taken away; a new one typed in place. */}
-                <div className="zenith-tsheet__tags" onClick={() => tagRef.current?.focus()}>
-                    {tags.map((tag) => (
-                        <span key={tag} className="zenith-tagchip">
-                            <span className="zenith-tagchip__text">#{tag}</span>
-                            <button
-                                type="button"
-                                className="zenith-tagchip__remove"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setTags(tags.filter((x) => x !== tag));
-                                }}
-                                aria-label={t('tasks.editor.removeTag', { name: tag })}
-                                title={t('tasks.editor.removeTag', { name: tag })}
-                            >
-                                <X size={ICON.xs} />
-                            </button>
-                        </span>
-                    ))}
-                    <input
-                        ref={tagRef}
-                        className="zenith-tsheet__tag-input"
-                        placeholder={
-                            tags.length
-                                ? t('tasks.editor.tagMore')
-                                : t('tasks.editor.tagPlaceholder')
-                        }
-                        aria-label={t('tasks.editor.tags')}
-                        value={tagInput}
-                        onChange={(e) => {
-                            // A space or a comma finishes a tag: tags have neither.
-                            const v = e.target.value;
-                            if (/[\s,]$/.test(v) && v.trim()) addTag(v.trim().replace(/,$/, ''));
-                            else setTagInput(v);
-                        }}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && tagInput.trim()) {
-                                e.preventDefault();
-                                addTag(tagInput);
-                            } else if (e.key === 'Backspace' && !tagInput && tags.length) {
-                                setTags(tags.slice(0, -1));
-                            }
-                        }}
-                    />
-                </div>
-                {tagSuggestions.length > 0 && (
-                    <div
-                        className="zenith-tsheet__suggest"
-                        role="group"
-                        aria-label={t('tasks.quickAdd.tagSuggestions')}
-                    >
-                        {tagSuggestions.map((tag) => (
-                            <button
-                                key={tag}
-                                type="button"
-                                className="zenith-tsheet__suggest-item"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => addTag(tag)}
-                            >
-                                #{tag}
-                            </button>
-                        ))}
-                    </div>
-                )}
-
                 <textarea
                     className="zenith-tsheet__note"
                     placeholder={t('tasks.editor.notesPlaceholder')}
                     aria-label={t('tasks.editor.notes')}
-                    rows={3}
+                    rows={1}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                 />
 
-                {subtasksOn && (
+                {(subtasksOn || openLine !== undefined) && (
                     <section className="zenith-tsheet__section">
                         <h3 className="zenith-tsheet__heading">
                             {t('tasks.editor.subtasks')}

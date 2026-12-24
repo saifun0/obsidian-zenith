@@ -15,7 +15,6 @@ import { getTodayString } from '../../../core/dateUtils';
 import { openFileAtLine } from '../../../core/openInVault';
 import { TaskStatusControl } from './taskStatusUi';
 import { TaskEditorModal } from './TaskEditorModal';
-import { SubtaskEditorModal } from './SubtaskEditorModal';
 import { SubtaskTree, flattenSubtasks } from './SubtaskList';
 import { TaskAttachmentOpenContext, TaskAttachments } from './TaskAttachments';
 import { TaskLinkPickerModal } from './TaskLinkPickerModal';
@@ -24,6 +23,8 @@ import { showLineMenu } from './taskMenu';
 import { undoClosing, useTaskActions } from './useTaskActions';
 import { durationText } from '../services/taskFormat';
 import { countSubtasks } from '../services/taskStats';
+import { nextStep, taskHolding } from '../services/taskOverview';
+import { splitProjectLink } from '../../projects/services/projectLink';
 import { isRunningFor } from '../services/taskTimer';
 import { marginText } from '../services/taskMargin';
 import { quotaReached, quotaShown } from '../services/taskHours';
@@ -64,6 +65,18 @@ const firstLine = (text: string) =>
         .split('\n')
         .find((l) => l.trim())
         ?.trim() ?? '';
+
+/** More dashes than this are too thin to count at a glance. */
+const DASHES_MAX = 8;
+
+/** A dash for each subtask, inked as they are closed. */
+const StepDashes: FC<{ done: number; total: number }> = ({ done, total }) => (
+    <span className="zenith-tdashes" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => (
+            <i key={i} className={i < done ? 'is-on' : ''} />
+        ))}
+    </span>
+);
 
 /**
  * How far the subtasks are: the count, and under it a line inked as far as
@@ -106,6 +119,8 @@ interface TaskItemProps {
     subtasksReorderable?: boolean;
     /** Under a smart group, which already says the day — see `marginText`. */
     grouped?: boolean;
+    /** Nothing in the margin at all: closed today, under today. */
+    dayless?: boolean;
     /** The moment of being closed, while it lasts. */
     closing?: Closing;
 }
@@ -126,9 +141,9 @@ const INK_PER_LINE: React.CSSProperties = {
  *
  * In the margin, the day — or under "Today", the hour — and a ↻ when it
  * repeats; a red "!" when it is urgent. Then the ink circle, the title, set
- * heavier as the priority rises, and under it the first line of its note in
- * the planner's italic. To the right, quietly: two tags, how far its subtasks
- * are, a paperclip.
+ * heavier as the priority rises, and under it the subtask to do next — or,
+ * without one, the first line of its note in the planner's italic. To the
+ * right, quietly: two tags, how far its subtasks are, a paperclip.
  *
  * The circle closes it. A tap on the title opens the editor; a right-click,
  * or a long press, everything else. On a phone it swipes: right to close,
@@ -143,6 +158,7 @@ export const TaskItem: FC<TaskItemProps> = ({
     reorderable = false,
     subtasksReorderable = reorderable,
     grouped = false,
+    dayless = false,
     closing,
 }) => {
     const { app } = useApp();
@@ -159,12 +175,24 @@ export const TaskItem: FC<TaskItemProps> = ({
     const timerOn = useFeature('tasks.timer');
     const goalsOn = useFeature('tasks.goals');
     const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
+    const projectLinksOn = useFeature('projects.taskLinks');
+    const projects = useZenithStore((s) => s.projects);
     const dragOn = useFeature('tasks.dragDrop');
     const reorderMode = useZenithStore((s) => s.taskReorderMode);
     const timerRunning = useZenithStore((s) =>
         isRunningFor(s.settings.activeTimer, task.filePath, task.lineNumber)
     );
     const { changeStatus, schedule, remove, reload } = useTaskActions(task);
+
+    const linkedTask =
+        openedLinked &&
+        (openedLinked.task ??
+            (openedLinked.subtask &&
+                taskHolding(
+                    useZenithStore.getState().tasks,
+                    openedLinked.filePath,
+                    openedLinked.subtask.lineNumber
+                )));
 
     const key = detailKey(task);
     const open = useZenithStore((s) => (s.settings.taskView.open ?? []).includes(key));
@@ -229,7 +257,12 @@ export const TaskItem: FC<TaskItemProps> = ({
     });
 
     const subs = useMemo(() => countSubtasks(task.subtasks), [task.subtasks]);
-    const attachments = attachmentsOn ? (task.attachments ?? []) : [];
+    // The project is named beside the title, so it is not counted with the files.
+    const split = useMemo(
+        () => splitProjectLink(task.attachments ?? [], projectLinksOn ? projects : []),
+        [task.attachments, projects, projectLinksOn]
+    );
+    const attachments = attachmentsOn ? split.rest : [];
     const hasSubs = subtasksOn && subs.total > 0;
 
     // A finished task keeps its title and the day it was closed; what it was
@@ -299,16 +332,22 @@ export const TaskItem: FC<TaskItemProps> = ({
     const stop = (e: React.SyntheticEvent) => e.stopPropagation();
 
     const today = getTodayString();
-    const margin = marginText(task, today, t, grouped);
+    const margin = dayless ? { text: '', tone: 'closed' } : marginText(task, today, t, grouped);
     const tags = task.tags.slice(0, TAGS_SHOWN);
     const moreTags = task.tags.length - tags.length;
-    const note = active && task.description ? firstLine(task.description) : '';
+    // Unfolded, the subtasks say it themselves.
+    const next = active && hasSubs && !open ? nextStep(task.subtasks) : undefined;
+    const note = active && !next && task.description ? firstLine(task.description) : '';
+    const dashes = subs.total <= DASHES_MAX;
     // A goal's step is a subtask's line: it is put in order under its goal.
     const grip = dragOn && reorderable && active && !task.goal;
     const urgent = active && task.priority === 'urgent';
     const idleTimer = active && timerOn && !timerRunning;
     // How many buttons the hover brings up — the row keeps that much clear.
     const actionCount = Number(idleTimer) + Number(active) + Number(grip);
+
+    const tagsSaid = `${tags.map((tag) => `#${tag}`).join(' ')}${moreTags > 0 ? ` +${moreTags}` : ''}`;
+    const subsSaid = { done: subs.done, total: subs.total };
 
     const undo = () =>
         void undoClosing(closing?.key ?? task.id, reload, () => new Notice(t('tasks.undo.failed')));
@@ -418,6 +457,11 @@ export const TaskItem: FC<TaskItemProps> = ({
                                 <span className="zenith-trow__ink" style={INK_PER_LINE}>
                                     <TaskTitle title={task.title} sourcePath={task.filePath} />
                                 </span>
+                                {active && split.project && (
+                                    <span className="zenith-trow__project">
+                                        {split.project.title}
+                                    </span>
+                                )}
                             </span>
                         </div>
 
@@ -437,6 +481,37 @@ export const TaskItem: FC<TaskItemProps> = ({
                                 onPointerCancel={press.onPointerCancel}
                             >
                                 {note}
+                            </span>
+                        )}
+                        {next && (
+                            <span
+                                className="zenith-trow__note is-next"
+                                onClick={openEditor}
+                                onPointerDown={press.onPointerDown}
+                                onPointerMove={press.onPointerMove}
+                                onPointerUp={press.onPointerUp}
+                                onPointerCancel={press.onPointerCancel}
+                            >
+                                {/* On a narrow page the count is here, under the title. */}
+                                <button
+                                    type="button"
+                                    className="zenith-trow__steps"
+                                    aria-expanded={false}
+                                    aria-label={t('tasks.subtasks.progress', subsSaid)}
+                                    onClick={toggleDetails}
+                                >
+                                    {dashes ? (
+                                        <StepDashes {...subsSaid} />
+                                    ) : (
+                                        `${subs.done}/${subs.total}`
+                                    )}
+                                </button>
+                                {t('tasks.next', { name: plainTitle(next.title) })}
+                            </span>
+                        )}
+                        {active && !next && !note && tags.length > 0 && (
+                            <span className="zenith-trow__note is-tags" onClick={openEditor}>
+                                {tagsSaid}
                             </span>
                         )}
 
@@ -460,8 +535,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                                 className="zenith-trow__tags"
                                                 title={task.tags.map((x) => `#${x}`).join(' ')}
                                             >
-                                                {tags.map((tag) => `#${tag}`).join(' ')}
-                                                {moreTags > 0 && ` +${moreTags}`}
+                                                {tagsSaid}
                                             </span>
                                         )}
                                         {quotaShown(task.target, timerOn) ? (
@@ -477,19 +551,20 @@ export const TaskItem: FC<TaskItemProps> = ({
                                         {hasSubs && (
                                             <button
                                                 type="button"
-                                                className={`zenith-trow__fold ${subs.done === subs.total ? 'is-complete' : ''}`}
+                                                className={`zenith-trow__fold is-subs ${subs.done === subs.total ? 'is-complete' : ''} ${next ? 'has-next' : ''}`}
                                                 aria-expanded={showDetails}
-                                                aria-label={t('tasks.subtasks.progress', {
-                                                    done: subs.done,
-                                                    total: subs.total,
-                                                })}
-                                                title={t('tasks.subtasks.progress', {
-                                                    done: subs.done,
-                                                    total: subs.total,
-                                                })}
+                                                aria-label={t('tasks.subtasks.progress', subsSaid)}
+                                                title={t('tasks.subtasks.progress', subsSaid)}
                                                 onClick={toggleDetails}
                                             >
-                                                <SubtaskTally done={subs.done} total={subs.total} />
+                                                {dashes ? (
+                                                    <>
+                                                        <StepDashes {...subsSaid} />
+                                                        {subs.done}/{subs.total}
+                                                    </>
+                                                ) : (
+                                                    <SubtaskTally {...subsSaid} />
+                                                )}
                                             </button>
                                         )}
                                         {attachments.length > 0 && (
@@ -503,16 +578,6 @@ export const TaskItem: FC<TaskItemProps> = ({
                                                 <Paperclip size={ICON.xs} />
                                                 {attachments.length}
                                             </button>
-                                        )}
-                                        {/* A running timer is part of the row — a timer you
-                                            cannot see is one you forget. */}
-                                        {timerOn && timerRunning && (
-                                            <TaskTimerButton
-                                                filePath={task.filePath}
-                                                lineNumber={task.lineNumber}
-                                                title={task.title}
-                                                timerMinutes={task.timerMinutes}
-                                            />
                                         )}
                                     </>
                                 )}
@@ -615,17 +680,11 @@ export const TaskItem: FC<TaskItemProps> = ({
                     }}
                 />
             )}
-            {openedLinked?.task && (
+            {linkedTask && (
                 <TaskEditorModal
-                    editTask={openedLinked.task}
-                    onClose={() => setOpenedLinked(null)}
-                    onSaved={() => reload()}
-                />
-            )}
-            {openedLinked && !openedLinked.task && openedLinked.subtask && (
-                <SubtaskEditorModal
-                    filePath={openedLinked.filePath}
-                    subtask={openedLinked.subtask}
+                    editTask={linkedTask}
+                    // A subtask is opened where it stands, in the window of its task.
+                    openLine={openedLinked?.subtask?.lineNumber}
                     onClose={() => setOpenedLinked(null)}
                     onSaved={() => reload()}
                 />

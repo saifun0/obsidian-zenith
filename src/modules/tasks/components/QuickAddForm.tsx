@@ -36,14 +36,14 @@ const PRIORITY_KEY: Record<Priority, string> = {
 const MAX_TAG_SUGGESTIONS = 6;
 
 /** Refusals whose words are still in the title; the rest are forgotten, so retyped words are read again. */
-function stillTyped(ignored: ReadonlySet<string>, title: string): ReadonlySet<string> {
+export function stillTyped(ignored: ReadonlySet<string>, title: string): ReadonlySet<string> {
     const text = title.toLowerCase().replace(/\s+/g, ' ');
     const kept = [...ignored].filter((key) => text.includes(key.slice(key.indexOf(':') + 1)));
     return kept.length === ignored.size ? ignored : new Set(kept);
 }
 
 /** What a chip says: the value understood, not the words typed — those are in the field. */
-export function chipLabel(
+export function chipText(
     piece: QuickPiece,
     parsed: QuickParse,
     date: string,
@@ -51,26 +51,43 @@ export function chipLabel(
 ): string {
     switch (piece.kind) {
         case 'date':
-            return `📅 ${new Date(`${date}T00:00:00`).toLocaleDateString(intlLocale(t.locale), {
+            return new Date(`${date}T00:00:00`).toLocaleDateString(intlLocale(t.locale), {
                 weekday: 'short',
                 day: 'numeric',
                 month: 'short',
-            })}`;
+            });
         case 'time': {
             const range = parsed.dueEndTime
                 ? `${parsed.dueTime}–${parsed.dueEndTime}`
                 : (parsed.dueTime ?? '');
-            return `⏰ ${range}${parsed.impliedDate && date === getTodayString() ? ` · ${t('tasks.quickAdd.today')}` : ''}`;
+            return `${range}${parsed.impliedDate && date === getTodayString() ? ` · ${t('tasks.quickAdd.today')}` : ''}`;
         }
         case 'priority':
-            return `${PRIORITY_EMOJI[parsed.priority ?? 'medium']} ${t(PRIORITY_KEY[parsed.priority ?? 'medium'])}`;
+            return t(PRIORITY_KEY[parsed.priority ?? 'medium']);
         case 'recurrence':
             // In the user's own words: "каждые 3 дня" reads better than any
             // translation of `every 3 days` would.
-            return `🔁 ${piece.text}`;
+            return piece.text;
         case 'duration':
-            return `⏲ ${formatDuration(parsed.durationMinutes ?? 0)}`;
+            return formatDuration(parsed.durationMinutes ?? 0);
     }
+}
+
+/** The same with its mark, as the task's own line will have it. */
+export function chipLabel(
+    piece: QuickPiece,
+    parsed: QuickParse,
+    date: string,
+    t: Translator
+): string {
+    const mark = {
+        date: '📅',
+        time: '⏰',
+        priority: PRIORITY_EMOJI[parsed.priority ?? 'medium'],
+        recurrence: '🔁',
+        duration: '⏲',
+    }[piece.kind];
+    return `${mark} ${chipText(piece, parsed, date, t)}`;
 }
 
 /**

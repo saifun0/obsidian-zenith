@@ -50,6 +50,17 @@ export function lateTasks(tasks: readonly Task[], today: string): Task[] {
     return tasks.filter((task) => lateField(task, today) !== null);
 }
 
+/** The move of one late task onto a day, and the way back. */
+function moveTo(task: Task, to: string, today: string): SpreadMove {
+    const field = lateField(task, today) as 'dueDate' | 'scheduledDate';
+    return { task, to, patch: { [field]: to }, undo: { [field]: task[field] ?? null } };
+}
+
+/** All of them onto today, however many: for a pile that is really today's. */
+export function toToday(tasks: readonly Task[], today: string): SpreadMove[] {
+    return lateTasks(tasks, today).map((task) => moveTo(task, today, today));
+}
+
 export function spreadOverdue(
     tasks: readonly Task[],
     today: string,
@@ -93,7 +104,6 @@ export function spreadOverdue(
             )[0];
         given.set(to, (given.get(to) ?? 0) + 1);
         givenMinutes.set(to, (givenMinutes.get(to) ?? 0) + (task.timerMinutes ?? 0));
-        const field = lateField(task, today) as 'dueDate' | 'scheduledDate';
-        return { task, to, patch: { [field]: to }, undo: { [field]: task[field] ?? null } };
+        return moveTo(task, to, today);
     });
 }

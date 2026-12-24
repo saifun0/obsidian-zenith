@@ -1,6 +1,16 @@
 import React, { forwardRef, useMemo, useState } from 'react';
-import { Notice } from 'obsidian';
-import { SlidersHorizontal } from 'lucide-react';
+import { Notice, Platform } from 'obsidian';
+import {
+    CalendarDays,
+    Clock,
+    Flag,
+    Hash,
+    Repeat,
+    SlidersHorizontal,
+    Timer,
+    X,
+    type LucideIcon,
+} from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
@@ -9,9 +19,9 @@ import { getTodayString } from '../../../core/dateUtils';
 import type { Task } from '../../../store/taskSlice';
 import { TaskWriter } from '../services/taskWriter';
 import { resolveTaskTarget } from '../services/taskTarget';
-import { quickParse, type QuickParse } from '../services/quickParse';
-import { marginText } from '../services/taskMargin';
+import { quickParse, type QuickParse, type QuickPieceKind } from '../services/quickParse';
 import { StatusBox } from './taskStatusUi';
+import { chipText, stillTyped } from './QuickAddForm';
 
 import { ICON } from '../../../components/shared/iconSize';
 /** What the line hands the full editor when asked for more than a line. */
@@ -39,6 +49,19 @@ export function draftOf(text: string, parsed: QuickParse | null): TaskDraft {
     };
 }
 
+const PIECE_ICON: Record<QuickPieceKind, LucideIcon> = {
+    date: CalendarDays,
+    time: Clock,
+    priority: Flag,
+    recurrence: Repeat,
+    duration: Timer,
+};
+
+/** The tags written in the phrase. They stay in it: they are the task's own syntax. */
+const tagsIn = (text: string) => [
+    ...new Set(Array.from(text.matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu), (m) => m[1])),
+];
+
 interface TaskQuickLineProps {
     /** Shift+Enter: the line so far, in the full editor. */
     onExpand: (draft: TaskDraft) => void;
@@ -47,12 +70,12 @@ interface TaskQuickLineProps {
 /**
  * A task is written the way it is in a paper planner: on the next empty line.
  *
- * The line sits at the top of the list in the list's own grid — a circle, and
- * the margin to its left — and reads the phrase as it is typed: "завтра 15:00"
- * turns up in the margin, where the row will show it, before the task exists.
- * Tapping what the margin says takes the reading back, for the day the words
- * meant something else. Enter writes it and leaves the line ready for the
- * next; Shift+Enter opens the full editor with what has been typed.
+ * The line sits at the top of the list in the list's own grid and reads the
+ * phrase as it is typed: what it understood — the day, the hour, a repeat —
+ * stands under it as chips, before the task exists. Tapping a chip takes that
+ * one reading back, for the day the words meant something else. Enter writes
+ * it and leaves the line ready for the next; Shift+Enter opens the full editor
+ * with what has been typed.
  *
  * A phone has no Shift+Enter, and there the only way to a task's finer points
  * was to write the task first and open it afterwards. So the line ends in a
@@ -67,26 +90,23 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
         const settings = useZenithStore((s) => s.settings);
         const natural = useFeature('tasks.naturalInput');
         const [text, setText] = useState('');
-        const [literal, setLiteral] = useState(false);
+        const [ignored, setIgnored] = useState<ReadonlySet<string>>(() => new Set());
         const [busy, setBusy] = useState(false);
 
         const today = getTodayString();
         const parsed = useMemo(
             () =>
-                natural && !literal && text.trim()
-                    ? quickParse(text, today, undefined, settings.journalWeekStart)
+                natural && text.trim()
+                    ? quickParse(text, today, ignored, settings.journalWeekStart)
                     : null,
-            [natural, literal, text, today, settings.journalWeekStart]
+            [natural, ignored, text, today, settings.journalWeekStart]
         );
         const draft = draftOf(text, parsed);
-        const preview = parsed?.dueDate
-            ? marginText(
-                  { ...EMPTY, dueDate: parsed.dueDate, dueTime: parsed.dueTime } as Task,
-                  today,
-                  t,
-                  false
-              ).text
-            : '';
+        const tags = tagsIn(text);
+        const clear = () => {
+            setText('');
+            setIgnored(new Set());
+        };
         const urgent = draft.priority === 'urgent';
 
         const submit = async () => {
@@ -108,8 +128,7 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                     },
                     target
                 );
-                setText('');
-                setLiteral(false);
+                clear();
                 void plugin.dataService.reloadTasks();
             } catch (err) {
                 console.error('Zenith: failed to add task:', err);
@@ -122,29 +141,14 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
         /** The line so far, in the full editor — and the line left clean. */
         const expand = () => {
             onExpand(draft);
-            setText('');
-            setLiteral(false);
+            clear();
         };
 
         return (
             <div className={`zenith-trow zenith-tquick ${text ? 'is-typing' : ''}`}>
                 <div className="zenith-trow__sheet">
                     <div className="zenith-trow__line">
-                        <span className="zenith-trow__margin is-plain">
-                            {preview && (
-                                <button
-                                    type="button"
-                                    className="zenith-tquick__read"
-                                    title={t('tasks.quick.literal')}
-                                    onClick={() => setLiteral(true)}
-                                >
-                                    {preview}
-                                    {draft.recurrence && (
-                                        <span className="zenith-trow__repeat">↻</span>
-                                    )}
-                                </button>
-                            )}
-                        </span>
+                        <span className="zenith-trow__margin" />
                         <span className="zenith-trow__mark">{urgent && '!'}</span>
                         <span className="zenith-tquick__circle" aria-hidden="true">
                             <StatusBox status="todo" />
@@ -153,7 +157,11 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                             ref={ref}
                             className={`zenith-tquick__input is-p-${draft.priority ?? 'none'}`}
                             value={text}
-                            placeholder={t('tasks.quick.placeholder')}
+                            placeholder={t(
+                                natural && !Platform.isPhone
+                                    ? 'tasks.quick.example'
+                                    : 'tasks.quick.placeholder'
+                            )}
                             aria-label={t('tasks.quick.label')}
                             autoComplete="off"
                             spellCheck={false}
@@ -161,7 +169,7 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                             disabled={busy}
                             onChange={(e) => {
                                 setText(e.target.value);
-                                if (!e.target.value) setLiteral(false);
+                                setIgnored((prev) => stillTyped(prev, e.target.value));
                             }}
                             onKeyDown={(e) => {
                                 if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -174,16 +182,10 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                                 } else if (e.key === 'Escape' && text) {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    setText('');
-                                    setLiteral(false);
+                                    clear();
                                 }
                             }}
                         />
-                        {text && (
-                            <span className="zenith-tquick__hint" aria-hidden="true">
-                                {t('tasks.quick.hint')}
-                            </span>
-                        )}
                         <button
                             type="button"
                             className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-trow__action zenith-tquick__more"
@@ -195,6 +197,41 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
                             <SlidersHorizontal size={ICON.md} />
                         </button>
                     </div>
+                    {text.trim() && (
+                        <div className="zenith-tquick__read">
+                            {parsed?.pieces.map((piece) => {
+                                const Icon = PIECE_ICON[piece.kind];
+                                const back = t('tasks.quickAdd.keepWords', { text: piece.text });
+                                return (
+                                    <button
+                                        key={piece.key}
+                                        type="button"
+                                        className="zenith-chip is-sm is-accent"
+                                        aria-label={back}
+                                        title={back}
+                                        // The line keeps the cursor, and a phone its keyboard.
+                                        onMouseDown={(e) => e.preventDefault()}
+                                        onClick={() =>
+                                            setIgnored((prev) => new Set(prev).add(piece.key))
+                                        }
+                                    >
+                                        <Icon size={ICON.xs} aria-hidden="true" />
+                                        {chipText(piece, parsed, parsed.dueDate ?? today, t)}
+                                        <X size={ICON.xs} aria-hidden="true" />
+                                    </button>
+                                );
+                            })}
+                            {tags.map((tag) => (
+                                <span key={tag} className="zenith-chip is-sm is-quiet">
+                                    <Hash size={ICON.xs} aria-hidden="true" />
+                                    {tag}
+                                </span>
+                            ))}
+                            <span className="zenith-tquick__hint" aria-hidden="true">
+                                {t('tasks.quick.hint')}
+                            </span>
+                        </div>
+                    )}
                 </div>
             </div>
         );
@@ -202,6 +239,3 @@ export const TaskQuickLine = forwardRef<HTMLInputElement, TaskQuickLineProps>(
 );
 
 TaskQuickLine.displayName = 'TaskQuickLine';
-
-/** The fields `marginText` reads past, for a task that is only a phrase so far. */
-const EMPTY: Partial<Task> = { status: 'todo', priority: 'none', tags: [], subtasks: [] };

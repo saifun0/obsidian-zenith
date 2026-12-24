@@ -1,18 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import type { Task } from '../../../store/taskSlice';
-import { TASK_STATUSES } from '../../../core/constants';
 import { getTodayString } from '../../../core/dateUtils';
 import { computeTaskStats, type HeatCell, type StatsRange } from '../services/taskStats';
-import { STATUS_I18N, StatusBox } from './taskStatusUi';
+import { TaskItem } from './TaskItem';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
-import { withFigures } from './inkFigures';
 
-import { ICON } from '../../../components/shared/iconSize';
 const RANGES: StatsRange[] = ['week', 'month', 'year', 'all'];
 
 /** Tags listed; the rest are one "other" line. */
-const TAGS_SHOWN = 8;
+const TAGS_SHOWN = 6;
 
 /** A heatmap column: an 11px cell and the 3px gap after it. */
 const WEEK_PX = 14;
@@ -30,161 +27,147 @@ interface TaskStatsProps {
 }
 
 /**
- * The tasks at a distance, written up as a short report rather than drawn as
- * a dashboard.
+ * The tasks at a distance, for a week, a month, a year or all of them.
  *
- * It opens on what the period amounted to, in a sentence — "This year, 62 of
- * 104 closed — 60%" — and the rest of the numbers in the line under it. The
- * statuses are one line of ink in four shades; the tags a list with dotted
- * leaders, each over a hairline as long as its share; the year of
- * completions a heatmap in the same ink, its months named. There used to be
- * four figure tiles, a bar in four colours and grey bars: the shape every
- * dashboard has, which said nothing in particular about this one.
+ * Four figures first — how many were closed, how many days in a row, the
+ * weekday most gets done on, how far from the deadlines — then the year of
+ * completions, and under it what the closed ones were about, by tag, beside
+ * the last of them.
  */
 export const TaskStats: FC<TaskStatsProps> = ({ tasks }) => {
     const heatmapOn = useFeature('tasks.heatmap');
     const t = useTranslation();
-    const [range, setRange] = useState<StatsRange>('year');
+    const [range, setRange] = useState<StatsRange>('month');
     const today = getTodayString();
     const stats = useMemo(() => computeTaskStats(tasks, today, range), [tasks, today, range]);
-    const closedInPeriod = range === 'all' ? stats.done : stats.completedInRange;
+    const closed = range === 'all' ? stats.done : stats.completedInRange;
 
-    const statuses = TASK_STATUSES.map((status) => ({
-        status,
-        count: stats.byStatus[status],
-    })).filter((s) => s.count > 0);
-    const statusTotal = statuses.reduce((n, s) => n + s.count, 0);
+    const named = stats.closedByTag.filter((x) => x.tag);
+    const tags = [
+        ...named.slice(0, TAGS_SHOWN).map((x) => ({ label: `#${x.tag}`, count: x.count })),
+        {
+            label: t('tasks.stats.otherTags'),
+            count: named.slice(TAGS_SHOWN).reduce((n, x) => n + x.count, 0),
+        },
+        {
+            label: t('tasks.stats.untagged'),
+            count: stats.closedByTag.find((x) => !x.tag)?.count ?? 0,
+        },
+    ].filter((x) => x.count > 0);
+    const maxTag = Math.max(1, ...tags.map((x) => x.count));
 
-    const tags = stats.byTag.slice(0, TAGS_SHOWN);
-    const otherTags = stats.byTag.slice(TAGS_SHOWN).reduce((n, x) => n + x.count, 0);
-    const maxTag = Math.max(1, ...tags.map((x) => x.count), otherTags);
-
-    const line: string[] = [
-        t.plural('tasks.stats.activeDays', stats.activeDays),
-        t.plural('tasks.stats.streakDays', stats.streak),
+    const offset = stats.avgOffsetDays;
+    const number = new Intl.NumberFormat(intlLocale(t.locale), { maximumFractionDigits: 1 });
+    const figures: Array<{ value: string; label: string }> = [
+        { value: number.format(closed), label: t('tasks.stats.fig.closed') },
+        {
+            value: number.format(stats.streak),
+            label: t.plural('tasks.stats.fig.streak', stats.streak),
+        },
+        ...(stats.bestWeekday !== null
+            ? [
+                  {
+                      value: weekdayName(stats.bestWeekday, t),
+                      label: t('tasks.stats.fig.weekday'),
+                  },
+              ]
+            : []),
+        ...(offset !== null
+            ? [
+                  {
+                      value: number.format(Math.abs(offset)),
+                      label: t(
+                          `tasks.stats.fig.${offset > 0 ? 'late' : offset < 0 ? 'early' : 'onTime'}`
+                      ),
+                  },
+              ]
+            : []),
     ];
-    if (stats.avgOffsetDays !== null) {
-        const days = Math.abs(stats.avgOffsetDays);
-        line.push(
-            stats.avgOffsetDays > 0
-                ? t('tasks.stats.late', { days })
-                : stats.avgOffsetDays < 0
-                  ? t('tasks.stats.early', { days })
-                  : t('tasks.stats.onTime')
-        );
-    }
 
     return (
         <div className="zenith-trep">
-            <nav className="zenith-trep__range" aria-label={t('tasks.stats.range')}>
-                {RANGES.map((r, i) => (
-                    <React.Fragment key={r}>
-                        {i > 0 && (
-                            <span className="zenith-trep__sep" aria-hidden="true">
-                                ·
-                            </span>
-                        )}
+            <div className="zenith-trep__head">
+                <p className="zenith-trep__lead">
+                    {t('tasks.stats.report.closed', {
+                        period: t(`tasks.stats.report.period.${range}`),
+                        // What was closed IN the period the sentence names —
+                        // the all-time count read as "this week" otherwise.
+                        done: closed,
+                        total: stats.total,
+                        progress: stats.total > 0 ? Math.round((closed / stats.total) * 100) : 0,
+                    })}
+                </p>
+                <nav className="zenith-trep__range" aria-label={t('tasks.stats.range')}>
+                    {RANGES.map((r) => (
                         <button
+                            key={r}
                             type="button"
-                            className={`zenith-btn zenith-btn--word zenith-trep__range-item ${range === r ? 'is-on' : ''}`}
+                            className={`zenith-btn zenith-btn--word ${range === r ? 'is-on' : ''}`}
                             aria-pressed={range === r}
                             onClick={() => setRange(r)}
                         >
                             {t(`tasks.stats.range.${r}`)}
                         </button>
-                    </React.Fragment>
+                    ))}
+                </nav>
+            </div>
+
+            <dl className="zenith-trep__figures">
+                {figures.map(({ value, label }) => (
+                    <div key={label} className="zenith-trep__figure">
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </div>
                 ))}
-            </nav>
-
-            <p className="zenith-trep__lead">
-                {withFigures(
-                    t('tasks.stats.report.closed', {
-                        period: t(`tasks.stats.report.period.${range}`),
-                        // What was closed IN the period the sentence names —
-                        // the all-time count read as "this week" otherwise.
-                        done: closedInPeriod,
-                        total: stats.total,
-                        progress:
-                            stats.total > 0 ? Math.round((closedInPeriod / stats.total) * 100) : 0,
-                    })
-                )}{' '}
-                <span className="zenith-trep__lead-rest">
-                    {withFigures(t('tasks.stats.report.doing', { count: stats.inProgress }))}
-                    {stats.overdue > 0 && (
-                        <>
-                            {', '}
-                            <span className="is-danger">
-                                {withFigures(
-                                    t('tasks.stats.report.overdue', { count: stats.overdue })
-                                )}
-                            </span>
-                        </>
-                    )}
-                    .
-                </span>
-            </p>
-            <p className="zenith-trep__line">{line.join(' · ')}</p>
-
-            {statuses.length > 0 && (
-                <section className="zenith-trep__section">
-                    <h3 className="zenith-trep__title">{t('tasks.stats.byStatus')}</h3>
-                    <div className="zenith-trep__stack" aria-hidden="true">
-                        {statuses.map(({ status, count }) => (
-                            <span
-                                key={status}
-                                className={`is-${status}`}
-                                style={{
-                                    flexGrow: count,
-                                    flexBasis: `${(count / statusTotal) * 100}%`,
-                                }}
-                            />
-                        ))}
-                    </div>
-                    <div className="zenith-trep__legend">
-                        {statuses.map(({ status, count }) => (
-                            <span key={status} className="zenith-trep__legend-item">
-                                <StatusBox status={status} size={ICON.xs} />
-                                {t(STATUS_I18N[status])}
-                                <em className="zenith-ink-figure">{count}</em>
-                            </span>
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {tags.length > 0 && (
-                <section className="zenith-trep__section">
-                    <h3 className="zenith-trep__title">{t('tasks.stats.byTag')}</h3>
-                    <ol className="zenith-trep__tags">
-                        {[...tags, ...(otherTags > 0 ? [{ tag: '', count: otherTags }] : [])].map(
-                            ({ tag, count }) => (
-                                <li key={tag || '·other'} className="zenith-trep__tag">
-                                    <span className="zenith-trep__tag-label">
-                                        {tag ? `#${tag}` : t('tasks.stats.otherTags')}
-                                    </span>
-                                    <span className="zenith-trep__tag-leader" aria-hidden="true" />
-                                    <em className="zenith-ink-figure">{count}</em>
-                                    <span
-                                        className="zenith-trep__tag-share"
-                                        style={{ width: `${(count / maxTag) * 100}%` }}
-                                        aria-hidden="true"
-                                    />
-                                </li>
-                            )
-                        )}
-                    </ol>
-                </section>
-            )}
+            </dl>
 
             {heatmapOn && (
                 <section className="zenith-trep__section">
-                    <h3 className="zenith-trep__title">{t('tasks.stats.activity')}</h3>
+                    <h3 className="zenith-trep__title">{t('tasks.stats.year')}</h3>
                     <Heatmap cells={stats.heatmap} t={t} />
                 </section>
             )}
+
+            <div className="zenith-trep__pair">
+                {tags.length > 0 && (
+                    <section className="zenith-trep__section">
+                        <h3 className="zenith-trep__title">{t('tasks.stats.byTag')}</h3>
+                        <ol className="zenith-trep__tags">
+                            {tags.map(({ label, count }) => (
+                                <li key={label} className="zenith-trep__tag">
+                                    <span className="zenith-trep__tag-label" title={label}>
+                                        {label}
+                                    </span>
+                                    <span className="zenith-trep__tag-share" aria-hidden="true">
+                                        <i style={{ width: `${(count / maxTag) * 100}%` }} />
+                                    </span>
+                                    <span className="zenith-trep__tag-count">{count}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                )}
+                {stats.recent.length > 0 && (
+                    <section className="zenith-trep__section zenith-trep__recent">
+                        <h3 className="zenith-trep__title">{t('tasks.stats.recent')}</h3>
+                        {stats.recent.map((task) => (
+                            <TaskItem key={task.id} task={task} />
+                        ))}
+                    </section>
+                )}
+            </div>
         </div>
     );
 };
+
+/** "Thu", for a day of the week: the first of June 2026 was a Monday. */
+function weekdayName(day: number, t: Translator): string {
+    const tag = intlLocale(t.locale);
+    const name = new Date(2026, 5, 7 + day)
+        .toLocaleDateString(tag, { weekday: 'short' })
+        .replace(/\.$/, '');
+    return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
+}
 
 /**
  * The year of completions, as many recent weeks as the width holds, with the

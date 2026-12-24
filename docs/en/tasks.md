@@ -61,11 +61,15 @@ occurrence was added, rather than ending the series quietly. A
 file may also declare **defaults** via YAML frontmatter (`priority`, `due`, `tags`); inline
 markers on a line override them, and editing a task doesn't copy them onto the line.
 
-The Tasks view is laid out like a page of a planner. At the top, **the day**, and under it
-one line — *42 active · 19 in progress · 62 done* — which is also how the page is turned:
-each figure shows its tasks, the one shown is underlined, and a second click goes back to
-everything. Two marks on the right: **⌕** for search and **⋯** for the rest (statistics, the
-calendar, the order, the grouping, refresh).
+The Tasks view is laid out like a page of a planner. At the top, **the day** and what it
+holds: *6 tasks for today, 2 more overdue. The next is at 15:00*. Under it, the pages:
+**All**, **In progress**, **Done**, **Goals**. On the right, **⌕** for search and **⋯** for the
+statistics, the order, the grouping and refresh; on a phone all of that is in Obsidian's own
+"…" menu.
+
+On a wide pane, beside the list: the task being timed, the nearest goals, and the week — how
+many tasks each day has, and which of the days left is the freest. On a narrow one the timer
+is a line above the list.
 
 Each task is one **line** in a grid:
 
@@ -74,18 +78,18 @@ Each task is one **line** in a grid:
 | **Margin** | The day, in italic — under *Today* just the hour, within the week the weekday, further out the date; red once it has passed. ↻ when the task repeats. |
 | **!** | An urgent task, in red. High priority sets the title heavier; low, quieter. |
 | **Circle** | ○ to do, ◐ in progress, ● done, ⊘ cancelled — said by shape, not colour. |
-| **Title** | And under it, in italic, the first line of its note, out to the line's right-hand edge. |
-| **Right** | Two tags, how far its subtasks are (an arc and *2/5*), a paperclip. |
+| **Title** | Its project beside it. Under it, the next subtask (*Next: …*), or the first line of its note when there is none. |
+| **Right** | Two tags, a dash for each subtask (from nine up, a count: *4/11*), a paperclip. |
 
 In a narrow pane and on a phone there is no margin: it would be a fifth of the width, and
 empty beside every task without a date. The day stands at the end of the title's line
-instead, before the arc and the paperclip, and a group's count after its name. On a wide
-pane the page keeps as much clear on its right as the margin takes on its left, so the
-titles stand in the middle.
+instead; the tags and the dashes go under it. Where a wide pane has no room for the column
+beside the list, the page keeps as much clear on its right as the margin takes on its left, so
+the titles stand in the middle.
 
 **A click on the circle closes the task** (a second click opens it again). The ink is drawn
 through the title, and the task stays where it was for a couple of seconds with **undo** in
-the margin, then folds away into *Done*. Undo puts the note back exactly as it was — the ✅
+the margin, then goes down under *Done*, at the foot of *Today*. Undo puts the note back exactly as it was — the ✅
 stamp, and the next occurrence a recurring task inserted — as long as nothing has written to
 the note since. All four statuses are behind a **right-click, or a long press**, on the
 circle.
@@ -103,9 +107,9 @@ edge it still opens Obsidian's sidebars. The drag handles stay hidden there unti
 **⋯ → Put in order by hand**.
 
 **Writing a task** happens on the line above the list, as on paper: type it and press
-<kbd>Enter</kbd>; the line is ready for the next. With natural input on (see below) the date
-it reads shows up in the margin as you type — click it to keep those words in the title
-instead. <kbd>Shift</kbd>+<kbd>Enter</kbd> opens the full editor with what you typed; on a
+<kbd>Enter</kbd>; the line is ready for the next. With natural input on (see below), what
+was read is shown under the line as you type — the date, the time, the repeat, the tags. Click
+one to keep those words in the title instead. <kbd>Shift</kbd>+<kbd>Enter</kbd> opens the full editor with what you typed; on a
 phone and in a narrow pane the button at the end of the line does the same, on an empty
 line as well.
 
@@ -116,26 +120,26 @@ languages (`просрочено`, `без даты`…). The tags in use and th
 field.
 
 **The groups** read like a diary: *Overdue*, *Today*, *Tomorrow*, *Next seven days*,
-*Later*, *No date*, then *Done* and *Cancelled*, which start folded. A group's name folds it;
-an empty one is not drawn. On the *Done* page the finished tasks read as a log, the latest
-first.
+*Later*, *No date*, then *Done* and *Cancelled*, which start folded. What was closed today is
+at the foot of *Today*. A group's name folds it; an empty one is not drawn. *Overdue* has two
+buttons: **All to today** and [**Spread over the days**](#overdue-spread-over-the-days). On the
+*Done* page the finished tasks read as a log, the latest first.
 
 **The keyboard**, while the list has focus: <kbd>↑</kbd>/<kbd>↓</kbd> move between tasks,
 <kbd>Space</kbd> closes the one in focus, <kbd>Enter</kbd> opens it, <kbd>N</kbd> goes to the
 writing line, <kbd>/</kbd> to search, <kbd>Esc</kbd> clears the search.
 
-Subtasks and attachments **fold** behind their arc (or the paperclip) and stay as you left
+Subtasks and attachments **fold** behind their dashes (or the paperclip) and stay as you left
 them on this device. A subtask is a thinner line; a tap opens the task's window at that
 subtask, and its menu is behind the same gesture.
 
-**The editor** opens the task as a page: its title large, and under it one line of what it
-is — *○ To do · Oct 31, 15:00 · High · ↻ every week · Zenith* — where each word is the
-control for itself: a click opens just that question under the line. What is not set waits
-at the end of the line as *+ due*, *+ repeat*, *+ start*… Then the tags (type and press
-<kbd>Enter</kbd>, a space or a comma; <kbd>Backspace</kbd> in the empty field takes the last
-one back), the note, the subtasks — written straight into the note as you change them — and
-the attachments. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> saves; closing with
-changes asks first.
+**The task's window:** the circle and the title, and under them its properties as chips — the
+due date, the project, the priority, the repeat, the tags. Those that are set are shown; the
+rest are behind **…**. A click on a chip opens just that property under it. Then the note, the
+subtasks — written straight into the note as you change them — and the attachments.
+<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Enter</kbd> saves; closing with changes asks first. On a
+phone, **✕** and **✓** at the top of the window close and save. A goal's step, or a subtask
+met elsewhere, opens the same window at its own row.
 
 **Subtasks** stand open first, closed last. A ticked one is struck through at once, stays in
 its place for a moment with *undo* beside it, then goes down under *Done*; several ticked in
@@ -146,11 +150,11 @@ the task. A tap on a name opens the subtask in its row, with its due date, timer
 file. A pasted list becomes one subtask per line, and *tomorrow 15:00* at the end of a line
 becomes its due date.
 
-**⋯ → Statistics** swaps the list for a short **report**: what the period amounted to, in a
-sentence — *In the past year, 62 of 104 closed — 60%. 19 in progress, 7 overdue.* — the
-active days, the streak and how deadlines are kept, the statuses as one line of ink, the tags
-with dotted leaders, and the year of completions with its months named — as many recent
-weeks as the width holds, the newest at the right edge. New tasks go into today's daily note
+**⋯ → Statistics**, for a week, a month, a year or all time: how many were closed, how many
+days in a row, the most productive weekday and how far from the deadlines on average; the year
+day by day; what was closed by tag, and the last tasks closed.
+
+New tasks go into today's daily note
 when the Journal module's task capture is on (the default — see [Journal](journal.md)), and
 to `Zenith Inbox.md` otherwise.
 

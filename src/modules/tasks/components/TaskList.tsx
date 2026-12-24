@@ -19,6 +19,7 @@ import { TaskGroup } from './TaskGroup';
 import { useSortableRows, type SortableRow } from './useSortableRows';
 import { useZenithStore } from '../../../store';
 import { isGoal } from '../services/goalTree';
+import { isClosed, sinkOrder } from '../services/stepOrder';
 
 // ── Props ────────────────────────────────────────────
 
@@ -56,6 +57,8 @@ interface Group {
     filePath?: string;
     /** Shown in an empty bucket while dragging. */
     hint?: string;
+    /** Closed today: under today's open ones, behind a fold of their own. */
+    closed?: ListItem[];
 }
 
 // ── Helpers ──────────────────────────────────────────
@@ -105,13 +108,16 @@ function withClosing(
     return items;
 }
 
-function buildGroups(
+export function buildGroups(
     items: ListItem[],
     groupMode: 'smart' | 'file' | 'none',
     t: Translator,
     today: string
 ): Group[] {
-    if (groupMode === 'none') return [{ id: 'all', items }];
+    // What is closed goes under what is open; a task being closed holds its place.
+    const sunk = (list: ListItem[]) =>
+        sinkOrder(list, (it) => !it.closing && isClosed(it.task.status));
+    if (groupMode === 'none') return [{ id: 'all', items: sunk(items) }];
 
     if (groupMode === 'file') {
         const byFile = new Map<string, ListItem[]>();
@@ -126,7 +132,7 @@ function buildGroups(
             .map(([path, groupItems]) => ({
                 id: path,
                 title: fileLabel(path),
-                items: groupItems,
+                items: sunk(groupItems),
                 filePath: path,
                 hint: t('tasks.drop.moveTo', { name: fileLabel(path) }),
             }));
@@ -134,7 +140,14 @@ function buildGroups(
 
     // Smart: the diary's groups, a task being closed staying in the one it was in.
     const byBucket = new Map<BucketId, ListItem[]>(BUCKETS.map((b) => [b, []]));
+    // What was finished today is today's: the day keeps it, and "Done" further
+    // down is of the days before.
+    const closed: ListItem[] = [];
     for (const item of items) {
+        if (!item.closing && item.task.status === 'done' && item.task.doneDate === today) {
+            closed.push(item);
+            continue;
+        }
         const bucket = item.closing ? item.closing.bucket : bucketOf(item.task, today);
         byBucket.get(bucket)?.push(item);
     }
@@ -146,6 +159,7 @@ function buildGroups(
             items: byBucket.get(bucket) ?? [],
             bucket,
             hint: hint ? t(hint) : undefined,
+            closed: bucket === 'today' && closed.length > 0 ? closed : undefined,
         };
     });
 }

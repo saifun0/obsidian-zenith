@@ -510,7 +510,7 @@ const DialogFields: React.FC = () => {
                     <DateField className="zenith-field__input" value={due} onChange={setDue} />
                 </DialogField>
             </Demo>
-            <Demo label="TimeField" source="TaskEditorModal · SubtaskEditorModal">
+            <Demo label="TimeField" source="TaskEditorModal">
                 <DialogField label={t('tasks.editor.dueTime')}>
                     <TimeField
                         className="zenith-field__input"

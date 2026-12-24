@@ -139,7 +139,6 @@ export type ContentStatus = (typeof CONTENT_STATUSES)[number];
 /** `i18n` is the suffix under `tasks.tab.*`; `label` is the English fallback. */
 export const TASK_TABS = [
     { id: 'all', label: 'All', i18n: 'all' },
-    { id: 'active', label: 'Active', i18n: 'active' },
     { id: 'in-progress', label: 'In progress', i18n: 'inProgress' },
     { id: 'done', label: 'Done', i18n: 'done' },
 ] as const;

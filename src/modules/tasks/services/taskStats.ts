@@ -51,13 +51,21 @@ export interface TaskStats {
     overdue: number; // active with a past due date
     dueToday: number;
     progress: number; // 0..100
-    byTag: TagCount[];
+    /** What was closed in the range, by tag; a task with none is under ''. */
+    closedByTag: TagCount[];
+    /** The weekday most was closed on in the range, 0 for Sunday; null for none. */
+    bestWeekday: number | null;
+    /** The last tasks closed, the latest first. */
+    recent: Task[];
     completedInRange: number;
     activeDays: number; // distinct days with a completion in range
     streak: number; // consecutive days up to today with a completion
     avgOffsetDays: number | null; // mean(done - due); negative = finished early
     heatmap: HeatCell[]; // completions per day for the last 52 weeks
 }
+
+/** How many of the last closed tasks are listed. */
+const RECENT = 5;
 
 function rangeStart(range: StatsRange, today: string): string | null {
     if (range === 'all') return null;
@@ -93,6 +101,7 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
     // not about the last week, and cutting them to it shortened a 15-day
     // streak to 8 and emptied 51 weeks of the map.
     const allCompletionsByDay = new Map<string, number>();
+    const weekdays = [0, 0, 0, 0, 0, 0, 0];
     let overdue = 0;
     let dueToday = 0;
     let offsetSum = 0;
@@ -101,10 +110,6 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
 
     for (const t of tasks) {
         byStatus[t.status] = (byStatus[t.status] ?? 0) + 1;
-
-        if (t.status !== 'cancelled') {
-            for (const tag of t.tags) tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
-        }
 
         const isActive = t.status === 'todo' || t.status === 'in-progress';
         if (isActive && t.dueDate) {
@@ -116,6 +121,9 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
             allCompletionsByDay.set(t.doneDate, (allCompletionsByDay.get(t.doneDate) ?? 0) + 1);
             if (!start || t.doneDate >= start) {
                 completedInRange++;
+                for (const tag of t.tags.length > 0 ? t.tags : [''])
+                    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+                weekdays[new Date(`${t.doneDate}T00:00:00`).getDay()]++;
                 completionsByDay.set(t.doneDate, (completionsByDay.get(t.doneDate) ?? 0) + 1);
             }
             if (t.dueDate) {
@@ -131,9 +139,15 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
     const active = byStatus.todo + inProgress;
     const progress = total > 0 ? Math.round((done / total) * 100) : 0;
 
-    const byTag = Array.from(tagCounts.entries())
+    const closedByTag = Array.from(tagCounts.entries())
         .map(([tag, count]) => ({ tag, count }))
-        .sort((a, b) => b.count - a.count);
+        // Those with no tag last, however many.
+        .sort((a, b) => Number(!a.tag) - Number(!b.tag) || b.count - a.count);
+    const most = Math.max(...weekdays);
+    const recent = tasks
+        .filter((t) => t.status === 'done' && t.doneDate)
+        .sort((a, b) => (b.doneDate ?? '').localeCompare(a.doneDate ?? ''))
+        .slice(0, RECENT);
 
     return {
         total,
@@ -144,7 +158,9 @@ export function computeTaskStats(tasks: Task[], today: string, range: StatsRange
         overdue,
         dueToday,
         progress,
-        byTag,
+        closedByTag,
+        bestWeekday: most > 0 ? weekdays.indexOf(most) : null,
+        recent,
         completedInRange,
         activeDays: completionsByDay.size,
         streak: computeStreak(allCompletionsByDay, today),

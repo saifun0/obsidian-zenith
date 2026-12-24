@@ -1,13 +1,18 @@
 import React, { useEffect, type FC } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { TaskItem } from './TaskItem';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
-import { runSpreadOverdue } from '../services/spreadRun';
+import { runOverdueToToday, runSpreadOverdue } from '../services/spreadRun';
 import { useZenithStore } from '../../../store';
 import { closedGroups, detailKey, toggleGroup } from '../services/taskViewState';
 import type { SortableApi } from './useSortableRows';
 import type { TaskListGroup } from './TaskList';
+
+import { ICON } from '../../../components/shared/iconSize';
+/** The fold of what was closed today, as the list remembers it. */
+const CLOSED_TODAY = 'doneToday';
 
 interface TaskGroupProps {
     group: TaskListGroup;
@@ -27,9 +32,10 @@ interface TaskGroupProps {
 /**
  * TaskGroup — one page of the diary, and a drop zone.
  *
- * Its heading is the group's name in the planner's hand with the count in the
- * margin above the dates, and it folds the group away; the list remembers
- * which groups were folded on this device, and what is finished starts folded.
+ * Its heading is the group's name in the planner's hand with the count beside
+ * it, and it folds the group away; the list remembers which groups were folded
+ * on this device, and what is finished starts folded. Today keeps what was
+ * closed today at its foot, behind a fold of its own.
  * It holds no drag state of its own: `TaskList` owns a single registry so a
  * row can be dragged from one group into another. The whole group registers
  * as a zone, which is what lets a drop land on a heading — a folded group's
@@ -49,19 +55,26 @@ export const TaskGroup: FC<TaskGroupProps> = ({
     const spreadOn = useFeature('tasks.spreadOverdue');
     const closed = useZenithStore((s) => closedGroups(s.settings.taskView).includes(group.id));
     const { dragKey, dropTarget, handleProps, registerRow, registerZone } = sortable;
+    const today = group.closed ?? [];
+    const todayClosed = useZenithStore((s) =>
+        closedGroups(s.settings.taskView).includes(CLOSED_TODAY)
+    );
     const empty = group.items.length === 0;
 
     // A task that has been asked for is shown: if it is in this group and the
     // group is folded away, the group opens.
     const asked = useZenithStore((s) => s.taskFocus);
-    const holdsAsked = !!asked && group.items.some((it) => detailKey(it.task) === asked);
+    const amongClosed = !!asked && today.some((it) => detailKey(it.task) === asked);
+    const holdsAsked =
+        amongClosed || (!!asked && group.items.some((it) => detailKey(it.task) === asked));
     useEffect(() => {
         if (holdsAsked && closed) toggleGroup(group.id);
-    }, [holdsAsked, closed, group.id]);
+        if (amongClosed && todayClosed) toggleGroup(CLOSED_TODAY);
+    }, [holdsAsked, amongClosed, closed, todayClosed, group.id]);
 
-    if (empty && !droppable) return null;
+    if (empty && !droppable && today.length === 0) return null;
     // A group without a title is the flat list; it has nothing to fold by.
-    const folded = !!group.title && closed && !empty;
+    const folded = !!group.title && closed && !(empty && droppable);
     const count = group.items.filter((it) => !it.closing).length;
 
     return (
@@ -76,28 +89,52 @@ export const TaskGroup: FC<TaskGroupProps> = ({
                     aria-expanded={!folded}
                     onClick={() => toggleGroup(group.id)}
                 >
-                    <span className="zenith-tgroup__count">{count || ''}</span>
                     <span className="zenith-tgroup__title">{group.title}</span>
-                    <span className="zenith-tgroup__fold" aria-hidden="true">
-                        {folded ? t('tasks.group.show') : ''}
+                    <span className="zenith-tgroup__count">
+                        {count || (folded && today.length) || ''}
                     </span>
+                    {folded && (
+                        <span className="zenith-tgroup__fold" aria-hidden="true">
+                            {t('tasks.group.show')}
+                        </span>
+                    )}
                 </button>
             )}
-            {spreadOn && group.bucket === 'overdue' && !folded && count > 1 && (
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--link zenith-tgroup__spread"
-                    title={t('tasks.spread.hint')}
-                    onClick={() => void runSpreadOverdue(app, plugin)}
-                >
-                    {t('tasks.spread')}
-                </button>
+            {group.bucket === 'overdue' && !folded && count > 0 && (
+                <div className="zenith-tgroup__ways">
+                    {spreadOn && count > 1 && (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--link zenith-tgroup__spread"
+                            title={t('tasks.spread.hint')}
+                            onClick={() => void runSpreadOverdue(app, plugin)}
+                        >
+                            {t('tasks.spread')}
+                        </button>
+                    )}
+                    {/* These ones: what a search has left out of the list stays where it is. */}
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link"
+                        onClick={() =>
+                            void runOverdueToToday(
+                                app,
+                                plugin,
+                                group.items.filter((it) => !it.closing).map((it) => it.task)
+                            )
+                        }
+                    >
+                        {t('tasks.overdue.toToday')}
+                    </button>
+                </div>
             )}
 
-            {empty ? (
+            {empty && droppable ? (
                 <div className="zenith-tgroup__placeholder">
                     {group.hint ?? t('tasks.drop.here')}
                 </div>
+            ) : empty ? (
+                !folded && <p className="zenith-tgroup__clear">{t('tasks.lead.clear')}</p>
             ) : (
                 !folded && (
                     <div className="zenith-tgroup__rows">
@@ -123,6 +160,25 @@ export const TaskGroup: FC<TaskGroupProps> = ({
                         ))}
                     </div>
                 )
+            )}
+
+            {today.length > 0 && !folded && (
+                <div className="zenith-tgroup__closed">
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tgroup__closedfold"
+                        aria-expanded={!todayClosed}
+                        onClick={() => toggleGroup(CLOSED_TODAY)}
+                    >
+                        <ChevronRight size={ICON.sm} />
+                        {t('tasks.subtasks.done')}
+                        <span className="zenith-steps__count">{today.length}</span>
+                    </button>
+                    {!todayClosed &&
+                        today.map(({ key, task }) => (
+                            <TaskItem key={key} task={task} grouped={grouped} dayless />
+                        ))}
+                </div>
             )}
         </section>
     );

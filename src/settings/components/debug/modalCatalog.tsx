@@ -3,7 +3,6 @@ import type { App, Modal as ObsidianModal } from 'obsidian';
 import type ZenithPlugin from '../../../main';
 import { useZenithStore } from '../../../store';
 import type { ContentItem } from '../../../store/contentSlice';
-import type { SubTask } from '../../../store/taskSlice';
 import { translateNow as t, useTranslation } from '../../../core/i18n';
 import { effectiveContentTypes, resolveContentType } from '../../../core/contentTypes';
 import { getTodayString, toLocalIsoDate } from '../../../core/dateUtils';
@@ -17,7 +16,6 @@ import { ImagePickerModal } from '../../../components/shared/ImagePickerModal';
 import { VaultFilePickerModal } from '../../../components/shared/VaultFilePickerModal';
 import { QuickAddTaskModal } from '../../../modules/tasks/QuickAddTaskModal';
 import { TaskEditorModal } from '../../../modules/tasks/components/TaskEditorModal';
-import { SubtaskEditorModal } from '../../../modules/tasks/components/SubtaskEditorModal';
 import { TaskLinkPickerModal } from '../../../modules/tasks/components/TaskLinkPickerModal';
 import { ImageLightbox } from '../../../modules/tasks/components/ImageLightbox';
 import type { TaskAttachment } from '../../../modules/tasks/services/taskDetails';
@@ -132,28 +130,6 @@ function contentSubject(): { item: ContentItem; sample: boolean } {
             progressCurrent: 120,
             progressTotal: 304,
             started: getTodayString(),
-        },
-    };
-}
-
-/** The first subtask in the vault, or a specimen. */
-function subtaskSubject(): { filePath: string; subtask: SubTask; sample: boolean } {
-    for (const task of useZenithStore.getState().tasks) {
-        const subtask = task.subtasks[0];
-        if (subtask) return { filePath: task.filePath, subtask, sample: false };
-    }
-    return {
-        sample: true,
-        filePath: SAMPLE_PATH,
-        subtask: {
-            title: 'Sample subtask',
-            status: 'todo',
-            completed: false,
-            lineNumber: 0,
-            subtasks: [],
-            dueTime: '09:00',
-            timerMinutes: 25,
-            description: 'Made up for the debug page.',
         },
     };
 }
@@ -370,25 +346,6 @@ export const MODAL_CATALOG: readonly ModalEntry[] = [
         render: ({ report }, onClose) => (
             <TaskEditorModal onClose={onClose} onSaved={() => report('saved')} />
         ),
-    },
-    {
-        id: 'subtaskEditor',
-        name: 'SubtaskEditorModal',
-        owner: 'tasks',
-        kind: 'react',
-        writes: true,
-        sample: () => subtaskSubject().sample,
-        render: ({ report }, onClose) => {
-            const { filePath, subtask } = subtaskSubject();
-            return (
-                <SubtaskEditorModal
-                    filePath={filePath}
-                    subtask={subtask}
-                    onClose={onClose}
-                    onSaved={() => report('saved')}
-                />
-            );
-        },
     },
     {
         id: 'taskLinkPicker',

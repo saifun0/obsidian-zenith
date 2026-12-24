@@ -20,24 +20,11 @@
        start of the title column, `--zenith-tcolumn` below. Restated here
        because this element is the query container, and the grid's measures
        have to live inside it to be changed by its queries. */
-    --zenith-tpage: 860px;
+    --zenith-tpage: 812px;
     --zenith-tbalance: 136px;
     /* Plus what a phone's chrome covers (base.css): this list scrolls itself. */
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
         calc(var(--zenith-space-32, 32px) + var(--zenith-inset-bottom, 0px));
-    /* The dates' margin is on the left only, so a page centred as a box sets
-       its titles half that margin to the right of centre. Where the pane has
-       width to spare, the page keeps the same margin clear on its right —
-       empty — and the titles stand in the middle of the pane. The percentage
-       is of the pane, so this grows only by what the pane has beyond the page,
-       and a pane no wider than the page gives up nothing. */
-    padding-inline-end: clamp(
-        var(--zenith-space-24),
-        calc(100% - var(--zenith-tpage) + var(--zenith-space-24)),
-        calc(var(--zenith-space-24) + var(--zenith-tbalance))
-    );
-    max-width: calc(var(--zenith-tpage) + var(--zenith-tbalance));
-    margin: 0 auto;
     position: relative;
     height: 100%;
     overflow-y: auto;
@@ -69,13 +56,57 @@
        they are there to stand over. */
     --zenith-tcircle-x: calc(var(--zenith-tmargin) + var(--zenith-tmark) + 2 * var(--zenith-tgap));
     --zenith-tcolumn: calc(var(--zenith-tcircle-x) + var(--zenith-tcircle) + var(--zenith-tgap));
+    /* The dates' margin is on the left only, so a page centred as a box sets
+       its titles half that margin to the right of centre. Where the pane has
+       width to spare, the page keeps the same margin clear on its right —
+       empty — and the titles stand in the middle of the pane. It grows only by
+       what the pane has beyond the page. */
+    --zenith-tspare: clamp(0px, 100cqw - var(--zenith-tpage), var(--zenith-tbalance));
+    box-sizing: border-box;
+    max-width: calc(var(--zenith-tpage) + var(--zenith-tspare));
+    margin-inline: auto;
+    padding-inline-end: var(--zenith-tspare);
+}
+
+/* Beside the list, where the pane has room for it: see `TasksSide`. */
+.zenith-tside {
+    display: none;
+}
+@container zenith-tasks (min-width: 1040px) {
+    .zenith-tasks__page:not(.is-stats) {
+        --zenith-tspare: 0px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        grid-template-rows: auto 1fr;
+        gap: 0 var(--zenith-tside-gap, 56px);
+        max-width: 1130px;
+    }
+    .zenith-tasks__page:not(.is-stats) > * {
+        grid-column: 1;
+        min-width: 0;
+    }
+    .zenith-tasks__page > .zenith-tside {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        display: flex;
+        flex-direction: column;
+        gap: var(--zenith-space-32);
+        align-self: start;
+        position: sticky;
+        top: 0;
+        /* Its first line is level with the tabs. */
+        padding-top: calc(var(--zenith-space-48) + var(--zenith-space-32) + var(--zenith-space-8));
+    }
+    .zenith-tcard.is-line {
+        display: none;
+    }
 }
 
 /* ── The day, and the line under it ─────────────── */
 .zenith-tasks-head {
     /* The day sits over the titles, not over the margin. */
     padding-inline-start: var(--zenith-tcolumn);
-    margin-bottom: var(--zenith-space-24);
+    margin-bottom: var(--zenith-space-16);
 }
 
 .zenith-tasks-head__top {
@@ -102,18 +133,16 @@
     align-self: center;
 }
 
-/* "42 active · 19 in progress · 62 done" — and how the page is turned. */
-.zenith-tasks-tally {
-    margin-top: var(--zenith-space-4);
+/* What the day holds, in a sentence. */
+.zenith-tasks-head__lead {
+    margin: var(--zenith-space-4) 0 0;
     font-size: var(--zenith-fs-lg);
+    line-height: var(--zenith-lh-text);
     font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
 }
-.zenith-tasks-tally .zenith-dots__dot {
-    color: var(--zenith-text-faint);
-}
-.zenith-tasks-tally__busy {
-    color: var(--zenith-text-faint);
-    align-self: center;
+.zenith-tasks-head > .zenith-wordtabs {
+    margin-top: var(--zenith-space-16);
 }
 
 /* ── Search ─────────────────────────────────────── */
@@ -173,7 +202,7 @@
 }
 /* ── Groups ─────────────────────────────────────── */
 /* A group is a page of the diary: its name in the planner's hand, the count
-   in the margin over the dates. Whitespace, not a rule, keeps groups apart. */
+   beside it. Whitespace, not a rule, keeps groups apart. */
 .zenith-tgroup {
     position: relative;
     border-radius: var(--zenith-radius-md);
@@ -182,19 +211,20 @@
         box-shadow var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 .zenith-tgroup + .zenith-tgroup {
-    margin-top: var(--zenith-space-16);
+    margin-top: var(--zenith-space-24);
 }
 
 .zenith-root button.zenith-tgroup__head {
-    display: grid;
-    grid-template-columns: var(--zenith-tmargin) 1fr auto;
-    /* The name over the titles, the count in the margin. */
-    gap: 0 calc(var(--zenith-tcolumn) - var(--zenith-tmargin));
+    display: flex;
+    gap: var(--zenith-space-8);
     align-items: baseline;
+    justify-content: flex-start;
     width: 100%;
     height: auto;
     margin: 0 0 var(--zenith-space-4);
     padding: var(--zenith-space-4) 0;
+    /* The name over the titles. */
+    padding-inline-start: var(--zenith-tcolumn);
     border: none;
     border-radius: var(--zenith-radius-sm);
     background: none;
@@ -203,8 +233,6 @@
     cursor: pointer;
 }
 .zenith-tgroup__count {
-    padding-inline-end: var(--zenith-space-2);
-    text-align: end;
     font-family: var(--zenith-font-ink);
     font-style: italic;
     font-size: var(--zenith-fs-lg);
@@ -230,15 +258,42 @@
 .zenith-tgroup.is-overdue .zenith-tgroup__title {
     color: var(--color-red, #e5534b);
 }
-/* The way out of the pile, on the heading's line: the heading itself is a
+/* The ways out of the pile, on the heading's line: the heading itself is a
    button that folds the group, and one cannot stand inside another. */
-.zenith-tgroup {
-    position: relative;
-}
-.zenith-tgroup .zenith-tgroup__spread {
+.zenith-tgroup__ways {
     position: absolute;
     top: var(--zenith-space-8);
     inset-inline-end: 0;
+    display: flex;
+    gap: var(--zenith-space-16);
+}
+/* Today, with nothing left on it. */
+.zenith-tgroup__clear {
+    margin: 0;
+    padding: var(--zenith-space-4) 0;
+    padding-inline-start: var(--zenith-tcolumn);
+    font-size: var(--zenith-fs-lg);
+    color: var(--text-muted);
+}
+/* What was closed today, at the foot of it, behind a fold. */
+.zenith-tgroup__closed {
+    margin-top: var(--zenith-space-4);
+}
+.zenith-tgroup__closed > .zenith-trow {
+    animation: zenith-fade-in var(--zenith-dur-slow) var(--zenith-ease-standard) both;
+}
+.zenith-tgroup__closed > .zenith-tgroup__closedfold {
+    margin-inline-start: calc(var(--zenith-tcolumn) - 20px);
+    color: var(--text-muted);
+}
+.zenith-tgroup__closedfold > svg {
+    transition: rotate var(--zenith-dur-fast) var(--zenith-ease-standard);
+}
+.zenith-tgroup__closedfold[aria-expanded='true'] > svg {
+    rotate: 90deg;
+}
+body.zenith-rtl .zenith-tgroup__closedfold[aria-expanded='false'] > svg {
+    rotate: 180deg;
 }
 /* An offer under the writing line: quiet, and one at a time. */
 .zenith-trepeat {
@@ -402,6 +457,13 @@
     color: var(--text-muted);
 }
 
+/* The project it is in, after its words. */
+.zenith-trow__project {
+    margin-inline-start: var(--zenith-space-6);
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
 /* The ink a closed task is struck with: drawn left to right when it closes,
    and simply there on a task that was already finished. */
 .zenith-trow__ink {
@@ -477,6 +539,37 @@
     font-size: var(--zenith-fs-lg);
     line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-faint);
+}
+/* The subtask to do next is no note: it is said in the page's own voice. */
+.zenith-trow__note.is-next,
+.zenith-trow__note.is-tags {
+    font-family: inherit;
+    font-style: normal;
+    font-size: var(--zenith-fs-md);
+    color: var(--text-muted);
+}
+/* The tags are at the end of the line where there is room for them there, and
+   so is the count; under the title only on a narrow page. */
+.zenith-trow__note.is-tags,
+.zenith-root button.zenith-trow__steps {
+    display: none;
+}
+
+/* A dash for each subtask, inked as they are closed. */
+.zenith-tdashes {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-2);
+}
+.zenith-tdashes > i {
+    width: 9px;
+    height: 3px;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
+    transition: background var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-tdashes > i.is-on {
+    background: var(--text-muted);
 }
 
 /* ── The quiet right-hand side ──────────────────── */
@@ -742,8 +835,6 @@ input.zenith-hours__input:focus {
 }
 .zenith-tquick .zenith-trow__margin {
     padding-top: 0;
-    /* "завтра 18:00" may be longer than the margin; it runs out into the page. */
-    overflow: visible;
 }
 .zenith-tquick > .zenith-trow__sheet::before {
     display: none;
@@ -775,6 +866,7 @@ input.zenith-hours__input:focus {
     background: transparent;
     box-shadow: none;
     font-size: var(--zenith-fs-xl);
+    text-overflow: ellipsis;
     color: var(--text-normal);
 }
 .zenith-root input.zenith-tquick__input:focus {
@@ -792,7 +884,7 @@ input.zenith-hours__input:focus {
     font-weight: 600;
 }
 /* The line's own rule, like the ruled line of a page: darker while written on. */
-.zenith-tquick .zenith-trow__sheet::after {
+.zenith-tquick .zenith-trow__line::after {
     content: '';
     position: absolute;
     bottom: 0;
@@ -802,11 +894,21 @@ input.zenith-hours__input:focus {
     background: var(--zenith-line);
     transition: background var(--zenith-transition-fast);
 }
-.zenith-tquick:focus-within .zenith-trow__sheet::after {
+.zenith-tquick:focus-within .zenith-trow__line::after {
     background: var(--zenith-text-faint);
 }
+/* What the phrase was read as, under it, while it is being written. */
+.zenith-tquick__read {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-6);
+    padding-top: var(--zenith-space-8);
+    padding-inline-start: var(--zenith-tcolumn);
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard) both;
+}
 .zenith-tquick__hint {
-    padding-inline-start: var(--zenith-space-8);
+    margin-inline-start: auto;
     white-space: nowrap;
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
@@ -821,26 +923,184 @@ input.zenith-hours__input:focus {
     margin-inline: var(--zenith-space-6) -5px;
     color: var(--zenith-text-faint);
 }
-/* What the phrase was read as, in the margin where the row will show it. */
-.zenith-root button.zenith-tquick__read {
+/* ── The task being timed (TimerCard) ───────────── */
+.zenith-tcard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--zenith-space-16);
+    border-radius: var(--zenith-radius-lg);
+    background: var(--zenith-bg-secondary);
+}
+.zenith-tcard__kicker {
     display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-6);
+    font-size: var(--zenith-fs-sm);
+    color: var(--text-muted);
+}
+.zenith-tcard__clock {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    line-height: var(--zenith-lh-snug);
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--text-normal);
+}
+.zenith-tcard__clock.is-over {
+    color: var(--color-red, #e5534b);
+}
+.zenith-tcard__title {
+    max-width: 100%;
+    font-size: var(--zenith-fs-lg);
+    line-height: var(--zenith-lh-snug);
+    color: var(--text-normal);
+    overflow-wrap: anywhere;
+}
+.zenith-tcard__actions {
+    display: flex;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-12);
+}
+/* On a narrow page: one line over the list. */
+.zenith-tcard.is-line {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--zenith-space-12);
+    margin: 0 0 var(--zenith-space-20);
+    margin-inline-start: calc(var(--zenith-tcircle-x) - var(--zenith-space-12));
+    padding: var(--zenith-space-8) var(--zenith-space-12);
+}
+.zenith-tcard__what {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+.zenith-tcard.is-line .zenith-tcard__title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.zenith-tcard.is-line .zenith-tcard__clock {
+    font-style: italic;
+    font-size: var(--zenith-fs-lg);
+    color: var(--text-muted);
+}
+.zenith-tcard.is-line .zenith-tcard__actions {
+    margin-top: 0;
+}
+
+/* ── Beside the list (TasksSide) ────────────────── */
+.zenith-tside__part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-12);
+}
+.zenith-tside__title {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
+    font-weight: 400;
+    color: var(--text-normal);
+}
+.zenith-root button.zenith-tside__goal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: var(--zenith-space-4);
+    gap: var(--zenith-space-6) var(--zenith-space-12);
+    width: 100%;
     height: auto;
     padding: 0;
     border: none;
     background: none;
     box-shadow: none;
-    font: inherit;
     color: var(--text-normal);
+    font-size: var(--zenith-fs-lg);
+    font-weight: 400;
+    text-align: start;
     cursor: pointer;
-    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard) both;
+}
+.zenith-tside__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.zenith-tside__when {
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    font-variant-numeric: oldstyle-nums;
+    color: var(--zenith-text-faint);
+}
+.zenith-tside__when.is-overdue {
+    color: var(--color-red, #e5534b);
+}
+.zenith-tside__bar {
+    grid-column: 1 / -1;
+    height: 3px;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
+    overflow: hidden;
+}
+.zenith-tside__bar > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--text-muted);
+    transition:
+        width var(--zenith-dur-draw) var(--zenith-ease-settle),
+        background var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
 @media (hover: hover) {
-    .zenith-root button.zenith-tquick__read:hover {
-        text-decoration: line-through;
-        color: var(--text-muted);
+    .zenith-root button.zenith-tside__goal:hover .zenith-tside__bar > i {
+        background: var(--text-normal);
     }
+}
+.zenith-tside__more {
+    align-self: flex-start;
+}
+.zenith-tside__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+.zenith-tside__week > li > span:last-child {
+    text-transform: capitalize;
+}
+.zenith-tside__week > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    margin: 0;
+}
+.zenith-tside__week > li.is-today {
+    color: var(--text-accent);
+}
+.zenith-tside__column {
+    display: flex;
+    align-items: flex-end;
+    width: 14px;
+    height: 66px;
+}
+.zenith-tside__column > i {
+    width: 100%;
+    /* A day with nothing on it is still a day. */
+    min-height: 3px;
+    border-radius: var(--zenith-radius-xs);
+    background: color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
+    transition: height var(--zenith-dur-draw) var(--zenith-ease-settle);
+}
+.zenith-tside__week > li.is-today .zenith-tside__column > i {
+    background: var(--zenith-accent);
+}
+.zenith-tside__note {
+    margin: 0;
+    font-size: var(--zenith-fs-sm);
+    color: var(--text-muted);
 }
 
 /* ── Swiping a row (touch) ──────────────────────── */
@@ -1382,28 +1642,49 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     .zenith-trow__note {
         grid-column: 3 / -1;
     }
-    /* A group's name over the titles still, its count after it. */
-    .zenith-root button.zenith-tgroup__head {
-        grid-template-columns: auto 1fr auto;
-        gap: 0 var(--zenith-space-8);
-        padding-inline-start: var(--zenith-tcolumn);
+    .zenith-trow__note.is-tags {
+        display: block;
     }
-    .zenith-tgroup__count {
-        order: 2;
-        padding-inline-end: 0;
-        text-align: start;
+    /* How far the subtasks are stands with the one to do next, and unfolds
+       them: beside the title it would take the title's room. */
+    .zenith-root button.zenith-trow__steps {
+        display: inline-flex;
+        align-items: center;
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        margin-inline-end: var(--zenith-space-8);
+        padding: var(--zenith-space-2) 0;
+        border: none;
+        background: none;
+        box-shadow: none;
+        color: inherit;
+        font: inherit;
+        vertical-align: middle;
+        cursor: pointer;
     }
-    .zenith-tgroup__title {
-        order: 1;
+    .zenith-tdashes > i {
+        width: 6px;
     }
-    .zenith-tgroup__fold {
-        order: 3;
+    .zenith-root button.zenith-trow__fold.has-next {
+        display: none;
+    }
+    /* Two ways out of the pile do not fit beside its name: the other is in
+       the page's menu. */
+    .zenith-root .zenith-tgroup button.zenith-tgroup__spread {
+        display: none;
+    }
+    /* The day starts where the circles do: over the titles it would leave the
+       whole head an empty edge, and its tabs no room. */
+    .zenith-tasks-head {
+        padding-inline-start: calc(var(--zenith-tcircle-x) + 5px);
+    }
+    /* One thing to do on the timer's line; the task is closed in its row. */
+    .zenith-root .zenith-tcard.is-line button.zenith-btn--ghost {
+        display: none;
     }
     .zenith-tasks-head__day {
         font-size: var(--zenith-fs-4xl);
-    }
-    .zenith-tasks-tally {
-        font-size: var(--zenith-fs-md);
     }
     /* The tags give way first: the title is what the row is for. */
     .zenith-trow__tags,

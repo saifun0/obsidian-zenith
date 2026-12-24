@@ -426,6 +426,176 @@
 }
 
 /* ══════════════════════════════════════════════════════
+   Chips
+   ──────────────────────────────────────────────────────
+   One property of a thing — a date, a tag, a repeat — as a button or as plain
+   words. Outlined; a tone fills it. */
+:is(.zenith-root, .zenith-surface) .zenith-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-6);
+    max-width: 100%;
+    height: 28px;
+    min-height: 0;
+    margin: 0;
+    padding: 0 var(--zenith-space-12);
+    border: 1px solid var(--zenith-chip-line, var(--zenith-line));
+    border-radius: var(--zenith-radius-pill);
+    background: var(--zenith-chip-fill, transparent);
+    box-shadow: none;
+    color: var(--zenith-chip-ink, var(--zenith-text-normal));
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+:is(.zenith-root, .zenith-surface) button.zenith-chip {
+    cursor: pointer;
+}
+.zenith-chip > svg {
+    flex: none;
+    color: var(--zenith-text-muted);
+}
+.zenith-chip__text {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+:is(.zenith-root, .zenith-surface) .zenith-chip.is-sm {
+    gap: var(--zenith-space-4);
+    height: 24px;
+    padding: 0 var(--zenith-space-8);
+}
+.zenith-chip.is-unset {
+    --zenith-chip-ink: var(--zenith-text-muted);
+}
+.zenith-chip.is-open {
+    --zenith-chip-line: var(--zenith-text-muted);
+}
+.zenith-chip.is-accent {
+    --zenith-chip-line: transparent;
+    --zenith-chip-fill: color-mix(in srgb, var(--zenith-accent) 18%, transparent);
+    --zenith-chip-ink: var(--text-accent);
+}
+.zenith-chip.is-danger {
+    --zenith-chip-line: transparent;
+    --zenith-chip-fill: color-mix(in srgb, var(--color-red, #e5534b) 14%, transparent);
+    --zenith-chip-ink: var(--color-red, #e5534b);
+}
+.zenith-chip.is-quiet {
+    --zenith-chip-line: transparent;
+    --zenith-chip-fill: color-mix(in srgb, var(--zenith-text-normal) 8%, transparent);
+    --zenith-chip-ink: var(--zenith-text-muted);
+}
+.zenith-chip:is(.is-accent, .is-danger, .is-quiet) > svg {
+    color: inherit;
+}
+/* Holds its own way out at the end. */
+:is(.zenith-root, .zenith-surface) .zenith-chip.is-held {
+    padding-inline-end: var(--zenith-space-4);
+}
+:is(.zenith-root, .zenith-surface) button.zenith-btn.zenith-chip__out {
+    width: 20px;
+    min-width: 0;
+    height: 20px;
+    min-height: 0;
+    border-radius: 50%;
+    color: var(--zenith-text-faint);
+}
+@media (hover: hover) {
+    button.zenith-chip:hover {
+        --zenith-chip-fill: var(--zenith-bg-hover);
+    }
+    button.zenith-chip.is-accent:hover {
+        --zenith-chip-fill: color-mix(in srgb, var(--zenith-accent) 28%, transparent);
+    }
+    button.zenith-chip.is-danger:hover {
+        --zenith-chip-fill: color-mix(in srgb, var(--color-red, #e5534b) 22%, transparent);
+    }
+}
+@media (pointer: coarse) {
+    :is(.zenith-root, .zenith-surface) .zenith-chip:not(.is-sm) {
+        height: 36px;
+        font-size: var(--zenith-fs-lg);
+    }
+    :is(.zenith-root, .zenith-surface) button.zenith-btn.zenith-chip__out {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+/* ══════════════════════════════════════════════════════
+   Word tabs
+   ──────────────────────────────────────────────────────
+   The pages of one view, as words over the page: each with its count, the one
+   shown underlined in ink. They scroll sideways rather than wrap. */
+.zenith-wordtabs {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-20);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.zenith-wordtabs::-webkit-scrollbar {
+    display: none;
+}
+:is(.zenith-root, .zenith-surface) button.zenith-wordtabs__tab {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--zenith-space-6);
+    height: auto;
+    min-height: 0;
+    padding: var(--zenith-space-6) 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
+    font-weight: 400;
+    cursor: pointer;
+}
+:is(.zenith-root, .zenith-surface) button.zenith-wordtabs__tab.is-on {
+    color: var(--zenith-text-normal);
+}
+.zenith-wordtabs__tab::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-settle);
+}
+.zenith-wordtabs__tab.is-on::after {
+    transform: none;
+}
+.zenith-wordtabs__count {
+    font-size: var(--zenith-fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--zenith-text-faint);
+}
+.zenith-wordtabs__busy {
+    flex: none;
+    color: var(--zenith-text-faint);
+}
+@media (hover: hover) {
+    :is(.zenith-root, .zenith-surface) button.zenith-wordtabs__tab:hover {
+        background: none;
+        color: var(--zenith-text-normal);
+    }
+}
+@media (pointer: coarse) {
+    :is(.zenith-root, .zenith-surface) button.zenith-wordtabs__tab {
+        min-height: 44px;
+        align-items: center;
+    }
+}
+
+/* ══════════════════════════════════════════════════════
    A finger's target
    ──────────────────────────────────────────────────────
    On a touch screen every `zenith-btn` grows with the target scale. `--fine`

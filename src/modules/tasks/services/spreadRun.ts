@@ -11,7 +11,7 @@ import type { Task } from '../../../store/taskSlice';
 import { calendarClasses } from '../../study/calendarClasses';
 import { studyOptions } from '../../study/useStudy';
 import { listedTasks } from './goalTree';
-import { lateTasks, spreadOverdue, type SpreadMove } from './spreadOverdue';
+import { lateTasks, spreadOverdue, toToday, type SpreadMove } from './spreadOverdue';
 import { TaskWriter } from './taskWriter';
 
 /** The tasks the list shows: a goal's own deadline is not a late task to be moved. */
@@ -83,7 +83,28 @@ export async function runSpreadOverdue(app: App, plugin: ZenithPlugin): Promise<
         new Notice(t('tasks.spread.none'));
         return;
     }
+    await moveAll(app, plugin, moves, today);
+}
 
+/** Every one of these late tasks put on today, with a way back. */
+export async function runOverdueToToday(
+    app: App,
+    plugin: ZenithPlugin,
+    tasks: readonly Task[]
+): Promise<void> {
+    const today = getTodayString();
+    const moves = toToday(tasks, today);
+    if (moves.length > 0) await moveAll(app, plugin, moves, today);
+}
+
+/** Write the moves into their notes, and say what was moved and where to. */
+async function moveAll(
+    app: App,
+    plugin: ZenithPlugin,
+    moves: readonly SpreadMove[],
+    today: string
+): Promise<void> {
+    const t = translatorNow();
     const writer = new TaskWriter(app);
     const write = async (which: 'patch' | 'undo', from: readonly SpreadMove[]) => {
         const written: SpreadMove[] = [];
