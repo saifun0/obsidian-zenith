@@ -49,7 +49,7 @@ too: a result opens the page the setting is on and highlights it.
 | Content | Continue shelf, re-reads, yearly challenge (off by default), “+1” button, select several, filter by genre, import, statistics, widget |
 | Prayer | Sunrise, voluntary prayers, Hijri date, week strip, statistics, reminders, fasting, voluntary fast days, iftar and suhoor, widget |
 | [Study](study.md) | Classes widget, tasks for the next class, class reminders (off by default) |
-| Weather | Hourly forecast, sunrise & sunset, air quality |
+| Weather | The hours, sunrise and sunset, air quality |
 | [Editor](editor.md) | Styled code blocks, line numbers, folding, language icons, colour stripe |
 
 Modules that do one thing — the navigator, utilities, the media banner — have no features

@@ -3,7 +3,6 @@ title: "Berserk"
 type: manga
 status: on-hold
 rating: 0
-cover: "30 Content/covers/Berserk.webp"
 year: 1989
 creator: "Kentaro Miura"
 genres: [dark fantasy]

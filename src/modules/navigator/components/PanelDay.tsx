@@ -53,7 +53,9 @@ export function usePanelFigures(): Readonly<Record<string, string>> {
     const projects = useZenithStore((s) => s.projects);
     return useMemo(() => {
         const left = todaysTasks(listed, today).length;
-        const active = projects.filter((p) => p.status === 'active').length;
+        const active = projects.filter(
+            (p) => p.status === 'active' || p.status === 'in-progress'
+        ).length;
         const next = classes.map((c) => c.start).filter((start) => start > now);
         return {
             'tasks.view': left > 0 ? String(left) : '',

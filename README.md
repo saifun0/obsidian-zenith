@@ -9,7 +9,7 @@ the day on, **tasks** with goals and subtasks, a **calendar** from the year down
 a **journal** with habits, **projects**, and a **library** of what you read, watch and play.
 Turn on only the parts you need.
 
-![A tour: a task typed as a sentence, the calendar from the year down to the hour with a task dragged to another day, habits marked in the journal, the library and the dashboard](docs/images/screenshots/tour.gif)
+![A short film: a task written as a sentence lands in the calendar, moves to another day, takes its hour, is done and goes to the bottom of the day; then a month of habits and the dashboard](docs/images/screenshots/tour.gif)
 
 Your data stays as plain Markdown in your vault. Zenith reads and writes ordinary `.md`
 files; there is no hidden database.
@@ -30,6 +30,8 @@ right to left. The Arabic translation is by [Majd Bokhari](https://github.com/mj
 
 ## Screenshots
 
+![The dashboard: the day as one line, tasks, the week's weather and countdowns](docs/images/screenshots/dashboard.png)
+
 | Tasks, by when they are due | The journal: habits and the day |
 | --- | --- |
 | ![The task list: overdue, today and tomorrow, with goals and times in the margin](docs/images/screenshots/tasks.png) | ![The journal: a month of habits as dots and bars, the day's check-in and tasks](docs/images/screenshots/journal.png) |
@@ -44,7 +46,7 @@ right to left. The Arabic translation is by [Majd Bokhari](https://github.com/mj
 
 | Projects | The library |
 | --- | --- |
-| ![Projects under way and paused, with progress, deadlines and the next step](docs/images/screenshots/projects.png) | ![The content library: what is in progress, then a grid of covers](docs/images/screenshots/library.png) |
+| ![Projects as rows on one line of months, each with its progress, deadline and next step](docs/images/screenshots/projects.png) | ![The library: what is in progress, then a shelf of covers with a bookmark for how far each has got](docs/images/screenshots/library.png) |
 
 On a phone:
 
@@ -67,18 +69,18 @@ is off unless you turn it on.
 
 | Module | What it does |
 | --- | --- |
-| **Dashboard** | Greeting, clock, countdowns, period progress and per-module summary widgets. |
-| **Navigation** | A launcher widget and a side panel with a button for every Zenith view — extendable by any module — and buttons for the commands you run often. |
+| **Dashboard** | The day as one line, with what is on now and when there is time; cards from every module; a summary in the evening. |
+| **Navigation** | A side panel with the day, every Zenith view and buttons for the commands you run often; a launcher card for the dashboard. Any module can add its view. |
 | **Search** | One line to find any view, action, task, project, library item or day's note, and to add a task. |
 | **Editor** | Code blocks with the language's icon and name, a stripe in its colour, line numbers and a copy button. |
-| **Tasks** | Parse, filter, search, group, create, edit, complete and delete tasks, with goals, subtasks, attachments and a timer. |
+| **Tasks** | Tasks in Markdown, written as a sentence: date, hour, repeat and tags are read from it. Goals, subtasks, attachments, a timer, several tasks at once. |
 | **Tasks Calendar** | Tasks on a year, a month, a week (a diary spread or by the hour), a day or an agenda: drag to move or to make a slot, free stretches and frames, a day rebuilt when it slips, repeats shown ahead. |
-| **Projects** | Projects as notes or folders, aggregating related tasks with progress tracking and deadlines. |
+| **Projects** | Projects as notes or folders, on one line of months, with progress, deadlines and the next step. |
 | **Journal** | Daily notes on a calendar, with configurable habit / scale / number tracking, rituals, reviews and the day's tasks. |
-| **Content** | A library of what you read, watch and play: a list by status or a grid, series, favourites, half-star ratings, progress, covers from the vault or a link, stats, and import from MyAnimeList / Goodreads / Letterboxd / Anixart. Works offline. |
+| **Content** | A library of what you read, watch and play: a shelf of covers or a list, series, favourites, half-star ratings, progress, statistics, and import from MyAnimeList / Goodreads / Letterboxd / Anixart. Works offline. |
 | **Study** | Class timetable with week cycles, dashboard card, next-class tasks and reminders; importable from an AI-extracted schedule. |
 | **Prayer** | Prayer times from a published calendar or computed on the device, a countdown to the next one, fasting and a record of what you prayed — kept in the daily note. |
-| **Weather** | Dashboard weather card with current conditions, hourly and 10-day forecast, sunrise/sunset and air quality. |
+| **Weather** | A dashboard card: now and the week ahead, with the hours, sun, wind and air quality in its window. |
 | **Utilities** | Small dashboard cards you fill in yourself: a text or a note, a picture, links, recent notes, a quick note and a timer. |
 | **Media Banner** | Show a GIF/image (from the vault or a URL) above the file-explorer tree, with a picker. |
 | **Sync** | Per-field HLC settings merge across devices, plus optional encrypted note sync via Dropbox, OneDrive, S3 or WebDAV. |

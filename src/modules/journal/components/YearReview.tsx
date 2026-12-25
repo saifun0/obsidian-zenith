@@ -273,6 +273,9 @@ export const YearReview: FC<YearReviewProps> = ({ year, selected = '', onSelect 
                     ))}
                 </dl>
             )}
+            {reviewOn && figures.length + facts.length === 0 && (
+                <p className="zenith-jday__empty">{t('review.empty')}</p>
+            )}
             <div className="zenith-yreview__body">
                 <YearPixels
                     year={year}

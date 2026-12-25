@@ -90,27 +90,18 @@
    a rule to the edge. It introduces pictures and must not compete with them. */
 .zenith-media__heading {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--zenith-space-8);
     margin: 0 0 var(--zenith-space-8);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
-    letter-spacing: var(--zenith-track-wide);
-    text-transform: uppercase;
-    color: var(--zenith-text-faint);
-}
-
-.zenith-media__heading::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--zenith-line);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
+    font-weight: 400;
 }
 
 .zenith-media__heading > span {
-    font-weight: 600;
-    letter-spacing: 0;
-    font-variant-numeric: tabular-nums;
+    font-size: var(--zenith-fs-md);
+    font-style: italic;
+    color: var(--zenith-text-faint);
 }
 
 .zenith-media__grid {

@@ -375,11 +375,17 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                 const shown = open.slice(0, Math.max(0, fit - due.length));
                                 const hidden = lines - shownDue.length - shown.length + cutRuns[i];
                                 const out = date.startsWith(monthKey) ? '' : 'is-out';
+                                const foot = hidden > 0 || done.length > 0;
                                 return (
                                     <React.Fragment key={`day-${date}`}>
                                         <div
                                             className={`zenith-tcal__stack ${out}`}
-                                            style={{ gridColumn: i + 1, gridRow: lanes + 2 }}
+                                            style={{
+                                                gridColumn: i + 1,
+                                                // A day with nothing at its foot was given
+                                                // that line as well when it was fitted.
+                                                gridRow: foot ? lanes + 2 : `${lanes + 2} / span 2`,
+                                            }}
                                         >
                                             {shownDue.map((project) => (
                                                 <span
@@ -408,7 +414,7 @@ export const MonthGrid: FC<MonthGridProps> = ({
                                                 />
                                             ))}
                                         </div>
-                                        {(hidden > 0 || done.length > 0) && (
+                                        {foot && (
                                             <div
                                                 className={`zenith-tcal__cellfoot ${out}`}
                                                 style={{ gridColumn: i + 1, gridRow: lanes + 3 }}
