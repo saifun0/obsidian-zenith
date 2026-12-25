@@ -266,6 +266,7 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     contentView: { scope: 'device' },
     taskView: { scope: 'device' },
     calendarView: { scope: 'device' },
+    projectView: { scope: 'device' },
 
     // ── Device-local: sync itself ──
     // Whether and how often this device syncs is a property of the device. A

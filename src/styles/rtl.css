@@ -420,7 +420,6 @@ body.zenith-rtl .zenith-pempty__lead,
 body.zenith-rtl .zenith-tgroup__placeholder,
 body.zenith-rtl .zenith-goal__when,
 body.zenith-rtl .zenith-goal__quiet,
-body.zenith-rtl .zenith-tsheet__kicker,
 body.zenith-rtl .zenith-tsheet__tally,
 body.zenith-rtl .zenith-taskpick__none,
 body.zenith-rtl .zenith-heatmap__month,
@@ -438,7 +437,13 @@ body.zenith-rtl .zenith-tcal__agenda-near,
 body.zenith-rtl .zenith-tcal__free,
 body.zenith-rtl .zenith-tcal__frame-title,
 body.zenith-rtl .zenith-tcal__now-label,
-body.zenith-rtl .zenith-wline__ink {
+body.zenith-rtl .zenith-wline__ink,
+body.zenith-rtl .zenith-prow__due,
+body.zenith-rtl .zenith-prow__when,
+body.zenith-rtl .zenith-prows__nowword,
+body.zenith-rtl .zenith-prows__head small,
+body.zenith-rtl .zenith-pspan__end,
+body.zenith-rtl .zenith-pnotes small {
     font-style: normal;
 }
 

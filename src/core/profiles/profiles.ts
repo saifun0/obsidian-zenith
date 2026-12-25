@@ -200,6 +200,7 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     contentView: 'no',
     taskView: 'no',
     calendarView: 'no',
+    projectView: 'no',
     // Sync, every part of it: servers, accounts, passwords, tokens, keys.
     syncEnabled: 'no',
     syncPollSeconds: 'no',

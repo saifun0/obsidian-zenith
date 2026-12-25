@@ -525,12 +525,6 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     gap: var(--zenith-space-12);
     padding-top: var(--zenith-space-6);
 }
-.zenith-tsheet__kicker {
-    font-family: var(--zenith-font-ink);
-    font-style: italic;
-    font-size: var(--zenith-fs-lg);
-    color: var(--zenith-text-faint);
-}
 /* Its circle, and its words. */
 .zenith-tsheet__top {
     display: flex;
@@ -579,9 +573,6 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     align-items: baseline;
     gap: var(--zenith-space-4) var(--zenith-space-6);
     font-size: var(--zenith-fs-lg);
-}
-.zenith-tsheet__sep {
-    color: var(--zenith-text-faint);
 }
 .zenith-dialog button.zenith-tsheet__prop {
     display: inline-flex;
@@ -676,28 +667,6 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
 }
 .zenith-tsheet__dash {
     color: var(--zenith-text-faint);
-}
-
-/* Tags, and the field a new one is typed into — inline, like the words. */
-.zenith-tsheet__tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    cursor: text;
-}
-.zenith-dialog input.zenith-tsheet__tag-input {
-    flex: 1 1 120px;
-    min-width: 100px;
-    height: 24px;
-    padding: 0 var(--zenith-space-2);
-    border: none;
-    background: transparent;
-    box-shadow: none;
-    font-size: var(--zenith-fs-lg);
-}
-.zenith-dialog input.zenith-tsheet__tag-input:focus {
-    box-shadow: none;
 }
 .zenith-tsheet__suggest {
     display: flex;

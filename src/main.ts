@@ -16,6 +16,8 @@ import { TasksModule } from './modules/tasks/TasksModule';
 import { TasksCalendarModule } from './modules/tasks-calendar/TasksCalendarModule';
 import { ContentModule } from './modules/content/ContentModule';
 import { ProjectsModule } from './modules/projects/ProjectsModule';
+import { openProjectSheet } from './modules/projects/openProjectSheet';
+import { VIEW_TYPE_PROJECTS } from './core/constants';
 import { JournalModule } from './modules/journal/JournalModule';
 import { PrayerModule } from './modules/prayer/PrayerModule';
 import { StudyModule } from './modules/study/StudyModule';
@@ -388,6 +390,15 @@ export default class ZenithPlugin extends Plugin {
                             offered: () =>
                                 useZenithStore.getState().loadedModuleIds.includes('tasks'),
                             run: () => new QuickAddTaskModal(this.app, this).open(),
+                        },
+                        {
+                            // On its own page only: a project is made once in a while.
+                            title: () => translateNow('projects.add'),
+                            icon: 'lucide-folder-kanban',
+                            offered: () =>
+                                this.app.workspace.getMostRecentLeaf()?.view.getViewType() ===
+                                VIEW_TYPE_PROJECTS,
+                            run: () => openProjectSheet(this),
                         },
                     ])
                 );

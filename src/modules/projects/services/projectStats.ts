@@ -4,6 +4,8 @@ import type { Project, ProjectStats } from '../projectsTypes';
 import { toLocalIsoDate } from '../../../core/dateUtils';
 
 const DAY_MS = 86_400_000;
+/** Days before a deadline from which it is said in colour. */
+const SOON = 7;
 
 /**
  * Pure helper to compute completion percentage, counts, and overdue status
@@ -68,12 +70,12 @@ export function dueLabel(project: Project, t: Translator): { text: string; tone:
     if (days === undefined) return null;
     if (project.stats.isOverdue || days < 0) {
         return {
-            text: t('projects.stats.overdueDays', { count: Math.abs(days) }),
+            text: t.plural('projects.due.late', Math.abs(days)),
             tone: 'is-overdue',
         };
     }
     if (days === 0) return { text: t('projects.stats.today'), tone: 'is-today' };
-    return { text: t('projects.stats.daysLeftN', { count: days }), tone: '' };
+    return { text: t.plural('projects.due.days', days), tone: days <= SOON ? 'is-soon' : '' };
 }
 
 /**
@@ -102,5 +104,5 @@ export function startLabel(
 
     const days = Math.round((Date.parse(project.startDate) - Date.parse(todayStr)) / DAY_MS);
     if (!Number.isFinite(days)) return null;
-    return t('projects.card.startsIn', { count: days });
+    return t.plural('projects.card.startsIn', days);
 }

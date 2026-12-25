@@ -124,6 +124,7 @@ More in [Privacy](docs/en/privacy.md).
 | [Dashboard](docs/en/dashboard.md) | The board, its cards and arranging them; opening on startup, period progress, countdowns, life in weeks. |
 | [Utilities](docs/en/utilities.md) | The text, picture, links, recent notes, quick note and timer cards. |
 | [Vault helpers](docs/en/vault.md) | Folder and file icons, and the vault structure scaffold. |
+| [Projects](docs/en/projects.md) | The page and its scale, the project window, which tasks belong to a project. |
 | [Tasks](docs/en/tasks.md) | The task format: priorities, dates, tags, projects, and how ordering is stored. |
 | [Journal](docs/en/journal.md) | Daily notes, habit / scale / number tracking, templates, and captured tasks. |
 | [Prayer](docs/en/prayer.md) | Prayer times computed on the device, and what the daily note records. |

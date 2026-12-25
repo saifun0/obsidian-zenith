@@ -54,13 +54,13 @@ describe('the months the line spans', () => {
         expect(range.to).toBe('2027-02-28');
     });
 
-    it('reaches no further than half a year back and a year ahead', () => {
+    it('reaches no further than four months back and half a year ahead', () => {
         const range = timelineRange(
             [project({ startDate: '2023-01-01', targetDate: '2030-01-01' })],
             TODAY
         );
-        expect(range.from).toBe('2026-03-01');
-        expect(range.to).toBe('2027-09-30');
+        expect(range.from).toBe('2026-05-01');
+        expect(range.to).toBe('2027-03-31');
     });
 
     it('is three months long at the least', () => {

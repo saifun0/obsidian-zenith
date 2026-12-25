@@ -523,6 +523,8 @@ export interface ZenithSettings {
     taskView: TaskViewState;
     /** Tasks calendar: where you left the view. */
     calendarView: CalendarViewState;
+    /** Projects page: how its rows are drawn and grouped. */
+    projectView: ProjectViewState;
 
     /**
      * Run the cross-device settings merge on THIS device.
@@ -703,6 +705,12 @@ export interface CalendarFrame {
     end: string;
 }
 
+export interface ProjectViewState {
+    /** A line for each project. Unset: by how many there are. */
+    dense?: boolean;
+    group: 'status' | 'tag';
+}
+
 export interface CalendarViewState {
     /** `month`, `week`, `day` or `list`. */
     view: string;
@@ -778,6 +786,7 @@ const NESTED_KEYS = [
     'contentView',
     'taskView',
     'calendarView',
+    'projectView',
     'widgetConfig',
     'features',
 ] as const;
@@ -954,6 +963,7 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
         showDailyNotes: true,
         allHours: false,
     },
+    projectView: { group: 'status' },
     syncEnabled: true,
     syncPollSeconds: 20,
     syncFilesEnabled: false,

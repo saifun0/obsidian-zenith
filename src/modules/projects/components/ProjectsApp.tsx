@@ -1,369 +1,342 @@
-import React, { useCallback, useMemo, useState, type FC } from 'react';
-import { ChartGantt, ChevronDown, Plus } from 'lucide-react';
-import { ICON } from '../../../components/shared/iconSize';
-import { Notice, TFile } from 'obsidian';
+import React, { useMemo, useRef, useState, type FC, type ReactNode } from 'react';
+import { ChevronRight, Plus, Search } from 'lucide-react';
+import { Platform } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
-import { PromptModal } from '../../../core/PromptModal';
-import type { Project, ProjectStatus } from '../projectsTypes';
-import { filterTasksForProject } from '../services/projectParser';
-import { ProjectWriter } from '../services/projectWriter';
-import { moveProjectIntoFolder, revealFolder } from '../services/projectFolders';
-import { openProjectSheet } from '../openProjectSheet';
-import { ProjectCard } from './ProjectCard';
-import { ProjectTimeline } from './ProjectTimeline';
-import { TaskWriter } from '../../tasks/services/taskWriter';
 import { useFeature } from '../../../core/useFeature';
+import { getTodayString } from '../../../core/dateUtils';
 import { PageHead } from '../../../components/shared';
-import { SearchField } from '../../../components/ui/fields';
-import type { Task } from '../../../store/taskSlice';
-import type { TaskStatus } from '../../../core/constants';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
+import { Segmented } from '../../../components/shared/Segmented';
+import { Rolling, rollFigures } from '../../../components/shared/Rolling';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
+import { ICON } from '../../../components/shared/iconSize';
+import { SearchField } from '../../../components/ui/fields';
+import type { Project } from '../projectsTypes';
+import {
+    FOLDED_GROUPS,
+    groupByTag,
+    groupProjects,
+    type ProjectGroupId,
+} from '../services/projectRows';
+import { openProjectMenu, setProjectStatus } from '../services/projectActions';
+import { datedProjects, timelineRange } from '../services/projectTimeline';
+import { openProjectSheet } from '../openProjectSheet';
+import { ProjectRow, RowMonths, RowNow } from './ProjectRows';
 
-/**
- * Sort projects the way the dashboard widget already sorts them.
- *
- * The grid used to render them in whatever order the parser produced, which is
- * the folder's alphabetical order — while the widget six inches away put the
- * nearest deadline first and explained in a comment why an undated project is
- * not urgent but undated. Two orders for one set of data in one plugin is not
- * a preference, it is a bug that nobody had written down.
- */
-export function sortProjects(projects: Project[]): Project[] {
-    return [...projects].sort((a, b) => {
-        const x = a.stats.daysRemaining;
-        const y = b.stats.daysRemaining;
-        if (x !== undefined && y !== undefined && x !== y) return x - y;
-        if (x !== undefined && y === undefined) return -1;
-        if (x === undefined && y !== undefined) return 1;
-        return a.title.localeCompare(b.title);
-    });
+/** From this many projects still going, the page opens with a line for each. */
+const MANY = 11;
+
+/** A heading and the rows under it. */
+interface Block {
+    id: string;
+    title: string;
+    projects: Project[];
 }
 
-/** The groups the page is read in, top to bottom. */
-export type ProjectGroupId = 'doing' | 'paused' | 'completed' | 'archived';
-
-const GROUPS: ReadonlyArray<{ id: ProjectGroupId; statuses: readonly ProjectStatus[] }> = [
-    { id: 'doing', statuses: ['active', 'in-progress'] },
-    { id: 'paused', statuses: ['paused'] },
-    { id: 'completed', statuses: ['completed'] },
-    { id: 'archived', statuses: ['archived'] },
-];
-
-/** Groups that start folded: what is over is there to be found, not read. */
-export const FOLDED_GROUPS: ReadonlySet<ProjectGroupId> = new Set(['completed', 'archived']);
-
 /**
- * The projects by where they stand: under way, paused, finished, archived.
- *
- * The page was one grid sorted by deadline with six status tabs over it, and
- * the deadline sort knew nothing of status — on "All", a marathon run in
- * September sat first because its date was the earliest. Grouping says the
- * status once, as a heading, and lets the deadline order only what is still
- * being done; what is over is ordered by when it was last touched, the most
- * recent first. Empty groups are left out.
+ * The projects, a row each, all on one line of months: what each is and what
+ * comes next on the left, where it lies between its start and its deadline on
+ * the right, and today down through all of them.
  */
-export function groupProjects(
-    projects: Project[]
-): Array<{ id: ProjectGroupId; projects: Project[] }> {
-    return GROUPS.map((group) => {
-        const mine = projects.filter((p) => group.statuses.includes(p.status));
-        const over = FOLDED_GROUPS.has(group.id);
-        return {
-            id: group.id,
-            projects: over
-                ? [...mine].sort(
-                      (a, b) => (b.mtime ?? 0) - (a.mtime ?? 0) || a.title.localeCompare(b.title)
-                  )
-                : sortProjects(mine),
-        };
-    }).filter((group) => group.projects.length > 0);
-}
-
 export const ProjectsApp: FC = () => {
     const t = useTranslation();
     const { app, plugin } = useApp();
 
     const projects = useZenithStore((s) => s.projects);
-    const tasks = useZenithStore((s) => s.tasks);
     const linksOn = useFeature('projects.taskLinks');
-    const searchQuery = useZenithStore((s) => s.projectSearchQuery);
-    const setSearchQuery = useZenithStore((s) => s.setProjectSearchQuery);
-    const setTaskStatus = useZenithStore((s) => s.setTaskStatus);
+    const query = useZenithStore((s) => s.projectSearchQuery);
+    const setQuery = useZenithStore((s) => s.setProjectSearchQuery);
+    const view = useZenithStore((s) => s.settings.projectView);
+    const updateSettings = useZenithStore((s) => s.updateSettings);
 
-    const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+    const today = getTodayString();
+    const q = query.trim().toLowerCase();
+    const [searchOpen, setSearchOpen] = useState(q !== '');
 
-    const searching = searchQuery.trim().length > 0;
-    const groups = useMemo(() => {
-        const q = searchQuery.trim().toLowerCase();
-        const matching = projects.filter(
+    const going = useMemo(
+        () => projects.filter((p) => p.status !== 'completed' && p.status !== 'archived'),
+        [projects]
+    );
+    const many = going.length >= MANY;
+    const dense = view.dense ?? many;
+    const tagged = going.some((p) => p.tags.length > 0);
+    const byTag = view.group === 'tag' && tagged;
+
+    const { live, over } = useMemo(() => {
+        const found = projects.filter(
             (p) =>
                 !q ||
                 p.title.toLowerCase().includes(q) ||
                 (p.description ?? '').toLowerCase().includes(q) ||
                 p.tags.some((tag) => tag.toLowerCase().includes(q))
         );
-        return groupProjects(matching);
-    }, [projects, searchQuery]);
+        const groups = groupProjects(found);
+        const block = (id: ProjectGroupId, list: Project[]): Block => ({
+            id,
+            title: t(`projects.group.${id}`),
+            projects: list,
+        });
+        const stillGoing = groups.filter((g) => !FOLDED_GROUPS.has(g.id));
+        return {
+            live: byTag
+                ? groupByTag(stillGoing.flatMap((g) => g.projects)).map(
+                      ({ tag, projects: list }): Block => ({
+                          id: `tag-${tag}`,
+                          title: tag || t('projects.group.untagged'),
+                          projects: list,
+                      })
+                  )
+                : stillGoing.map((g) => block(g.id, g.projects)),
+            over: groups.filter((g) => FOLDED_GROUPS.has(g.id)).map((g) => block(g.id, g.projects)),
+        };
+    }, [projects, q, byTag, t]);
 
-    // The same projects on a line of months, in place of the cards.
-    const [timeline, setTimeline] = useState(false);
+    // Which of the finished are open, where the reader has said. A search opens
+    // them all: a match folded away is a match not found.
+    const [opened, setOpened] = useState<Record<string, boolean>>({});
+    const isOpen = (id: string) => q !== '' || (opened[id] ?? false);
 
-    // Which groups are open, where the reader has said; the rest as they start.
-    const [opened, setOpened] = useState<Partial<Record<ProjectGroupId, boolean>>>({});
-    // A search opens everything: a match folded away is a match not found.
-    const isOpen = (id: ProjectGroupId) => searching || (opened[id] ?? !FOLDED_GROUPS.has(id));
-
-    const summary = useMemo(() => {
-        const active = projects.filter(
-            (p) => p.status === 'active' || p.status === 'in-progress'
-        ).length;
-        const totalTasks = projects.reduce((n, p) => n + p.stats.totalTasks, 0);
-        const doneTasks = projects.reduce((n, p) => n + p.stats.completedTasks, 0);
-        return { total: projects.length, active, totalTasks, doneTasks };
-    }, [projects]);
-
-    const openNote = useCallback(
-        (project: Project) => {
-            void app.workspace.openLinkText(project.filePath, '', false);
-        },
-        [app]
+    // One line for every row on the page, finished ones too once they are open.
+    const range = useMemo(
+        () => timelineRange(datedProjects(live.flatMap((b) => b.projects)), today),
+        [live, today]
     );
 
-    /** The project's folder in the file tree; its note, where there is no tree to show it in. */
-    const reveal = useCallback(
-        (project: Project) => {
-            if (!project.folderPath || !revealFolder(app, project.folderPath)) openNote(project);
-        },
-        [app, openNote]
+    const lead = useMemo((): ReactNode => {
+        if (projects.length === 0) return null;
+        const doing = projects.filter((p) => p.status === 'active' || p.status === 'in-progress');
+        const paused = going.length - doing.length;
+        const total = going.reduce((n, p) => n + p.stats.totalTasks, 0);
+        const done = going.reduce((n, p) => n + p.stats.completedTasks, 0);
+        const late = going.filter((p) => p.stats.isOverdue).length;
+        const facts = [
+            t.plural('projects.lead.doing', doing.length),
+            paused > 0 && t.plural('projects.lead.paused', paused),
+            linksOn && total > 0 && t.plural('projects.lead.tasks', total, { done }),
+        ].filter(Boolean);
+        return (
+            <>
+                {rollFigures(facts.join(', '))}
+                {late > 0 && (
+                    <>
+                        {', '}
+                        <span className="zenith-prows__late">
+                            {t.plural('projects.lead.late', late)}
+                        </span>
+                    </>
+                )}
+            </>
+        );
+    }, [projects, going, linksOn, t]);
+
+    const listRef = useRef<HTMLDivElement>(null);
+    useRowMotion(
+        listRef,
+        [
+            ...live.map((b) => `${b.id}:${b.projects.map((p) => p.id).join(',')}`),
+            ...over.map((b) => `${b.id}:${isOpen(b.id) ? b.projects.map((p) => p.id).join() : ''}`),
+        ].join('|'),
+        {
+            scene: `${dense}|${byTag}|${q}`,
+            folded: useMemo(
+                () =>
+                    new Map(
+                        over
+                            .filter((b) => !opened[b.id])
+                            .flatMap((b) => b.projects.map((p) => [p.id, `fold-${b.id}`] as const))
+                    ),
+                [over, opened]
+            ),
+        }
     );
 
-    const openForm = useCallback(
-        (project?: Project) => openProjectSheet(plugin, project),
-        [plugin]
-    );
+    const setView = (patch: Partial<typeof view>) =>
+        updateSettings({ projectView: { ...view, ...patch } });
 
-    const changeProjectStatus = useCallback(
-        async (project: Project, status: ProjectStatus) => {
-            const file = app.vault.getAbstractFileByPath(project.filePath);
-            if (!(file instanceof TFile)) return;
-            try {
-                await new ProjectWriter(app).setStatus(file, status);
-            } catch (err) {
-                console.error('Zenith: failed to change the project status:', err);
-                new Notice(t('projects.notice.saveFailed'));
+    const row = (project: Project) => (
+        <ProjectRow
+            key={project.id}
+            project={project}
+            range={range}
+            dense={dense}
+            showTasks={linksOn}
+            onOpen={(p) => openProjectSheet(plugin, p)}
+            onMenu={(p, e) =>
+                openProjectMenu(plugin, t, p, e, {
+                    onEdit: () => openProjectSheet(plugin, p),
+                    statuses: true,
+                })
             }
-        },
-        [app, t]
+            onFinish={(p) => void setProjectStatus(app, t, p, 'completed')}
+        />
     );
 
-    /**
-     * A task, written into the project's own note.
-     *
-     * Straight into the note rather than into the inbox with a link back,
-     * because the note is the least ambiguous of the ways a task can belong to
-     * a project — no wikilink to keep pointing at the right file, nothing to
-     * break when the project is renamed. `addTask` aims at the template's
-     * tasks heading and falls back to the end of the file, which is where a
-     * project whose heading was renamed or translated will collect them.
-     */
-    const addTask = useCallback(
-        async (project: Project) => {
-            const title = await new PromptModal(app, {
-                title: t('projects.card.addTask.title'),
-                placeholder: t('projects.card.addTask.placeholder'),
-                confirmText: t('projects.card.addTask'),
-                cancelText: t('projects.form.cancel'),
-            }).ask();
-            if (!title?.trim()) return;
-
-            try {
-                await new TaskWriter(app).addTask(
-                    '',
-                    { title: title.trim(), priority: 'none', tags: [] },
-                    { filePath: project.filePath, heading: t('projects.template.tasks') }
-                );
-                new Notice(t('projects.notice.taskAdded'));
-            } catch (err) {
-                console.error('Zenith: failed to add the task:', err);
-                new Notice(t('projects.notice.taskFailed'));
-            }
+    const menu = [
+        {
+            id: 'new',
+            actions: Platform.isPhone
+                ? [
+                      {
+                          id: 'new',
+                          title: t('projects.new'),
+                          icon: 'plus',
+                          run: () => openProjectSheet(plugin),
+                      },
+                  ]
+                : [],
         },
-        [app, t]
-    );
-
-    /**
-     * A checkbox here used to flip between done and not-done, so the two
-     * statuses in the middle — in progress, cancelled — could be seen on a
-     * project card but only set somewhere else. It is the tasks module's own
-     * control now, with the tasks module's own menu, and all four are one
-     * click away wherever a task is drawn.
-     */
-    const changeTaskStatus = useCallback(
-        async (task: Task, next: TaskStatus) => {
-            if (next === task.status) return;
-            const prev = task.status;
-            setTaskStatus(task.id, next);
-            if (!task.filePath) return;
-            try {
-                const ok = await new TaskWriter(app).setStatusInFile(
-                    task.filePath,
-                    task.lineNumber,
-                    next,
-                    task.title
-                );
-                if (!ok) {
-                    setTaskStatus(task.id, prev);
-                    new Notice(t('projects.notice.taskFailed'));
-                }
-            } catch (err) {
-                console.error('Zenith: failed to update task:', err);
-                setTaskStatus(task.id, prev);
-            }
+        {
+            id: 'density',
+            label: t('projects.view.density'),
+            actions: [false, true].map((value) => ({
+                id: String(value),
+                title: t(value ? 'projects.view.dense' : 'projects.view.full'),
+                checked: dense === value,
+                run: () => setView({ dense: value }),
+            })),
         },
-        [app, setTaskStatus, t]
-    );
+        {
+            id: 'group',
+            label: t('projects.view.group'),
+            actions: tagged
+                ? (['status', 'tag'] as const).map((group) => ({
+                      id: group,
+                      title: t(`projects.view.group.${group}`),
+                      checked: byTag === (group === 'tag'),
+                      run: () => setView({ group }),
+                  }))
+                : [],
+        },
+    ];
 
     return (
-        // The shell exists only to be measured: a container query cannot size
-        // the element that declares the container, so the padding that has to
-        // shrink on a phone lives one level in.
+        // The shell exists only to be measured: a container cannot restyle itself.
         <div className="zenith-projects-shell">
             <div className="zenith-projects">
-                {/* The four figures were four bordered boxes across the top of the
-                view — ninety pixels to say "6 projects" above a grid of six
-                projects. They are the line under the title now, in the one
-                head every view is built from. */}
                 <PageHead
                     title={t('projects.title')}
-                    tally={
-                        summary.total === 0
-                            ? []
-                            : [
-                                  t('projects.summary.total', { count: summary.total }),
-                                  t('projects.summary.active', { count: summary.active }),
-                                  linksOn &&
-                                      t('projects.summary.tasks', {
-                                          done: summary.doneTasks,
-                                          total: summary.totalTasks,
-                                      }),
+                    lead={lead}
+                    tools={
+                        projects.length > 0
+                            ? [
+                                  {
+                                      id: 'search',
+                                      icon: Search,
+                                      glyph: 'search',
+                                      label: t('projects.search'),
+                                      pressed: searchOpen,
+                                      onClick: () => {
+                                          if (searchOpen) setQuery('');
+                                          setSearchOpen(!searchOpen);
+                                      },
+                                  },
                               ]
+                            : []
                     }
-                    tools={[
-                        {
-                            id: 'timeline',
-                            icon: ChartGantt,
-                            glyph: 'gantt-chart',
-                            label: t('projects.timeline.toggle'),
-                            pressed: timeline,
-                            onClick: () => setTimeline((on) => !on),
-                        },
-                        {
-                            id: 'new',
-                            icon: Plus,
-                            glyph: 'plus',
-                            label: t('projects.new'),
-                            onClick: () => openForm(),
-                        },
-                    ]}
+                    menu={menu}
+                    more={projects.length > 0 ? t('projects.view.menu') : undefined}
+                    main={
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--cta"
+                            onClick={() => openProjectSheet(plugin)}
+                        >
+                            <Plus size={ICON.sm} /> {t('projects.add')}
+                        </button>
+                    }
+                    tabs={
+                        // Said on the page once there are enough to need sorting out.
+                        many ? (
+                            <div className="zenith-prows__views">
+                                <nav
+                                    className="zenith-wordtabs"
+                                    aria-label={t('projects.view.group')}
+                                >
+                                    {(tagged ? (['status', 'tag'] as const) : []).map((group) => (
+                                        <button
+                                            key={group}
+                                            type="button"
+                                            className={`zenith-wordtabs__tab ${byTag === (group === 'tag') ? 'is-on' : ''}`}
+                                            aria-pressed={byTag === (group === 'tag')}
+                                            onClick={() => setView({ group })}
+                                        >
+                                            {t(`projects.view.group.${group}`)}
+                                        </button>
+                                    ))}
+                                </nav>
+                                <Segmented
+                                    label={t('projects.view.density')}
+                                    options={[
+                                        { id: 'dense', label: t('projects.view.dense') },
+                                        { id: 'full', label: t('projects.view.full') },
+                                    ]}
+                                    value={dense ? 'dense' : 'full'}
+                                    onChange={(id) => setView({ dense: id === 'dense' })}
+                                />
+                            </div>
+                        ) : undefined
+                    }
                 />
 
-                <div className="zenith-projects__controls">
+                {searchOpen && projects.length > 0 && (
                     <SearchField
                         className="zenith-projects__search-box"
-                        value={searchQuery}
-                        onChange={setSearchQuery}
+                        value={query}
+                        onChange={setQuery}
                         placeholder={t('projects.search')}
+                        autoFocus={q === ''}
                     />
-                </div>
+                )}
 
-                {timeline && groups.length > 0 ? (
-                    <ProjectTimeline
-                        projects={groups.flatMap((group) => group.projects)}
-                        onOpenNote={openNote}
-                        onEdit={(project) => openForm(project)}
-                    />
-                ) : groups.length === 0 ? (
+                {live.length + over.length === 0 ? (
                     <PageEmpty
-                        lead={t(summary.total ? 'projects.empty.title' : 'projects.empty.fresh')}
-                        hint={summary.total ? undefined : t('projects.empty.freshHint')}
+                        lead={t(projects.length ? 'projects.empty.title' : 'projects.empty.fresh')}
+                        hint={projects.length ? undefined : t('projects.empty.freshHint')}
                     />
                 ) : (
-                    groups.map((group) => {
-                        const open = isOpen(group.id);
-                        const folds = FOLDED_GROUPS.has(group.id) && !searching;
-                        return (
-                            <section
-                                key={group.id}
-                                className={`zenith-projects__group${open ? '' : ' is-folded'}`}
-                            >
-                                <h2 className="zenith-projects__group-title">
-                                    {folds ? (
-                                        <button
-                                            type="button"
-                                            className="zenith-projects__fold"
-                                            aria-expanded={open}
-                                            onClick={() =>
-                                                setOpened((prev) => ({
-                                                    ...prev,
-                                                    [group.id]: !open,
-                                                }))
-                                            }
-                                        >
-                                            {t(`projects.group.${group.id}`)}
-                                            <span className="zenith-projects__group-count">
-                                                {group.projects.length}
-                                            </span>
-                                            <ChevronDown
-                                                size={ICON.sm}
-                                                className="zenith-projects__fold-mark"
-                                            />
-                                        </button>
-                                    ) : (
-                                        <>
-                                            {t(`projects.group.${group.id}`)}
-                                            <span className="zenith-projects__group-count">
-                                                {group.projects.length}
-                                            </span>
-                                        </>
-                                    )}
-                                </h2>
-                                {open && (
-                                    <div className="zenith-projects__grid">
-                                        {group.projects.map((project) => (
-                                            <ProjectCard
-                                                key={project.id}
-                                                project={project}
-                                                tasks={filterTasksForProject(project, tasks)}
-                                                showTasks={linksOn}
-                                                expanded={expanded[project.id] ?? false}
-                                                onToggleTasks={() =>
-                                                    setExpanded((prev) => ({
-                                                        ...prev,
-                                                        [project.id]: !(prev[project.id] ?? false),
-                                                    }))
-                                                }
-                                                onOpenNote={() => openNote(project)}
-                                                onEdit={() => openForm(project)}
-                                                onStatus={(s) =>
-                                                    void changeProjectStatus(project, s)
-                                                }
-                                                onAddTask={() => void addTask(project)}
-                                                onReveal={() => reveal(project)}
-                                                onMoveToFolder={() =>
-                                                    void moveProjectIntoFolder(plugin, project)
-                                                }
-                                                onTaskStatus={(task, next) =>
-                                                    void changeTaskStatus(task, next)
-                                                }
-                                            />
-                                        ))}
-                                    </div>
-                                )}
-                            </section>
-                        );
-                    })
+                    <div className={`zenith-prows ${dense ? 'is-dense' : ''}`} ref={listRef}>
+                        {live.length > 0 && (
+                            <div className="zenith-prows__live">
+                                <RowNow range={range} />
+                                {live.map((block, i) => (
+                                    <section key={block.id} className="zenith-prows__group">
+                                        <header className="zenith-prows__head">
+                                            <h2>
+                                                {block.title}{' '}
+                                                <small>
+                                                    <Rolling value={block.projects.length} />
+                                                </small>
+                                            </h2>
+                                            {i === 0 && <RowMonths range={range} />}
+                                        </header>
+                                        {block.projects.map(row)}
+                                    </section>
+                                ))}
+                            </div>
+                        )}
+                        {over.map((block) => {
+                            const open = isOpen(block.id);
+                            return (
+                                <section key={block.id} className="zenith-prows__group is-over">
+                                    <button
+                                        type="button"
+                                        className="zenith-btn zenith-btn--word zenith-prows__fold"
+                                        aria-expanded={open}
+                                        data-row={`fold-${block.id}`}
+                                        onClick={() =>
+                                            setOpened((prev) => ({ ...prev, [block.id]: !open }))
+                                        }
+                                    >
+                                        {block.title} <Rolling value={block.projects.length} />
+                                        <ChevronRight size={ICON.md} />
+                                    </button>
+                                    {open && block.projects.map(row)}
+                                </section>
+                            );
+                        })}
+                    </div>
                 )}
             </div>
         </div>

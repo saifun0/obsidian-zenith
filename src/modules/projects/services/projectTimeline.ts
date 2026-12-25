@@ -11,8 +11,8 @@ import { daysBetween } from './projectSheet';
  */
 
 /** How far back and ahead of today the line reaches, at most, in months. */
-export const REACH_BACK = 6;
-export const REACH_AHEAD = 12;
+export const REACH_BACK = 4;
+export const REACH_AHEAD = 6;
 
 export interface TimelineRange {
     /** First day shown — the first of a month. */
@@ -59,8 +59,8 @@ export function datedProjects(projects: readonly Project[]): Project[] {
 
 /**
  * The months the line spans: from the earliest date to the latest, today
- * always inside, widened to whole months — and held to half a year back and a
- * year ahead, so that one project finished in 2023 does not shrink this
+ * always inside, widened to whole months — and held to four months back and
+ * half a year ahead, so that one project finished in 2023 does not shrink this
  * autumn to a sliver.
  */
 export function timelineRange(projects: readonly Project[], today: string): TimelineRange {

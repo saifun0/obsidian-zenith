@@ -8,10 +8,13 @@ import {
 import { startLabel } from '../src/modules/projects/services/projectStats';
 import {
     FOLDED_GROUPS,
+    groupByTag,
     groupProjects,
+    nextStep,
     sortProjects,
-} from '../src/modules/projects/components/ProjectsApp';
-import { nextStep } from '../src/modules/projects/components/ProjectCard';
+    stepMarks,
+} from '../src/modules/projects/services/projectRows';
+import { timelineBar, timelineRange } from '../src/modules/projects/services/projectTimeline';
 import type { Task } from '../src/store/taskSlice';
 import {
     registerTranslations,
@@ -113,7 +116,9 @@ describe('a start date, on the days it means something', () => {
     });
 
     it('counts down to one that has not begun', () => {
-        expect(startLabel(project({ startDate: '2026-09-27' }), en, TODAY)).toBe('starts in 7 d');
+        expect(startLabel(project({ startDate: '2026-09-27' }), en, TODAY)).toBe(
+            'starts in 7 days'
+        );
     });
 
     /** A countdown on something nobody is doing is a countdown to nothing. */
@@ -267,5 +272,47 @@ describe('the next step on a card', () => {
 
     it('is nothing once every task is done or dropped', () => {
         expect(nextStep([task('A', 'done'), task('B', 'cancelled')])).toBeUndefined();
+    });
+});
+
+describe('the rows by tag', () => {
+    it('goes by the first tag, the fullest first, the untagged at the end', () => {
+        const p = (title: string, ...tags: string[]) => project({ id: title, title, tags });
+        const groups = groupByTag([
+            p('A'),
+            p('B', 'home'),
+            p('C', '#work', 'home'),
+            p('D', 'work'),
+        ]);
+        expect(groups.map((g) => [g.tag, g.projects.map((x) => x.title).join('')])).toEqual([
+            ['work', 'CD'],
+            ['home', 'B'],
+            ['', 'A'],
+        ]);
+    });
+});
+
+describe('the days steps are due on, along the bar', () => {
+    const today = '2026-09-24';
+    const p = project({ startDate: '2026-09-01', targetDate: '2026-09-30' });
+    const range = timelineRange([p], today);
+    const bar = timelineBar(p, range, today);
+    const due = (dueDate?: string) =>
+        ({ id: dueDate, title: 'x', status: 'todo', dueDate }) as Task;
+
+    it('places each day once, in order, and leaves out what is outside', () => {
+        const marks = stepMarks(
+            [due('2026-09-16'), due('2026-09-06'), due('2026-09-16'), due(), due('2026-12-01')],
+            bar,
+            range
+        );
+        expect(marks).toHaveLength(2);
+        expect(marks[0]).toBeCloseTo(5 / 30, 2);
+        expect(marks[1]).toBeCloseTo(0.5, 2);
+    });
+
+    it('has none for a deadline alone', () => {
+        const point = timelineBar(project({ targetDate: '2026-09-30' }), range, today);
+        expect(stepMarks([due('2026-09-16')], { ...point, end: point.start }, range)).toEqual([]);
     });
 });

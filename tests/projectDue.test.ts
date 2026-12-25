@@ -67,8 +67,8 @@ function project(status: ProjectStatus, due: string, tasks: Task[]): Project {
 describe('a deadline in words', () => {
     it('counts the days left on something still running', () => {
         const p = project('active', '2026-10-02', [task('todo'), task('done')]);
-        expect(dueLabel(p, ru)?.text).toBe('осталось 13 д');
-        expect(dueLabel(p, en)?.text).toBe('13 d left');
+        expect(dueLabel(p, ru)?.text).toBe('13 дней');
+        expect(dueLabel(p, en)?.text).toBe('13 days');
     });
 
     it('says today rather than "0 days left"', () => {
@@ -82,9 +82,9 @@ describe('a deadline in words', () => {
     it('says how far past the date it is, as a phrase', () => {
         const p = project('active', '2026-09-12', [task('todo')]);
         const out = dueLabel(p, ru);
-        expect(out?.text).toBe('просрочено на 7 д');
+        expect(out?.text).toBe('просрочен на 7 дней');
         expect(out?.tone).toBe('is-overdue');
-        expect(dueLabel(p, en)?.text).toBe('overdue by 7 d');
+        expect(dueLabel(p, en)?.text).toBe('overdue by 7 days');
     });
 
     /**

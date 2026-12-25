@@ -252,7 +252,7 @@ describe('a button the theme cannot repaint', () => {
             }
         }
         // Both inherit `height: auto` from the rule that defines them.
-        const inherited = /zenith-btn--sm|zenith-project-card__toggle|zenith-tw__link/;
+        const inherited = /zenith-btn--sm|zenith-tw__link/;
         expect(pinned.filter((p) => !inherited.test(p))).toEqual([]);
     });
 

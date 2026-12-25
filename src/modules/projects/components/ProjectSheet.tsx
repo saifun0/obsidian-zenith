@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
-import { Notice, TFile } from 'obsidian';
-import { FileText, FolderOpen, FolderPlus, Plus, Shapes, Trash2, X } from 'lucide-react';
+import { Notice, Platform, TFile } from 'obsidian';
+import { Check, Flag, Hash, MoreHorizontal, Palette, Plus, Shapes, X } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
@@ -12,11 +12,15 @@ import { useFeature } from '../../../core/useFeature';
 import { Modal } from '../../../components/shared/Modal';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { ICON } from '../../../components/shared/iconSize';
-import { ColorField, COLOR_PRESETS, DateField } from '../../../components/ui/fields';
+import { ColorField, DateField } from '../../../components/ui/fields';
 import { StatusBox } from '../../tasks/components/taskStatusUi';
 import { PROJECT_STATUSES, type Project, type ProjectStatus } from '../projectsTypes';
 import { ProjectWriter, projectFileName, type ProjectInput } from '../services/projectWriter';
-import { moveProjectIntoFolder, revealFolder } from '../services/projectFolders';
+import { filterTasksForProject } from '../services/projectParser';
+import { computeProjectStats } from '../services/projectStats';
+import { openProjectMenu, openProjectNote, revealProject } from '../services/projectActions';
+import { ProjectNotes } from './ProjectNotes';
+import { ProjectSteps } from './ProjectSteps';
 import {
     cleanSteps,
     daysBetween,
@@ -32,50 +36,38 @@ export interface ProjectSheetProps {
     onClose: () => void;
 }
 
-/**
- * Icons offered before the full picker: the kinds of thing people start
- * projects about. The rest of Lucide is one tap further, under "All icons".
- */
+/** Icons offered before the full picker, and the colours beside them. */
 const ICON_CHOICES = [
-    'folder',
-    'rocket',
-    'target',
-    'flag',
-    'book-open',
-    'graduation-cap',
-    'languages',
-    'briefcase',
-    'code',
-    'pen-tool',
-    'palette',
-    'camera',
-    'music',
+    'layout-dashboard',
     'house',
-    'plane',
-    'dumbbell',
-    'heart',
-    'sprout',
-    'wallet',
-    'gift',
+    'image',
+    'languages',
+    'receipt',
+    'briefcase',
+    'rocket',
+] as const;
+const COLOR_CHOICES = [
+    '#a89bff',
+    '#6bb5ff',
+    '#35cbbf',
+    '#93c572',
+    '#d9ab46',
+    '#f09b52',
+    '#f58b82',
+    '#ec8cb9',
 ] as const;
 
 const DEADLINE_SPANS: readonly DeadlineSpan[] = ['week', 'month', 'quarter'];
 
-type Panel = 'look' | 'status' | 'priority' | 'start' | 'deadline';
+type Panel = 'look' | 'status' | 'priority' | 'start' | 'deadline' | 'tags' | 'taskTags';
 
 /**
- * Describing a project, drawn as the task sheet is.
+ * A project's window: its mark and its name, the time it has, what it is
+ * marked with, and its steps.
  *
- * It was the settings form: thirteen rows of a label on the left and a control
- * on the right, the name a small field among the others, a preview card above
- * it that was empty until the form under it was filled in, and the icon behind
- * a second modal. The project is now the sheet's heading — its mark, its name
- * in the planner's hand, its one line under it — and what is known about it is
- * a line of words, each of which opens the one question it answers.
- *
- * Making a project is also where its first steps are written: they go into the
- * note as tasks, under the heading that makes them the project's own. Editing
- * one is where it is opened, shown in its folder, or thrown away.
+ * The steps of a project that exists are its tasks, live: ticked and added
+ * here, they are written at once. The rest is saved with "Save". A new project
+ * has its first steps written into its note with it.
  */
 export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onClose }) => {
     const t = useTranslation();
@@ -101,6 +93,12 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
     const [steps, setSteps] = useState<string[]>(['']);
     const [panel, setPanel] = useState<Panel | null>(null);
     const summaryRef = useRef<HTMLInputElement>(null);
+    const phone = Platform.isPhone;
+
+    // The project as the vault has it now: its steps change under the window.
+    const live = projects.find((p) => p.id === project?.id) ?? project;
+    const ownTasks = useMemo(() => (live ? filterTasksForProject(live, tasks) : []), [live, tasks]);
+    const stats = useMemo(() => computeProjectStats(ownTasks), [ownTasks]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -177,110 +175,88 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
         if (discard) onClose();
     };
 
-    /**
-     * The project, to the trash: its folder with everything in it when it has
-     * one, its note when it is a note by itself. Through `trashFile`, which
-     * honours the vault's own "deleted files" setting — the system trash or
-     * `.trash` — so a slip is a restore, not a loss.
-     */
-    const remove = async () => {
-        if (!project) return;
-        const ok = await new ConfirmModal(app, {
-            title: t('projects.sheet.deleteTitle', { name: project.title }),
-            body: project.folderPath
-                ? t('projects.sheet.deleteFolder', { name: project.folderPath })
-                : t('projects.sheet.deleteNote', { name: project.filePath }),
-            confirmText: t('common.delete'),
-            cancelText: t('common.cancel'),
-            danger: true,
-        }).ask();
-        if (!ok) return;
-        const target = app.vault.getAbstractFileByPath(project.folderPath ?? project.filePath);
-        if (!target) {
-            onClose();
-            return;
-        }
-        try {
-            await app.fileManager.trashFile(target);
-            new Notice(t('projects.notice.deleted'));
-            onClose();
-        } catch (err) {
-            console.error('Zenith: failed to delete the project:', err);
-            new Notice(t('projects.notice.deleteFailed'));
-        }
-    };
-
     // ── The property line ────────────────────────────
 
     const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
-    const dateText = (iso: string) => {
-        const date = new Date(`${iso}T00:00:00`);
-        return date.toLocaleDateString(intlLocale(t.locale), {
-            day: 'numeric',
-            month: 'short',
-            ...(iso.slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' } : {}),
-        });
-    };
 
     const finished = status === 'completed' || status === 'archived';
-    const left = targetDate ? daysBetween(today, targetDate) : undefined;
-    const deadlineText = targetDate
-        ? [
-              t('projects.sheet.until', { date: dateText(targetDate) }),
-              !finished &&
-                  left !== undefined &&
-                  (left < 0
-                      ? t('projects.stats.overdueDays', { count: -left })
-                      : t('projects.stats.daysLeftN', { count: left })),
-          ]
-              .filter(Boolean)
-              .join(' · ')
-        : t('projects.sheet.add.deadline');
+    /** The marks a project can have, in one line; the chosen one pressed again takes it off. */
+    const lookLine = (
+        <div className="zenith-psheet__look">
+            <div className="zenith-psheet__icons" role="group" aria-label={t('projects.form.icon')}>
+                {[
+                    ...(icon && !ICON_CHOICES.includes(icon as (typeof ICON_CHOICES)[number])
+                        ? [icon]
+                        : []),
+                    ...ICON_CHOICES,
+                ]
+                    .slice(0, ICON_CHOICES.length)
+                    .map((name) => (
+                        <button
+                            key={name}
+                            type="button"
+                            className={`zenith-psheet__icon ${icon === name ? 'is-on' : ''}`}
+                            aria-label={name}
+                            aria-pressed={icon === name}
+                            title={name}
+                            onClick={() => setIcon(icon === name ? '' : name)}
+                        >
+                            <DynamicIcon name={name} size={ICON.md} />
+                        </button>
+                    ))}
+                <button
+                    type="button"
+                    className="zenith-psheet__icon"
+                    aria-label={t('projects.sheet.allIcons')}
+                    title={t('projects.sheet.allIcons')}
+                    onClick={() => pickIcon(plugin, icon || undefined, setIcon)}
+                >
+                    <MoreHorizontal size={ICON.md} />
+                </button>
+            </div>
+            <div
+                className="zenith-psheet__swatches"
+                role="group"
+                aria-label={t('projects.form.color')}
+            >
+                {COLOR_CHOICES.map((hex) => {
+                    const on = color.toLowerCase() === hex;
+                    return (
+                        <button
+                            key={hex}
+                            type="button"
+                            className={`zenith-psheet__swatch ${on ? 'is-on' : ''}`}
+                            style={{ '--zp-swatch': hex } as React.CSSProperties}
+                            aria-label={hex}
+                            aria-pressed={on}
+                            title={hex}
+                            onClick={() => setColor(on ? '' : hex)}
+                        />
+                    );
+                })}
+                <ColorField
+                    className="zenith-psheet__own"
+                    value={color}
+                    onChange={setColor}
+                    title={t('projects.sheet.ownColor')}
+                    aria-label={t('projects.sheet.ownColor')}
+                />
+            </div>
+        </div>
+    );
 
-    interface Prop {
-        id: Panel;
-        content: React.ReactNode;
-        set: boolean;
-        danger?: boolean;
-    }
-    const props: Prop[] = [
-        {
-            id: 'status',
-            content: (
-                <span className={`zenith-project-state zenith-project-state--${status}`}>
-                    {t(`projects.state.${status}`)}
-                </span>
-            ),
-            set: true,
-        },
-        {
-            id: 'priority',
-            content:
-                priority === 'none' ? (
-                    t('projects.sheet.add.priority')
-                ) : (
-                    <span className={`zenith-project-prio zenith-project-prio--${priority}`}>
-                        {t(`priority.${priority}`)}
-                    </span>
-                ),
-            set: priority !== 'none',
-        },
-        {
-            id: 'start',
-            content: startDate
-                ? t('projects.sheet.from', { date: dateText(startDate) })
-                : t('projects.sheet.add.start'),
-            set: !!startDate,
-        },
-        {
-            id: 'deadline',
-            content: deadlineText,
-            set: !!targetDate,
-            danger: !finished && left !== undefined && left < 0,
-        },
-    ];
-    // What is set reads as a sentence first; what is not waits at the end.
-    const shownProps = [...props.filter((p) => p.set), ...props.filter((p) => !p.set)];
+    const chip = (id: Panel, text: string, set: boolean, icon?: React.ReactNode, tone = '') => (
+        <button
+            key={id}
+            type="button"
+            className={`zenith-chip ${set ? '' : 'is-unset'} ${panel === id ? 'is-open' : ''} ${tone}`}
+            aria-expanded={panel === id}
+            onClick={() => toggle(id)}
+        >
+            {icon ?? (!set && <Plus size={ICON.sm} aria-hidden="true" />)}
+            <span className="zenith-chip__text">{text}</span>
+        </button>
+    );
 
     const choice = (active: boolean, label: React.ReactNode, onPick: () => void, key: string) => (
         <button
@@ -297,98 +273,14 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
     const renderPanel = (): React.ReactNode => {
         switch (panel) {
             case 'look':
-                return (
-                    <>
-                        <div
-                            className="zenith-psheet__swatches"
-                            role="group"
-                            aria-label={t('projects.form.color')}
-                        >
-                            {COLOR_PRESETS.map((hex) => (
-                                <button
-                                    key={hex}
-                                    type="button"
-                                    className={`zenith-psheet__swatch ${
-                                        color.toLowerCase() === hex ? 'is-on' : ''
-                                    }`}
-                                    style={{ '--zp-swatch': hex } as React.CSSProperties}
-                                    aria-label={hex}
-                                    aria-pressed={color.toLowerCase() === hex}
-                                    title={hex}
-                                    onClick={() => setColor(hex)}
-                                />
-                            ))}
-                            <ColorField
-                                className="zenith-psheet__own"
-                                value={color}
-                                onChange={setColor}
-                                title={t('projects.sheet.ownColor')}
-                                aria-label={t('projects.sheet.ownColor')}
-                            />
-                            {color &&
-                                choice(
-                                    false,
-                                    t('projects.sheet.noColor'),
-                                    () => setColor(''),
-                                    'nc'
-                                )}
-                        </div>
-                        <div
-                            className="zenith-psheet__icons"
-                            role="group"
-                            aria-label={t('projects.form.icon')}
-                        >
-                            {ICON_CHOICES.map((name) => (
-                                <button
-                                    key={name}
-                                    type="button"
-                                    className={`zenith-psheet__icon ${icon === name ? 'is-on' : ''}`}
-                                    aria-label={name}
-                                    aria-pressed={icon === name}
-                                    title={name}
-                                    onClick={() => setIcon(icon === name ? '' : name)}
-                                >
-                                    <DynamicIcon name={name} size={ICON.md} />
-                                </button>
-                            ))}
-                        </div>
-                        <div className="zenith-tsheet__choices">
-                            {choice(
-                                false,
-                                t('projects.sheet.allIcons'),
-                                () => pickIcon(plugin, icon || undefined, setIcon),
-                                'all'
-                            )}
-                            {icon &&
-                                !ICON_CHOICES.includes(icon as (typeof ICON_CHOICES)[number]) &&
-                                choice(
-                                    true,
-                                    <>
-                                        <DynamicIcon name={icon} size={ICON.sm} />
-                                        {icon}
-                                    </>,
-                                    () => pickIcon(plugin, icon, setIcon),
-                                    'custom'
-                                )}
-                            {icon &&
-                                choice(
-                                    false,
-                                    t('projects.form.icon.none'),
-                                    () => setIcon(''),
-                                    'ni'
-                                )}
-                        </div>
-                    </>
-                );
+                return lookLine;
             case 'status':
                 return (
                     <div className="zenith-tsheet__choices">
                         {PROJECT_STATUSES.map((s) =>
                             choice(
                                 s === status,
-                                <span className={`zenith-project-state zenith-project-state--${s}`}>
-                                    {t(`projects.state.${s}`)}
-                                </span>,
+                                t(`projects.state.${s}`),
                                 () => {
                                     setStatus(s);
                                     setPanel(null);
@@ -404,9 +296,7 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
                         {PRIORITIES.map((p) =>
                             choice(
                                 p === priority,
-                                <span className={`zenith-project-prio zenith-project-prio--${p}`}>
-                                    {t(`priority.${p}`)}
-                                </span>,
+                                t(`priority.${p}`),
                                 () => {
                                     setPriority(p);
                                     setPanel(null);
@@ -442,7 +332,6 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
                                 onChange={setStartDate}
                             />
                         </div>
-                        <SpanLine start={startDate} target={targetDate} />
                     </>
                 );
             case 'deadline':
@@ -474,25 +363,62 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
                                 onChange={setTargetDate}
                             />
                         </div>
-                        <SpanLine start={startDate} target={targetDate} />
                     </>
                 );
+            case 'tags':
+            case 'taskTags': {
+                const own = panel === 'tags';
+                return (
+                    <TagField
+                        label={t(own ? 'projects.form.tags' : 'projects.form.taskTags')}
+                        hint={own ? undefined : t('projects.form.taskTags.desc')}
+                        value={own ? tags : taskTags}
+                        onChange={own ? setTags : setTaskTags}
+                        pool={own ? projectTagPool : taskTagPool}
+                    />
+                );
+            }
             default:
                 return null;
         }
     };
 
+    // What is in the project's folder beside its main note: "3 notes, 2 files".
+    const stuff = live
+        ? [
+              live.notes > 0 && t.plural('projects.card.notes', live.notes),
+              live.files > 0 && t.plural('projects.card.files', live.files),
+          ].filter(Boolean)
+        : [];
+
     const footer = (
         <>
-            <span className="zenith-tsheet__keys" aria-hidden="true">
-                {t('tasks.editor.saveKeys')}
+            <span className="zenith-psheet__where">
+                {live
+                    ? stuff.length > 0 && (
+                          <button
+                              type="button"
+                              className="zenith-btn zenith-btn--link"
+                              title={t('projects.card.reveal')}
+                              onClick={() => {
+                                  onClose();
+                                  revealProject(app, live);
+                              }}
+                          >
+                              {stuff.join(', ')}
+                          </button>
+                      )
+                    : filePath}
             </span>
             <button
                 type="button"
                 className="zenith-btn zenith-btn--ghost zenith-tsheet__cancel"
-                onClick={() => void requestClose()}
+                onClick={() => {
+                    if (live) openProjectNote(app, live);
+                    void requestClose();
+                }}
             >
-                {t('common.cancel')}
+                {t(live ? 'projects.menu.open' : 'common.cancel')}
             </button>
             <button
                 type="button"
@@ -505,23 +431,50 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
         </>
     );
 
-    const lookStyle = color ? ({ '--project-color': color } as React.CSSProperties) : undefined;
+    const heading = t(editing ? 'projects.form.edit' : 'projects.form.create');
+    const more = live && (
+        <button
+            type="button"
+            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-psheet__more"
+            aria-label={t('projects.menu.label')}
+            title={t('projects.menu.label')}
+            onClick={(e) => openProjectMenu(plugin, t, live, e, { leave: onClose })}
+        >
+            <MoreHorizontal size={ICON.md} />
+        </button>
+    );
+    // On a phone the head is ✕, what this is, "…" and ✓; elsewhere the corner.
+    const header = (
+        <div className="zenith-psheet__bar">
+            <h2 className="zenith-tsheet__bartitle">{heading}</h2>
+            {more}
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--cta zenith-btn--icon zenith-tsheet__check"
+                onClick={() => void submit()}
+                disabled={busy}
+                aria-label={t(editing ? 'common.save' : 'common.create')}
+            >
+                <Check size={ICON.lg} />
+            </button>
+        </div>
+    );
 
     return (
         <Modal
-            title={t(editing ? 'projects.form.edit' : 'projects.form.create')}
-            header={null}
-            closeOn="paper"
+            title={heading}
+            header={header}
             onClose={() => void requestClose()}
             size="md"
-            className="zenith-tsheet-dialog zenith-psheet-dialog"
+            className="zenith-tsheet-dialog zenith-ttask-dialog zenith-psheet-dialog"
+            // A project that exists is opened to be read first.
+            quietStart={editing && phone}
             footer={footer}
         >
             <div
                 className="zenith-tsheet zenith-psheet"
-                // The project's colour for the whole sheet: the mark and the
-                // chosen icon in the panel are drawn in it.
-                style={lookStyle}
+                // The project's colour for the whole window: its mark, its time.
+                style={color ? ({ '--project-color': color } as React.CSSProperties) : undefined}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
                         e.preventDefault();
@@ -529,33 +482,18 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
                     }
                 }}
             >
-                <span className="zenith-tsheet__kicker">
-                    {t(editing ? 'projects.form.edit' : 'projects.form.create')}
-                </span>
-
-                {/* The project as its card will show it: the mark, the name,
-                    the line under it. The mark opens the colours and icons. */}
                 <div className="zenith-psheet__head">
-                    <button
-                        type="button"
-                        className={`zenith-psheet__mark ${color ? 'has-color' : ''} ${
-                            panel === 'look' ? 'is-open' : ''
-                        }`}
-                        aria-expanded={panel === 'look'}
-                        aria-label={t('projects.sheet.look')}
-                        title={t('projects.sheet.look')}
-                        onClick={() => toggle('look')}
-                    >
+                    <span className="zenith-psheet__mark" aria-hidden="true">
                         {icon ? (
-                            <DynamicIcon name={icon} size={ICON.lg} />
+                            <DynamicIcon name={icon} size={24} />
                         ) : title.trim() ? (
                             <span className="zenith-psheet__initial">
                                 {title.trim().charAt(0).toUpperCase()}
                             </span>
                         ) : (
-                            <Shapes size={ICON.lg} />
+                            <Shapes size={24} />
                         )}
-                    </button>
+                    </span>
                     <div className="zenith-psheet__names">
                         <textarea
                             className="zenith-tsheet__title"
@@ -589,182 +527,102 @@ export const ProjectSheet: FC<ProjectSheetProps> = ({ project, initialTitle, onC
                 </div>
                 {error && <span className="zenith-psheet__error">{error}</span>}
 
-                <div
-                    className="zenith-tsheet__props"
-                    role="group"
-                    aria-label={t('tasks.editor.properties')}
-                >
-                    {shownProps.map((p, i) => (
-                        <React.Fragment key={p.id}>
-                            {i > 0 && p.set && (
-                                <span className="zenith-tsheet__sep" aria-hidden="true">
-                                    ·
-                                </span>
-                            )}
-                            <button
-                                type="button"
-                                className={[
-                                    'zenith-tsheet__prop',
-                                    p.set ? 'is-set' : 'is-unset',
-                                    panel === p.id ? 'is-open' : '',
-                                    p.danger ? 'is-danger' : '',
-                                ]
-                                    .filter(Boolean)
-                                    .join(' ')}
-                                aria-expanded={panel === p.id}
-                                onClick={() => toggle(p.id)}
-                            >
-                                {p.set ? p.content : <>+ {p.content}</>}
-                            </button>
-                        </React.Fragment>
-                    ))}
-                </div>
+                {!phone && lookLine}
 
-                {panel && (
+                <ProjectSpan
+                    start={startDate}
+                    target={targetDate}
+                    today={today}
+                    finished={finished}
+                    open={panel === 'start' || panel === 'deadline' ? panel : null}
+                    onOpen={toggle}
+                />
+                {(panel === 'start' || panel === 'deadline') && (
                     <div className="zenith-tsheet__panel" key={panel}>
                         {renderPanel()}
                     </div>
                 )}
 
-                <TagLine
-                    label={t('projects.form.tags')}
-                    value={tags}
-                    onChange={setTags}
-                    pool={projectTagPool}
-                />
-                {/* Which tags bring tasks in is a question only while projects
-                    take tasks in at all. The value is kept either way. */}
-                {linksOn && (
-                    <TagLine
-                        label={t('projects.form.taskTags')}
-                        hint={t('projects.form.taskTags.desc')}
-                        value={taskTags}
-                        onChange={setTaskTags}
-                        pool={taskTagPool}
-                    />
-                )}
-
-                {!editing && (
-                    <section className="zenith-tsheet__section">
-                        <h3 className="zenith-tsheet__heading">{t('projects.sheet.steps')}</h3>
-                        {steps.map((step, i) => (
-                            <div key={i} className="zenith-tsheet__sub">
-                                <StatusBox status="todo" size={ICON.sm} />
-                                <input
-                                    className="zenith-tsheet__sub-input"
-                                    placeholder={t('projects.sheet.stepPlaceholder')}
-                                    aria-label={t('projects.sheet.steps')}
-                                    value={step}
-                                    autoFocus={i > 0 && i === steps.length - 1 && !step}
-                                    onChange={(e) => {
-                                        const next = [...steps];
-                                        next[i] = e.target.value;
-                                        setSteps(next);
-                                    }}
-                                    onPaste={(e) => {
-                                        // A list pasted in becomes a step a line.
-                                        const text = e.clipboardData.getData('text');
-                                        if (!/\n/.test(text.trim())) return;
-                                        e.preventDefault();
-                                        const lines = cleanSteps([text]);
-                                        const next = [...steps];
-                                        next.splice(i, step ? 0 : 1, ...lines);
-                                        setSteps(next);
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
-                                            e.preventDefault();
-                                            const next = [...steps];
-                                            next.splice(i + 1, 0, '');
-                                            setSteps(next);
-                                        } else if (
-                                            e.key === 'Backspace' &&
-                                            !step &&
-                                            steps.length > 1
-                                        ) {
-                                            e.preventDefault();
-                                            setSteps(steps.filter((_, j) => j !== i));
-                                        }
-                                    }}
-                                />
-                                {steps.length > 1 && (
-                                    <button
-                                        type="button"
-                                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-tsheet__sub-remove"
-                                        onClick={() => setSteps(steps.filter((_, j) => j !== i))}
-                                        aria-label={t('common.remove')}
-                                        title={t('common.remove')}
-                                    >
-                                        <X size={ICON.sm} />
-                                    </button>
-                                )}
-                            </div>
-                        ))}
-                        <button
-                            type="button"
-                            className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tsheet__add"
-                            onClick={() => setSteps([...steps, ''])}
-                        >
-                            <Plus size={ICON.sm} /> {t('projects.sheet.addStep')}
-                        </button>
-                    </section>
-                )}
-
-                {/* Where the project lives, and the ways out of the sheet to
-                    it — the note, the folder — or of the project altogether. */}
-                <div className="zenith-psheet__where">
-                    <span className="zenith-psheet__file" title={filePath}>
-                        {filePath}
-                    </span>
-                    {project && (
-                        <span className="zenith-psheet__actions">
+                <div
+                    className="zenith-tsheet__chips"
+                    role="group"
+                    aria-label={t('tasks.editor.properties')}
+                >
+                    {chip(
+                        'status',
+                        t(`projects.state.${status}`),
+                        true,
+                        null,
+                        finished || status === 'paused' ? 'is-quiet' : 'is-accent'
+                    )}
+                    {chip(
+                        'priority',
+                        priority === 'none'
+                            ? t('projects.sheet.add.priority')
+                            : t(`priority.${priority}`),
+                        priority !== 'none',
+                        <Flag size={ICON.sm} aria-hidden="true" />
+                    )}
+                    {phone &&
+                        chip(
+                            'look',
+                            t('projects.sheet.look'),
+                            true,
+                            <Palette size={ICON.sm} aria-hidden="true" />
+                        )}
+                    {tags.map((tag) => (
+                        <span key={tag} className="zenith-chip is-held">
+                            <Hash size={ICON.sm} aria-hidden="true" />
+                            <span className="zenith-chip__text">{tag.replace(/^#/, '')}</span>
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--ghost zenith-btn--sm"
-                                onClick={() => {
-                                    onClose();
-                                    void app.workspace.openLinkText(project.filePath, '', false);
-                                }}
+                                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-chip__out"
+                                onClick={() => setTags(tags.filter((x) => x !== tag))}
+                                aria-label={t('tasks.editor.removeTag', { name: tag })}
+                                title={t('tasks.editor.removeTag', { name: tag })}
                             >
-                                <FileText size={ICON.sm} /> {t('projects.menu.open')}
-                            </button>
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--ghost zenith-btn--sm"
-                                onClick={() => {
-                                    onClose();
-                                    if (project.folderPath) {
-                                        if (!revealFolder(app, project.folderPath)) {
-                                            void app.workspace.openLinkText(
-                                                project.filePath,
-                                                '',
-                                                false
-                                            );
-                                        }
-                                    } else void moveProjectIntoFolder(plugin, project);
-                                }}
-                            >
-                                {project.folderPath ? (
-                                    <FolderOpen size={ICON.sm} />
-                                ) : (
-                                    <FolderPlus size={ICON.sm} />
-                                )}{' '}
-                                {t(
-                                    project.folderPath
-                                        ? 'projects.menu.reveal'
-                                        : 'projects.menu.toFolder'
-                                )}
-                            </button>
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-psheet__delete"
-                                onClick={() => void remove()}
-                            >
-                                <Trash2 size={ICON.sm} /> {t('projects.sheet.delete')}
+                                <X size={ICON.xs} />
                             </button>
                         </span>
-                    )}
+                    ))}
+                    {chip('tags', t('tasks.editor.add.tag'), false)}
+                    {/* Which tags bring tasks in is a question only while
+                        projects take tasks in at all. */}
+                    {linksOn &&
+                        chip(
+                            'taskTags',
+                            taskTags.length > 0
+                                ? t('projects.sheet.tasksBy', {
+                                      tags: taskTags
+                                          .map((x) => `#${x.replace(/^#/, '')}`)
+                                          .join(' '),
+                                  })
+                                : t('projects.sheet.add.taskTags'),
+                            taskTags.length > 0
+                        )}
                 </div>
+
+                {panel && panel !== 'start' && panel !== 'deadline' && (
+                    <div className="zenith-tsheet__panel" key={panel}>
+                        {renderPanel()}
+                    </div>
+                )}
+
+                {live ? (
+                    linksOn && <ProjectSteps project={live} tasks={ownTasks} stats={stats} />
+                ) : (
+                    <FirstSteps steps={steps} onChange={setSteps} />
+                )}
+
+                {live && phone && live.notes > 0 && (
+                    <ProjectNotes
+                        project={live}
+                        onOpen={(path) => {
+                            onClose();
+                            void app.workspace.openLinkText(path, '', false);
+                        }}
+                    />
+                )}
             </div>
         </Modal>
     );
@@ -778,27 +636,135 @@ function byUse(all: readonly string[]): string[] {
 }
 
 /**
- * How long the project has, under the dates: the whole span when both ends
- * are set. Said once, here, rather than worked out from two dates by whoever
- * is reading them.
+ * The time a project has: from its start to its deadline, how much of it is
+ * gone, and today between the two. Either date is pressed to be changed.
  */
-const SpanLine: FC<{ start: string; target: string }> = ({ start, target }) => {
+const ProjectSpan: FC<{
+    start: string;
+    target: string;
+    today: string;
+    finished: boolean;
+    open: 'start' | 'deadline' | null;
+    onOpen: (end: 'start' | 'deadline') => void;
+}> = ({ start, target, today, finished, open, onOpen }) => {
     const t = useTranslation();
-    if (!start || !target) return null;
-    const days = daysBetween(start, target);
+    const words = (iso: string) =>
+        new Date(`${iso}T00:00:00`).toLocaleDateString(intlLocale(t.locale), {
+            day: 'numeric',
+            month: 'long',
+            ...(iso.slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' } : {}),
+        });
+    const whole = start && target ? daysBetween(start, target) : null;
+    const left = target ? daysBetween(today, target) : null;
+    const backwards = whole !== null && whole < 0;
+    const late = !finished && left !== null && left < 0;
+    const between = backwards
+        ? t('projects.sheet.backwards')
+        : [
+              whole !== null && t.plural('projects.due.days', whole),
+              !finished &&
+                  left !== null &&
+                  (left < 0
+                      ? t.plural('projects.due.late', -left)
+                      : t.plural('projects.sheet.left', left)),
+          ]
+              .filter(Boolean)
+              .join(', ');
+    const gone =
+        whole !== null && whole > 0 && left !== null
+            ? Math.min(1, Math.max(0, (whole - left) / whole))
+            : null;
+    const end = (id: 'start' | 'deadline', iso: string) => (
+        <button
+            type="button"
+            className={`zenith-btn zenith-btn--word zenith-pspan__end ${iso ? '' : 'is-unset'} ${open === id ? 'is-open' : ''}`}
+            aria-expanded={open === id}
+            onClick={() => onOpen(id)}
+        >
+            {iso
+                ? t(id === 'start' ? 'projects.sheet.from' : 'projects.sheet.until', {
+                      date: words(iso),
+                  })
+                : `+ ${t(`projects.sheet.add.${id}`)}`}
+        </button>
+    );
     return (
-        <span className={`zenith-psheet__span ${days < 0 ? 'is-danger' : ''}`}>
-            {days < 0 ? t('projects.sheet.backwards') : t('projects.sheet.length', { count: days })}
-        </span>
+        <div className={`zenith-pspan ${late || backwards ? 'is-late' : ''}`}>
+            {end('start', start)}
+            <span className="zenith-pspan__words">{between}</span>
+            {end('deadline', target)}
+            {gone !== null && (
+                <span className="zenith-pspan__line" aria-hidden="true">
+                    <i style={{ width: `${gone * 100}%` }} />
+                    {gone > 0 && gone < 1 && <b style={{ insetInlineStart: `${gone * 100}%` }} />}
+                </span>
+            )}
+        </div>
     );
 };
 
-/**
- * A line of tags: each a word that can be taken away, a new one typed in
- * place, and while the line has the focus, the tags already in use to pick
- * from. The task sheet's tag line, with a label, twice over.
- */
-const TagLine: FC<{
+/** The steps a new project starts with: a line each, a pasted list a step a line. */
+const FirstSteps: FC<{ steps: string[]; onChange: (steps: string[]) => void }> = ({
+    steps,
+    onChange,
+}) => {
+    const t = useTranslation();
+    return (
+        <section className="zenith-tsheet__section">
+            <h3 className="zenith-tsheet__heading">{t('projects.sheet.steps')}</h3>
+            {steps.map((step, i) => (
+                <div key={i} className="zenith-tsheet__sub">
+                    <StatusBox status="todo" size={ICON.sm} />
+                    <input
+                        className="zenith-tsheet__sub-input"
+                        placeholder={t('projects.sheet.stepPlaceholder')}
+                        aria-label={t('projects.sheet.steps')}
+                        value={step}
+                        autoFocus={i > 0 && i === steps.length - 1 && !step}
+                        onChange={(e) => {
+                            const next = [...steps];
+                            next[i] = e.target.value;
+                            onChange(next);
+                        }}
+                        onPaste={(e) => {
+                            const text = e.clipboardData.getData('text');
+                            if (!/\n/.test(text.trim())) return;
+                            e.preventDefault();
+                            const next = [...steps];
+                            next.splice(i, step ? 0 : 1, ...cleanSteps([text]));
+                            onChange(next);
+                        }}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+                                e.preventDefault();
+                                const next = [...steps];
+                                next.splice(i + 1, 0, '');
+                                onChange(next);
+                            } else if (e.key === 'Backspace' && !step && steps.length > 1) {
+                                e.preventDefault();
+                                onChange(steps.filter((_, j) => j !== i));
+                            }
+                        }}
+                    />
+                    {steps.length > 1 && (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-tsheet__sub-remove"
+                            onClick={() => onChange(steps.filter((_, j) => j !== i))}
+                            aria-label={t('common.remove')}
+                            title={t('common.remove')}
+                        >
+                            <X size={ICON.sm} />
+                        </button>
+                    )}
+                </div>
+            ))}
+        </section>
+    );
+};
+
+/** Tags typed or picked from those in use; a space or a comma ends one. */
+const TagField: FC<{
     label: string;
     hint?: string;
     value: string[];
@@ -806,94 +772,70 @@ const TagLine: FC<{
     pool: readonly string[];
 }> = ({ label, hint, value, onChange, pool }) => {
     const t = useTranslation();
-    const ref = useRef<HTMLInputElement>(null);
     const [text, setText] = useState('');
-    const [focused, setFocused] = useState(false);
-
+    const has = (tag: string) => value.some((x) => x.replace(/^#/, '') === tag);
     const add = (raw: string) => {
         const clean = raw.replace(/^#/, '').replace(/,$/, '').trim();
-        if (clean && !value.includes(clean)) onChange([...value, clean]);
+        if (clean && !has(clean)) onChange([...value, clean]);
         setText('');
-        ref.current?.focus();
     };
     const q = text.trim().replace(/^#/, '').toLowerCase();
     const suggestions = pool
-        .filter((tag) => !value.includes(tag) && (!q || tag.toLowerCase().includes(q)))
+        .filter((tag) => !has(tag) && (!q || tag.toLowerCase().includes(q)))
         .slice(0, 8);
-
     return (
-        <div className="zenith-psheet__tagline">
-            <span className="zenith-psheet__label" title={hint}>
-                {label}
-            </span>
-            <div className="zenith-psheet__tagbody">
-                <div className="zenith-tsheet__tags" onClick={() => ref.current?.focus()}>
-                    {value.map((tag) => (
-                        <span key={tag} className="zenith-tagchip">
-                            <span className="zenith-tagchip__text">#{tag}</span>
+        <>
+            <input
+                className="zenith-input zenith-tsheet__field is-wide"
+                placeholder={t('tasks.editor.tagPlaceholder')}
+                aria-label={label}
+                value={text}
+                autoFocus
+                // A tag typed and left is a tag, not a lost word.
+                onBlur={() => text.trim() && add(text)}
+                onChange={(e) => {
+                    const v = e.target.value;
+                    if (/[\s,]$/.test(v) && v.trim()) add(v.trim());
+                    else setText(v);
+                }}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && text.trim()) {
+                        e.preventDefault();
+                        add(text);
+                    } else if (e.key === 'Backspace' && !text && value.length) {
+                        onChange(value.slice(0, -1));
+                    }
+                }}
+            />
+            {(suggestions.length > 0 || (hint && value.length > 0)) && (
+                <div className="zenith-tsheet__suggest" role="group" aria-label={label}>
+                    {hint &&
+                        value.map((tag) => (
                             <button
+                                key={`on-${tag}`}
                                 type="button"
-                                className="zenith-tagchip__remove"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onChange(value.filter((x) => x !== tag));
-                                }}
+                                className="zenith-tsheet__suggest-item is-on"
                                 aria-label={t('tasks.editor.removeTag', { name: tag })}
-                                title={t('tasks.editor.removeTag', { name: tag })}
-                            >
-                                <X size={ICON.xs} />
-                            </button>
-                        </span>
-                    ))}
-                    <input
-                        ref={ref}
-                        className="zenith-tsheet__tag-input"
-                        placeholder={
-                            value.length
-                                ? t('tasks.editor.tagMore')
-                                : t('projects.sheet.tagPlaceholder')
-                        }
-                        aria-label={label}
-                        value={text}
-                        onFocus={() => setFocused(true)}
-                        onBlur={() => {
-                            setFocused(false);
-                            // A tag typed and left is a tag, not a lost word.
-                            if (text.trim()) add(text);
-                        }}
-                        onChange={(e) => {
-                            // A space or a comma finishes a tag: tags have neither.
-                            const v = e.target.value;
-                            if (/[\s,]$/.test(v) && v.trim()) add(v.trim());
-                            else setText(v);
-                        }}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && text.trim()) {
-                                e.preventDefault();
-                                add(text);
-                            } else if (e.key === 'Backspace' && !text && value.length) {
-                                onChange(value.slice(0, -1));
-                            }
-                        }}
-                    />
-                </div>
-                {focused && hint && <span className="zenith-psheet__hint">{hint}</span>}
-                {focused && suggestions.length > 0 && (
-                    <div className="zenith-tsheet__suggest" role="group" aria-label={label}>
-                        {suggestions.map((tag) => (
-                            <button
-                                key={tag}
-                                type="button"
-                                className="zenith-tsheet__suggest-item"
                                 onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => add(tag)}
+                                onClick={() => onChange(value.filter((x) => x !== tag))}
                             >
-                                #{tag}
+                                #{tag.replace(/^#/, '')} ✕
                             </button>
                         ))}
-                    </div>
-                )}
-            </div>
-        </div>
+                    {suggestions.map((tag) => (
+                        <button
+                            key={tag}
+                            type="button"
+                            className="zenith-tsheet__suggest-item"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => add(tag)}
+                        >
+                            #{tag}
+                        </button>
+                    ))}
+                </div>
+            )}
+            {hint && <span className="zenith-field__hint">{hint}</span>}
+        </>
     );
 };
