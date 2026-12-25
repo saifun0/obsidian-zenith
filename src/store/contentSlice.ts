@@ -71,14 +71,14 @@ export interface ContentSlice {
     contentGenreFilter: string | null;
     /**
      * A dialog the library should open, asked for from outside it — a command
-     * in the palette. Cleared once the view has opened it.
+     * in the palette, the phone's "+". Cleared once the view has opened it.
      */
-    contentRequest: 'findSeries' | null;
+    contentRequest: 'findSeries' | 'add' | null;
 
     setContentItems: (items: ContentItem[]) => void;
     setFocusContentId: (id: string | null) => void;
     setContentGenreFilter: (genre: string | null) => void;
-    setContentRequest: (request: 'findSeries' | null) => void;
+    setContentRequest: (request: 'findSeries' | 'add' | null) => void;
     /**
      * Swap in the item a single file holds (or drop it, when `item` is null).
      * Lets a vault change re-read one file instead of the whole folder.

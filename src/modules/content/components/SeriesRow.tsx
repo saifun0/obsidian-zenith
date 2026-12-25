@@ -1,49 +1,16 @@
 import React from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { ContentItem } from '../../../store/contentSlice';
 import type { ContentTypeConfig } from '../../../core/contentTypes';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
-import { resolveCover } from '../services/coverUrl';
-import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
-import { cssUrl } from '../../../core/imageSource';
-
+import { CheckMark } from '../../../components/shared/CheckMark';
 import { ICON } from '../../../components/shared/iconSize';
-/**
- * A series' face: the cover of its first part that has one (or its type's
- * mark), with the edges of the parts behind it showing.
- */
-export const SeriesArt: React.FC<{
-    parts: readonly ContentItem[];
-    typeOf: (id: string) => ContentTypeConfig;
-    className: string;
-    iconSize: number;
-    children?: React.ReactNode;
-}> = ({ parts, typeOf, className, iconSize, children }) => {
-    const { app } = useApp();
-    const withCover = parts.find((p) => p.coverImage);
-    const cover = withCover ? resolveCover(app, withCover.coverImage) : undefined;
-    const type = typeOf((withCover ?? parts[0]).type);
-    return (
-        <span
-            className={`${className} zenith-stack`}
-            style={
-                cover
-                    ? { backgroundImage: cssUrl(cover) }
-                    : {
-                          background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)`,
-                          color: type.color,
-                      }
-            }
-        >
-            {!cover && <ObsidianIcon name={type.icon} size={iconSize} />}
-            {children}
-        </span>
-    );
-};
+import { resolveCover } from '../services/coverUrl';
+import { Cover } from './CoverArt';
 
-/** "8 parts · Anime" — the type only when every part is of it. */
-export function useSeriesSub(
+/** "8 parts, Anime" — the type only when every part is of it. */
+function useSeriesSub(
     parts: readonly ContentItem[],
     typeOf: (id: string) => ContentTypeConfig
 ): string {
@@ -54,7 +21,7 @@ export function useSeriesSub(
         types.size === 1 ? typeOf(parts[0].type).label : null,
     ]
         .filter(Boolean)
-        .join(' · ');
+        .join(', ');
 }
 
 interface SeriesRowProps {
@@ -91,6 +58,7 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
     picked = 0,
     onPickAll,
 }) => {
+    const { app } = useApp();
     const t = useTranslation();
     const sub = useSeriesSub(parts, typeOf);
     const all = picked === parts.length;
@@ -107,21 +75,16 @@ export const SeriesRow: React.FC<SeriesRowProps> = ({
                     aria-checked={selectionMode ? all : undefined}
                     onClick={selectionMode ? onPickAll : onOpen}
                 >
-                    <SeriesArt
-                        parts={parts}
-                        typeOf={typeOf}
-                        className="zenith-crow__art"
-                        iconSize={15}
-                    >
-                        {selectionMode && (
-                            <span
-                                className={`zenith-poster__check ${all ? 'is-on' : ''}`}
-                                aria-hidden="true"
-                            >
-                                {all && <Check size={ICON.xs} strokeWidth={3} />}
-                            </span>
-                        )}
-                    </SeriesArt>
+                    {selectionMode ? (
+                        <CheckMark on={all} />
+                    ) : (
+                        <Cover
+                            title={name}
+                            mini
+                            src={resolveCover(app, parts.find((p) => p.coverImage)?.coverImage)}
+                            className="is-series"
+                        />
+                    )}
                     <span className="zenith-crow__main">
                         <span className="zenith-crow__title">{name}</span>
                         <span className="zenith-crow__sub">{sub}</span>

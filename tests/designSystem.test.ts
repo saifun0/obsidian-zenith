@@ -302,7 +302,7 @@ describe('one rhythm', () => {
 
     it('finds them', () => {
         expect(values('line-height').length).toBeGreaterThan(100);
-        expect(values('letter-spacing').length).toBeGreaterThan(50);
+        expect(values('letter-spacing').length).toBeGreaterThan(40);
     });
 
     it('sets line height on a step', () => {

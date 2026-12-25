@@ -3,7 +3,6 @@ import { FileUp, Minus, Plus, X } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
 import { CONTENT_STATUSES, PRIORITIES, TASK_STATUSES } from '../../../core/constants';
-import type { ContentStatus } from '../../../core/constants';
 import {
     ColorField,
     DateField,
@@ -14,7 +13,7 @@ import {
 import { AttachmentField } from '../../../modules/tasks/components/AttachmentField';
 import { QuickAddForm } from '../../../modules/tasks/components/QuickAddForm';
 import type { TaskAttachment } from '../../../modules/tasks/services/taskDetails';
-import { ProgressControl } from '../../../modules/content/components/ProgressControl';
+import { ProgressFigures } from '../../../modules/content/components/ProgressFigures';
 import type { ProgressValue } from '../../../modules/content/services/progress';
 import {
     ColorInput,
@@ -542,24 +541,13 @@ const DialogFields: React.FC = () => {
                     <AttachmentField value={attachments} onChange={setAttachments} />
                 </DialogScope>
             </Demo>
-            <Demo label="ProgressControl" source="ContentForm" wide>
+            <Demo label="ProgressFigures" source="ContentDetailModal" wide>
                 <DialogScope>
-                    <ProgressControl
+                    <ProgressFigures
                         value={progress}
                         onChange={setProgress}
                         unit="episodes"
-                        idPrefix="zenith-debug-progress"
-                    />
-                </DialogScope>
-            </Demo>
-            <Demo label="ProgressControl · compact" source="ContentDetailModal" wide>
-                <DialogScope>
-                    <ProgressControl
-                        value={progress}
-                        onChange={setProgress}
-                        unit="episodes"
-                        compact
-                        idPrefix="zenith-debug-progress-compact"
+                        one="Episode"
                     />
                 </DialogScope>
             </Demo>
@@ -589,20 +577,20 @@ const SearchFields: React.FC = () => {
                     />
                 </RootScope>
             </Demo>
-            <Demo label="SearchField · zenith-content-gallery__search" source="ContentGallery">
+            <Demo label="SearchField · zenith-shelf__search" source="ContentGallery">
                 <RootScope>
                     <SearchField
-                        className="zenith-content-gallery__search"
+                        className="zenith-shelf__search"
                         value={libraryQuery}
                         onChange={setLibraryQuery}
                         placeholder={t('content.searchPlaceholder')}
                     />
                 </RootScope>
             </Demo>
-            <Demo label="Dropdown · zenith-content-gallery__select" source="ContentGallery">
+            <Demo label="Dropdown · zenith-shelf__setstatus" source="ContentGallery">
                 <RootScope>
                     <Dropdown
-                        className="zenith-content-gallery__select"
+                        className="zenith-shelf__setstatus"
                         value={contentStatus}
                         options={[
                             { value: 'all', label: t('content.allStatuses') },
@@ -705,7 +693,6 @@ const InlineFields: React.FC = () => {
     const authCode = useText();
     const deviceName = useText('Desktop');
     const [typeColour, setTypeColour] = useState('#8b5cf6');
-    const [status, setStatus] = useState<ContentStatus>('in-progress');
 
     return (
         <Section title={t('debug.inputs.inline')}>
@@ -717,20 +704,6 @@ const InlineFields: React.FC = () => {
                         {...subtask}
                     />
                 </div>
-            </Demo>
-            <Demo label="Dropdown · zenith-content-modal__status" source="ContentDetailModal">
-                <RootScope>
-                    <Dropdown
-                        size="sm"
-                        className={`zenith-content-modal__status is-${status}`}
-                        value={status}
-                        options={CONTENT_STATUSES.map((s) => ({
-                            value: s,
-                            label: t(statusKey(s)),
-                        }))}
-                        onChange={(v) => setStatus(v as ContentStatus)}
-                    />
-                </RootScope>
             </Demo>
             <Demo label="zenith-util-settings__input" source="PictureSettings">
                 <RootScope>

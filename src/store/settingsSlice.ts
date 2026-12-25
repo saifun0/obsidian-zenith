@@ -662,9 +662,9 @@ export interface ContentViewState {
     status: string;
     sort: string;
     desc: boolean;
-    /** Rows grouped by status, or the poster wall. */
-    layout: 'list' | 'grid';
-    /** The list's status sections left open. */
+    /** Covers on a shelf, or a row for each under its status. Unset: covers. */
+    look?: 'covers' | 'rows';
+    /** The rows' status sections left open. */
     open: string[];
     /** Only the favourites. */
     favorites: boolean;
@@ -951,7 +951,6 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
         status: 'all',
         sort: 'updated',
         desc: true,
-        layout: 'list',
         open: ['in-progress', 'on-hold'],
         favorites: false,
     },

@@ -2174,6 +2174,14 @@ body.is-phone .zenith-ritual__foot > .zenith-btn {
     white-space: nowrap;
 }
 
+.zenith-yreview__covers {
+    display: flex;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-20);
+}
+.zenith-yreview__covers .zenith-cover {
+    width: 54px;
+}
 .zenith-yreview__picture {
     display: flex;
     gap: var(--zenith-space-4);

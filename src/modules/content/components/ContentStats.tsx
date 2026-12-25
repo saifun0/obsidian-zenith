@@ -1,10 +1,13 @@
-import React, { useMemo } from 'react';
-import { ChallengeBars, useChallenge } from './ChallengeBars';
+import React, { useMemo, type CSSProperties, type FC } from 'react';
 import { useFeature } from '../../../core/useFeature';
 import type { ContentItem } from '../../../store/contentSlice';
 import { intlLocale, useTranslation } from '../../../core/i18n';
+import { Dashes } from '../../../components/shared/Dashes';
+import { Meter } from '../../../components/shared/Meter';
 import { computeContentStats } from '../services/contentStats';
-import { STATUS_COLOR, STATUS_ORDER, statusLabel } from '../contentLabels';
+import type { ChallengeProgress } from '../services/challenge';
+import { kindName } from '../contentLabels';
+import { useChallenge } from '../useChallenge';
 import type { LibraryTypes } from '../useContentTypes';
 
 interface ContentStatsProps {
@@ -12,185 +15,197 @@ interface ContentStatsProps {
     types: LibraryTypes;
     /** Clicking a genre asks the library to show it. */
     onSelectGenre?: (genre: string) => void;
+    onOpen: (item: ContentItem) => void;
 }
 
 const DAY_MS = 86_400_000;
+/** Rows in a column: past them it is a table, not a glance. */
+const ROWS = 6;
 
 /**
- * ContentStats — the library at a distance.
- *
- * Four figures in a row, not seven boxes: how much there is, what was finished
- * lately, the average score, what is under way. Statuses are one bar, as on
- * the dashboard card, and types are bars too — a ring with eight slices is a
- * guessing game. Then the one thing the numbers alone cannot say: how the
- * library moves, as finishes month by month. What has gone quiet and the
- * genres come last.
+ * ContentStats — the library at a distance: four figures, the months it was
+ * finished in, the year's goals, what it is made of, and what has gone quiet.
  *
  * Only dates the items record count in time — see `computeContentStats`.
  */
-export const ContentStats: React.FC<ContentStatsProps> = ({ items, types, onSelectGenre }) => {
+export const ContentStats: FC<ContentStatsProps> = ({ items, types, onSelectGenre, onOpen }) => {
     const t = useTranslation();
     const challengeOn = useFeature('content.challenge');
     const challenge = useChallenge();
 
-    // `Date.now()` is read here rather than inside the service, which keeps that
-    // service pure and testable.
+    // Read here rather than inside the service, which keeps that one testable.
     const now = Date.now();
     const stats = useMemo(() => computeContentStats(items, now), [items, now]);
-
-    const statuses = STATUS_ORDER.map((status) => ({
-        status,
-        count: stats.byStatus[status] ?? 0,
-    })).filter((s) => s.count > 0);
 
     const byType = useMemo(
         () =>
             Object.entries(stats.byType)
                 .map(([id, count]) => ({ type: types.typeOf(id), count }))
-                .sort((a, b) => b.count - a.count),
+                .sort((a, b) => b.count - a.count)
+                .slice(0, ROWS),
         [stats.byType, types]
     );
-    const maxType = Math.max(1, ...byType.map((x) => x.count));
-
     const monthName = useMemo(
         () => new Intl.DateTimeFormat(intlLocale(t.locale), { month: 'short' }),
         [t.locale]
     );
-    const maxMonth = Math.max(1, ...stats.finishedByMonth.map((m) => m.count));
-    const finishedThisYear = stats.finishedByMonth.reduce((n, m) => n + m.count, 0);
+    const number = useMemo(
+        () => new Intl.NumberFormat(intlLocale(t.locale), { maximumFractionDigits: 1 }),
+        [t.locale]
+    );
+    const most = Math.max(1, ...stats.finishedByMonth.map((m) => m.count));
+    const year = stats.finishedByMonth.reduce((n, m) => n + m.count, 0);
+
+    const pace = (p: ChallengeProgress) => {
+        if (p.pace.status === 'done') return t('content.challenge.done');
+        const off = Math.round(Math.abs(p.pace.delta));
+        return p.pace.status === 'onTrack' || off === 0
+            ? t('content.challenge.onTrack')
+            : t(`content.challenge.${p.pace.status}`, { count: off });
+    };
+
+    const figures = [
+        { id: 'all', value: items.length, text: t('content.stats.figure.all') },
+        { id: 'year', value: year, text: t('content.stats.figure.year') },
+        stats.avgRating > 0 && {
+            id: 'score',
+            value: number.format(stats.avgRating),
+            text: t('content.stats.figure.score'),
+        },
+        stats.stalled.length > 0 && {
+            id: 'quiet',
+            value: stats.stalled.length,
+            text: t('content.stats.figure.quiet'),
+        },
+    ].filter((x) => !!x);
 
     return (
         <div className="zenith-cstats">
-            {challengeOn && challenge.length > 0 && (
-                <section className="zenith-cstats__section">
-                    <ChallengeBars progress={challenge} />
+            <div className="zenith-cstats__figures">
+                {figures.map((f) => (
+                    <div key={f.id}>
+                        <b>{f.value}</b>
+                        <span>{f.text}</span>
+                    </div>
+                ))}
+            </div>
+
+            {year > 0 && (
+                <section>
+                    <h2>{t('content.stats.finishedByMonth')}</h2>
+                    <ol className="zenith-cstats__months">
+                        {stats.finishedByMonth.map((m, i) => {
+                            const [y, month] = m.month.split('-').map(Number);
+                            const name = monthName.format(new Date(y, month - 1, 1));
+                            return (
+                                <li
+                                    key={m.month}
+                                    className={
+                                        i === stats.finishedByMonth.length - 1 ? 'is-now' : undefined
+                                    }
+                                    title={`${name} ${y}: ${m.count}`}
+                                >
+                                    <span>{m.count || ''}</span>
+                                    <i
+                                        style={
+                                            { '--share': m.count / most, '--at': i } as CSSProperties
+                                        }
+                                    />
+                                    <small>{name}</small>
+                                </li>
+                            );
+                        })}
+                    </ol>
                 </section>
             )}
 
-            {statuses.length > 0 && (
-                <section className="zenith-cstats__section">
-                    <h3 className="zenith-cstats__title">{t('content.stats.byStatus')}</h3>
-                    <div className="zenith-cstats__stack" aria-hidden="true">
-                        {statuses.map(({ status, count }) => (
-                            <span
-                                key={status}
-                                style={{ flexGrow: count, background: STATUS_COLOR[status] }}
-                            />
+            <div className="zenith-cstats__columns">
+                {challengeOn && challenge.length > 0 && (
+                    <section>
+                        <h2>{t('content.stats.goals')}</h2>
+                        {challenge.map((p) => (
+                            <div key={p.typeId} className="zenith-cstats__goal">
+                                <span>{kindName(t, types.typeOf(p.typeId))}</span>
+                                <em>
+                                    {t('content.series.of', { index: p.done, total: p.target })},{' '}
+                                    {pace(p)}
+                                </em>
+                                <Dashes done={p.done} total={p.target} />
+                            </div>
                         ))}
-                    </div>
-                    <div className="zenith-cstats__legend">
-                        {statuses.map(({ status, count }) => (
-                            <span key={status} className="zenith-cstats__legend-item">
-                                <span
-                                    className="zenith-cstats__dot"
-                                    style={{ background: STATUS_COLOR[status] }}
-                                />
-                                {statusLabel(t, status)}
-                                <b>{count}</b>
-                            </span>
-                        ))}
-                    </div>
-                </section>
-            )}
-
-            {byType.length > 1 && (
-                <section className="zenith-cstats__section">
-                    <h3 className="zenith-cstats__title">{t('content.stats.byType')}</h3>
-                    <div className="zenith-cstats__types">
+                    </section>
+                )}
+                {stats.topGenres.length > 0 && (
+                    <section>
+                        <h2>{t('content.stats.topGenres')}</h2>
+                        {stats.topGenres.slice(0, ROWS).map((g) => {
+                            const line = (
+                                <>
+                                    <span>{g.genre}</span>
+                                    <Meter
+                                        percent={(g.count / stats.topGenres[0].count) * 100}
+                                        size="xs"
+                                        color="var(--zenith-text-muted)"
+                                    />
+                                    <b>{g.count}</b>
+                                </>
+                            );
+                            return onSelectGenre ? (
+                                <button
+                                    type="button"
+                                    key={g.genre}
+                                    className="zenith-btn zenith-btn--word zenith-cstats__line"
+                                    title={t('content.filterByGenre', { genre: g.genre })}
+                                    onClick={() => onSelectGenre(g.genre)}
+                                >
+                                    {line}
+                                </button>
+                            ) : (
+                                <div key={g.genre} className="zenith-cstats__line">
+                                    {line}
+                                </div>
+                            );
+                        })}
+                    </section>
+                )}
+                {byType.length > 1 && (
+                    <section>
+                        <h2>{t('content.stats.byType')}</h2>
                         {byType.map(({ type, count }) => (
-                            <div key={type.id} className="zenith-cstats__type">
-                                <span className="zenith-cstats__type-label">{type.label}</span>
-                                <span className="zenith-cstats__type-track">
-                                    <span
-                                        className="zenith-cstats__type-fill"
-                                        style={{
-                                            width: `${(count / maxType) * 100}%`,
-                                            background: type.color,
-                                        }}
-                                    />
-                                </span>
-                                <span className="zenith-cstats__type-count">{count}</span>
+                            <div key={type.id} className="zenith-cstats__line">
+                                <span>{kindName(t, type)}</span>
+                                <Meter
+                                    percent={(count / byType[0].count) * 100}
+                                    size="xs"
+                                    color="var(--zenith-text-muted)"
+                                />
+                                <b>{count}</b>
                             </div>
                         ))}
-                    </div>
-                </section>
-            )}
-
-            <section className="zenith-cstats__section">
-                <h3 className="zenith-cstats__title">
-                    {t('content.stats.finishedByMonth')}
-                    <span className="zenith-cstats__aside">
-                        {t('content.stats.finishedYear', { count: finishedThisYear })}
-                        {` · ${t('content.stats.finishedMonth', { count: stats.finishedRecently })}`}
-                        {stats.avgDaysToFinish != null &&
-                            ` · ${t('content.stats.avgDays', {
-                                count: Math.round(stats.avgDaysToFinish),
-                            })}`}
-                    </span>
-                </h3>
-                <div className="zenith-cstats__months">
-                    {stats.finishedByMonth.map((m) => {
-                        const [year, month] = m.month.split('-').map(Number);
-                        const name = monthName.format(new Date(year, month - 1, 1));
-                        return (
-                            <div key={m.month} className="zenith-cstats__month" title={`${name} ${year}: ${m.count}`}>
-                                <span className="zenith-cstats__month-count">{m.count || ''}</span>
-                                <span className="zenith-cstats__month-track">
-                                    <span
-                                        className="zenith-cstats__month-fill"
-                                        style={{ height: `${(m.count / maxMonth) * 100}%` }}
-                                    />
-                                </span>
-                                <span className="zenith-cstats__month-label">{name}</span>
-                            </div>
-                        );
-                    })}
-                </div>
-            </section>
-
-            {stats.stalled.length > 0 && (
-                <section className="zenith-cstats__section">
-                    <h3 className="zenith-cstats__title">{t('content.stats.stalled')}</h3>
-                    <p className="zenith-cstats__hint">{t('content.stats.stalledHint')}</p>
-                    <ul className="zenith-cstats__stalled">
-                        {stats.stalled.slice(0, 6).map((i) => (
-                            <li key={i.id}>
-                                <span className="zenith-cstats__stalled-title">{i.title}</span>
-                                <span className="zenith-cstats__stalled-days">
+                    </section>
+                )}
+                {stats.stalled.length > 0 && (
+                    <section>
+                        <h2>{t('content.stats.stalled')}</h2>
+                        {stats.stalled.slice(0, ROWS).map((i) => (
+                            <button
+                                key={i.id}
+                                type="button"
+                                className="zenith-btn zenith-btn--word zenith-cstats__quiet"
+                                onClick={() => onOpen(i)}
+                            >
+                                <span>{i.title}</span>
+                                <em>
                                     {t.plural(
                                         'content.stats.daysIdle',
                                         Math.floor((now - (i.updatedAt ?? now)) / DAY_MS)
                                     )}
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
-            )}
-
-            {stats.topGenres.length > 0 && (
-                <section className="zenith-cstats__section">
-                    <h3 className="zenith-cstats__title">{t('content.stats.topGenres')}</h3>
-                    <div className="zenith-cstats__genres">
-                        {stats.topGenres.map((g) => (
-                            <button
-                                type="button"
-                                key={g.genre}
-                                className="zenith-cstats__genre"
-                                title={
-                                    onSelectGenre
-                                        ? t('content.filterByGenre', { genre: g.genre })
-                                        : undefined
-                                }
-                                onClick={() => onSelectGenre?.(g.genre)}
-                            >
-                                {g.genre}
-                                <span className="zenith-cstats__genre-count">{g.count}</span>
+                                </em>
                             </button>
                         ))}
-                    </div>
-                </section>
-            )}
+                    </section>
+                )}
+            </div>
         </div>
     );
 };

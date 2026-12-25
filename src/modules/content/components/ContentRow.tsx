@@ -1,21 +1,17 @@
 import React from 'react';
-import { Notice } from 'obsidian';
 import { Check, Plus, Star } from 'lucide-react';
 import type { ContentItem } from '../../../store/contentSlice';
 import type { ContentTypeConfig } from '../../../core/contentTypes';
-import { useApp } from '../../../context/AppContext';
-import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
-import { useFeature } from '../../../core/useFeature';
-import { resolveCover } from '../services/coverUrl';
-import { bumpProgress } from '../services/contentActions';
-import { formatProgress, progressPercent, shortUnit } from '../services/progress';
-import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
-import { useContentMenu } from './useContentMenu';
-import { ItemHeart } from './FavoriteHeart';
-import { cssUrl } from '../../../core/imageSource';
-
+import { CheckMark } from '../../../components/shared/CheckMark';
 import { ICON } from '../../../components/shared/iconSize';
+import { Meter } from '../../../components/shared/Meter';
+import { formatProgress, progressPercent, shortUnit } from '../services/progress';
+import { useContentMenu } from './useContentMenu';
+import { useBump } from './useBump';
+import { ItemHeart } from './FavoriteHeart';
+import { CoverArt } from './CoverArt';
+
 interface ContentRowProps {
     item: ContentItem;
     type: ContentTypeConfig;
@@ -28,13 +24,8 @@ interface ContentRowProps {
 }
 
 /**
- * One item as a line of the list: its cover or its type's mark, the title with
- * what it is, how far in, the score, the favourite heart, and "+1" for what is
- * running.
- *
- * The list is where a library without covers still reads well. A poster wall
- * of a hundred gradients says nothing a line of text does not say in a
- * fraction of the room — and most imports bring no covers at all.
+ * One item as a line of the list: its cover, the title with what it is, how far
+ * in, the score, the favourite heart, and "+1" for what is under way.
  */
 export const ContentRow: React.FC<ContentRowProps> = ({
     item,
@@ -45,18 +36,15 @@ export const ContentRow: React.FC<ContentRowProps> = ({
     onToggleSelect,
     title,
 }) => {
-    const { app } = useApp();
     const t = useTranslation();
-    const quickOn = useFeature('content.quickIncrement');
-    const patchContentItem = useZenithStore((s) => s.patchContentItem);
+    const bump = useBump(item, type);
     const openMenu = useContentMenu(item, type, onOpen);
 
-    const coverUrl = resolveCover(app, item.coverImage);
     const tracksProgress = type.fields.includes('progress');
     const progress = { current: item.progressCurrent ?? 0, total: item.progressTotal };
     const pct = tracksProgress ? progressPercent(progress) : undefined;
     const running = item.status === 'in-progress';
-    const sub = [type.label, item.year, item.creator].filter(Boolean).join(' · ');
+    const sub = [type.label, item.creator, item.year].filter(Boolean).join(', ');
 
     // One value on the right, as on a poster: a tick for something finished,
     // how far in, or how long it is.
@@ -69,26 +57,6 @@ export const ContentRow: React.FC<ContentRowProps> = ({
             return `${progress.total} ${shortUnit(type.progressUnit)}`;
         return '';
     })();
-
-    const canBump =
-        quickOn &&
-        tracksProgress &&
-        running &&
-        !selectionMode &&
-        (!progress.total || progress.current < progress.total);
-
-    const bump = (e: React.MouseEvent) => {
-        e.stopPropagation();
-        void (async () => {
-            try {
-                const patch = await bumpProgress(app, item, 1);
-                if (patch) patchContentItem(item.id, patch);
-            } catch (err) {
-                console.error('Zenith: content action failed:', err);
-                new Notice(t('content.error.progress'));
-            }
-        })();
-    };
 
     const activate = () => {
         if (selectionMode) onToggleSelect?.(item);
@@ -110,25 +78,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
                 }
             }}
         >
-            <span
-                className="zenith-crow__art"
-                style={
-                    coverUrl
-                        ? { backgroundImage: cssUrl(coverUrl) }
-                        : { background: `${type.color}24`, color: type.color }
-                }
-            >
-                {selectionMode ? (
-                    <span
-                        className={`zenith-poster__check ${selected ? 'is-on' : ''}`}
-                        aria-hidden="true"
-                    >
-                        {selected && <Check size={ICON.xs} strokeWidth={3} />}
-                    </span>
-                ) : (
-                    !coverUrl && <ObsidianIcon name={type.icon} size={ICON.md} />
-                )}
-            </span>
+            {selectionMode ? <CheckMark on={!!selected} /> : <CoverArt item={item} mini />}
 
             <span className="zenith-crow__main">
                 <span
@@ -142,9 +92,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
             </span>
 
             {pct != null && progress.current > 0 && item.status !== 'completed' && (
-                <span className="zenith-crow__meter" aria-hidden="true">
-                    <span className="zenith-crow__fill" style={{ width: `${pct}%` }} />
-                </span>
+                <Meter percent={pct} size="xs" className="zenith-crow__meter" />
             )}
 
             {value === null ? (
@@ -164,7 +112,7 @@ export const ContentRow: React.FC<ContentRowProps> = ({
 
             {!selectionMode && <ItemHeart item={item} quiet className="zenith-crow__heart" />}
 
-            {canBump ? (
+            {bump && !selectionMode ? (
                 <button
                     type="button"
                     className="zenith-bump zenith-crow__bump"
@@ -173,13 +121,15 @@ export const ContentRow: React.FC<ContentRowProps> = ({
                         title: item.title,
                     })}
                     title="+1"
-                    onClick={bump}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        bump();
+                    }}
                 >
                     <Plus size={ICON.sm} />
                 </button>
             ) : (
-                quickOn &&
-                !selectionMode && <span className="zenith-crow__bump-slot" aria-hidden="true" />
+                <span className="zenith-crow__bump-slot" aria-hidden="true" />
             )}
         </div>
     );

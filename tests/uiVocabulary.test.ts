@@ -106,8 +106,6 @@ describe('one meter, not fourteen', () => {
         'zenith-weather__arc-track',
         // A star rating's partial fill — clipped glyphs, not a track.
         'zenith-stars__fill',
-        // A poster's tinted underline, sized to the artwork.
-        'zenith-poster__line-fill',
     ];
 
     it('has no new private track/fill pair', () => {

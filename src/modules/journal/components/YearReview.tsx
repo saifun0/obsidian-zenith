@@ -7,6 +7,7 @@ import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import { useZenithStore } from '../../../store';
+import { CoverArt } from '../../content/components/CoverArt';
 import { challengeProgress } from '../../content/services/challenge';
 import { openDailyNote } from '../services/journalActions';
 import { entriesByDate } from '../services/journalStats';
@@ -217,6 +218,13 @@ export const YearReview: FC<YearReviewProps> = ({ year, selected = '', onSelect 
         facts.push({ key: `fast:${kind}`, name: t(`fast.kind.${kind}`), value: String(n) });
     }
 
+    /** The best of what was finished, as the shelf shows them. */
+    const finished = new Set((summary.content?.finished ?? []).map((c) => c.filePath));
+    const covers = content
+        .filter((item) => finished.has(item.filePath))
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 4);
+
     const savePicture = async () => {
         setSaving(true);
         try {
@@ -287,6 +295,15 @@ export const YearReview: FC<YearReviewProps> = ({ year, selected = '', onSelect 
                                 </div>
                             ))}
                         </dl>
+                        {covers.length > 0 && (
+                            <div className="zenith-yreview__covers">
+                                {covers.map((item) => (
+                                    <span key={item.filePath} title={item.title}>
+                                        <CoverArt item={item} mini />
+                                    </span>
+                                ))}
+                            </div>
+                        )}
                     </section>
                 )}
             </div>

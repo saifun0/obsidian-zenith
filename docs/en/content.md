@@ -35,7 +35,7 @@ recording 5 of 12 pages is shown as *in progress*, and one whose progress has re
 total is shown as *completed*. The file itself isn't rewritten until something else edits it.
 
 **Everything is yours to fill in.** Nothing is looked up online: the library holds what
-you write and nothing else. A cover is either a picture in the vault — **From vault** in the
+you write and nothing else. A cover is either a picture in the vault — **Choose a cover** in the
 add form lists them — or a link you paste yourself. A linked cover is loaded from that
 address each time it is shown and never downloaded into the vault, so it needs a connection
 and disappears if the site removes it; a picture in the vault always works.
@@ -101,37 +101,34 @@ what is finished for the first time. Each year's goals stay with that year.
 
 ## Favourites
 
-The **heart** marks a favourite: on a line of the list, on a poster, in the add form and in
-the item's card. Tapping it switches it; the right-click menu does the same. The heart
-button in the toolbar shows favourites only. A favourite is only a mark — it doesn't move
-an item up the list or into the widget.
-
-On a phone an empty heart isn't drawn on every line, so the titles keep their room; the
-long-press menu and the item's card make a favourite there.
+The **heart** marks a favourite: on a cover, in the add form and in the item's window. The
+right-click menu does the same. **Filter → Favourites only** leaves the marked items. A
+favourite doesn't move an item up the order or into the widget.
 
 ## Working with the library
 
-The library opens as a **list**, grouped by status in the order it is lived in: *In
-progress*, *On hold*, *Planned*, *Completed*, *Dropped*. The first two start open; whichever
-you open or close stays that way on this device. Choosing one status in the filter drops the
-groups and shows that status alone. The **grid** button beside the sort swaps the list for
-posters, and the choice is remembered per device. Only the grid has the *Continue* shelf —
-one row that scrolls sideways — since the list's first group is the same items.
+The library is a shelf of covers. An item without a picture has its title for a cover, on a
+colour worked out from the title itself, so it is the same on every device. The **bookmark**
+on a cover hangs as far down as the item has got.
 
-There is one sort, *Recently updated* by default; its arrow reverses it.
+**Continue** stands above it: what is in progress, with how far it is and a **"+1"**. Once the
+last unit is marked, the item stays where it is and asks for a score.
 
-Every line and every poster is a control. **Right-click** (long-press on a phone) for a
-menu: set the status, ±1 unit of progress, favourite, open the card or the note, delete.
-Something in progress shows a **"+1"**, so marking an episode watched never means opening
-anything. An item that hasn't been started shows its length ("13 ep") rather than a progress
-bar pinned at zero.
+**Filter** sets the status, the order and favourites only. Pressing the chosen order again
+reverses it. The search looks through titles, creators, tags and aliases. With more than two
+hundred items ordered by title, the shelf is divided by letter and an alphabet appears on the
+right.
 
-The toolbar's **select button** turns the library into a multi-select: pick any number of
-items — the *Continue* shelf included — then set one status across all of them or delete
-them together.
+**"…" → List** swaps the covers for lines grouped by status. Which groups are open is
+remembered on this device, and so is the view.
 
-**Genres are filters.** Click one in an item's card or in the statistics view and the
-library narrows to it; the active genre appears as a removable chip beside the result count.
+**Right-click** (long-press on a phone) for a menu: set the status, ±1 unit of progress,
+favourite, open the card or the note, delete. **"…" → Select several** picks items to set one
+status across them, put them in a series or delete them together.
+
+Pressing a cover opens the item's window. The status is chosen at the top, the figures of the
+progress are edited in place, the score is set on ten stars. *On hold* and *Dropped* are in the
+window's own "…". **Pressing a genre** narrows the library to it.
 
 ## Series
 
@@ -140,18 +137,16 @@ title with eleven parts, each named differently. A **series** is the name every 
 in its `series` key — nothing else, so it reads in Dataview and survives any edit made
 outside Zenith. *Content → Features → Series* switches it off.
 
-**In the list**, the parts of one series in the same status section fold into one line — its
-cover or type mark with the edges of the others behind it, the name, "8 parts · Anime". The
-arrow unfolds the parts in place, each an ordinary line with its "+1" and heart; inside a
-series a part is listed by what sets it apart ("TV-2", "Alicization"), not by the name all of
-them repeat. A series with parts in several statuses shows in each section with the parts of
-that status, so every section stays true. One part alone is an ordinary line. A search opens
-the series it found parts in. **In the grid** a series is one stacked poster with "×11" on it.
+**On the shelf** a series is one cover with the edges of its other parts behind it, how many
+there are and how many are finished. **In the list** the parts of one series within a status
+fold into one line, and the arrow unfolds them in place. A series with parts in several statuses
+shows in each section with the parts of that status. One part alone is an ordinary line. A
+search opens the series it found parts in.
 
-**Tapping the name** opens the series' own page: how far through it is ("Watched 8 of 11")
-with a bar of its statuses, and every part in order. **Edit** turns the same page into its
-workbench: rename it, drag the parts into order, take one out, add one from the library or a
-new one, or ungroup it all — the parts stay in the library, each on its own.
+**Pressing a series** opens its window: the name, edited in place, how many parts are finished,
+and the parts in order. Parts are dragged into order, **✕** takes one out, and **Add a part**
+finds one in the library or creates it. **Ungroup** dissolves the series; its items stay in the
+library.
 
 Parts are ordered by `seriesOrder` when it is set (dragging sets it; Goodreads' "#3" does too),
 then by year, then by title: the name itself, the numbered sequels in number order, then the
@@ -160,12 +155,12 @@ subtitled ones.
 **Putting things in a series:**
 
 - the **Series** field under *More* in the add form, offering the series there are;
-- **Put in a series…** in an item's card, and in the right-click menu (which can also take it
+- **Put in a series…** in the "…" of an item's window, and in the right-click menu (which can also take it
   out);
 - in select mode, pick several and **Put in a series…** — the name offered is what their titles
   share. Tapping a series line in select mode picks all its parts.
 
-**Find series** (the layers button in the header, or the command palette) looks for series
+**Find series** (in "…", or the command palette) looks for series
 nobody has named yet: a title that continues another title — "X 2", "X ТВ-2", "X: Film",
 "X. Part 2" — goes under it, matching on aliases as well, so an original name helps where the
 translated ones differ. Only a whole title counts, so *Monster* never swallows *Monster
@@ -175,14 +170,17 @@ written until you confirm.
 
 ## Adding an item
 
-The add form asks for what matters first: the type (only the shown ones), the title with its
-heart, and the status. Progress appears for something in progress or on hold, the score for
-something completed or dropped. Cover, year, creator, genres, tags and a description are
-under **More**. Editing an existing item happens in its card.
+The form asks for the type (only the shown ones), the title with its heart, the creator, the
+year, the length and the status. The cover beside them is put together as you type. What is
+done so far appears for something in progress or on hold, the score for something completed or
+dropped. Series, genres, tags, a link to a cover and a description are under **More**. If the
+item is already there, the form says so.
+
+On a phone an item can also be added through the "+" at the bottom while the library is open.
 
 ## Importing an existing library
 
-**Content → Import** reads an export file from **MyAnimeList** (XML), **Goodreads** (CSV),
+**"…" → Import a library** reads an export file from **MyAnimeList** (XML), **Goodreads** (CSV),
 **Letterboxd** (CSV) or **Anixart** (CSV bookmarks). The format is recognised from the
 file's own contents, and nothing is written until you have seen what the file would do.
 
@@ -201,19 +199,20 @@ are written.
 Chronicle, #1)". The title comes across as the book's own, with the series and its number
 taken out of it. A book imported that way by an earlier version is still recognised.
 
-With series on, the dialog offers **Group parts into series** (ticked): the series the export
+With series on, the dialog offers **Group parts into series** (on): the series the export
 names, and the ones its titles show — among the new entries and with the library, so a new
 "X 3" joins the "X" you already have. Series made only of items already in the library are
 left to *Find series*.
 
-**A second import brings the library up to date.** The dialog sorts the file into three:
+**A second import brings the library up to date.** The dialog shows how many entries are new, how many are
+here already and how many have no title:
 
 - **New** — not in the library yet; these are created.
 - **Moved on in the export** — already in the library, but the export has another status
   (or, from Anixart, another favourite mark). Each can be unticked. One that goes
   *backwards* — watched in the library, planned in the export — starts unticked, since the
   library is the likelier to be right.
-- **Already so** — just counted.
+- The rest of what is **already here** stays as it is.
 
 An item is recognised by any of its names: its title or any alias, against any name in the
 export. An update writes the status and the favourite mark and nothing else: your score,
@@ -229,14 +228,12 @@ numeric form on the first edit. What one unit is called comes from the type
 
 ## Statistics
 
-Four figures across the top: everything in the library, what was finished in the last 30
-days, the average score, and what is in progress. Below them the statuses as one bar, the
-types as bars of their own, and **Finished by month** — the last twelve months, with their
-total and how many days a finish takes on average. Then the "gone quiet" list — items
-still in progress whose note hasn't been touched in over a month — and your most common
-genres.
+**"…" → Statistics** shows four figures: everything in the library, what was finished in a year,
+the average score, and how many items in progress haven't moved for over a month. Below them
+**Finished by month** for the last twelve months, the goals for the year, genres, types and what
+is untouched. Pressing a genre shows it on the shelf, pressing an item opens its window.
 
 "Finished" reads the item's own `finished` date and nothing else. A note without one isn't
 counted as finished in any month: the file's modification time moves with every edit, and an
-import would otherwise show a whole library as finished today. "Gone quiet" is the one figure
-the modification time is right for: the question there *is* when the note was last touched.
+import would otherwise show the whole library as finished today. "Untouched" is the one figure
+that goes by when the note was last changed.

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Notice } from 'obsidian';
-import { ChevronRight, Layers, Loader2 } from 'lucide-react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import type { ContentItem } from '../../../store/contentSlice';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
@@ -9,6 +9,7 @@ import { findSeries, type SeriesProposal } from '../services/series';
 import { renameSeries, setItemsSeries } from '../services/contentActions';
 import { useLibraryItems } from '../useContentTypes';
 
+import { CheckMark } from '../../../components/shared/CheckMark';
 import { ICON } from '../../../components/shared/iconSize';
 interface SeriesSuggestModalProps {
     onClose: () => void;
@@ -76,7 +77,7 @@ export const SeriesSuggestModal: React.FC<SeriesSuggestModalProps> = ({ onClose 
                 disabled={chosen.length === 0 || busy}
                 onClick={() => void run()}
             >
-                {busy ? <Loader2 size={ICON.sm} className="zenith-spin" /> : <Layers size={ICON.sm} />}
+                {busy && <Loader2 size={ICON.sm} className="zenith-spin" />}
                 {t('content.series.findRun', { count: chosen.length })}
             </button>
         </>
@@ -100,12 +101,16 @@ export const SeriesSuggestModal: React.FC<SeriesSuggestModalProps> = ({ onClose 
                             return (
                                 <li key={c.proposal.key} className={c.on ? '' : 'is-off'}>
                                     <div className="zenith-seriesfind__row">
-                                        <input
-                                            type="checkbox"
-                                            checked={c.on}
+                                        <button
+                                            type="button"
+                                            role="checkbox"
+                                            className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                                            aria-checked={c.on}
                                             aria-label={c.name}
-                                            onChange={() => update(i, { on: !c.on })}
-                                        />
+                                            onClick={() => update(i, { on: !c.on })}
+                                        >
+                                            <CheckMark on={c.on} />
+                                        </button>
                                         <input
                                             type="text"
                                             className="zenith-input zenith-seriesfind__name"
@@ -115,7 +120,7 @@ export const SeriesSuggestModal: React.FC<SeriesSuggestModalProps> = ({ onClose 
                                         />
                                         <button
                                             type="button"
-                                            className={`zenith-seriesfind__count ${c.open ? 'is-open' : ''}`}
+                                            className="zenith-btn zenith-btn--word zenith-seriesfind__count"
                                             aria-expanded={c.open}
                                             onClick={() => update(i, { open: !c.open })}
                                         >

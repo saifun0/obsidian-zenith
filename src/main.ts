@@ -17,7 +17,7 @@ import { TasksCalendarModule } from './modules/tasks-calendar/TasksCalendarModul
 import { ContentModule } from './modules/content/ContentModule';
 import { ProjectsModule } from './modules/projects/ProjectsModule';
 import { openProjectSheet } from './modules/projects/openProjectSheet';
-import { VIEW_TYPE_PROJECTS } from './core/constants';
+import { VIEW_TYPE_CONTENT, VIEW_TYPE_PROJECTS } from './core/constants';
 import { JournalModule } from './modules/journal/JournalModule';
 import { PrayerModule } from './modules/prayer/PrayerModule';
 import { StudyModule } from './modules/study/StudyModule';
@@ -399,6 +399,14 @@ export default class ZenithPlugin extends Plugin {
                                 this.app.workspace.getMostRecentLeaf()?.view.getViewType() ===
                                 VIEW_TYPE_PROJECTS,
                             run: () => openProjectSheet(this),
+                        },
+                        {
+                            title: () => translateNow('content.newInMenu'),
+                            icon: 'lucide-book-plus',
+                            offered: () =>
+                                this.app.workspace.getMostRecentLeaf()?.view.getViewType() ===
+                                VIEW_TYPE_CONTENT,
+                            run: () => useZenithStore.getState().setContentRequest('add'),
                         },
                     ])
                 );

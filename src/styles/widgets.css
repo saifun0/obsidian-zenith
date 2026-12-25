@@ -223,48 +223,6 @@
     }
 }
 
-/* A cover: the picture, or the title's first letter on its type's colour; a
-   bookmark comes down it as far as it has been read. */
-.zenith-cover {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 100%;
-    aspect-ratio: 2 / 3;
-    overflow: hidden;
-    border-radius: var(--zenith-radius-sm);
-    --ground: color-mix(in srgb, var(--cover) 42%, #14161a);
-    background: var(--ground) center / cover no-repeat;
-    box-shadow: inset 0 0 0 1px var(--zenith-edge);
-}
-.zenith-cover__letter {
-    color: var(--zenith-on-fill);
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-5xl);
-    line-height: var(--zenith-lh-none);
-}
-.zenith-cover__mark {
-    position: absolute;
-    top: 0;
-    inset-inline-end: 12%;
-    width: 8px;
-    height: max(14px, var(--read));
-    /* A ribbon with a notch: the body, and a slanted corner on either side. */
-    --ribbon:
-        linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat,
-        linear-gradient(to bottom right, #000 50%, transparent 50%) left bottom / 50% 5px no-repeat,
-        linear-gradient(to bottom left, #000 50%, transparent 50%) right bottom / 50% 5px no-repeat;
-    background: var(--zenith-on-fill);
-    -webkit-mask: var(--ribbon);
-    mask: var(--ribbon);
-    animation: zenith-bookmark-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
-}
-@keyframes zenith-bookmark-in {
-    from {
-        transform: translateY(-100%);
-    }
-}
-
 /* ── The days ahead ──────────────────────────────── */
 .zenith-root button.zenith-wdays {
     display: grid;

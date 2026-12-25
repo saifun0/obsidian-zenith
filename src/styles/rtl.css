@@ -14,7 +14,8 @@ body.zenith-rtl .zenith-dialog {
 
 /* Settings and navigation affordances should point into the RTL reading flow. */
 body.zenith-rtl .zenith-settings__menu-chevron,
-body.zenith-rtl .zenith-settings__back-btn > svg {
+body.zenith-rtl .zenith-settings__back-btn > svg,
+body.zenith-rtl .zenith-flip-rtl {
     transform: scaleX(-1);
 }
 
@@ -443,7 +444,12 @@ body.zenith-rtl .zenith-prow__when,
 body.zenith-rtl .zenith-prows__nowword,
 body.zenith-rtl .zenith-prows__head small,
 body.zenith-rtl .zenith-pspan__end,
-body.zenith-rtl .zenith-pnotes small {
+body.zenith-rtl .zenith-pnotes small,
+body.zenith-rtl .zenith-shelf__head small,
+body.zenith-rtl .zenith-entry__score > span,
+body.zenith-rtl .zenith-import__updates small,
+body.zenith-rtl .zenith-series__parts > li > i,
+body.zenith-rtl .zenith-cstats em {
     font-style: normal;
 }
 

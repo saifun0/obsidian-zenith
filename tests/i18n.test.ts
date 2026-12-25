@@ -175,7 +175,7 @@ describe('pluralForm', () => {
 
 describe('translate', () => {
     it('substitutes placeholders', () => {
-        expect(translate('en', 'content.summary.inProgress', { count: 3 })).toContain('3');
+        expect(translate('en', 'content.import.run', { count: 3 })).toContain('3');
     });
 
     it('falls back to English, then to the key itself', () => {

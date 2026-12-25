@@ -1,15 +1,16 @@
-import React from 'react';
-import { Check, Layers } from 'lucide-react';
+import React, { type FC } from 'react';
 import type { ContentItem } from '../../../store/contentSlice';
-import type { ContentTypeConfig } from '../../../core/contentTypes';
+import { useApp } from '../../../context/AppContext';
+import { useTranslation } from '../../../core/i18n';
+import { CheckMark } from '../../../components/shared/CheckMark';
+import { resolveCover } from '../services/coverUrl';
 import { seriesProgress } from '../services/series';
-import { SeriesArt, useSeriesSub } from './SeriesRow';
+import { Cover } from './CoverArt';
 
-import { ICON } from '../../../components/shared/iconSize';
 interface SeriesCardProps {
+    id: string;
     name: string;
     parts: ContentItem[];
-    typeOf: (id: string) => ContentTypeConfig;
     onOpen: () => void;
     selectionMode?: boolean;
     picked?: number;
@@ -17,29 +18,32 @@ interface SeriesCardProps {
 }
 
 /**
- * A series as one poster of the grid: a stack with "×11" on it, opening the
- * series' own page. How many parts are finished sits where a poster keeps its
- * progress.
+ * A series as one cover of the shelf, with the edges of its parts behind it.
+ * Under it, how many of the parts are finished.
  */
-export const SeriesCard: React.FC<SeriesCardProps> = ({
+export const SeriesCard: FC<SeriesCardProps> = ({
+    id,
     name,
     parts,
-    typeOf,
     onOpen,
     selectionMode,
     picked = 0,
     onPickAll,
 }) => {
-    const sub = useSeriesSub(parts, typeOf);
+    const { app } = useApp();
+    const t = useTranslation();
     const { done, total } = seriesProgress(parts);
     const all = picked === parts.length;
     const activate = selectionMode ? onPickAll : onOpen;
+    const src = resolveCover(app, parts.find((p) => p.coverImage)?.coverImage);
 
     return (
         <div
-            className={`zenith-poster zenith-poster--series ${selectionMode && all ? 'is-selected' : ''}`}
+            className={`zenith-tile is-series ${selectionMode && all ? 'is-selected' : ''}`}
+            data-row={id}
             role={selectionMode ? 'checkbox' : 'button'}
             aria-checked={selectionMode ? all : undefined}
+            aria-label={name}
             tabIndex={0}
             title={name}
             onClick={activate}
@@ -50,28 +54,16 @@ export const SeriesCard: React.FC<SeriesCardProps> = ({
                 }
             }}
         >
-            <SeriesArt parts={parts} typeOf={typeOf} className="zenith-poster__art" iconSize={40}>
-                {selectionMode ? (
-                    <span className={`zenith-poster__check ${all ? 'is-on' : ''}`} aria-hidden="true">
-                        {all && <Check size={ICON.xs} strokeWidth={3} />}
-                    </span>
-                ) : (
-                    <span className="zenith-poster__count">
-                        <Layers size={ICON.xs} />×{parts.length}
-                    </span>
+            <Cover title={name} line={t.plural('content.series.parts', parts.length)} src={src}>
+                {selectionMode && (
+                    <CheckMark on={all} className="zenith-tile__check" />
                 )}
-            </SeriesArt>
-            <div className="zenith-poster__body">
-                <span className="zenith-poster__title">{name}</span>
-                <div className="zenith-poster__meta">
-                    <span className="zenith-poster__sub">
-                        <span className="zenith-poster__sub-text">{sub}</span>
-                    </span>
-                    <span className={`zenith-poster__slot ${done === total ? 'is-done' : 'is-muted'}`}>
-                        {done}/{total}
-                    </span>
-                </div>
-            </div>
+            </Cover>
+            <span className="zenith-tile__foot">
+                <span className="zenith-tile__where">
+                    {t('content.series.of', { index: done, total })}
+                </span>
+            </span>
         </div>
     );
 };

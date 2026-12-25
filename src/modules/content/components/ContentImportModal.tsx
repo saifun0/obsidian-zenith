@@ -1,11 +1,12 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
 import { Notice } from 'obsidian';
-import { ArrowRight, Download, FileUp, Heart, Loader2 } from 'lucide-react';
+import { ArrowRight, FileText, FileUp, Heart, Loader2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { Modal } from '../../../components/shared/Modal';
-import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
+import { Switch } from '../../../components/shared/Switch';
+import { CheckMark } from '../../../components/shared/CheckMark';
 import { ContentWriter } from '../services/contentWriter';
 import {
     parseImport,
@@ -36,16 +37,16 @@ const FORMAT_LABEL: Record<string, string> = {
 };
 
 /** Past this many, the lists say "and N more". */
-const PREVIEW_ROWS = 8;
+const PREVIEW_ROWS = 6;
 
 /**
  * ContentImportModal — bring a library across from MyAnimeList, Goodreads,
  * Letterboxd or Anixart, and later bring it up to date from a newer export.
  *
  * The export file is parsed locally and nothing is fetched. What it would do
- * is shown in three parts before anything is written: what is new, what is
- * already in the library but has moved on in the export — a status, a
- * favourite — and what is already so. Each update can be left out; one that
+ * is shown before anything is written: how many are new, how many are there
+ * already, and which of those have moved on in the export — a status, a
+ * favourite. Each update can be left out; one that
  * moves a status backwards ("watched" to "watching") starts left out, since
  * the library is the likelier to be right about that.
  */
@@ -94,12 +95,6 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
         () => (plan ? plan.update.filter((u) => !skipped.has(u.item.filePath)) : []),
         [plan, skipped]
     );
-
-    const byType = useMemo(() => {
-        const counts = new Map<string, number>();
-        for (const i of plan?.create ?? []) counts.set(i.type, (counts.get(i.type) ?? 0) + 1);
-        return [...counts.entries()];
-    }, [plan]);
 
     const readFile = async (file: File) => {
         setError(null);
@@ -204,223 +199,213 @@ export const ContentImportModal: FC<ContentImportModalProps> = ({ onClose, onImp
 
     const footer = (
         <>
-            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onClose}>
-                {t('common.cancel')}
-            </button>
+            {groups || series?.count ? (
+                <div className="zenith-import__switch">
+                    <Switch
+                        checked={grouping}
+                        onChange={setGrouping}
+                        label={t('content.series.importGroup')}
+                    />
+                    {t('content.series.importGroup')}
+                </div>
+            ) : (
+                <span className="zenith-import__switch" />
+            )}
             <button
                 type="button"
                 className="zenith-btn zenith-btn--cta"
                 disabled={work === 0 || progress != null}
                 onClick={() => void runImport()}
             >
-                {progress ? (
-                    <Loader2 size={ICON.sm} className="zenith-spin" />
-                ) : (
-                    <Download size={ICON.sm} />
-                )}
+                {progress && <Loader2 size={ICON.sm} className="zenith-spin" />}
                 {progress
                     ? t('content.import.working', { done: progress.done, total: progress.total })
-                    : t('content.import.run', {
-                          created: plan?.create.length ?? 0,
-                          updated: updates.length,
-                      })}
+                    : t('content.import.run', { count: work })}
             </button>
         </>
     );
 
-    return (
-        <Modal title={t('content.import.title')} onClose={onClose} size="md" footer={footer}>
-            <div className="zenith-import">
-                <p className="zenith-import__intro">{t('content.import.intro')}</p>
+    const figures = result &&
+        plan && [
+            { id: 'new', value: plan.create.length, text: t('content.import.new') },
+            {
+                id: 'same',
+                value: plan.same + plan.update.length,
+                text: t('content.import.same'),
+            },
+            result.skipped > 0 && {
+                id: 'untitled',
+                value: result.skipped,
+                text: t('content.import.untitled'),
+            },
+        ];
 
+    return (
+        <Modal
+            title={t('content.import.title')}
+            header={
+                <div>
+                    <h2 className="zenith-dialog__title">{t('content.import.title')}</h2>
+                    <p className="zenith-import__sources">
+                        {Object.values(FORMAT_LABEL).join(', ')}
+                    </p>
+                </div>
+            }
+            onClose={onClose}
+            size="md"
+            footer={plan ? footer : undefined}
+        >
+            <div className="zenith-import">
                 <input
                     ref={inputRef}
                     type="file"
                     accept=".csv,.xml,text/csv,text/xml"
-                    className="zenith-import__file"
+                    className="zenith-import__input"
                     onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) void readFile(file);
                     }}
                 />
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--outline zenith-import__pick"
-                    onClick={() => inputRef.current?.click()}
-                >
-                    <FileUp size={ICON.md} />
-                    {fileName || t('content.import.choose')}
-                </button>
+                <div className="zenith-import__source">
+                    {fileName ? <FileText size={ICON.lg} /> : <FileUp size={ICON.lg} />}
+                    <span>
+                        <b>{fileName || t('content.import.none')}</b>
+                        {result ? (
+                            <small>
+                                {FORMAT_LABEL[result.format]},{' '}
+                                {t.plural('content.import.found', result.items.length)}
+                            </small>
+                        ) : (
+                            !fileName && <small>{t('content.import.intro')}</small>
+                        )}
+                    </span>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--outline"
+                        disabled={progress != null}
+                        onClick={() => inputRef.current?.click()}
+                    >
+                        {t(fileName ? 'content.import.another' : 'content.import.choose')}
+                    </button>
+                </div>
 
                 {error && <FailLine>{error}</FailLine>}
 
-                {result && plan && (
+                {figures && plan && (
                     <>
-                        <div className="zenith-import__summary">
-                            <span className="zenith-import__badge">
-                                {FORMAT_LABEL[result.format]}
-                            </span>
-                            <span>{t.plural('content.import.found', result.items.length)}</span>
-                            {result.skipped > 0 && (
-                                <span className="zenith-text--muted">
-                                    {t.plural('content.import.skippedRows', result.skipped)}
-                                </span>
+                        <div className="zenith-cstats__figures">
+                            {figures.map(
+                                (f) =>
+                                    f && (
+                                        <div key={f.id}>
+                                            <b>{f.value}</b>
+                                            <span>{f.text}</span>
+                                        </div>
+                                    )
                             )}
                         </div>
 
-                        <section className="zenith-import__part">
-                            <h4 className="zenith-import__part-title">
-                                {t('content.import.new')}
-                                <span className="zenith-import__part-count">
-                                    {plan.create.length}
-                                </span>
-                            </h4>
-                            {byType.length > 0 && (
-                                <div className="zenith-import__types">
-                                    {byType.map(([id, count]) => {
-                                        const cfg = types.typeOf(id);
-                                        return (
-                                            <span
-                                                key={id}
-                                                className="zenith-import__type"
-                                                style={{ color: cfg.color }}
-                                            >
-                                                <ObsidianIcon name={cfg.icon} size={ICON.sm} />
-                                                {cfg.label}
-                                                <span className="zenith-import__type-count">
-                                                    {count}
-                                                </span>
-                                            </span>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                            <ul className="zenith-import__preview">
+                        {plan.create.length > 0 && (
+                            <ul className="zenith-import__list">
                                 {plan.create.slice(0, PREVIEW_ROWS).map((i, n) => (
                                     <li key={`${i.title}-${n}`}>
-                                        <span className="zenith-import__preview-title">
-                                            {i.favorite && (
-                                                // The name is on a span, not on
-                                                // the icon: an icon is an <svg>,
-                                                // and Obsidian's tooltip throws on
-                                                // an <svg> carrying `aria-label`.
-                                                <span
-                                                    className="zenith-import__heart"
-                                                    role="img"
-                                                    aria-label={t('content.favorite.filter')}
-                                                >
-                                                    <Heart size={ICON.xs} fill="currentColor" />
-                                                </span>
-                                            )}
-                                            {i.title}
+                                        <span className="zenith-import__name">
+                                            {[i.title, i.creator].filter(Boolean).join(', ')}
                                         </span>
-                                        <span className="zenith-text--muted">
+                                        <span className="zenith-import__how">
+                                            {i.favorite && (
+                                                <Loved label={t('content.favorite.filter')} />
+                                            )}
                                             {[
-                                                i.year,
-                                                i.rating > 0 ? `★ ${i.rating}` : null,
-                                                statusLabel(t, i.status, i.type),
+                                                statusLabel(
+                                                    t,
+                                                    i.status,
+                                                    i.type
+                                                ).toLocaleLowerCase(),
+                                                i.rating > 0 && i.rating,
                                             ]
                                                 .filter(Boolean)
-                                                .join(' · ')}
+                                                .join(', ')}
                                         </span>
                                     </li>
                                 ))}
+                                {plan.create.length > PREVIEW_ROWS && (
+                                    <li className="zenith-import__rest">
+                                        {t('common.more', {
+                                            count: plan.create.length - PREVIEW_ROWS,
+                                        })}
+                                    </li>
+                                )}
                             </ul>
-                            {plan.create.length > PREVIEW_ROWS && (
-                                <p className="zenith-text--muted">
-                                    {t('common.more', { count: plan.create.length - PREVIEW_ROWS })}
-                                </p>
-                            )}
-                        </section>
+                        )}
 
                         {plan.update.length > 0 && (
-                            <section className="zenith-import__part">
-                                <h4 className="zenith-import__part-title">
-                                    {t('content.import.updates')}
-                                    <span className="zenith-import__part-count">
-                                        {plan.update.length}
-                                    </span>
-                                </h4>
-                                <ul className="zenith-import__updates">
-                                    {plan.update.map((u) => (
-                                        <li
+                            <section className="zenith-import__updates">
+                                <h3>
+                                    {t('content.import.updates')}{' '}
+                                    <small>{plan.update.length}</small>
+                                </h3>
+                                {plan.update.map((u) => {
+                                    const on = !skipped.has(u.item.filePath);
+                                    return (
+                                        <button
                                             key={u.item.filePath}
-                                            className={u.backward ? 'is-backward' : undefined}
+                                            type="button"
+                                            role="checkbox"
+                                            aria-checked={on}
+                                            className={`zenith-btn zenith-btn--word ${on ? 'is-picked' : ''}`}
+                                            onClick={() => toggle(u)}
                                         >
-                                            <label>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={!skipped.has(u.item.filePath)}
-                                                    onChange={() => toggle(u)}
-                                                />
-                                                <span className="zenith-import__preview-title">
-                                                    {u.item.title}
-                                                </span>
-                                                <span className="zenith-import__change">
-                                                    {u.status && (
-                                                        <>
-                                                            {statusLabel(
-                                                                t,
-                                                                u.item.status,
-                                                                u.item.type
-                                                            )}
-                                                            <ArrowRight size={ICON.xs} />
-                                                            {statusLabel(t, u.status, u.item.type)}
-                                                        </>
-                                                    )}
-                                                    {u.favorite !== undefined && (
-                                                        <span
-                                                            className="zenith-import__heart"
-                                                            role="img"
-                                                            aria-label={t(
-                                                                u.favorite
-                                                                    ? 'content.favorite.add'
-                                                                    : 'content.favorite.remove'
-                                                            )}
-                                                        >
-                                                            <Heart
-                                                                size={ICON.xs}
-                                                                fill={
-                                                                    u.favorite
-                                                                        ? 'currentColor'
-                                                                        : 'none'
-                                                                }
-                                                            />
-                                                        </span>
-                                                    )}
-                                                </span>
-                                            </label>
-                                        </li>
-                                    ))}
-                                </ul>
+                                            <CheckMark on={on} />
+                                            <span className="zenith-import__name">
+                                                {u.item.title}
+                                            </span>
+                                            <span className="zenith-import__how">
+                                                {u.status && (
+                                                    <>
+                                                        {statusLabel(
+                                                            t,
+                                                            u.item.status,
+                                                            u.item.type
+                                                        ).toLocaleLowerCase()}
+                                                        <ArrowRight size={ICON.xs} />
+                                                        {statusLabel(
+                                                            t,
+                                                            u.status,
+                                                            u.item.type
+                                                        ).toLocaleLowerCase()}
+                                                    </>
+                                                )}
+                                                {u.favorite !== undefined && (
+                                                    <Loved
+                                                        off={!u.favorite}
+                                                        label={t(
+                                                            u.favorite
+                                                                ? 'content.favorite.add'
+                                                                : 'content.favorite.remove'
+                                                        )}
+                                                    />
+                                                )}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
                                 {plan.update.some((u) => u.backward) && (
-                                    <p className="zenith-import__note">
-                                        {t('content.import.backward')}
-                                    </p>
+                                    <p>{t('content.import.backward')}</p>
                                 )}
                             </section>
                         )}
-
-                        {seriesOn && series && series.count > 0 && (
-                            <label className="zenith-import__series">
-                                <input
-                                    type="checkbox"
-                                    checked={grouping}
-                                    onChange={() => setGrouping((on) => !on)}
-                                />
-                                {t('content.series.importGroup', { count: series.count })}
-                            </label>
-                        )}
-
-                        {plan.same > 0 && (
-                            <p className="zenith-text--muted">
-                                {t.plural('content.import.same', plan.same)}
-                            </p>
-                        )}
-                        <p className="zenith-import__note">{t('content.import.coversNote')}</p>
                     </>
                 )}
             </div>
         </Modal>
     );
 };
+
+/** The name is on a span, not on the icon: Obsidian's tooltip throws on an
+    `<svg>` that carries `aria-label`. */
+const Loved: FC<{ label: string; off?: boolean }> = ({ label, off }) => (
+    <span className="zenith-import__heart" role="img" aria-label={label}>
+        <Heart size={ICON.xs} fill={off ? 'none' : 'currentColor'} />
+    </span>
+);

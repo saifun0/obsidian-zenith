@@ -1,35 +1,39 @@
-import { useFeature } from '../../../core/useFeature';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Notice } from 'obsidian';
-import { CalendarCheck, CalendarClock, FileText, Layers, Trash2 } from 'lucide-react';
+import { Menu, Notice, Platform } from 'obsidian';
+import { MoreHorizontal } from 'lucide-react';
 import type { ContentItem } from '../../../store/contentSlice';
 import type { ContentTypeConfig, ContentFieldId } from '../../../core/contentTypes';
 import type { ContentStatus } from '../../../core/constants';
 import { useZenithStore } from '../../../store';
 import { useApp } from '../../../context/AppContext';
+import { useFeature } from '../../../core/useFeature';
 import { confirmDelete } from '../../../core/ConfirmModal';
-import { ContentWriter } from '../services/contentWriter';
-import { setItemsSeries, setItemStatus } from '../services/contentActions';
-import { partsOf, seriesKey } from '../services/series';
-import { askSeriesName } from './seriesPrompt';
-import { daysBetween, type ContentDates } from '../services/contentDates';
-import { readingsOf, transitionFor } from '../services/readings';
+import { showMenuAt } from '../../../core/menuAt';
 import { getTodayString } from '../../../core/dateUtils';
 import { useTranslation } from '../../../core/i18n';
-import { resolveCover } from '../services/coverUrl';
-import { tellItemProgress } from '../services/progressEvents';
-import { DEFAULT_PROGRESS_UNIT, statusForProgress, type ProgressValue } from '../services/progress';
 import { openFileAtLine } from '../../../core/openInVault';
-import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
-import { Modal } from '../../../components/shared/Modal';
-import { Dropdown } from '../../../components/ui/fields';
-import { StarRating } from '../../../components/shared/StarRating';
-import { ProgressControl } from './ProgressControl';
-import { ItemHeart } from './FavoriteHeart';
-import { STATUS_ORDER, statusLabel } from '../contentLabels';
-import { cssUrl } from '../../../core/imageSource';
-
 import { ICON } from '../../../components/shared/iconSize';
+import { Modal } from '../../../components/shared/Modal';
+import { Segmented } from '../../../components/shared/Segmented';
+import { StarRating } from '../../../components/shared/StarRating';
+import { ContentWriter } from '../services/contentWriter';
+import { setItemsSeries, setItemStatus } from '../services/contentActions';
+import { daysBetween, type ContentDates } from '../services/contentDates';
+import {
+    DEFAULT_PROGRESS_UNIT,
+    progressPercent,
+    statusForProgress,
+    type ProgressValue,
+} from '../services/progress';
+import { tellItemProgress } from '../services/progressEvents';
+import { readingsOf, transitionFor } from '../services/readings';
+import { partsOf, seriesKey } from '../services/series';
+import { longDate, statusLabel, unitOne } from '../contentLabels';
+import { CoverArt } from './CoverArt';
+import { ItemHeart } from './FavoriteHeart';
+import { ProgressFigures } from './ProgressFigures';
+import { askSeriesName } from './seriesPrompt';
+
 interface ContentDetailModalProps {
     item: ContentItem;
     type: ContentTypeConfig;
@@ -51,9 +55,12 @@ interface PendingValues {
     dates: ContentDates & { readings?: string[] };
 }
 
+/** The road most things take; the other two statuses are in the "…" menu. */
+const ROAD: readonly ContentStatus[] = ['backlog', 'in-progress', 'completed'];
+
 /**
- * ContentDetailModal — a rich detail view for one item: big poster, metadata,
- * synopsis, and editable rating / status / progress.
+ * ContentDetailModal — one item: its cover, where it stands, how far in, what
+ * it was worth, and what the note says of it.
  *
  * Edits are optimistic: local state updates immediately, the store is patched,
  * and only then does the file get written. That matters because writing the
@@ -145,7 +152,6 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({
     }
 
     const shows = (f: ContentFieldId) => type.fields.includes(f);
-    const coverUrl = resolveCover(app, item.coverImage);
     const unit = type.progressUnit || DEFAULT_PROGRESS_UNIT;
 
     const persistRating = async (value: number) => {
@@ -270,209 +276,239 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({
         }
     };
 
-    const sub = [
-        item.year,
-        type.creatorLabel && item.creator ? `${type.creatorLabel}: ${item.creator}` : item.creator,
-    ]
-        .filter(Boolean)
-        .join('  ·  ');
-
+    const day = (iso?: string) => (iso ? longDate(t, iso) : '…');
     const span = daysBetween(dates.started, dates.finished);
     const readings = readingsOf(dates);
     const descTruncated = (item.description?.length ?? 0) > DESC_CLAMP;
+    const genres = (shows('genres') && item.genres) || [];
+    const statuses = ROAD.includes(status) ? ROAD : [...ROAD, status];
+
+    const openMenu = (e: React.MouseEvent) => {
+        const menu = new Menu();
+        for (const [s, icon] of [
+            ['on-hold', 'pause'],
+            ['dropped', 'x'],
+        ] as const) {
+            menu.addItem((mi) =>
+                mi
+                    .setTitle(statusLabel(t, s, item.type))
+                    .setIcon(icon)
+                    .setChecked(status === s)
+                    .onClick(() => void persistStatus(s))
+            );
+        }
+        menu.addSeparator();
+        if (onOpenSeries) {
+            menu.addItem((mi) =>
+                mi
+                    .setTitle(t('content.series.putIn'))
+                    .setIcon('layers')
+                    .onClick(() => void putInSeries())
+            );
+        }
+        menu.addItem((mi) =>
+            mi
+                .setTitle(t('content.detail.delete'))
+                .setIcon('trash-2')
+                .setDisabled(busy)
+                .onClick(() => void remove())
+        );
+        showMenuAt(menu, e);
+    };
+
+    const marks = (
+        <span className="zenith-entry__marks">
+            <ItemHeart item={item} size={ICON.lg} />
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                aria-label={t('content.menu')}
+                title={t('content.menu')}
+                onClick={openMenu}
+            >
+                <MoreHorizontal size={ICON.md} />
+            </button>
+        </span>
+    );
+
+    const when = [
+        dates.started && t('content.detail.started', { date: day(dates.started) }),
+        dates.finished && t('content.detail.finished', { date: day(dates.finished) }),
+        span != null && readings.length < 2 && t.plural('content.detail.tookDays', span),
+    ]
+        .filter(Boolean)
+        .join(', ');
 
     return (
         <Modal
             title={item.title}
-            header={null}
+            header={
+                <div className="zenith-psheet__bar">
+                    <h2 className="zenith-tsheet__bartitle">{type.label}</h2>
+                    {marks}
+                </div>
+            }
             onClose={onClose}
             size="lg"
-            bare
-            className="zenith-content-modal"
-        >
-            <div
-                className="zenith-content-modal__poster"
-                style={
-                    coverUrl
-                        ? { backgroundImage: cssUrl(coverUrl) }
-                        : {
-                              background: `linear-gradient(160deg, ${type.color}44, ${type.color}18)`,
-                          }
-                }
-            >
-                {!coverUrl && (
-                    <span style={{ color: type.color }}>
-                        <ObsidianIcon name={type.icon} size={56} />
-                    </span>
-                )}
-            </div>
-
-            <div className="zenith-content-modal__body">
-                <span className="zenith-content-modal__type" style={{ color: type.color }}>
-                    <ObsidianIcon name={type.icon} size={ICON.sm} />
-                    {type.label}
-                </span>
-                <div className="zenith-content-modal__title-row">
-                    <h2 className="zenith-content-modal__title">{item.title}</h2>
-                    <ItemHeart item={item} size={ICON.lg} />
-                </div>
-                {item.aliases && item.aliases.length > 0 && (
-                    <p className="zenith-content-modal__aliases">{item.aliases.join(' · ')}</p>
-                )}
-                {sub && <p className="zenith-content-modal__sub">{sub}</p>}
-                {series && onOpenSeries && (
+            className="zenith-ttask-dialog zenith-entry-dialog"
+            quietStart
+            footer={
+                <>
+                    <span className="zenith-entry__when">{when}</span>
                     <button
                         type="button"
-                        className="zenith-content-modal__series"
-                        onClick={() => onOpenSeries(series.key)}
+                        className="zenith-btn zenith-btn--outline"
+                        onClick={() => {
+                            void openFileAtLine(app, item.filePath);
+                            onClose();
+                        }}
                     >
-                        <Layers size={ICON.sm} />
-                        <span className="zenith-content-modal__series-name">{item.series}</span>
-                        {series.total > 1 && (
-                            <span className="zenith-text--muted">
-                                {t('content.series.of', {
-                                    index: series.index,
-                                    total: series.total,
-                                })}
-                            </span>
-                        )}
+                        {t('common.openNote')}
                     </button>
-                )}
+                </>
+            }
+        >
+            <div className="zenith-entry">
+                <CoverArt
+                    item={item}
+                    percent={
+                        shows('progress') && status !== 'completed'
+                            ? progressPercent(progress)
+                            : null
+                    }
+                />
 
-                {shows('genres') && item.genres && item.genres.length > 0 && (
-                    <div className="zenith-content-modal__genres">
-                        {item.genres.map((g) =>
-                            // A genre is the most natural way to ask "what else
-                            // like this do I have"; clicking one filters the
-                            // library rather than just sitting there as a label.
-                            genreFilterOn ? (
-                                <button
-                                    type="button"
-                                    key={g}
-                                    className="zenith-content-modal__chip"
-                                    title={t('content.filterByGenre', { genre: g })}
-                                    onClick={() => {
-                                        setContentGenreFilter(g);
-                                        onClose();
-                                    }}
-                                >
-                                    {g}
-                                </button>
-                            ) : (
-                                <span key={g} className="zenith-content-modal__chip">
-                                    {g}
-                                </span>
-                            )
-                        )}
-                    </div>
-                )}
-
-                {/* One panel, not three stacked fields. Rating, status and
-                    progress are the three things you come here to change, so
-                    they read as a single instrument with hairline dividers
-                    rather than as a settings form. */}
-                <div className="zenith-content-modal__panel">
-                    {shows('rating') && (
-                        <div className="zenith-content-modal__cell">
-                            <span className="zenith-content-modal__control-label">
-                                {t('content.form.rating')}
-                            </span>
-                            <div className="zenith-content-modal__rating">
-                                <StarRating
-                                    value={rating}
-                                    onChange={(v) => void persistRating(v)}
-                                    showValue
-                                    ariaLabel={t('content.form.rating')}
-                                />
-                            </div>
-                        </div>
+                <div className="zenith-entry__name">
+                    <h2 dir="auto">{item.title}</h2>
+                    <p>
+                        {[type.label, shows('creator') && item.creator, shows('year') && item.year]
+                            .filter(Boolean)
+                            .join(', ')}
+                    </p>
+                    {!!item.aliases?.length && (
+                        <p className="zenith-entry__aliases">{item.aliases.join(', ')}</p>
                     )}
-                    <div className="zenith-content-modal__cell">
-                        <span className="zenith-content-modal__control-label">
-                            {t('content.form.status')}
-                        </span>
-                        <Dropdown
-                            size="sm"
-                            className={`zenith-content-modal__status is-${status}`}
-                            aria-label={t('content.form.status')}
-                            value={status}
-                            options={STATUS_ORDER.map((s) => ({
-                                value: s,
-                                label: statusLabel(t, s, item.type),
-                            }))}
-                            onChange={(v) => void persistStatus(v as ContentStatus)}
-                        />
-                    </div>
+                </div>
+
+                <div className="zenith-entry__controls">
+                    <Segmented
+                        label={t('content.form.status')}
+                        options={statuses.map((s) => ({
+                            id: s,
+                            label: statusLabel(t, s, item.type),
+                        }))}
+                        value={status}
+                        onChange={(s) => void persistStatus(s)}
+                    />
                     {shows('progress') && (
-                        <div className="zenith-content-modal__cell zenith-content-modal__cell--progress">
-                            <span className="zenith-content-modal__control-label">
-                                {t('content.form.progress')}
-                            </span>
-                            <ProgressControl
-                                value={progress}
-                                onChange={changeProgress}
-                                unit={unit}
+                        <ProgressFigures
+                            value={progress}
+                            onChange={changeProgress}
+                            unit={unit}
+                            one={unitOne(t, type)}
+                        />
+                    )}
+                    {shows('rating') && (
+                        <div className="zenith-entry__score">
+                            <StarRating
+                                value={rating}
+                                whole
+                                size={Platform.isPhone ? 24 : ICON.lg}
+                                onChange={(v) => void persistRating(v)}
+                                ariaLabel={t('content.form.rating')}
                             />
+                            <span>
+                                {rating > 0
+                                    ? t('content.detail.score', { score: rating })
+                                    : t('content.detail.noScore')}
+                            </span>
                         </div>
                     )}
                 </div>
 
-                {(dates.started || dates.finished) && (
-                    <div className="zenith-content-modal__dates">
-                        {dates.started && (
-                            <span className="zenith-content-modal__date">
-                                <CalendarClock size={ICON.sm} />
-                                {t('content.detail.started', { date: dates.started })}
-                            </span>
-                        )}
-                        {dates.finished && (
-                            <span className="zenith-content-modal__date">
-                                <CalendarCheck size={ICON.sm} />
-                                {t('content.detail.finished', { date: dates.finished })}
-                            </span>
-                        )}
-                        {span != null && readings.length < 2 && (
-                            <span className="zenith-content-modal__date zenith-text--muted">
-                                {t.plural('content.detail.tookDays', span)}
-                            </span>
-                        )}
-                    </div>
-                )}
-
-                {/* Every reading, once there is more than one: the history the
-                    two dates above can only summarise. */}
-                {readings.length > 1 && (
-                    <ol
-                        className="zenith-content-modal__readings"
-                        aria-label={t('content.detail.readings')}
-                    >
-                        {readings.map((r, i) => {
-                            const days = daysBetween(r.start, r.end);
-                            return (
-                                <li key={i}>
-                                    {r.end
-                                        ? t('content.detail.readingSpan', {
-                                              from: r.start ?? '…',
-                                              to: r.end,
-                                          })
-                                        : t('content.detail.readingOpen', { date: r.start ?? '…' })}
-                                    {days != null && (
-                                        <span className="zenith-text--muted">
-                                            {' · '}
-                                            {t.plural('content.detail.tookDays', days)}
-                                        </span>
+                {(genres.length > 0 || series || item.tags.length > 0 || readings.length > 1) && (
+                    <dl className="zenith-entry__facts">
+                        {genres.length > 0 && (
+                            <div>
+                                <dt>{t('content.form.genres')}</dt>
+                                <dd>
+                                    {genres.map((g) =>
+                                        // The most natural way to ask "what else
+                                        // like this do I have".
+                                        genreFilterOn ? (
+                                            <button
+                                                type="button"
+                                                key={g}
+                                                className="zenith-btn zenith-btn--word"
+                                                title={t('content.filterByGenre', { genre: g })}
+                                                onClick={() => {
+                                                    setContentGenreFilter(g);
+                                                    onClose();
+                                                }}
+                                            >
+                                                {g}
+                                            </button>
+                                        ) : (
+                                            <span key={g}>{g}</span>
+                                        )
                                     )}
-                                </li>
-                            );
-                        })}
-                    </ol>
+                                </dd>
+                            </div>
+                        )}
+                        {series && onOpenSeries && (
+                            <div>
+                                <dt>{t('content.series.label')}</dt>
+                                <dd>
+                                    <button
+                                        type="button"
+                                        className="zenith-btn zenith-btn--word"
+                                        onClick={() => onOpenSeries(series.key)}
+                                    >
+                                        {item.series}
+                                        {series.total > 1 &&
+                                            `, ${t('content.series.of', { index: series.index, total: series.total })}`}
+                                    </button>
+                                </dd>
+                            </div>
+                        )}
+                        {shows('tags') && item.tags.length > 0 && (
+                            <div>
+                                <dt>{t('content.form.tags')}</dt>
+                                <dd>
+                                    {item.tags.map((tag) => (
+                                        <span key={tag}>#{tag}</span>
+                                    ))}
+                                </dd>
+                            </div>
+                        )}
+                        {/* Every reading, once there is more than one: the history
+                            the two dates below can only summarise. */}
+                        {readings.length > 1 && (
+                            <div>
+                                <dt>{t('content.detail.readings')}</dt>
+                                <dd className="is-lines">
+                                    {readings.map((r, i) => (
+                                        <span key={i}>
+                                            {r.end
+                                                ? t('content.detail.readingSpan', {
+                                                      from: day(r.start),
+                                                      to: day(r.end),
+                                                  })
+                                                : t('content.detail.readingOpen', {
+                                                      date: day(r.start),
+                                                  })}
+                                        </span>
+                                    ))}
+                                </dd>
+                            </div>
+                        )}
+                    </dl>
                 )}
 
                 {shows('description') && item.description && (
                     // A synopsis is a paragraph; a review written into the note
-                    // body can be pages. Folding the tail keeps the actions
-                    // reachable without scrolling past someone's own essay.
-                    <div className="zenith-content-modal__desc">
+                    // can be pages.
+                    <div className="zenith-entry__text">
                         <p>
                             {descTruncated && !showFullDesc
                                 ? `${item.description.slice(0, DESC_CLAMP).trimEnd()}…`
@@ -481,7 +517,7 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({
                         {descTruncated && (
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--link zenith-content-modal__desc-toggle"
+                                className="zenith-btn zenith-btn--link"
                                 onClick={() => setShowFullDesc((v) => !v)}
                             >
                                 {t(showFullDesc ? 'common.showLess' : 'common.showMore')}
@@ -489,50 +525,6 @@ export const ContentDetailModal: React.FC<ContentDetailModalProps> = ({
                         )}
                     </div>
                 )}
-
-                {shows('tags') && item.tags.length > 0 && (
-                    <div className="zenith-content-modal__tags">
-                        {item.tags.map((t) => (
-                            <span key={t} className="zenith-content-modal__tag">
-                                #{t}
-                            </span>
-                        ))}
-                    </div>
-                )}
-
-                <div className="zenith-content-modal__actions">
-                    <button
-                        className="zenith-btn zenith-btn--cta"
-                        onClick={() => {
-                            void openFileAtLine(app, item.filePath);
-                            onClose();
-                        }}
-                    >
-                        <FileText size={ICON.md} /> {t('common.openNote')}
-                    </button>
-                    {onOpenSeries && (
-                        <button
-                            className="zenith-btn zenith-btn--outline"
-                            onClick={() => void putInSeries()}
-                            aria-label={t('content.series.putIn')}
-                            title={t('content.series.putIn')}
-                        >
-                            <Layers size={ICON.md} />
-                        </button>
-                    )}
-                    {/* Destructive, so it sits apart from the row and is named by
-                        its tooltip: as a full red button it read as one of the
-                        things you might reasonably want to do next. */}
-                    <button
-                        className="zenith-btn zenith-btn--danger zenith-btn--icon zenith-content-modal__delete"
-                        onClick={() => void remove()}
-                        disabled={busy}
-                        aria-label={t('content.detail.delete')}
-                        title={t('content.detail.delete')}
-                    >
-                        <Trash2 size={ICON.md} />
-                    </button>
-                </div>
             </div>
         </Modal>
     );

@@ -151,7 +151,7 @@ const LibraryCover: FC<ItemProps> = ({ item, type, onOpen }) => {
                 onClick={() => onOpen(item)}
                 onContextMenu={menu}
             >
-                <CoverArt item={item} type={type} percent={percentOf(item)} />
+                <CoverArt item={item} mini percent={percentOf(item)} />
             </button>
         </li>
     );

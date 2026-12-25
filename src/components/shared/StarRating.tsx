@@ -13,11 +13,12 @@ interface StarRatingProps {
     showValue?: boolean;
     /** Display only — no hover, no clicks. */
     readOnly?: boolean;
+    /** Ten stars, a point each, where there is room for them. */
+    whole?: boolean;
     ariaLabel?: string;
 }
 
 const MAX = 10;
-const STARS = 5;
 const GOLD = '#f59e0b';
 
 /**
@@ -36,12 +37,15 @@ export const StarRating: React.FC<StarRatingProps> = ({
     size = 20,
     showValue = false,
     readOnly = false,
+    whole = false,
     ariaLabel,
 }) => {
     const t = useTranslation();
     const [hover, setHover] = useState<number | null>(null);
     const interactive = !readOnly && !!onChange;
     const shown = hover ?? value;
+    /** What one star is worth: two points, each half its own target, or one. */
+    const worth = whole ? 1 : 2;
 
     const set = (next: number) => {
         if (!interactive) return;
@@ -82,10 +86,11 @@ export const StarRating: React.FC<StarRatingProps> = ({
                 onKeyDown={onKeyDown}
                 onMouseLeave={() => setHover(null)}
             >
-                {Array.from({ length: STARS }, (_, i) => {
-                    const points = (i + 1) * 2; // this star's full value
-                    // 0 = empty, 1 = half, 2 = full
-                    const fill = Math.min(2, Math.max(0, shown - i * 2));
+                {Array.from({ length: MAX / worth }, (_, i) => {
+                    const points = (i + 1) * worth; // this star's full value
+                    /** The left half is a point less, where a star is two. */
+                    const half = worth - 1;
+                    const fill = Math.min(worth, Math.max(0, shown - i * worth));
                     return (
                         <span
                             key={i}
@@ -96,7 +101,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
                             {fill > 0 && (
                                 <span
                                     className="zenith-stars__fill"
-                                    style={{ width: `${(fill / 2) * 100}%` }}
+                                    style={{ width: `${(fill / worth) * 100}%` }}
                                     aria-hidden="true"
                                 >
                                     <Star size={size} fill={GOLD} stroke={GOLD} />
@@ -108,10 +113,10 @@ export const StarRating: React.FC<StarRatingProps> = ({
                                         className="zenith-stars__hit zenith-stars__hit--left"
                                         aria-hidden="true"
                                         onPointerEnter={(e) => {
-                                            if (e.pointerType === 'mouse') setHover(points - 1);
+                                            if (e.pointerType === 'mouse') setHover(points - half);
                                         }}
                                         onClick={() => {
-                                            set(points - 1);
+                                            set(points - half);
                                             // A tap leaves no pointer to leave.
                                             setHover(null);
                                         }}

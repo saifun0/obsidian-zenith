@@ -1,21 +1,24 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Notice } from 'obsidian';
-import { GripVertical, Pencil, Plus, Search, Unlink, X } from 'lucide-react';
+import { GripVertical, Plus, X } from 'lucide-react';
 import type { ContentItem } from '../../../store/contentSlice';
 import { useApp } from '../../../context/AppContext';
 import { ConfirmModal } from '../../../core/ConfirmModal';
 import { useTranslation } from '../../../core/i18n';
+import { Dashes } from '../../../components/shared/Dashes';
+import { ICON } from '../../../components/shared/iconSize';
 import { Modal } from '../../../components/shared/Modal';
-import { groupSeries, partTitle, seriesKey, seriesProgress } from '../services/series';
-import { renameSeries, setItemsSeries, setSeriesOrder } from '../services/contentActions';
-import { STATUS_COLOR, STATUS_ORDER, statusLabel } from '../contentLabels';
-import { useLibraryItems } from '../useContentTypes';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
+import { SearchField } from '../../../components/ui/fields';
 import { useSortableRows, type SortableRow } from '../../tasks/components/useSortableRows';
 import type { DropPosition } from '../../tasks/services/taskMove';
-import { ContentRow } from './ContentRow';
-import { SeriesArt, useSeriesSub } from './SeriesRow';
+import { progressPercent } from '../services/progress';
+import { groupSeries, partTitle, seriesKey, seriesProgress } from '../services/series';
+import { renameSeries, setItemsSeries, setSeriesOrder } from '../services/contentActions';
+import { statusLabel } from '../contentLabels';
+import { useLibraryItems } from '../useContentTypes';
+import { CoverArt } from './CoverArt';
 
-import { ICON } from '../../../components/shared/iconSize';
 interface SeriesModalProps {
     /** The series' key — `seriesKey(name)` — which a rename keeps. */
     seriesKey: string;
@@ -35,11 +38,8 @@ const ADD_LIMIT = 8;
  * SeriesModal — one series' own page: how far through it is, and every part
  * in order.
  *
- * Reading is the default — the parts are ordinary rows, with their "+1" and
- * heart, and a tap opens one. "Edit" turns the same list into the series'
- * workbench: the name, the order by dragging, taking a part out, adding one
- * from the library or a new one, and ungrouping it all. Kept behind the one
- * button so the page you come back to most stays a list rather than a form.
+ * The name is a field, the order is dragged, a part is taken out with ✕ and
+ * added by searching for it; its title opens its own card.
  */
 export const SeriesModal: React.FC<SeriesModalProps> = ({
     seriesKey: key,
@@ -50,12 +50,11 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
 }) => {
     const { app } = useApp();
     const t = useTranslation();
-    const { items, types } = useLibraryItems();
+    const { items } = useLibraryItems();
     const group = useMemo(() => groupSeries(items).get(key), [items, key]);
     const parts = useMemo(() => group?.items ?? [], [group]);
     const name = group?.name ?? '';
 
-    const [editing, setEditing] = useState(false);
     const [draftName, setDraftName] = useState(name);
     const [query, setQuery] = useState('');
 
@@ -64,8 +63,7 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
         if (!group) onClose();
     }, [group, onClose]);
 
-    const sub = useSeriesSub(parts, types.typeOf);
-    const { done, total, byStatus } = seriesProgress(parts);
+    const { done, total } = seriesProgress(parts);
     const oneType = new Set(parts.map((p) => p.type)).size === 1 ? parts[0]?.type : undefined;
 
     const fail = (err: unknown) => {
@@ -86,9 +84,15 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
         order.splice(position === 'before' ? at : at + 1, 0, moved);
         setSeriesOrder(app, order).catch(fail);
     };
-    const sortable = useSortableRows({ rows, onMove: move, disabled: !editing });
+    const sortable = useSortableRows({ rows, onMove: move });
 
     // ── Name ────────────────────────────────────────────────────────────────
+    // The series' own name is what the field follows until it is typed in.
+    const [namedFor, setNamedFor] = useState(name);
+    if (namedFor !== name) {
+        setNamedFor(name);
+        setDraftName(name);
+    }
     const commitName = () => {
         const next = draftName.trim();
         if (!next || next === name) {
@@ -140,177 +144,158 @@ export const SeriesModal: React.FC<SeriesModalProps> = ({
         onClose();
     };
 
+    const listRef = useRef<HTMLOListElement>(null);
+    useRowMotion(listRef, parts.map((p) => p.id).join());
+
     if (!group) return null;
 
     const header = (
-        <div className="zenith-series__head">
-            <SeriesArt
-                parts={parts}
-                typeOf={types.typeOf}
-                className="zenith-series__art"
-                iconSize={26}
+        <div className="zenith-series__heading">
+            <input
+                type="text"
+                className="zenith-series__name"
+                aria-label={t('content.series.name')}
+                value={draftName}
+                onChange={(e) => setDraftName(e.target.value)}
+                onBlur={commitName}
+                onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                }}
             />
-            <div className="zenith-series__heading">
-                {editing ? (
-                    <input
-                        type="text"
-                        className="zenith-input zenith-series__name-input"
-                        aria-label={t('content.series.name')}
-                        value={draftName}
-                        onChange={(e) => setDraftName(e.target.value)}
-                        onBlur={commitName}
-                        onKeyDown={(e) => {
-                            if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                        }}
-                    />
-                ) : (
-                    <h2 className="zenith-dialog__title zenith-series__name">{name}</h2>
-                )}
-                <span className="zenith-series__sub">{sub}</span>
-            </div>
+            <p>
+                {t('content.series.label')}
+                {', '}
+                {t('content.series.doneOf', {
+                    status: statusLabel(t, 'completed', oneType).toLocaleLowerCase(),
+                    done,
+                    total,
+                })}
+            </p>
         </div>
+    );
+    const footer = (
+        <>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--word zenith-series__ungroup"
+                onClick={() => void ungroup()}
+            >
+                {t('content.series.ungroup')}
+            </button>
+            <button type="button" className="zenith-btn zenith-btn--cta" onClick={onClose}>
+                {t('content.series.editDone')}
+            </button>
+        </>
     );
 
     return (
-        <Modal title={name} header={header} onClose={onClose} size="md" className="zenith-series">
-            <div className="zenith-series__summary">
-                <span className="zenith-series__done">
-                    {t('content.series.doneOf', {
-                        status: statusLabel(t, 'completed', oneType),
-                        done,
-                        total,
-                    })}
-                </span>
-                <span className="zenith-cstats__stack zenith-series__stack" aria-hidden="true">
-                    {STATUS_ORDER.filter((s) => byStatus[s]).map((s) => (
-                        <span
-                            key={s}
-                            title={`${statusLabel(t, s, oneType)}: ${byStatus[s]}`}
-                            style={{ flexGrow: byStatus[s], background: STATUS_COLOR[s] }}
-                        />
-                    ))}
-                </span>
-                <button
-                    type="button"
-                    className={`zenith-btn zenith-btn--outline zenith-series__edit ${editing ? 'is-active' : ''}`}
-                    aria-pressed={editing}
-                    onClick={() => {
-                        if (editing) commitName();
-                        else setDraftName(name);
-                        setEditing((on) => !on);
-                        setQuery('');
-                    }}
-                >
-                    {!editing && <Pencil size={ICON.sm} />}
-                    {t(editing ? 'content.series.editDone' : 'content.series.edit')}
-                </button>
-            </div>
+        <Modal
+            title={name}
+            header={header}
+            onClose={onClose}
+            size="md"
+            className="zenith-series"
+            quietStart
+            footer={footer}
+        >
+            <Dashes done={done} total={total} />
 
-            <div className={`zenith-series__parts ${editing ? 'is-editing' : ''}`}>
-                {parts.map((part) => {
+            <ol className="zenith-series__parts" ref={listRef}>
+                {parts.map((part, i) => {
                     const drop =
                         sortable.dropTarget?.kind === 'row' && sortable.dropTarget.key === part.id
                             ? ` is-drop-${sortable.dropTarget.position}`
                             : '';
+                    const current = part.progressCurrent ?? 0;
                     return (
-                        <div
+                        <li
                             key={part.id}
+                            data-row={part.id}
                             ref={sortable.registerRow(part.id)}
-                            className={`zenith-series__part${sortable.dragKey === part.id ? ' is-dragging' : ''}${drop}`}
+                            className={`${sortable.dragKey === part.id ? 'is-dragging' : ''}${drop}`}
                         >
-                            {editing && (
-                                <span
-                                    className="zenith-series__grip"
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label={t('content.series.drag')}
-                                    title={t('content.series.drag')}
-                                    {...sortable.handleProps(part.id)}
-                                >
-                                    <GripVertical size={ICON.sm} />
-                                </span>
-                            )}
-                            <ContentRow
+                            <span
+                                className="zenith-series__grip"
+                                role="button"
+                                tabIndex={0}
+                                aria-label={t('content.series.drag')}
+                                title={t('content.series.drag')}
+                                {...sortable.handleProps(part.id)}
+                            >
+                                <GripVertical size={ICON.sm} />
+                            </span>
+                            <i>{i + 1}</i>
+                            <CoverArt
                                 item={part}
-                                type={types.typeOf(part.type)}
-                                title={partTitle(part.title, name)}
-                                onOpen={onOpenItem}
+                                mini
+                                percent={
+                                    part.status === 'completed'
+                                        ? null
+                                        : progressPercent({ current, total: part.progressTotal })
+                                }
                             />
-                            {editing && (
-                                <button
-                                    type="button"
-                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-series__remove"
-                                    aria-label={t('content.series.remove')}
-                                    title={t('content.series.remove')}
-                                    onClick={() => remove(part)}
-                                >
-                                    <X size={ICON.sm} />
-                                </button>
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
-
-            {editing && (
-                <div className="zenith-series__tools">
-                    <div className="zenith-series__add">
-                        <span className="zenith-series__add-field">
-                            <Search size={ICON.sm} />
-                            <input
-                                type="text"
-                                className="zenith-input"
-                                aria-label={t('content.series.addPart')}
-                                placeholder={t('content.series.addSearch')}
-                                value={query}
-                                onChange={(e) => setQuery(e.target.value)}
-                            />
-                        </span>
-                        {q && (
-                            <ul className="zenith-series__found">
-                                {candidates.length === 0 ? (
-                                    <li className="zenith-text--muted">
-                                        {t('content.series.addNone')}
-                                    </li>
-                                ) : (
-                                    candidates.map((c) => (
-                                        <li key={c.id}>
-                                            <button type="button" onClick={() => add(c)}>
-                                                <Plus size={ICON.sm} />
-                                                <span className="zenith-series__found-title">
-                                                    {c.title}
-                                                </span>
-                                                {c.series && (
-                                                    <span className="zenith-text--muted">
-                                                        {c.series}
-                                                    </span>
-                                                )}
-                                            </button>
-                                        </li>
-                                    ))
-                                )}
-                            </ul>
-                        )}
-                    </div>
-                    <div className="zenith-series__actions">
-                        {onCreatePart && (
                             <button
                                 type="button"
-                                className="zenith-btn zenith-btn--outline"
+                                className="zenith-btn zenith-btn--word zenith-series__part"
+                                title={part.title}
+                                onClick={() => onOpenItem(part)}
+                            >
+                                {partTitle(part.title, name)}
+                            </button>
+                            <span className="zenith-series__where">
+                                {statusLabel(t, part.status, part.type).toLocaleLowerCase()}
+                            </span>
+                            <button
+                                type="button"
+                                className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                                aria-label={t('content.series.remove')}
+                                title={t('content.series.remove')}
+                                onClick={() => remove(part)}
+                            >
+                                <X size={ICON.sm} />
+                            </button>
+                        </li>
+                    );
+                })}
+            </ol>
+
+            <SearchField
+                value={query}
+                onChange={setQuery}
+                aria-label={t('content.series.addPart')}
+                placeholder={t('content.series.addPart')}
+            />
+            {q && (
+                <ul className="zenith-series__found">
+                    {candidates.map((c) => (
+                        <li key={c.id}>
+                            <button
+                                type="button"
+                                className="zenith-btn zenith-btn--word"
+                                onClick={() => add(c)}
+                            >
+                                <Plus size={ICON.sm} />
+                                <span>{c.title}</span>
+                                {c.series && <small>{c.series}</small>}
+                            </button>
+                        </li>
+                    ))}
+                    {onCreatePart && (
+                        <li>
+                            <button
+                                type="button"
+                                className="zenith-btn zenith-btn--word"
                                 onClick={() => onCreatePart(name, oneType ?? parts[0].type)}
                             >
-                                <Plus size={ICON.sm} /> {t('content.series.createPart')}
+                                <Plus size={ICON.sm} />
+                                <span>{t('content.series.createPart')}</span>
                             </button>
-                        )}
-                        <button
-                            type="button"
-                            className="zenith-btn zenith-btn--outline zenith-series__ungroup"
-                            onClick={() => void ungroup()}
-                        >
-                            <Unlink size={ICON.sm} /> {t('content.series.ungroup')}
-                        </button>
-                    </div>
-                </div>
+                        </li>
+                    )}
+                    {candidates.length === 0 && !onCreatePart && (
+                        <li className="zenith-text--muted">{t('content.series.addNone')}</li>
+                    )}
+                </ul>
             )}
         </Modal>
     );

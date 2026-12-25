@@ -1,4 +1,4 @@
-import type { Translator } from '../../core/i18n';
+import { intlLocale, type Translator } from '../../core/i18n';
 import type { ContentStatus } from '../../core/constants';
 import { DEFAULT_CONTENT_TYPES, type ContentTypeConfig } from '../../core/contentTypes';
 
@@ -96,4 +96,30 @@ export function localizeType(t: Translator, type: ContentTypeConfig): ContentTyp
                 : type.creatorLabel,
         progressUnit: unitKey ? t(unitKey) : type.progressUnit,
     };
+}
+
+/** A type as the name of a shelf: "Books". A type the user named keeps their word. */
+export function kindName(t: Translator, type: ContentTypeConfig): string {
+    const builtin = DEFAULT_CONTENT_TYPES.some((d) => d.id === type.id);
+    return builtin && type.label === t(`content.type.${type.id}.label`)
+        ? // Not "kind.other": a key that ends so is read as a plural form.
+          t(`content.kind.${type.id === 'other' ? 'misc' : type.id}`)
+        : type.label;
+}
+
+/** One unit of a type's progress — "Episode" — or "+1" for a unit of the user's own. */
+export function unitOne(t: Translator, type: ContentTypeConfig): string {
+    const id = Object.keys(UNIT_KEY).find((unit) => t(UNIT_KEY[unit]) === type.progressUnit);
+    return id ? t(`content.one.${id}`) : '1';
+}
+
+/** A `YYYY-MM-DD` as it is said: "20 May 2026". */
+export function longDate(t: Translator, iso: string): string {
+    const [year, month, day] = iso.split('-').map(Number);
+    if (!year || !month || !day) return iso;
+    return new Intl.DateTimeFormat(intlLocale(t.locale), {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    }).format(new Date(year, month - 1, day));
 }

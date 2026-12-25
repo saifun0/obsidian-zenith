@@ -5,7 +5,7 @@ import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { useCardNote } from '../../dashboard/cardRoom';
 import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 import { useContentTypes } from '../useContentTypes';
-import { useChallenge } from './ChallengeBars';
+import { useChallenge } from '../useChallenge';
 
 /**
  * The year's goal: how many of how many, as a figure and as a row of dashes.
