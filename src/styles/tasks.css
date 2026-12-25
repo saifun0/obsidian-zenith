@@ -68,12 +68,22 @@
     padding-inline-end: var(--zenith-tspare);
 }
 
+/* The goals are wider than a list and have no margin of their own for hours. */
+.zenith-tasks__page.is-goals {
+    --zenith-tcolumn: 0px;
+    --zenith-tspare: 0px;
+    max-width: 1130px;
+}
+.zenith-tasks__page.is-goals > .zenith-tasks-head {
+    padding-inline-start: 0;
+}
+
 /* Beside the list, where the pane has room for it: see `TasksSide`. */
 .zenith-tside {
     display: none;
 }
 @container zenith-tasks (min-width: 1040px) {
-    .zenith-tasks__page:not(.is-stats) {
+    .zenith-tasks__page:not(.is-stats, .is-goals) {
         --zenith-tspare: 0px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) 300px;
@@ -81,7 +91,7 @@
         gap: 0 var(--zenith-tside-gap, 56px);
         max-width: 1130px;
     }
-    .zenith-tasks__page:not(.is-stats) > * {
+    .zenith-tasks__page:not(.is-stats, .is-goals) > * {
         grid-column: 1;
         min-width: 0;
     }
@@ -1903,10 +1913,21 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
    its own, is set in bold with its count after its name. Each level stands a
    step further in, on a thin line that comes down from the circle above. */
 .zenith-goals {
-    padding-inline-start: var(--zenith-tcolumn);
+    container: zenith-goals / inline-size;
 }
-.zenith-goal + .zenith-goal {
-    margin-top: var(--zenith-space-32);
+/* A goal is a stretch of the page between two rules: its steps on one side,
+   its last weeks on the other. */
+.zenith-goal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zenith-space-20) var(--zenith-space-48);
+    padding-block: var(--zenith-space-20) var(--zenith-space-24);
+    border-top: 1px solid var(--zenith-line);
+}
+@container zenith-goals (min-width: 760px) {
+    .zenith-goal {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
 }
 
 .zenith-goal__row,
@@ -1917,10 +1938,14 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     gap: var(--zenith-space-8);
     min-height: 34px;
 }
-/* The checkbox of a goal stands in the margin, where a group's count does,
-   so that the goal's name lines up with the titles of its steps' level. */
-.zenith-goal__row.is-head > .zenith-status {
-    margin-inline-start: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
+.zenith-goal__row:not(.is-head) {
+    min-height: 40px;
+    border-bottom: 1px solid var(--zenith-line);
+}
+@container zenith-goals (max-width: 560px) {
+    .zenith-goal__row:not(.is-head) {
+        min-height: 48px;
+    }
 }
 .zenith-goal__title {
     flex: 1;
@@ -1935,7 +1960,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 }
 .zenith-goal__row.is-head .zenith-goal__name {
     font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-4xl);
+    font-size: var(--zenith-fs-5xl);
     letter-spacing: 0;
 }
 .zenith-goal__row.is-stage .zenith-goal__name {
@@ -1948,9 +1973,12 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 .zenith-goal.is-closed .zenith-goal__row.is-head .zenith-goal__name {
     text-decoration: none;
 }
-@container zenith-tasks (max-width: 560px) {
+@container zenith-goals (max-width: 560px) {
     .zenith-goal__row.is-head .zenith-goal__name {
-        font-size: var(--zenith-fs-3xl);
+        font-size: var(--zenith-fs-4xl);
+    }
+    .zenith-goal__name {
+        font-size: var(--zenith-fs-2xl);
     }
 }
 
@@ -2012,30 +2040,61 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     }
 }
 
-/* The line under a goal's name. */
-.zenith-goal__meta {
+/* How far along it is, and the same in figures, which fold it. */
+.zenith-goal__along {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-12);
+    margin: var(--zenith-space-4) 0 var(--zenith-space-8);
+}
+.zenith-goal__along > .zenith-goal__progress {
+    flex: 1;
+}
+
+/* The last weeks: a name, this week's figure, the bars, and what adds to them. */
+.zenith-goal__weeks > header {
+    display: flex;
     align-items: baseline;
-    gap: var(--zenith-space-2) var(--zenith-space-6);
-    margin: -2px 0 0;
-    margin-inline-start: -3px;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    min-height: 34px;
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-md);
+    line-height: 34px;
 }
-.zenith-goal__meta .zenith-goal__when {
-    font-size: var(--zenith-fs-md);
+.zenith-goal__weeks em {
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-xl);
+    font-style: italic;
 }
-.zenith-goal__dot {
-    color: var(--zenith-text-faint);
-    opacity: 0.7;
+.zenith-goal__weeks .zenith-weekbars {
+    height: 58px;
+    margin: var(--zenith-space-4) 0 var(--zenith-space-12);
+    border-bottom: none;
 }
-.zenith-goal__week {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
+.zenith-goal__weeks .zenith-weekbars__bar {
+    min-height: 3px;
+    border-radius: var(--zenith-radius-2xs);
+    background: color-mix(in srgb, var(--zenith-text-faint) 45%, transparent);
+    transition: height var(--zenith-dur-draw) var(--zenith-ease-settle);
 }
-.zenith-goal__meta > button.zenith-hours {
-    font-size: var(--zenith-fs-md);
+.zenith-goal__weeks .zenith-weekbars__bar.is-now {
+    background: var(--zenith-accent);
+}
+.zenith-goal__weeks .zenith-weekbars__target {
+    opacity: 0.5;
+}
+.zenith-goal__put {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+}
+@container zenith-goals (max-width: 759px) {
+    .zenith-goal__weeks > header {
+        min-height: 0;
+        line-height: var(--zenith-lh-snug);
+    }
 }
 /* An area the goals under it are filed in (`#goal/здоровье`): a quiet name over them. */
 .zenith-goals__area {
@@ -2050,12 +2109,14 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 
 /* A goal nothing has been done towards for a fortnight: in the planner's hand. */
 .zenith-goal__quiet {
+    margin: 0;
     font-family: var(--zenith-font-ink);
     font-style: italic;
     color: var(--zenith-text-faint);
 }
 .zenith-goal__nextis {
     min-width: 0;
+    margin: 0;
     color: var(--text-muted);
     overflow-wrap: anywhere;
 }
@@ -2063,8 +2124,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
 /* How far along: a line of ink, on a track of its own that is not a rule. */
 .zenith-goal__progress {
     position: relative;
-    height: 3px;
-    margin: var(--zenith-space-8) 0 var(--zenith-space-8);
+    height: 4px;
     border-radius: var(--zenith-radius-pill);
     background: color-mix(in srgb, var(--zenith-text-faint) 22%, transparent);
     overflow: hidden;
@@ -2074,66 +2134,86 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     inset-block: 0;
     inset-inline: 0 auto;
     border-radius: var(--zenith-radius-pill);
-    background: var(--text-normal);
+    background: var(--text-muted);
     transition: width var(--zenith-dur-draw) var(--zenith-ease-settle);
 }
 
-/* The plus and the menu: there when the row is pointed at. Without a pointer
-   only a goal keeps its menu in sight; a step's is a long press away. */
-.zenith-root button.zenith-goal__act {
-    flex: none;
-    opacity: 0;
+/* The timer, the plus and the menu: over the day when the row is pointed at.
+   Without a pointer only a goal keeps its menu in sight; a step's is a long
+   press away. */
+.zenith-goal__row {
+    position: relative;
 }
-.zenith-goal__row:hover button.zenith-goal__act,
-.zenith-root button.zenith-goal__act:focus-visible {
-    opacity: 1;
-}
-/* The timer: there with the plus and the menu, and for good while it runs. */
-.zenith-goal__timer {
-    display: inline-flex;
-    flex: none;
+.zenith-goal__acts {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    padding-inline-start: var(--zenith-space-12);
+    background: var(--zenith-bg-primary);
     opacity: 0;
     transition: opacity var(--zenith-dur-fast) var(--zenith-ease-standard);
 }
-.zenith-goal__row:hover .zenith-goal__timer,
-.zenith-goal__timer:focus-within,
-.zenith-goal__timer.is-running {
+.zenith-goal__acts:focus-within,
+.zenith-goal__row:hover > .zenith-goal__acts {
+    opacity: 1;
+}
+.zenith-goal__timer {
+    display: inline-flex;
+}
+.zenith-goal__row.is-running > .zenith-goal__acts {
     opacity: 1;
 }
 @media (pointer: coarse) {
-    .zenith-root button.zenith-goal__act {
+    .zenith-goal__acts {
+        position: static;
+        padding: 0;
+        background: none;
         opacity: 1;
     }
-    .zenith-goal__timer:not(.is-running) {
-        display: none;
-    }
+    .zenith-goal__timer:not(.is-running),
     .zenith-root button.zenith-goal__act.is-add,
     .zenith-root .zenith-goal__row:not(.is-head) button.zenith-goal__act {
         display: none;
     }
 }
 
-/* The steps: each level a step further in, on the thin line that comes down
-   from the middle of the circle above. A goal's circle stands in the margin,
-   so its line is drawn there and its steps come back to the title column. */
+/* The steps. A goal's own stand on the page; each level under them is a step
+   further in, on the thin line that comes down from the circle above. */
 .zenith-goal__steps {
+    position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
-    border-inline-start: 1px solid color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
-}
-.zenith-goal > .zenith-goal__steps {
-    margin-inline-start: calc(-1 * (var(--zenith-tcircle) / 2 + var(--zenith-tgap)));
-    padding-inline-start: calc(var(--zenith-tcircle) / 2 + var(--zenith-tgap) - 1px);
 }
 .zenith-goal__steps .zenith-goal__steps {
     margin-inline-start: calc(var(--zenith-tcircle) / 2 - 1px);
-    padding-inline-start: var(--zenith-space-8);
+    padding-inline-start: var(--zenith-space-12);
+    border-inline-start: 1px solid color-mix(in srgb, var(--zenith-text-faint) 30%, transparent);
+}
+.zenith-goal__branch[data-flying] {
+    z-index: 3;
+    border-radius: var(--zenith-radius-sm);
+    background: var(--zenith-bg-primary);
+    box-shadow: var(--zenith-elev-2);
+}
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-goal__fold {
+    min-height: 36px;
+    padding-inline: var(--zenith-space-4);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-goal__fold > svg {
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+.zenith-goal__fold[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
 }
 
 /* The goals that are done: one line at the bottom, and under it, if asked. */
 .zenith-root button.zenith-goals__done {
-    margin: var(--zenith-space-32) 0 var(--zenith-space-12);
+    margin: var(--zenith-space-12) 0;
     margin-inline-start: -3px;
 }
 
@@ -2148,9 +2228,7 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     opacity: 0.5;
 }
 .zenith-goal__new {
-    margin-bottom: var(--zenith-space-24);
-    margin-inline-start: calc(-1 * (var(--zenith-tcircle) + var(--zenith-tgap)));
-    border-bottom: 1px solid var(--zenith-line);
+    min-height: 48px;
 }
 .zenith-goal__new .zenith-goal__ring {
     width: 18px;

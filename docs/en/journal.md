@@ -96,46 +96,40 @@ A note belongs to a day if its frontmatter says so, or if its filename matches t
 Anything else in the folder — an index note, a scratch file — is left alone rather than
 shown as an undated day.
 
-**The calendar** colours each day by the first scale tracker — normally the mood — so a
-month reads as a mood strip; a day journalled without one gets a neutral dot, and a second
-dot marks days with a task due. Click a day to select it, double-click to open its note.
-The day panel's controls work on days that have no note yet — they create it on first use —
-and **‹ ›** beside the date step a day at a time.
+**The journal page** reads from the top down: the month, the month in three figures, the day
+chosen in it.
 
-**The year in pixels** (*Journal → Features → Year in pixels*, off in new vaults): the button beside the
-month's arrows turns the calendar into the whole year — twelve rows of squares, one a day,
-coloured by the mood or any other tracker you pick. The same day of every month lines up
-in a column, so a season reads as a band. A day with nothing recorded stays grey rather
-than taking the colour of a bad one, and a click selects the day as the month does.
+- **At the top** is the month with its arrows, and one line about it: *27 of the last 30 days
+  written, streak 4 days, best 28*. A day counts towards the streak only when it has words or a
+  recorded value. Refresh, the day's note and what the dots mean are in the **⋯** menu.
+- **The habit month:** one row per tracker, one column per day. A full circle is a target met, a
+  pale one is something short of it, an empty one is a day that was journalled without it, a grey
+  one is a day with no note. Days in a row flow into one band that lightens towards its end. The
+  bars at the bottom, **a day**, are how many habits were done. A dot under the date marks a
+  day with a task due.
+- **Clicking a circle records that day** — any day of the month, into that day's own note. A
+  check toggles where it stands, and today's dot is drawn out of yesterday's; a scale or a number
+  opens a small editor. Clicking a date chooses the day, double-clicking opens its note.
+- **Three figures** under the month: the best habit, the one missed most, and the average. Rates
+  are over the days elapsed so far.
+- **The day:** its **marks** on the left, its **note** and **tasks** on the right. Words are
+  counted in the notes section only — under `## Notes`, in any language Zenith has. The line
+  **Add to it…** writes a paragraph into that section without opening the file. A finished task
+  goes down under **Done**.
+- **A year ago** (*Journal → Features → A year ago*): what was written on the same day last year.
+  If that day had no words, an earlier year is used, up to ten back. With nothing to recall there
+  is no card.
 
-**Statistics** are always on screen, above the calendar. They open with coverage over the
-last 30 days — current and longest streak, entries written, words. A day counts toward a
-streak only once it has words or a recorded value, so clicking through the calendar can't
-pad it.
+**On a phone** the title is the day, with a strip of weeks under it: it swipes sideways, and the
+bar under a date is the longer the more was marked. The habit month is below, open on today.
 
-Words are counted from the **notes section only** — whatever sits under the `## Notes`
-heading, in any language Zenith ships, up to the next heading of the same level. The
-template's other sections hold a task list and a bullet for highlights, and counting those
-reported a productive day for a note nobody had written in yet. A note with no such heading
-is counted whole.
+Without trackers, or with the habit month switched off, an ordinary calendar takes its place,
+coloured by the first scale tracker.
 
-Under it, **the habit month**: one row per tracker, one column per day, and a run of days
-that met their target drawn as a single bar across them. Each day's mark says which of four
-things happened — met its target, recorded something short of it, journalled without
-recording it, or no note at all — because a gap in the record is not the same as a failure.
-The month follows the calendar below, opens scrolled to today, and keeps the habit icons
-pinned while the days scroll past them.
-
-**Clicking a day records it**, any day of the month, writing into that day's own note
-through the same call the day panel uses. A check toggles where it stands; a scale or a
-number opens a small editor with its steps, a stepper and its target one button away —
-reaching "sixty reps, step five" by clicking one dot twelve times is not an interaction
-worth having.
-
-Three cards close the month: the strongest habit, the weakest one — named on purpose, it's
-the only one next month can act on — and the average, each with its longest run. Rates are
-over the days elapsed so far, not the whole month, so a good first week doesn't read as 20%.
-The note on what "done" means is behind the **i** button in the header.
+**Year in pixels** (*Journal → Features → Year in pixels*, off in new vaults): a button in the
+header shows the whole year — twelve rows of dots, one a day, in the colour of the tracker you
+pick: the higher the value, the larger the dot. Beside it, the year's **highlights**: the fullest
+month, the best runs, the most used tag. Clicking chooses the day.
 
 A tracker you've stopped keeping can be **switched off** rather than deleted (the eye beside
 it in settings). It leaves the check-in and the grid and keeps every value it ever recorded,
@@ -214,12 +208,12 @@ dashboard (it shows whichever fits the hour, and the day's main task once chosen
 reminder — which is **off** until you switch it on under *Settings → Journal → Rituals*
 (08:00 and 21:00 unless changed).
 
-- **Morning:** today's tasks — due or planned today, or written into today's note — each
-  with a tick and a star to mark **the main thing** (kept in the day's note as
-  `focus: …`), then what is left over from before.
-- **Evening:** what got done today; what did not — today's and earlier days' open tasks —
-  each **Today**, **Tomorrow** or **Drop**; and one line **for tomorrow**, written into
-  today's note.
+- **Morning:** the line of the day with its classes and tasks by the hour; what is **left from
+  before**, each task **Today**, **Tomorrow** or dropped; and **the main thing today** — the
+  day's tasks, one of which is picked (kept in the day's note as `focus: …`).
+- **Evening:** how much of the plan got done; what did not — each can be closed, and the rest
+  **moved to tomorrow** with one button; the marks still missing; and a line on **what the day
+  will be remembered for**, written into the day's note.
 
 Moving a task changes its date **in its own line**: nothing is cut out of one note and pasted
 into another. The date that has come is the one that moves — the 📅 deadline or the ⏳ plan —
@@ -281,9 +275,9 @@ sets — as they already do for the core Daily notes plugin.
 
 *Journal → Features → Year in review.* The command *Year in review* (or the button in a year's
 summary block) reads the year back from your notes: tasks done and their tags, the habits' best
-runs, the mood month by month, words written, what you finished (and the reading challenge),
-prayers on time, fasting. It opens from **1 December** for the year that is ending, and for any
-past year — the arrows step between years.
+runs, the fullest month, words written, what you finished (and the reading challenge), prayers
+on time, fasting. It opens from **1 December** for the year that is ending, and for any past
+year — the arrows step between years.
 
 **Save picture** draws a card with the figures you tick and saves it as a PNG attachment, in the
 theme's colours — made on the device, nothing is uploaded. Prayer, fasting and the habits are

@@ -8,7 +8,7 @@ import { addDays } from './journalDates';
  *
  * Morning: what today holds, which one thing matters most, and what is left
  * over from before. Evening: what got done, what did not — each to be kept for
- * today, moved on, or let go — and a line for tomorrow.
+ * tomorrow, or let go — the marks still missing, and a line to remember the day by.
  *
  * A task that moves stays where it is written. Postponing sets its ⏳ date in
  * its own line; nothing is cut out of one note and pasted into another. That is
@@ -26,7 +26,8 @@ export const RITUAL_STEPS = [
     'morning.overdue',
     'evening.done',
     'evening.open',
-    'evening.tomorrow',
+    'evening.marks',
+    'evening.note',
 ] as const;
 export type RitualStep = (typeof RITUAL_STEPS)[number];
 

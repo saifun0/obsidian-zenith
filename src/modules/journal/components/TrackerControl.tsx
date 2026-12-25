@@ -106,7 +106,9 @@ export const TrackerControl: FC<TrackerControlProps> = ({
                                 className={`zenith-tracker__step ${filled ? 'is-active' : ''}`}
                                 style={
                                     filled
-                                        ? { background: trackerColor(tracker, score) }
+                                        ? { background: row
+                                                  ? tracker.color
+                                                  : trackerColor(tracker, score), }
                                         : undefined
                                 }
                                 aria-label={
@@ -197,16 +199,21 @@ const NumberStepper: FC<NumberStepperProps> = ({
                 </button>
                 <span
                     className={`zenith-tracker__amount ${amount === undefined ? 'is-empty' : ''}`}
-                    style={amount !== undefined ? { color: tracker.color } : undefined}
+                    style={amount !== undefined && !row ? { color: tracker.color } : undefined}
                 >
                     <AmountInput
                         className="zenith-tracker__amount-input"
                         amount={amount}
-                        placeholder={compact ? '—' : t('journal.tracker.unset')}
+                        placeholder={compact || row ? '—' : t('journal.tracker.unset')}
                         label={tracker.label}
                         onCommit={record}
                     />
-                    {amount !== undefined && tracker.unit && !compact && (
+                    {row && !!tracker.max && (
+                        <span className="zenith-tracker__unit">
+                            {t('journal.marks.of', { total: tracker.max })}
+                        </span>
+                    )}
+                    {amount !== undefined && tracker.unit && !compact && !row && (
                         <span className="zenith-tracker__unit">{tracker.unit}</span>
                     )}
                 </span>

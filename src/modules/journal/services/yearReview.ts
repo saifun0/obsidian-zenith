@@ -1,11 +1,12 @@
-import { coerceTrackerValue, type JournalTracker } from '../../../core/journalConfig';
+import type { ContentItem } from '../../../store/contentSlice';
 import type { JournalEntry } from '../../../store/journalSlice';
+import { isJournalled } from './journalStats';
 import { summarize, type HabitLine, type Summary, type SummaryData } from './summary';
 import type { SummarySection } from './reviewPeriods';
 
 /**
  * The year in review: the year's summary, and the two things only a year has
- * room for — each habit's best run, and the mood month by month.
+ * room for — each habit's best run, and what stood out in it.
  *
  * Offered from 1 December for the year that is ending, and for any year before
  * it on request. Earlier than December it would be a review of most of a year
@@ -28,27 +29,21 @@ export interface YearReview {
     summary: Summary;
     /** Habits by their longest run, best first; runs of a day or less left out. */
     bestRuns: HabitLine[];
-    /** The mood tracker's average per month, null for a month with none. */
-    moodByMonth: Array<number | null>;
-    mood?: JournalTracker;
+    /** The month most days were written in, 0–11; null for a year without entries. */
+    fullest: number | null;
+    /** The best-rated of what was finished, when anything was rated. */
+    favourite: { title: string } | null;
 }
 
-export function moodByMonth(
-    entries: ReadonlyArray<JournalEntry>,
-    tracker: JournalTracker,
-    year: number
-): Array<number | null> {
-    const sums = Array.from({ length: 12 }, () => ({ total: 0, n: 0 }));
-    const prefix = `${year}-`;
+/** The month with the most days written in; the later of two alike. */
+export function fullestMonth(entries: ReadonlyArray<JournalEntry>, year: number): number | null {
+    const days = Array.from({ length: 12 }, () => 0);
     for (const entry of entries) {
-        if (!entry.date.startsWith(prefix)) continue;
-        const value = coerceTrackerValue(tracker.kind, entry.values[tracker.id]);
-        if (typeof value !== 'number') continue;
-        const month = Number(entry.date.slice(5, 7)) - 1;
-        sums[month].total += value;
-        sums[month].n += 1;
+        if (!entry.date.startsWith(`${year}-`) || !isJournalled(entry)) continue;
+        days[Number(entry.date.slice(5, 7)) - 1] += 1;
     }
-    return sums.map((s) => (s.n ? s.total / s.n : null));
+    const most = Math.max(...days);
+    return most > 0 ? days.lastIndexOf(most) : null;
 }
 
 export function yearReview(
@@ -58,15 +53,20 @@ export function yearReview(
     sections: readonly SummarySection[]
 ): YearReview {
     const summary = summarize(data, `${year}-01-01`, `${year}-12-31`, today, sections);
-    const mood = data.trackers.find((t) => t.kind === 'scale');
+    const finished = new Set((summary.content?.finished ?? []).map((c) => c.filePath));
+    const favourite = data.content.reduce<ContentItem | null>(
+        (top, item) =>
+            finished.has(item.filePath) && item.rating > (top?.rating ?? 0) ? item : top,
+        null
+    );
     return {
         year,
         summary,
         bestRuns: [...(summary.habits ?? [])]
             .filter((h) => h.bestRun > 1)
             .sort((a, b) => b.bestRun - a.bestRun),
-        moodByMonth: mood ? moodByMonth(data.entries, mood, year) : [],
-        mood,
+        fullest: fullestMonth(data.entries, year),
+        favourite,
     };
 }
 

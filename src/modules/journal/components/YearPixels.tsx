@@ -1,10 +1,8 @@
 import React, { useMemo, type CSSProperties, type FC } from 'react';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import {
-    SCALE_COLORS,
     SCALE_MAX,
     coerceTrackerValue,
-    trackerColor,
     trackerFill,
     type JournalTracker,
 } from '../../../core/journalConfig';
@@ -55,7 +53,11 @@ export function pixelFor(
             : { date, color: tracker.color, strength: 1 };
     }
     if (value === undefined) return { date, color: null, strength: 0 };
-    if (tracker.kind === 'scale') return { date, color: trackerColor(tracker, value), strength: 1 };
+    // One colour, and more of it the higher the score: the best days stand out
+    // of the year by size, whatever the colour is.
+    if (tracker.kind === 'scale') {
+        return { date, color: tracker.color, strength: Number(value) / SCALE_MAX };
+    }
     return { date, color: tracker.color, strength: Math.max(0.25, trackerFill(tracker, raw)) };
 }
 
@@ -72,8 +74,8 @@ interface YearPixelsProps {
 }
 
 /**
- * The year in pixels: every day a square, coloured by one tracker — the mood,
- * unless another is chosen.
+ * The year in pixels: every day a dot in one tracker's colour — the mood's,
+ * unless another is chosen — and the larger the more there was of it.
  *
  * Twelve rows, one per month, so the same day of every month lines up in a
  * column and a season shows as a band. Unrecorded days stay neutral. A click
@@ -92,15 +94,30 @@ export const YearPixels: FC<YearPixelsProps> = ({
     const t = useTranslation();
     const locale = intlLocale(t.locale);
     const months = useMemo(() => yearMonths(year), [year]);
-    const monthName = new Intl.DateTimeFormat(locale, { month: 'narrow' });
+    const monthName = new Intl.DateTimeFormat(locale, { month: 'short' });
 
     return (
-        <div className="zenith-jcal zenith-jyear">
+        <section className="zenith-jyear">
+            <header>
+                <h2 className="zenith-jday__section-title">{t('journal.year.open')}</h2>
+                {trackers.length > 1 && tracker && (
+                    <Dropdown
+                        size="sm"
+                        value={tracker.id}
+                        aria-label={t('journal.year.by')}
+                        options={trackers.map((tr) => ({ value: tr.id, label: tr.label }))}
+                        onChange={onTracker}
+                    />
+                )}
+            </header>
             <div className="zenith-jyear__grid" role="grid" aria-label={String(year)}>
                 {months.map((days, m) => (
                     <div className="zenith-jyear__row" role="row" key={m}>
                         <span className="zenith-jyear__month" aria-hidden="true">
-                            {monthName.format(new Date(year, m, 1))}
+                            {monthName
+                                .format(new Date(year, m, 1))
+                                .replace(/\.$/, '')
+                                .slice(0, 6)}
                         </span>
                         {days.map((date) => {
                             const pixel = tracker
@@ -139,30 +156,6 @@ export const YearPixels: FC<YearPixelsProps> = ({
                     </div>
                 ))}
             </div>
-
-            <div className="zenith-jcal__foot zenith-jyear__foot">
-                {trackers.length > 1 && tracker && (
-                    <Dropdown
-                        size="sm"
-                        value={tracker.id}
-                        aria-label={t('journal.year.by')}
-                        options={trackers.map((tr) => ({ value: tr.id, label: tr.label }))}
-                        onChange={onTracker}
-                    />
-                )}
-                {tracker?.kind === 'scale' && (
-                    <span className="zenith-jyear__legend" aria-hidden="true">
-                        {Array.from({ length: SCALE_MAX }, (_, i) => (
-                            <span
-                                key={i}
-                                className="zenith-jyear__legend-px"
-                                style={{ background: SCALE_COLORS[i + 1] }}
-                            />
-                        ))}
-                    </span>
-                )}
-                <span className="zenith-jyear__hint">{t('journal.year.neutral')}</span>
-            </div>
-        </div>
+        </section>
     );
 };

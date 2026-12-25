@@ -114,7 +114,14 @@ export const HabitMonth: FC<HabitMonthProps> = ({
     const { app } = useApp();
     const t = useTranslation();
     const locale = intlLocale(t.locale);
-    const weekday = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: 'narrow' }), [locale]);
+    const weekday = useMemo(
+        () =>
+            new Intl.DateTimeFormat(locale, {
+                // Arabic has no short names, only whole ones: they ran into each other.
+                weekday: t.locale === 'ar' ? 'narrow' : 'short',
+            }),
+        [locale, t.locale]
+    );
 
     const hostRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -311,15 +318,23 @@ export const HabitMonth: FC<HabitMonthProps> = ({
             node.scrollLeft = 0;
             return;
         }
+        const rtl = document.body.classList.contains('zenith-rtl');
         const maxScroll = Math.max(0, node.scrollWidth - node.clientWidth);
         const wantedLeft = Math.max(
             0,
-            Math.min(maxScroll, marker.offsetLeft - node.clientWidth / 2 + marker.offsetWidth / 2)
+            Math.min(
+                maxScroll,
+                // Where only a dozen days fit, the ones to see are the last
+                // dozen: today stands at the end, not half-way.
+                node.clientWidth < 620
+                    ? rtl
+                        ? marker.offsetLeft
+                        : marker.offsetLeft + marker.offsetWidth - node.clientWidth
+                    : marker.offsetLeft - node.clientWidth / 2 + marker.offsetWidth / 2
+            )
         );
         // Chromium's RTL scroll model starts at zero on the right edge.
-        node.scrollLeft = document.body.classList.contains('zenith-rtl')
-            ? -(maxScroll - wantedLeft)
-            : wantedLeft;
+        node.scrollLeft = rtl ? -(maxScroll - wantedLeft) : wantedLeft;
     }, [monthKey, month.days.length]);
 
     // The month it was opened on is gone: its cell is no longer on screen.
@@ -397,6 +412,7 @@ export const HabitMonth: FC<HabitMonthProps> = ({
     return (
         <section
             className="zenith-hmon"
+            aria-label={t('habits.title')}
             ref={hostRef}
             style={{ '--hmon-days': month.days.length } as CSSProperties}
         >
@@ -404,10 +420,9 @@ export const HabitMonth: FC<HabitMonthProps> = ({
 
             <div className="zenith-hmon__scroll" ref={scrollRef}>
                 <div className="zenith-hmon__grid" key={monthKey}>
-                    {/* Its name, in the corner the label column leaves above
-                        itself: a heading over the grid was a whole line spent
-                        on one word. */}
-                    <h2 className="zenith-hmon__title">{t('habits.title')}</h2>
+                    {/* The corner the label column leaves above itself: the
+                        pinned column's top. */}
+                    <span className="zenith-hmon__title" aria-hidden="true" />
 
                     {weeks.map((span) => {
                         const label = t('review.week.open', { week: span.week });
@@ -541,7 +556,7 @@ export const HabitMonth: FC<HabitMonthProps> = ({
                         </React.Fragment>
                     ))}
 
-                    <span className="zenith-hmon__corner" aria-hidden="true" />
+                    <span className="zenith-hmon__corner">{t('habits.perDay')}</span>
                     {/* How full each day was, as a bar rather than a figure: a
                         row of "3 6 3 7" had to be read number by number, where
                         heights are seen at once. The figure is in the title. */}

@@ -1,6 +1,6 @@
 import type { TaskStatus } from '../../../core/constants';
 import type { SubTask, Task } from '../../../store/taskSlice';
-import type { WeekStart } from '../../../core/calendarDates';
+import { startOfWeek, type WeekStart } from '../../../core/calendarDates';
 import type { WeekCount, WeekLog } from './taskDetails';
 import { shiftIsoDate, type TaskQuota } from './taskFormat';
 import { amountTowards } from './taskHours';
@@ -106,6 +106,8 @@ export interface GoalNode {
     timerMinutes?: number;
     /** How it hangs from the node above: a goal has none above it. */
     via: 'goal' | 'subtask' | 'link';
+    /** The day it was closed, when its line says. */
+    doneDate?: string;
     /** Its `🆔`, if it has one. */
     ref?: string;
     /** Its `⛔`, as written — what unlinking takes an id out of. */
@@ -339,6 +341,7 @@ export function buildGoals(
             countUnder,
             timerMinutes: item.timerMinutes,
             via,
+            doneDate: item.doneDate,
             ref: item.ref,
             needs: item.needs ?? [],
             task: item.task,
@@ -475,6 +478,44 @@ export function quietWeeks(goal: GoalNode, today: string): number | null {
         (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${last}T00:00:00Z`)) / 86_400_000
     );
     return days >= QUIET_DAYS ? Math.floor(days / 7) : null;
+}
+
+/** The steps closed under a goal, week by week, oldest first: how a goal with no hours moves. */
+export function stepsClosed(
+    goal: GoalNode,
+    weekStart: WeekStart
+): Array<{ start: string; amount: number }> {
+    const by = new Map<string, number>();
+    const walk = (nodes: GoalNode[]) => {
+        for (const node of nodes) {
+            // A stage is closed by its steps, which are counted themselves.
+            if (node.status === 'done' && node.doneDate && node.children.length === 0) {
+                const week = startOfWeek(node.doneDate, weekStart);
+                by.set(week, (by.get(week) ?? 0) + 1);
+            }
+            walk(node.children);
+        }
+    };
+    walk(goal.children);
+    return [...by.entries()]
+        .map(([start, amount]) => ({ start, amount }))
+        .sort((a, b) => a.start.localeCompare(b.start));
+}
+
+/** This week's hours or times of the goals' habits, against what they ask for. */
+export function goalsWeek(
+    goals: readonly GoalNode[],
+    count: boolean,
+    { today, weekStart }: WeekNow
+): { done: number; target: number } {
+    const kind = goals
+        .filter((goal) => !closed(goal.status))
+        .flatMap(habitsUnder)
+        .filter((habit) => !!habit.target?.count === count);
+    return {
+        done: kind.reduce((sum, h) => sum + amountTowards(h, today, weekStart), 0),
+        target: kind.reduce((sum, h) => sum + (h.target?.amount ?? 0), 0),
+    };
 }
 
 /** The habits under a node — the open steps that ask for hours or times a week — in the order of the tree. */

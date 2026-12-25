@@ -106,20 +106,23 @@ describe('the goals tree', () => {
         expect(heads()).toEqual(['Run a half marathon', 'Read twelve books']);
         expect(document.querySelector('.zenith-goals__area')?.textContent).toBe('Year');
         expect(names()).toEqual([
+            // What is closed stands under what is open, at every level.
             'Run a half marathon',
-            'Join the club',
             'Run 15 km',
-            'Run 10 km',
             'Run 12 km',
+            'Run 10 km',
+            'Join the club',
             'Read twelve books',
             'The first',
         ]);
     });
 
-    it('counts a goal’s steps under its name, and a stage’s after its own', () => {
+    it('counts a goal’s steps beside its line, and a stage’s after its own', () => {
         draw([MARATHON, RUN15, READ]);
-        const goalCounts = [...document.querySelectorAll('.zenith-goal__meta .zenith-goal__count')];
-        expect(goalCounts.map((b) => b.textContent)).toEqual(['1/2', '1/1']);
+        const goalCounts = [
+            ...document.querySelectorAll('.zenith-goal__along .zenith-goal__count'),
+        ];
+        expect(goalCounts.map((b) => b.textContent)).toEqual(['1 of 2', '1 of 1']);
         expect(rowOf('Run 15 km')?.classList.contains('is-stage')).toBe(true);
         expect(rowOf('Run 15 km')?.querySelector('.zenith-goal__count')?.textContent).toBe('1/2');
         expect(rowOf('Run 12 km')?.querySelector('.zenith-goal__count')).toBeNull();
@@ -150,7 +153,7 @@ describe('the goals tree', () => {
     it('folds a goal by its count, says what is next, and remembers it', () => {
         draw([MARATHON, RUN15]);
         const count = goalOf('Run a half marathon')?.querySelector<HTMLButtonElement>(
-            '.zenith-goal__meta .zenith-goal__count'
+            '.zenith-goal__along .zenith-goal__count'
         );
         act(() => count?.click());
         expect(names()).toEqual(['Run a half marathon']);
@@ -166,7 +169,7 @@ describe('the goals tree', () => {
         act(() =>
             rowOf('Run 15 km')?.querySelector<HTMLButtonElement>('.zenith-goal__count')?.click()
         );
-        expect(names()).toEqual(['Run a half marathon', 'Join the club', 'Run 15 km']);
+        expect(names()).toEqual(['Run a half marathon', 'Run 15 km', 'Join the club']);
         expect(flipped()).toEqual(['Inbox.md::Run a half marathon > Run 15 km']);
     });
 
@@ -183,24 +186,24 @@ describe('the goals tree', () => {
             ],
         });
         draw([goal]);
-        expect(names()).toEqual(['Learn English', 'Stage 1', 'Stage 2', 'Task 1']);
+        expect(names()).toEqual(['Learn English', 'Stage 2', 'Task 1', 'Stage 1']);
         act(() =>
             rowOf('Stage 1')?.querySelector<HTMLButtonElement>('.zenith-goal__count')?.click()
         );
         expect(names()).toContain('Old');
     });
 
-    it('opens the field for a step at the end of the steps, a level in', () => {
+    it('opens the field for a step after the open steps, a level in', () => {
         draw([MARATHON, RUN15]);
         act(() =>
             rowOf('Run 15 km')
                 ?.querySelector<HTMLButtonElement>('.zenith-goal__act.is-add')
                 ?.click()
         );
-        const field = document.querySelector('.zenith-goal__add');
-        const list = field?.closest('ul');
-        expect(list?.lastElementChild?.contains(field ?? null)).toBe(true);
-        expect(list?.previousElementSibling).toBe(rowOf('Run 15 km'));
+        const list = rowOf('Run 15 km')?.nextElementSibling;
+        // After what is open, before what is closed.
+        const items = [...(list?.children ?? [])];
+        expect(items.findIndex((li) => li.querySelector(':scope > .zenith-goal__add'))).toBe(1);
     });
 
     it('keeps the goals that are done at the bottom, behind one line', () => {

@@ -3,9 +3,11 @@ import { PageModal } from '../../core/PageModal';
 import { createRoot, type Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { AppContext } from '../../context/AppContext';
-import { translateNow } from '../../core/i18n';
+import { getTodayString } from '../../core/dateUtils';
+import { currentLocale, intlLocale, translateNow } from '../../core/i18n';
 import type ZenithPlugin from '../../main';
 import { RitualBody } from './components/RitualBody';
+import { dayTitle } from './services/journalDates';
 import type { RitualKind } from './services/rituals';
 
 /** The morning or evening ritual, in an Obsidian modal so a command can open it from anywhere. */
@@ -21,7 +23,9 @@ export class RitualModal extends PageModal {
     }
 
     onOpen(): void {
-        this.titleEl.setText(translateNow(`ritual.${this.kind}.title`));
+        // The morning is about the day, so it is named by it; the evening closes it.
+        const day = dayTitle(getTodayString(), intlLocale(currentLocale()));
+        this.titleEl.setText(this.kind === 'morning' ? day : translateNow('ritual.evening.title'));
         this.containerEl.addClass('zenith-ritual-modal-window');
         this.modalEl.addClass('zenith-ritual-modal', 'zenith-ritual-modal-window');
         const nativeClose = this.containerEl.querySelector<HTMLElement>(
@@ -45,7 +49,7 @@ export class RitualModal extends PageModal {
             createElement(
                 AppContext.Provider,
                 { value: { app: this.app, plugin: this.plugin } },
-                createElement(RitualBody, { kind: this.kind })
+                createElement(RitualBody, { kind: this.kind, onClose: () => this.close() })
             )
         );
     }

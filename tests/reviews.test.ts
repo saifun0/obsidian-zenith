@@ -15,7 +15,7 @@ import {
 } from '../src/modules/journal/services/summary';
 import {
     defaultReviewYear,
-    moodByMonth,
+    fullestMonth,
     reviewAvailable,
     yearCardSvg,
     yearReview,
@@ -323,16 +323,14 @@ describe('year in review', () => {
         expect(defaultReviewYear('2026-12-05')).toBe(2026);
     });
 
-    it('averages the mood by month', () => {
-        const months = moodByMonth(ENTRIES, mood, 2026);
-        expect(months[8]).toBe(3);
-        expect(months[0]).toBeNull();
+    it('finds the month most days were written in, and none in an empty year', () => {
+        expect(fullestMonth(ENTRIES, 2026)).toBe(8);
+        expect(fullestMonth(ENTRIES, 2019)).toBeNull();
     });
 
     it('ranks the habits by their best run', () => {
         const review = yearReview(DATA, 2026, TODAY, ['habits']);
         expect(review.bestRuns.map((h) => [h.id, h.bestRun])).toEqual([['run', 2]]);
-        expect(review.mood?.id).toBe('mood');
     });
 
     it('draws a card that escapes what it is given', () => {

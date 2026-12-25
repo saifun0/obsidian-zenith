@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { pixelFor, yearMonths } from '../src/modules/journal/components/YearPixels';
-import { SCALE_COLORS, type JournalTracker } from '../src/core/journalConfig';
+import type { JournalTracker } from '../src/core/journalConfig';
 import type { JournalEntry } from '../src/store/journalSlice';
 
 const MOOD: JournalTracker = {
@@ -32,11 +32,11 @@ describe('yearMonths', () => {
 });
 
 describe('pixelFor', () => {
-    it('colours a scale day by its score', () => {
+    it('draws a scale day the larger the higher its score, in one colour', () => {
         expect(pixelFor(MOOD, entry({ mood: 2 }), '2026-03-01')).toEqual({
             date: '2026-03-01',
-            color: SCALE_COLORS[2],
-            strength: 1,
+            color: MOOD.color,
+            strength: 0.4,
         });
     });
 

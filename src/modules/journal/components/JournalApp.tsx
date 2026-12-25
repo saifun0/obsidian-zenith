@@ -1,6 +1,6 @@
-import React, { useCallback, useMemo, useState, type FC } from 'react';
-import { Notice } from 'obsidian';
-import { RotateCw, CalendarCheck, ChevronLeft, ChevronRight, Grid3x3, Info } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { Notice, Platform } from 'obsidian';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
@@ -9,27 +9,37 @@ import type { JournalTracker } from '../../../core/journalConfig';
 import { usableTrackers } from '../services/usableTrackers';
 import type { TrackerValue } from '../../../store/journalSlice';
 import { PageHead, PageHeadButton } from '../../../components/shared';
-import { entriesByDate, journalStats } from '../services/journalStats';
+import { entriesByDate, isJournalled, journalStats } from '../services/journalStats';
 import { journalTally } from '../services/journalTally';
-import { setTrackerValue, openDailyNote, createDailyNote } from '../services/journalActions';
-import { addDays, addMonths, monthTitle } from '../services/journalDates';
+import {
+    createDailyNote,
+    openDailyNote,
+    setTrackerValue,
+    writeToNotes,
+} from '../services/journalActions';
+import { addDays, addMonths, dayTitle, monthTitle } from '../services/journalDates';
+import { yearAgo } from '../services/yearAgo';
 import { useFeature } from '../../../core/useFeature';
 import { openReviewNote } from '../services/reviewNotes';
 import { JournalCalendar } from './JournalCalendar';
-import { YearPixels } from './YearPixels';
+import { YearReview } from './YearReview';
 import { DayPanel } from './DayPanel';
-import { CoverageStrip } from './CoverageStrip';
+import { WeekStrip } from './WeekStrip';
 import { HabitMonth } from './HabitMonth';
 import { habitStreak } from '../services/habitMonth';
 
 const WINDOW_DAYS = 30;
+/** Narrower than this the page is a day with the month under it, not the other way round. */
+const WIDE_FROM = 620;
 
 /**
  * JournalApp — the Journal view: a month at a time, with the selected day's
  * check-in, tasks and note preview beside it.
  *
  * The page is titled with the month it shows, as the Tasks page is with the
- * day: the tab above it already says "Journal".
+ * day: the tab above it already says "Journal". On a phone, where the month is
+ * a screen away from the day it is opened for, the page is the day: its week
+ * in a strip, its marks, its note, and the month after them.
  */
 export const JournalApp: FC = () => {
     const { app, plugin } = useApp();
@@ -62,19 +72,28 @@ export const JournalApp: FC = () => {
     );
 
     const statsOn = useFeature('journal.stats');
-    const wordsOn = useFeature('journal.wordCount');
+    const agoOn = useFeature('journal.yearAgo');
     const monthOn = useFeature('journal.habitMonth');
     const moodColorsOn = useFeature('journal.moodColors');
     const yearPixelsOn = useFeature('journal.yearPixels');
     const reviewsOn = useFeature('journal.reviews');
+    const rootRef = useRef<HTMLDivElement>(null);
+    const [narrow, setNarrow] = useState(Platform.isPhone);
+    useEffect(() => {
+        const el = rootRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        const ro = new ResizeObserver(([entry]) =>
+            setNarrow(entry.contentRect.width > 0 && entry.contentRect.width < WIDE_FROM)
+        );
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, []);
+    const ago = useMemo(
+        () => (agoOn ? yearAgo(byDate, selected) : null),
+        [agoOn, byDate, selected]
+    );
     const [scale, setScale] = useState<'month' | 'year'>('month');
     const [pixelYear, setPixelYear] = useState(() => Number(today.slice(0, 4)));
-    const [pixelTrackerId, setPixelTrackerId] = useState<string | null>(null);
-    const pixelTracker =
-        trackers.find((tr) => tr.id === pixelTrackerId) ??
-        trackers.find((tr) => tr.kind === 'scale') ??
-        trackers[0];
-
     /** The calendar tints days by the first scale tracker — normally the mood. */
     const colorBy = useMemo(
         () => (moodColorsOn ? trackers.find((tr) => tr.kind === 'scale') : undefined),
@@ -167,153 +186,187 @@ export const JournalApp: FC = () => {
     const openWeek = reviewsOn
         ? (date: string) => void openReviewNote(app, settings, 'week', date)
         : undefined;
+    const toggleYear = () => {
+        if (showYear) {
+            setScale('month');
+            return;
+        }
+        setPixelYear(Number(monthAnchor.slice(0, 4)));
+        setScale('year');
+    };
+
+    /** A month back or on, or a year in the year's view. */
+    const arrows = (
+        <>
+            <PageHeadButton
+                icon={ChevronLeft}
+                label={t(showYear ? 'journal.year.prev' : 'clock.prevMonth')}
+                onClick={() => step(-1)}
+            />
+            <PageHeadButton
+                icon={ChevronRight}
+                label={t(showYear ? 'journal.year.next' : 'clock.nextMonth')}
+                onClick={() => step(1)}
+            />
+        </>
+    );
+    const yearButton = yearPixelsOn && (
+        <button
+            type="button"
+            className={`zenith-btn ${narrow ? 'zenith-btn--word' : 'zenith-btn--outline zenith-btn--md'}`}
+            onClick={toggleYear}
+        >
+            {t(showYear ? 'journal.year.month' : 'journal.year.open')}
+        </button>
+    );
+
+    const year = showYear && (
+        <YearReview
+            year={pixelYear}
+            selected={selected}
+            onSelect={(date) => {
+                setSelected(date);
+                setMonthAnchor(date);
+            }}
+        />
+    );
+    /* The month, once. The habits' header is the calendar: a day is chosen
+       there, its week opened there, its column lit through every habit. The
+       calendar stays for a journal the grid has nothing to show for — switched
+       off, or without trackers.
+
+       The wrapper is the container the grid's narrow layout asks the width of. */
+    const month =
+        monthOn && trackers.length > 0 ? (
+            <div className="zenith-jstats">
+                <HabitMonth
+                    byDate={byDate}
+                    trackers={trackers}
+                    anchor={monthAnchor}
+                    today={today}
+                    animate={settings.uiAnimations}
+                    replay={replay}
+                    onSetValue={setHabit}
+                    selected={selected}
+                    onSelectDay={selectDate}
+                    onOpenDay={openDay}
+                    onWeek={openWeek}
+                    taskDays={taskDays}
+                />
+            </div>
+        ) : (
+            <JournalCalendar
+                monthAnchor={monthAnchor}
+                selected={selected}
+                today={today}
+                byDate={byDate}
+                weekStart={settings.journalWeekStart}
+                colorBy={colorBy}
+                trackers={trackers}
+                taskDays={taskDays}
+                onSelect={selectDate}
+                onOpen={openDay}
+                onWeek={openWeek}
+            />
+        );
+
+    const lead = statsOn ? journalTally(stats, today, t, narrow) : undefined;
+    const yearDays = entries.filter(
+        (e) => e.date.startsWith(`${pixelYear}-`) && isJournalled(e)
+    ).length;
+    const yearLead = t.plural('journal.year.lead', yearDays);
+    const title = showYear
+        ? String(pixelYear)
+        : narrow
+          ? dayTitle(selected, locale)
+          : monthTitle(monthAnchor, locale);
 
     return (
-        <div className="zenith-journal">
-            <div className="zenith-journal__top">
-                <PageHead
-                    title={showYear ? String(pixelYear) : monthTitle(monthAnchor, locale)}
-                    tally={statsOn ? journalTally(stats, today, t, { words: wordsOn }) : undefined}
-                    // The month is the whole page's — the habits and the
-                    // day both — so it is stepped from the title, and written
-                    // once. The year in pixels is the same page at another
-                    // scale: its year takes the title, and the arrows step it.
-                    beside={
-                        <>
-                            <PageHeadButton
-                                icon={ChevronLeft}
-                                label={t(showYear ? 'journal.year.prev' : 'clock.prevMonth')}
-                                onClick={() => step(-1)}
-                            />
-                            <PageHeadButton
-                                icon={ChevronRight}
-                                label={t(showYear ? 'journal.year.next' : 'clock.nextMonth')}
-                                onClick={() => step(1)}
-                            />
-                        </>
-                    }
-                    tools={[
-                        {
-                            id: 'today',
-                            icon: CalendarCheck,
-                            glyph: 'calendar-check',
-                            label: t('journal.goToday'),
-                            onClick: goToday,
-                        },
-                        ...(yearPixelsOn
-                            ? [
-                                  {
-                                      id: 'year',
-                                      icon: Grid3x3,
-                                      glyph: 'grid',
-                                      label: t('journal.year.open'),
-                                      pressed: showYear,
-                                      onClick: () => {
-                                          if (showYear) {
-                                              setScale('month');
-                                              return;
-                                          }
-                                          setPixelYear(Number(monthAnchor.slice(0, 4)));
-                                          setScale('year');
-                                      },
-                                  },
-                              ]
-                            : []),
-                        // A notice, not a panel: reading it moves nothing on the
-                        // page, and it goes away by itself once read. A toggle
-                        // pushed the whole calendar down and had to be turned
-                        // off again by hand.
-                        {
-                            id: 'explain',
-                            icon: Info,
-                            glyph: 'info',
-                            label: t('habits.explain'),
-                            onClick: () => new Notice(t('habits.legend'), 12000),
-                        },
-                        {
-                            id: 'refresh',
-                            icon: RotateCw,
-                            glyph: 'rotate-cw',
-                            label: t('common.refresh'),
-                            onClick: () => void refresh(),
-                            disabled: journalLoading,
-                        },
-                    ]}
-                />
-                {/* Where the tally's days fall, oldest on the left: the line
-                    under the head, drawn out of the thirty days themselves. */}
-                {statsOn && <CoverageStrip stats={stats} today={today} height={3} />}
-            </div>
-
-            {/* The month, once. It used to be drawn twice — the habit grid,
-                then a calendar under it answering the same "which days" — and
-                the day you open the journal to record sat under both, two
-                screens down on a phone. The grid's header is the calendar now:
-                a day is chosen there, its week opened there, its column lit
-                through every habit. The calendar stays for a journal the grid
-                has nothing to show for — switched off, or without trackers.
-
-                The wrapper is the container the grid's narrow layout asks the
-                width of. */}
-            {showYear ? (
-                <YearPixels
-                    year={pixelYear}
-                    byDate={byDate}
-                    trackers={trackers}
-                    tracker={pixelTracker}
+        <div className={`zenith-journal ${narrow ? 'is-narrow' : ''}`} ref={rootRef}>
+            <PageHead
+                title={title}
+                lead={showYear ? yearLead : lead}
+                // The month is the whole page's — the habits and the day both —
+                // so it is stepped from the title. On a phone the title is the
+                // day, and its strip steps it.
+                beside={!narrow || showYear ? arrows : undefined}
+                more={t('journal.menu')}
+                menu={[
+                    {
+                        id: 'journal',
+                        actions: [
+                            {
+                                id: 'today',
+                                icon: 'calendar-check',
+                                title: t('journal.goToday'),
+                                run: goToday,
+                            },
+                            {
+                                id: 'note',
+                                icon: 'file-text',
+                                title: t(entry ? 'journal.openNote' : 'journal.createNote'),
+                                run: () => openDay(selected),
+                            },
+                            // A notice, not a panel: reading it moves nothing
+                            // on the page, and it goes away by itself.
+                            {
+                                id: 'explain',
+                                icon: 'info',
+                                title: t('habits.explain'),
+                                run: () => new Notice(t('habits.legend'), 12000),
+                            },
+                            {
+                                id: 'refresh',
+                                icon: 'rotate-cw',
+                                title: t('common.refresh'),
+                                disabled: journalLoading,
+                                run: () => void refresh(),
+                            },
+                        ],
+                    },
+                ]}
+                main={narrow ? undefined : yearButton}
+            />
+            {narrow && showYear && <div className="zenith-journal__scale">{yearButton}</div>}
+            {narrow && !showYear && (
+                <WeekStrip
                     selected={selected}
                     today={today}
-                    onSelect={(date) => {
-                        setSelected(date);
-                        setMonthAnchor(date);
-                    }}
-                    onTracker={setPixelTrackerId}
-                />
-            ) : monthOn && trackers.length > 0 ? (
-                <div className="zenith-jstats">
-                    <HabitMonth
-                        byDate={byDate}
-                        trackers={trackers}
-                        anchor={monthAnchor}
-                        today={today}
-                        animate={settings.uiAnimations}
-                        replay={replay}
-                        onSetValue={setHabit}
-                        selected={selected}
-                        onSelectDay={selectDate}
-                        onOpenDay={openDay}
-                        onWeek={openWeek}
-                        taskDays={taskDays}
-                    />
-                </div>
-            ) : (
-                <JournalCalendar
-                    monthAnchor={monthAnchor}
-                    selected={selected}
-                    today={today}
-                    byDate={byDate}
                     weekStart={settings.journalWeekStart}
-                    colorBy={colorBy}
+                    byDate={byDate}
                     trackers={trackers}
-                    taskDays={taskDays}
-                    onSelect={selectDate}
-                    onOpen={openDay}
-                    onWeek={openWeek}
+                    onPick={selectDate}
                 />
             )}
+            {showYear ? year : !narrow && month}
 
             <DayPanel
                 date={selected}
-                today={today}
                 entry={entry}
                 trackers={trackers}
                 tasks={dayTasks}
                 streaks={streaks}
-                onOpen={() => void openDailyNote(app, settings, selected)}
+                ago={ago}
+                narrow={narrow}
+                onOpen={(date = selected) => openDay(date)}
                 onCreate={() => void createDailyNote(app, settings, selected)}
+                onWrite={(text) => writeToNotes(app, settings, selected, text)}
                 onTrackerChange={changeTracker}
                 onShiftDay={(delta) => selectDate(addDays(selected, delta))}
-            />
+            >
+                {!showYear && (
+                    <section className="zenith-jday__month">
+                        <header>
+                            <h2 className="zenith-jday__section-title">
+                                {monthTitle(monthAnchor, locale)}
+                            </h2>
+                            {arrows}
+                            {yearButton}
+                        </header>
+                        {month}
+                    </section>
+                )}
+            </DayPanel>
         </div>
     );
 };

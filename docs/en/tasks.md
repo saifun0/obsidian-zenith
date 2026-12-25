@@ -213,6 +213,20 @@ the file, the closed ones below the open ones, so theirs can be changed under an
 focusable: press
 <kbd>↑</kbd>/<kbd>↓</kbd> to move a row without a pointer.
 
+## Goals
+
+**Goals** are a page of their own in Tasks. A goal is a task tagged `#goal` (the tag is set in
+the settings); under it are its steps: its subtasks, and the tasks and projects tied to it.
+
+- The bar under the name shows how far along it is; clicking the figures beside it folds the goal.
+- **A closed step goes down**, below the open ones. More than two gather under **Done**. The order
+  of the lines in the note does not change.
+- Every open goal has a **The next step…** line: what is written there becomes a step.
+- On the right are **the last 8 weeks**: hours or times when the goal or its habit asks for them
+  (`🎯 5h/w`), steps closed otherwise. **Add time** and the timer are there too.
+- Closing a goal, tying a task or a project to it are in the **⋯** menu by its name. When every
+  step is closed, the goal offers to be closed itself.
+
 ## Overdue, spread over the days
 
 **Spread over the days** stands beside what is overdue — in the Tasks view, on the tasks card and

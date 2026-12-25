@@ -12,57 +12,94 @@
     display: flex;
     flex-direction: column;
     /* Whitespace keeps the page's parts apart; nothing on it is in a box. */
-    gap: var(--zenith-space-32);
+    gap: var(--zenith-space-24);
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
-        calc(var(--zenith-space-24) + var(--zenith-inset-bottom, 0px));
+        calc(var(--zenith-space-48) + var(--zenith-inset-bottom, 0px));
     max-width: var(--zenith-page-width);
     margin: 0 auto;
 }
-
-/* The head and the thirty days under it are one block: the strip is the line
-   the tally is read from, and stands where a rule under a title would. The
-   head's own bottom margin is for views that stack by margin. */
-.zenith-journal__top .zenith-phead {
-    margin-bottom: var(--zenith-space-12);
-}
-.zenith-journal__top .zenith-jcov {
-    gap: var(--zenith-space-2);
-}
-/* A day without an entry is still a length of the line: on a light theme the
-   strip's own grey is the page's, and the line fell into pieces. */
-.zenith-journal__top .zenith-jcov__cell {
-    background: var(--background-modifier-border);
-}
-.zenith-journal__top .zenith-jcov__cell.is-filled {
-    background: var(--zenith-text-faint);
-}
-.zenith-journal__top .zenith-jcov__cell.is-streak {
-    background: var(--zenith-accent);
+.zenith-journal > .zenith-phead {
+    margin-bottom: 0;
 }
 
-body.is-phone .zenith-journal {
-    gap: var(--zenith-space-24);
+.zenith-journal.is-narrow {
+    gap: var(--zenith-space-12);
     padding: calc(var(--zenith-space-16) + var(--zenith-inset-top, 0px)) var(--zenith-space-16)
         calc(var(--zenith-space-32) + var(--zenith-inset-bottom, 0px));
 }
-
-/* The day is under the month, the month's width, with a rule between them —
-   the line the habits' figures above are divided by, carried on down. */
-.zenith-jday {
-    container-type: inline-size;
-    container-name: zenith-jday;
-    padding-top: var(--zenith-space-24);
-    border-top: 1px solid var(--zenith-line);
+.zenith-journal__scale {
+    display: flex;
 }
 
-/* The calendar and the year stand where the habit grid would, and neither
-   needs the page's whole width: seven columns of 160px are not a calendar. */
+/* ── The days as weeks, on a phone (WeekStrip) ────── */
+.zenith-jweek {
+    display: flex;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--zenith-space-4));
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.zenith-jweek::-webkit-scrollbar {
+    display: none;
+}
+.zenith-jweek > div {
+    display: grid;
+    flex: 0 0 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    scroll-snap-align: start;
+}
+.zenith-root .zenith-btn.zenith-jweek__day {
+    flex-direction: column;
+    gap: var(--zenith-space-4);
+    width: 100%;
+    height: auto;
+    min-height: 62px;
+    color: var(--text-normal);
+    font-weight: 400;
+}
+.zenith-jweek__day > span {
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+    text-transform: capitalize;
+}
+.zenith-jweek__day > b {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 30px;
+    border-radius: var(--zenith-radius-pill);
+    font-size: var(--zenith-fs-2xl);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    transition: background var(--zenith-transition-fast);
+}
+.zenith-jweek .zenith-jweek__day > i {
+    width: 4px;
+    height: 3px;
+    border-radius: var(--zenith-radius-pill);
+    background: transparent;
+    transition: width var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-jweek .zenith-jweek__day > i[style] {
+    background: var(--zenith-text-muted);
+}
+.zenith-root .zenith-btn.zenith-jweek__day.is-ahead {
+    color: var(--zenith-text-faint);
+}
+.zenith-jweek__day.is-today > :is(span, b) {
+    color: var(--text-accent);
+}
+.zenith-jweek__day.is-selected > b {
+    background: var(--zenith-accent);
+    color: var(--text-on-accent, #fff);
+    font-weight: 600;
+}
+
+/* The calendar stands where the habit grid would, and does not need the page's
+   whole width: seven columns of 160px are not a calendar. */
 .zenith-journal > .zenith-jcal {
     width: 100%;
     max-width: 560px;
-}
-.zenith-journal > .zenith-jyear {
-    max-width: 880px;
 }
 
 /* ── Calendar ─────────────────────────────────────── */
@@ -246,101 +283,80 @@ body.is-phone .zenith-journal {
     mask: radial-gradient(circle, transparent 55%, #000 60%);
 }
 
-/* ── Day panel ────────────────────────────────────── */
-
+/* ── The day ──────────────────────────────────────────
+   Under the month, the month's width: its marks and the same day a year ago on
+   one side, the note and the tasks on the other. On a phone one column, the
+   month after the tasks. */
 .zenith-jday {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-20);
-}
-
-.zenith-jday__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-20);
-}
-
-/* Wide, the check-in takes the left half and the tasks and the note share the
-   right: the day is the month's width now, and one column of it put every
-   tracker's control a page's width from its name. */
-@container zenith-jday (min-width: 720px) {
-    .zenith-jday__body {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-        align-items: start;
-        gap: var(--zenith-space-24) var(--zenith-space-48);
-    }
-    .zenith-jday__checkin {
-        grid-row: 1 / span 2;
-    }
+    container: zenith-jday / inline-size;
 }
 
 .zenith-jday__head {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--zenith-space-8);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-8) var(--zenith-space-12);
+    margin-bottom: var(--zenith-space-16);
 }
-.zenith-jday__heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-    min-width: 0;
+.zenith-jday__head > .zenith-btn--outline {
+    margin-inline-start: auto;
 }
-/* The day, in the hand the page's title is in. */
 .zenith-jday__title {
     margin: 0;
     font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-4xl);
+    font-size: var(--zenith-fs-5xl);
     font-weight: 400;
     line-height: var(--zenith-lh-tight);
     letter-spacing: var(--zenith-track-tight);
-    color: var(--zenith-text-normal);
+    color: var(--text-normal);
 }
-/* Under the title's first letter, so the date and what it says about itself
-   read as one block. */
-.zenith-jday__sub {
+.zenith-jday__arrows {
     display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-faint);
-}
-/* "Today" as a word in the accent, not a pill around one. */
-.zenith-jday__today {
-    color: var(--zenith-accent);
+    gap: var(--zenith-space-2);
 }
 
-/* A quiet mark, like the ones at the head of the page: it sits beside a date
-   that has to be allowed to wrap, and a labelled button was what stopped the
-   date from having the room. */
-
-.zenith-jday__title-row {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
+.zenith-jday__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zenith-space-32);
 }
-.zenith-jday__section {
+@container zenith-jday (min-width: 720px) {
+    .zenith-jday__body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--zenith-space-48);
+    }
+}
+.zenith-jday__body > div,
+.zenith-jday.is-narrow {
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-6);
+    gap: var(--zenith-space-32);
+    min-width: 0;
 }
+.zenith-jday.is-narrow {
+    gap: var(--zenith-space-24);
+}
+
 /* A part of the day is named as a group of tasks is on the Tasks page: in the
    planner's hand, with its count after it in italics. */
 .zenith-jday__section-title {
     display: flex;
     align-items: baseline;
-    gap: var(--zenith-space-8);
+    gap: var(--zenith-space-12);
+    margin: 0 0 var(--zenith-space-4);
     font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-3xl);
-    color: var(--zenith-text-normal);
+    font-size: var(--zenith-fs-4xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-snug);
+    color: var(--text-normal);
 }
-.zenith-jday__count {
-    font-style: italic;
-    font-size: var(--zenith-fs-lg);
-    font-variant-numeric: oldstyle-nums;
+.zenith-jday__section-title > small {
     color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-xl);
+    font-style: italic;
+}
+.zenith-jday__section-title > small.is-full {
+    color: var(--text-accent);
 }
 .zenith-jday__empty {
     margin: 0;
@@ -350,182 +366,102 @@ body.is-phone .zenith-journal {
     color: var(--zenith-text-faint);
 }
 
-.zenith-jday__tasks {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-6);
-}
-.zenith-jday__task {
+/* ── One mark ─────────────────────────────────────────
+   A name, and at the end of the line the control its kind calls for: every row
+   the same height, a hairline under each. */
+.zenith-jmark {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-8);
-    min-width: 0;
-}
-.zenith-jday__task-title {
-    font-size: var(--zenith-fs-lg);
-    color: var(--zenith-text-normal);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-.zenith-jday__task-title.is-done {
-    color: var(--zenith-text-faint);
-    text-decoration: line-through;
-}
-
-/* ── The day's figures, its trackers and its note ──── */
-
-/* A caption over a bar, not a box: it is the day's one figure, and the grey
-   plate it sat on made it look like a control. */
-.zenith-jday__strip {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-}
-.zenith-jday__strip-figure {
-    flex: none;
-    color: var(--zenith-text-muted);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-.zenith-jday__strip-bar {
-    flex: 1;
-    min-width: 40px;
-    height: 4px;
-    border-radius: var(--zenith-radius-pill);
-    background: color-mix(in srgb, var(--zenith-text-faint) 25%, transparent);
-    overflow: hidden;
-}
-.zenith-jday__strip-bar i {
-    display: block;
-    height: 100%;
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-accent);
-    transition: width var(--zenith-transition);
-}
-.zenith-jday__strip-done {
-    flex: none;
-    color: var(--zenith-accent);
-    font-weight: 600;
-}
-
-/* One row per tracker: name on the left, control on the right, everything on a
-   single axis. The wrapping rail this replaced interleaved the two differently
-   at every width, so no two panes read alike. */
-/* Every row the same height whatever its control, so a list mixing chips,
-   steppers and dots keeps one rhythm. The negative margin lines the names up
-   with the section title while the hover tint still has room either side. */
-.zenith-jday__trackers {
-    display: flex;
-    flex-direction: column;
-    margin: 0 -8px;
-}
-.zenith-jday__tracker {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--zenith-space-8);
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
     box-sizing: border-box;
-    min-height: 38px;
-    padding: var(--zenith-space-2) var(--zenith-space-8);
-    border-radius: var(--zenith-radius-sm);
-    transition: background var(--zenith-transition-fast);
+    min-height: 44px;
+    border-bottom: 1px solid var(--zenith-line);
 }
-@media (hover: hover) {
-    .zenith-jday__tracker:hover {
-        background: var(--zenith-bg-hover);
-    }
+.zenith-jday.is-narrow .zenith-jmark {
+    min-height: 52px;
 }
-.zenith-jday__tracker-name {
+.zenith-jmark__name {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-8);
+    gap: var(--zenith-space-12);
     min-width: 0;
-    font-size: var(--zenith-fs-md);
+    font-size: var(--zenith-fs-lg);
 }
-.zenith-jday__tracker-name svg {
+.zenith-jday.is-narrow .zenith-jmark__name {
+    font-size: var(--zenith-fs-2xl);
+}
+.zenith-jmark__name > svg {
     flex: none;
     color: var(--jday-color);
 }
-.zenith-jday__tracker-name > span:not(.zenith-jday__streak) {
+.zenith-jmark__name > span {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
-
-/* The run a habit is on, after its name: faint, as a figure that only adds to
-   the row. At risk — kept up to yesterday, not yet today — it takes the
-   warning colour, the one figure on the page asking for something today. */
-.zenith-jday__streak {
+/* A run that ends tonight unless something is done about it. */
+.zenith-jmark__name > small {
     display: inline-flex;
     flex: none;
     align-items: center;
     gap: var(--zenith-space-2);
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-xs);
+    color: var(--zenith-warning-ink);
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
-.zenith-jday__tracker-name .zenith-jday__streak svg {
-    color: inherit;
-}
-.zenith-jday__streak.is-at-risk {
-    color: var(--zenith-warning-ink);
-}
 
-/* A habit that is done or not: the whole row is the button, and its state is
-   a dot at the end, the size and place of a scale's last step — so the column
-   of controls reads as the day's column of the grid, enlarged. Scoped through
-   the panel to outrank Obsidian's own button. */
-.zenith-jday .zenith-jday__tracker.is-toggle {
-    display: grid;
+.zenith-root button.zenith-jmark.is-toggle {
     width: 100%;
     height: auto;
     margin: 0;
-    padding: var(--zenith-space-2) var(--zenith-space-8);
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
+    padding: 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    background: none;
     box-shadow: none;
     color: inherit;
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
 }
-@media (hover: hover) {
-    .zenith-jday .zenith-jday__tracker.is-toggle:hover {
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
-    .zenith-jday .zenith-jday__tracker.is-toggle:hover .zenith-jday__tick {
-        border-color: var(--jday-color);
-        transform: scale(var(--zenith-hover-grow));
-    }
-}
-.zenith-jday__tick {
-    justify-self: end;
+
+/* The mark itself: a ring that fills from its middle. */
+.zenith-jmark__tick,
+.zenith-root .zenith-jmark button.zenith-tracker__step {
+    position: relative;
+    flex: none;
     box-sizing: border-box;
-    width: 15px;
-    height: 15px;
-    border: 2px solid color-mix(in srgb, var(--jday-color) 45%, transparent);
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--jday-color);
     border-radius: 50%;
-    transition:
-        transform var(--zenith-transition-fast),
-        background var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast);
 }
-.zenith-jday__tracker.is-on .zenith-jday__tick {
-    border-color: transparent;
+.zenith-jmark__tick::after,
+.zenith-jmark .zenith-tracker__step::after {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border-radius: 50%;
     background: var(--jday-color);
+    transform: scale(0);
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-spring);
 }
-/* A slip on a habit being quit: the ring, crossed — the grid draws that day
+.zenith-jmark.is-on .zenith-jmark__tick::after,
+.zenith-jmark .zenith-tracker__step.is-active::after {
+    transform: none;
+}
+@media (hover: hover) {
+    .zenith-jmark.is-toggle:hover .zenith-jmark__tick,
+    .zenith-root .zenith-jmark button.zenith-tracker__step:not(.is-active):hover {
+        background: color-mix(in srgb, var(--jday-color) 22%, transparent);
+    }
+}
+/* A slip on a habit being quit: the ring, crossed — the month draws that day
    as a miss, and the filled dot there means the day was kept. */
-.zenith-jday__tracker.is-quit.is-on .zenith-jday__tick {
-    border-color: var(--jday-color);
+.zenith-jmark.is-quit .zenith-jmark__tick::after {
+    inset: 0;
+    border-radius: 0;
     background:
         linear-gradient(
             45deg,
@@ -540,60 +476,166 @@ body.is-phone .zenith-journal {
             transparent calc(50% + 1px)
         );
 }
-body.is-mobile .zenith-jday__tick {
-    width: 22px;
-    height: 22px;
-}
 
-/* The note, as prose, in the hand a task's note is in. Scoped through the
-   panel because it is a <p> when it is only being read and a <button> when it
-   opens the note — and a lone class loses to Obsidian's
-   `button:not(.clickable-icon)`, which would paint the button one a grey plate
-   and leave the paragraph one unpainted. */
-.zenith-jday .zenith-jday__note {
-    margin: 0;
+.zenith-jmark .zenith-tracker__steps {
+    gap: var(--zenith-space-8);
+}
+.zenith-root .zenith-jmark button.zenith-tracker__step,
+.zenith-root .zenith-jmark button.zenith-tracker__step.is-active {
+    border-color: var(--jday-color);
+    background: transparent;
+}
+/* The stepper without its box: a figure of a goal between two quiet marks. */
+.zenith-jmark .zenith-tracker__stepper {
+    gap: var(--zenith-space-4);
     padding: 0;
     border: none;
     background: none;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-2xl);
-    line-height: var(--zenith-lh-text);
-    text-align: left;
-    cursor: pointer;
-    /* Four lines is a preview; the rest is what opening the note is for. */
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
 }
-@media (hover: hover) {
-    .zenith-jday__note:hover {
-        color: var(--zenith-text-normal);
-    }
+.zenith-root .zenith-jmark button.zenith-tracker__step-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--zenith-radius-md);
+}
+.zenith-jmark .zenith-tracker__amount {
+    min-width: 56px;
+    padding: 0;
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-jmark .zenith-tracker__unit {
+    margin: 0;
+    color: var(--zenith-text-faint);
+    font-size: inherit;
 }
 
-/* Nothing written yet: the invitation, said the way an empty page says it on
-   the Tasks page. `height: auto` because Obsidian gives every button a fixed
-   one, and in a narrow pane the invitation wraps to two lines and lost the
-   second. */
-.zenith-root button.zenith-jday__note--empty {
+/* Under a finger. Five rings 22px wide on a pitch of 38, each pressed by the
+   whole height of its row. */
+.zenith-jday.is-narrow .zenith-jmark__tick,
+.zenith-root .zenith-jday.is-narrow .zenith-jmark button.zenith-tracker__step {
+    width: 22px;
+    height: 22px;
+}
+.zenith-jday.is-narrow .zenith-jmark .zenith-tracker__steps {
+    gap: var(--zenith-space-16);
+}
+.zenith-jday.is-narrow .zenith-jmark .zenith-tracker__step::before {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+}
+.zenith-root .zenith-jday.is-narrow .zenith-jmark button.zenith-tracker__step-btn {
+    width: 44px;
+    height: 44px;
+}
+.zenith-jday.is-narrow .zenith-jmark .zenith-tracker__stepper {
+    margin-inline-end: -14px;
+}
+.zenith-jday.is-narrow .zenith-jmark .zenith-tracker__amount {
+    font-size: var(--zenith-fs-2xl);
+}
+
+/* ── What was written ─────────────────────────────── */
+.zenith-jday__prose,
+.zenith-jago > p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    margin: 0;
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    line-height: var(--zenith-lh-text);
+    white-space: pre-line;
+    cursor: pointer;
+}
+.zenith-root .zenith-btn.zenith-jday__more {
+    min-height: 36px;
+    padding-inline: 0;
+    color: var(--zenith-text-faint);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
+    font-style: italic;
+    font-weight: 400;
+}
+.zenith-jday.is-narrow .zenith-jday__more {
+    min-height: 44px;
+}
+.zenith-root .zenith-jday textarea.zenith-jday__pen {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin-top: var(--zenith-space-4);
+    padding: var(--zenith-space-4) 0;
+    border: none;
+    border-bottom: 1px solid var(--zenith-accent);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    line-height: var(--zenith-lh-text);
+    resize: none;
+    field-sizing: content;
+}
+
+/* ── The same day, a year ago ─────────────────────── */
+.zenith-jago {
+    padding-top: var(--zenith-space-16);
+    border-top: 1px solid var(--zenith-line);
+}
+.zenith-jago > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+}
+.zenith-jago .zenith-jday__section-title {
+    font-size: var(--zenith-fs-3xl);
+}
+.zenith-jago > header > span {
+    color: var(--zenith-text-faint);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-lg);
+    font-style: italic;
+}
+.zenith-jago > p {
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-2xl);
+}
+.zenith-jago__mood {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    width: 100%;
-    height: auto;
-    white-space: normal;
-    font-style: italic;
-    color: var(--zenith-text-faint);
+    gap: var(--zenith-space-4);
+    margin-top: var(--zenith-space-8);
 }
-@media (hover: hover) {
-    .zenith-root button.zenith-jday__note--empty:hover {
-        background: none;
-        box-shadow: none;
-        color: var(--zenith-text-muted);
-    }
+.zenith-jago__mood > i {
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+}
+.zenith-jago__mood > i.is-on {
+    background: currentColor;
+}
+.zenith-jago__mood > span {
+    margin-inline-start: var(--zenith-space-4);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+
+/* The month, as a part of a phone's day. */
+.zenith-jday__month > header {
+    display: flex;
+    align-items: center;
+}
+.zenith-jday__month > header > .zenith-jday__section-title {
+    margin-inline-end: auto;
 }
 
 /* ── Tracker rail ──────────────────────────────────────
@@ -826,28 +868,6 @@ body.is-mobile .zenith-jday__tick {
     color: var(--zenith-text-muted);
 }
 
-/* ── Coverage strip ───────────────────────────────── */
-/* Where the entries are, not just how many. Also absorbs the streak, which used
-   to float in a corner with nothing to relate to. */
-.zenith-jcov {
-    display: flex;
-    align-items: stretch;
-    gap: 1px;
-    min-width: 0;
-}
-.zenith-jcov__cell {
-    flex: 1;
-    min-width: 0;
-    border-radius: var(--zenith-radius-2xs);
-    background: var(--zenith-bg-tertiary);
-}
-.zenith-jcov__cell.is-filled {
-    background: var(--zenith-text-faint);
-}
-.zenith-jcov__cell.is-streak {
-    background: var(--zenith-accent);
-}
-
 /* ── In-note code block (```zenith-daily```) ──────── */
 
 .zenith-dblock__off {
@@ -954,7 +974,8 @@ body.is-mobile .zenith-jday__tick {
        layout already uses. The marks keep their size; only the gap between
        them widens, and never further than a narrow pane already shows it. */
     --hmon-col-max: 36px;
-    --hmon-label-w: 168px;
+    --hmon-label-w: 220px;
+    --hmon-row-h: 32px;
     /* What the chain's colour drifts towards across the month. White on both
        themes: a pale tint of the habit's own colour reads as "further along"
        on a dark ground and as a pastel on a light one, whereas fading towards
@@ -971,17 +992,6 @@ body.is-mobile .zenith-jday__tick {
 .zenith-hmon__title {
     grid-row: 1 / span 2;
     grid-column: 1;
-    align-self: stretch;
-    display: flex;
-    align-items: flex-end;
-    margin: 0;
-    padding-bottom: var(--zenith-space-12);
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-4xl);
-    font-weight: 400;
-    line-height: var(--zenith-lh-tight);
-    letter-spacing: var(--zenith-track-tight);
-    color: var(--zenith-text-normal);
 }
 
 /* `position: relative` so the day headers can be measured against this box
@@ -1021,13 +1031,14 @@ body.is-mobile .zenith-jday__tick {
     height: auto;
     min-height: 0;
     margin: 0;
-    padding: 0 0 var(--zenith-space-4) var(--zenith-space-4);
+    padding: 0 0 var(--zenith-space-6) var(--zenith-space-4);
     border: none;
     border-radius: 0;
     background: none;
     box-shadow: none;
     color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-2xs);
+    font-size: var(--zenith-fs-xs);
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     line-height: var(--zenith-lh-tight);
 }
@@ -1055,18 +1066,18 @@ body.is-mobile .zenith-jday__tick {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1px;
+    gap: var(--zenith-space-2);
     width: auto;
     height: auto;
     min-height: 0;
     margin: 0;
-    padding: var(--zenith-space-4) 0 var(--zenith-space-2);
+    padding: var(--zenith-space-6) 0 var(--zenith-space-2);
     border: none;
     border-radius: var(--zenith-radius-sm) var(--zenith-radius-sm) 0 0;
     background: transparent;
     box-shadow: none;
     color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-2xs);
+    font-size: var(--zenith-fs-xs);
     font-weight: 400;
     line-height: var(--zenith-lh-tight);
     font-variant-numeric: tabular-nums;
@@ -1090,16 +1101,17 @@ body.is-mobile .zenith-jday__tick {
    said, said by the number itself. */
 .zenith-hmon__daynum {
     color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
+    font-size: var(--zenith-fs-md);
 }
 .zenith-hmon__day.is-written .zenith-hmon__daynum {
     color: var(--zenith-text-normal);
 }
 .zenith-hmon__day.is-today .zenith-hmon__daynum,
 .zenith-hmon__day.is-today .zenith-hmon__weekday {
-    color: var(--zenith-accent);
-    font-weight: 700;
+    color: var(--text-accent);
+}
+.zenith-hmon__day.is-today .zenith-hmon__daynum {
+    font-weight: 600;
 }
 
 /* A task due that day: a dot under its number, as the calendar had it. The
@@ -1135,17 +1147,21 @@ body.is-mobile .zenith-jday__tick {
     z-index: 4;
     align-self: stretch;
     background: var(--zenith-bg-primary);
-    border-right: 1px solid var(--zenith-line);
+}
+.zenith-hmon__corner {
+    padding-top: var(--zenith-space-12);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
 }
 
 .zenith-hmon__label {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-6);
+    gap: var(--zenith-space-12);
     min-width: 0;
-    height: 26px;
-    padding-right: var(--zenith-space-8);
-    font-size: var(--zenith-fs-sm);
+    height: var(--hmon-row-h);
+    padding-inline-end: var(--zenith-space-20);
+    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-hmon__label-icon {
@@ -1163,9 +1179,9 @@ body.is-mobile .zenith-jday__tick {
 
 .zenith-hmon__label-rate {
     flex: none;
-    margin-left: auto;
+    margin-inline-start: auto;
     color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-xs);
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1174,7 +1190,7 @@ body.is-mobile .zenith-jday__tick {
 .zenith-hmon__track {
     grid-column: 2 / -1;
     position: relative;
-    height: 26px;
+    height: var(--hmon-row-h);
     min-width: 0;
 }
 
@@ -1501,24 +1517,21 @@ body.is-mobile .zenith-hpick .zenith-hpick__step {
 }
 
 /* ── Summary ──────────────────────────────────────────
-   The month in three figures, as the foot of the habits card rather than three
-   cards of their own under it. Boxed, each carried a fill, a border, a ring
-   restating its own percentage and a coloured pill — twelve shapes to say
-   three numbers. Now it is the overview's form again: figures in columns with
-   a hairline between them. */
-
+   The month in three figures, each with the words it belongs to, on one line
+   between two rules. */
 .zenith-hcards {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    padding-top: var(--zenith-space-12);
-    border-top: 1px solid var(--zenith-line);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--zenith-space-8) var(--zenith-space-24);
+    margin-top: var(--zenith-space-8);
+    padding-block: var(--zenith-space-16);
+    border-block: 1px solid var(--zenith-line);
 }
 
 /* A month with nothing to rank: one quiet line where the figures stand. */
 .zenith-hcards--quiet {
     display: block;
-    margin: 0;
     color: var(--zenith-text-faint);
     font-family: var(--zenith-font-ink);
     font-style: italic;
@@ -1527,65 +1540,21 @@ body.is-mobile .zenith-hpick .zenith-hpick__step {
 
 .zenith-hcard {
     display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-    min-width: 0;
-    padding: 0 var(--zenith-space-16);
-    border-left: 1px solid var(--zenith-line);
-}
-
-.zenith-hcard:first-child {
-    padding-left: 0;
-    border-left: none;
-}
-
-.zenith-hcard__label {
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-}
-
-.zenith-hcard__figure {
-    display: flex;
     align-items: baseline;
-    gap: var(--zenith-space-8);
+    gap: var(--zenith-space-12);
     min-width: 0;
 }
-
-/* A figure, as the dashboard sets its figures: in the planner's hand. */
 .zenith-hcard__value {
     flex: none;
     font-family: var(--zenith-font-ink);
     font-size: var(--zenith-fs-5xl);
-    font-weight: 400;
     line-height: var(--zenith-lh-tight);
     letter-spacing: var(--zenith-track-tight);
     font-variant-numeric: tabular-nums;
 }
-
-.zenith-hcard__who {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    min-width: 0;
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-md);
-}
-
-.zenith-hcard__who svg {
-    flex: none;
-    color: var(--hmon-color);
-}
-
-.zenith-hcard__who-text {
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
-
-.zenith-hcard__foot {
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-xs);
+.zenith-hcard__words {
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
 }
 
 /* ── Entrance ───────────────────────────────────────
@@ -1668,22 +1637,22 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
    while the days scroll past it. */
 @container zenith-jstats (max-width: 620px) {
     .zenith-hmon {
-        --hmon-col-w: 30px;
-        --hmon-label-w: 34px;
+        --hmon-col-w: 28px;
+        --hmon-label-w: 30px;
+        --hmon-row-h: 36px;
     }
 
     .zenith-hmon__label {
         gap: 0;
-        padding-right: var(--zenith-space-6);
-        justify-content: center;
+        padding-inline-end: 0;
     }
     .zenith-hmon__label-text,
-    .zenith-hmon__label-rate {
+    .zenith-hmon__label-rate,
+    .zenith-hmon__weekday {
         display: none;
     }
-    /* No room for the word in a 34px corner; it stays for a screen reader,
-       and the corner stays as the pinned column's top. */
-    .zenith-hmon__title {
+    /* No room for words in a corner this narrow. */
+    .zenith-hmon__corner {
         font-size: 0;
     }
     .zenith-hmon__cell,
@@ -1696,24 +1665,18 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
         height: 9px;
         margin-top: -4.5px;
     }
-
-    /* Three narrow columns, not a list: stacked, the three figures took a
-       screen of their own between the month and the day. The habit's name
-       goes under its figure instead of beside it. */
-    .zenith-hcard {
-        padding: 0 var(--zenith-space-8);
-    }
-    .zenith-hcard__figure {
+    /* The figures one under another, each a line. */
+    .zenith-hcards {
         flex-direction: column;
-        align-items: flex-start;
-        gap: var(--zenith-space-2);
+        border-bottom: none;
+        padding-bottom: 0;
     }
     .zenith-hcard__value {
+        min-width: 56px;
         font-size: var(--zenith-fs-4xl);
     }
-    .zenith-hcard__who {
-        max-width: 100%;
-        font-size: var(--zenith-fs-sm);
+    .zenith-hcard__words {
+        font-size: var(--zenith-fs-xl);
     }
 }
 
@@ -1724,24 +1687,13 @@ body:not(.zenith-no-motion) .zenith-hpick.is-below {
 body.is-mobile .zenith-root button.zenith-jcal__day {
     height: 44px;
 }
-
-body.is-mobile .zenith-jday__tracker {
-    min-height: 44px;
+/* The mark stays 16px; what a finger finds is its whole square. */
+body.is-mobile .zenith-hmon__cell::before {
+    content: '';
+    position: absolute;
+    inset: -10px -6px;
 }
 
-/* Five 15px dots are a mouse target. At 22px with a wider gap each one can be
-   hit with a thumb without landing on its neighbour. */
-body.is-mobile .zenith-jday .zenith-tracker__steps {
-    gap: var(--zenith-space-6);
-}
-body.is-mobile .zenith-jday button.zenith-tracker__step {
-    width: 22px;
-    height: 22px;
-}
-body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
-    width: 30px;
-    height: 30px;
-}
 /* ── Dashboard widget ─────────────────────────────── */
 
 .zenith-jw {
@@ -2040,84 +1992,91 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 
 /* ── Year in pixels ───────────────────────────────────
-   Twelve rows of up to 31 squares: the same day of every month in one
-   column, so a season reads as a band. */
+   Twelve rows of up to 31 dots: the same day of every month in one column, so
+   a season reads as a band. */
+.zenith-jyear > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    margin-bottom: var(--zenith-space-12);
+}
+.zenith-jyear > header > .zenith-jday__section-title {
+    margin: 0;
+}
 .zenith-jyear__grid {
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-4);
 }
-
 .zenith-jyear__row {
     display: grid;
-    grid-template-columns: 1.4em repeat(31, minmax(0, 1fr));
-    gap: var(--zenith-space-4);
+    grid-template-columns: 2.8em repeat(31, minmax(0, 1fr));
     align-items: center;
+    height: 22px;
 }
-
 .zenith-jyear__month {
-    font-size: var(--zenith-fs-xs);
     color: var(--zenith-text-faint);
-    text-transform: uppercase;
+    font-size: var(--zenith-fs-xs);
+}
+@container zenith-jyear (max-width: 480px) {
+    .zenith-jyear__row {
+        height: 14px;
+    }
 }
 
+/* The whole square is the day; the dot is drawn inside it. */
 .zenith-root button.zenith-jyear__px {
-    aspect-ratio: 1;
-    min-width: 0;
+    position: relative;
+    display: block;
     width: 100%;
-    height: auto;
+    min-width: 0;
+    height: 100%;
     padding: 0;
-    border: 1px solid color-mix(in srgb, var(--zenith-text-faint) 25%, transparent);
-    border-radius: var(--zenith-radius-2xs);
-    background: transparent;
+    border: none;
+    border-radius: 0;
+    background: none;
     box-shadow: none;
     cursor: pointer;
 }
-
-.zenith-root button.zenith-jyear__px.is-filled {
-    border-color: transparent;
-    background: color-mix(
-        in srgb,
-        var(--jyear-color) calc(var(--jyear-strength, 1) * 100%),
-        transparent
-    );
+.zenith-jyear__px::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--zenith-text-faint);
+    opacity: 0.6;
+    transform: translate(-50%, -50%);
+    transition: opacity var(--zenith-transition-fast);
 }
-
-.zenith-root button.zenith-jyear__px.is-future {
-    opacity: 0.35;
+.zenith-jyear__px.is-filled::after {
+    width: min(100%, calc(6px + var(--jyear-strength, 1) * 8px));
+    height: auto;
+    aspect-ratio: 1;
+    background: var(--jyear-color);
+    opacity: calc(0.4 + var(--jyear-strength, 1) * 0.6);
 }
-
-.zenith-root button.zenith-jyear__px.is-today {
-    outline: 1px solid var(--zenith-accent);
-    outline-offset: 1px;
+.zenith-jyear__px.is-future::after {
+    opacity: 0.25;
 }
-
-.zenith-root button.zenith-jyear__px.is-selected {
-    outline: 2px solid var(--zenith-text-normal);
-    outline-offset: 1px;
+@media (hover: hover) {
+    .zenith-jyear__px:hover::after {
+        opacity: 1;
+    }
 }
-
-.zenith-jyear__foot {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-8);
+.zenith-jyear__px:is(.is-today, .is-selected)::before {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--zenith-accent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
 }
-
-.zenith-jyear__legend {
-    display: inline-flex;
-    gap: var(--zenith-space-2);
-}
-
-.zenith-jyear__legend-px {
-    width: 10px;
-    height: 10px;
-    border-radius: var(--zenith-radius-2xs);
-}
-
-.zenith-jyear__hint {
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-faint);
+.zenith-jyear__px.is-selected::before {
+    border-color: var(--text-normal);
 }
 
 /* ── The day's question, under the check-in ── */
@@ -2137,17 +2096,16 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     min-width: 0;
 }
 
-/* ── Rituals ───────────────────────────────────────── */
-/* The ritual's dialog, drawn as the Tasks page is: its name in the planner's
-   hand, each section named the way a group of tasks is, the tasks on lines
-   with the list's own circle, and what can be done to one in quiet words.
-   The title is Obsidian's, portalled outside .zenith-root, so the serif is
+/* ── Rituals ─────────────────────────────────────────
+   A page in a window: its name in the planner's hand, each part named as on
+   the day's page, the day's line, the tasks on their lines, and one button at
+   the foot. The title is Obsidian's, outside .zenith-root, so the serif is
    named here rather than taken from a token. */
 .modal.zenith-ritual-modal {
-    width: min(560px, 94vw);
+    width: min(600px, 94vw);
 }
 .zenith-ritual-modal .modal-title {
-    padding-right: var(--zenith-space-24);
+    padding-inline-end: var(--zenith-space-24);
     font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
     font-size: var(--zenith-fs-5xl);
     font-weight: 400;
@@ -2156,19 +2114,20 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 }
 
 .zenith-ritual {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-16);
+    gap: var(--zenith-space-20);
 }
-
-.zenith-ritual__heading {
-    margin: 0 0 var(--zenith-space-4);
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-2xl);
-    font-weight: 400;
+.zenith-ritual .zenith-jday__section-title {
+    font-size: var(--zenith-fs-3xl);
+}
+/* The date, the weather: the second line of the title above. */
+.zenith-ritual__sub {
+    margin: 0;
     color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
 }
-
 .zenith-ritual__head {
     display: flex;
     align-items: baseline;
@@ -2176,158 +2135,184 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     gap: var(--zenith-space-12);
 }
 
-/* The hour before a task or a class, in one column for both. */
-.zenith-ritual__time {
+:is(.zenith-root, .zenith-surface) .zenith-ritual__head > .zenith-btn {
     flex: none;
-    width: 3.2em;
-    font-family: var(--zenith-font-ink);
-    font-style: italic;
-    font-variant-numeric: tabular-nums;
-    color: var(--zenith-text-muted);
-}
-/* A class has no circle to tick; its name stands where the tasks' do. */
-.zenith-ritual__class .zenith-ritual__title {
-    padding-inline-start: calc(28px + var(--zenith-space-8));
-    color: var(--zenith-text-muted);
-}
-.zenith-ritual__room {
-    flex: none;
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-faint);
-}
-
-.zenith-ritual__list {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.zenith-ritual__task {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    min-height: 38px;
-    border-bottom: 1px solid var(--zenith-line);
+    padding-inline: 0;
+    color: var(--text-accent);
     font-size: var(--zenith-fs-lg);
 }
-.zenith-ritual__task:last-child {
-    border-bottom: none;
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-ritual__more {
+    margin-inline-start: calc(18px + var(--zenith-space-12));
+    padding-inline: 0;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+
+/* "9 of 11 done", and the same as a row of dashes. */
+.zenith-ritual__sum {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zenith-space-12) var(--zenith-space-8);
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-ritual__sum > b {
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-7xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-none);
+}
+.zenith-ritual__sum > div {
+    display: flex;
+    flex: 1 0 100%;
+    gap: var(--zenith-space-2);
+}
+.zenith-ritual__sum i {
+    flex: 1;
+    height: 4px;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--zenith-line);
+    transition: background var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-ritual__sum i.is-on {
+    background: var(--zenith-text-muted);
+}
+
+/* One left over from before: its day, its name, and where it goes. */
+.zenith-ritual__task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--zenith-space-12);
+    min-height: 44px;
+    border-bottom: 1px solid var(--zenith-line);
+    font-size: var(--zenith-fs-lg);
 }
 .zenith-ritual__task.is-busy {
     opacity: 0.5;
 }
-.zenith-ritual__list.is-done .zenith-ritual__task {
-    color: var(--zenith-text-muted);
-}
-.zenith-ritual__mark {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+.zenith-ritual__when {
     flex: none;
-    width: 28px;
+    color: var(--zenith-text-muted);
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
 }
-
+.zenith-ritual__task > .zenith-ritual__when {
+    min-width: 56px;
+    color: var(--zenith-danger);
+}
 .zenith-ritual__title {
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 }
-/* The day's main task, said by its star and in the planner's hand. */
-.zenith-ritual__task.is-focus .zenith-ritual__title {
-    font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-2xl);
-    font-style: italic;
+.zenith-ritual__task > .zenith-ritual__title {
+    min-width: 160px;
+    padding-block: var(--zenith-space-6);
 }
-
-/* Today · tomorrow · drop: words, faint until pointed at. */
 .zenith-ritual__actions {
-    display: inline-flex;
-    align-items: baseline;
+    display: flex;
     flex: none;
-    gap: var(--zenith-space-6);
-}
-.zenith-ritual__dot {
-    color: var(--zenith-text-faint);
-    opacity: 0.6;
-}
-.zenith-root button.zenith-ritual__action {
-    margin: 0;
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-ritual__action.is-cancel:hover {
-        color: var(--zenith-danger);
-    }
-}
-/* A finger needs more than the word: the same words, with room around them. */
-
-/* The star that makes a task the day's main one. */
-.zenith-root button.zenith-ritual__focus {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-faint);
-    cursor: pointer;
-    transition: color var(--zenith-transition-fast);
-}
-@media (hover: hover) {
-    .zenith-root button.zenith-ritual__focus:hover {
-        color: var(--zenith-text-normal);
-    }
-}
-.zenith-root button.zenith-ritual__focus.is-on {
-    color: var(--zenith-warning-ink);
+    margin-inline-start: auto;
 }
 
-.zenith-ritual__empty {
-    margin: 0;
-    font-family: var(--zenith-font-ink);
-    font-style: italic;
-    color: var(--zenith-text-faint);
+/* The main thing of the day: one of a few, picked as a radio is. */
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-ritual__pick {
+    justify-content: flex-start;
+    gap: var(--zenith-space-12);
+    width: calc(100% + 2 * var(--zenith-space-12));
+    height: auto;
+    min-height: 44px;
+    margin-inline: calc(-1 * var(--zenith-space-12));
+    padding: var(--zenith-space-6) var(--zenith-space-12);
+    color: var(--text-normal);
     font-size: var(--zenith-fs-lg);
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+}
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-ritual__pick.is-on {
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+}
+.zenith-ritual__pick > i {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--zenith-text-muted);
+    border-radius: 50%;
+}
+.zenith-ritual__pick > i::after {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border: 6px solid var(--zenith-accent);
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-spring);
+}
+.zenith-ritual__pick.is-on > i::after {
+    transform: none;
 }
 
-/* A line for tomorrow, written on as the Tasks page's line is. */
-.zenith-ritual__tomorrow {
+.zenith-ritual__moved {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-12);
+    gap: var(--zenith-space-8);
+    margin: 0;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
 }
+.zenith-ritual__moved > svg {
+    flex: none;
+}
+
+/* The one line written here, as on the day's page. */
 .zenith-root input.zenith-ritual__line {
-    flex: 1;
-    min-width: 0;
-    height: 32px;
+    width: 100%;
+    height: 44px;
     padding: 0 var(--zenith-space-2);
     border: none;
-    border-bottom: 1px solid var(--zenith-line);
+    border-bottom: 1px solid var(--zenith-text-faint);
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-lg);
+    color: var(--text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
 }
 .zenith-root input.zenith-ritual__line:focus {
-    border-bottom-color: var(--zenith-text-muted);
+    border-bottom-color: var(--zenith-accent);
     outline: none;
     box-shadow: none;
 }
 .zenith-root input.zenith-ritual__line::placeholder {
-    font-family: var(--zenith-font-ink);
-    font-style: italic;
     color: var(--zenith-text-faint);
+    font-style: italic;
     opacity: 1;
 }
-.zenith-root button.zenith-ritual__save {
-    flex: none;
+
+.zenith-ritual__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    padding-top: var(--zenith-space-12);
+    border-top: 1px solid var(--zenith-line);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-ritual__foot > span {
+    flex: 1 1 160px;
+    min-width: 0;
+}
+body.is-phone .zenith-ritual__foot > .zenith-btn {
+    flex: 1 0 100%;
 }
 
 /* ── "Today": the day's card on the dashboard ─────────
@@ -2652,8 +2637,7 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
     color: var(--zenith-text-faint);
 }
 
-.zenith-summary__label,
-.zenith-yreview__label {
+.zenith-summary__label {
     font-size: var(--zenith-fs-xs);
     text-transform: uppercase;
     letter-spacing: var(--zenith-track-caps);
@@ -2697,90 +2681,94 @@ body.is-mobile .zenith-jday button.zenith-tracker__step-btn {
 .zenith-yreview {
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-16);
+    gap: var(--zenith-space-32);
+    container: zenith-jyear / inline-size;
 }
-
+.modal.zenith-yreview-modal {
+    width: min(960px, 94vw);
+}
 .zenith-yreview__head {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-16);
+    gap: var(--zenith-space-4);
+    margin-bottom: var(--zenith-space-24);
 }
-
-.zenith-yreview__year {
-    font-size: var(--zenith-fs-5xl);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+.zenith-yreview__head > h1 {
+    margin: 0;
+    margin-inline-end: var(--zenith-space-12);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-tight);
 }
 
 .zenith-yreview__figures {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
-    gap: var(--zenith-space-16);
-}
-
-.zenith-yreview__figure {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-}
-
-.zenith-yreview__figure b {
-    font-size: var(--zenith-fs-5xl);
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-yreview__figure span,
-.zenith-yreview__line,
-.zenith-yreview__empty {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--zenith-space-20);
     margin: 0;
+}
+.zenith-yreview__figures dd {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-7xl);
+    line-height: var(--zenith-lh-tight);
+    letter-spacing: var(--zenith-track-tight);
+    white-space: nowrap;
+}
+.zenith-yreview__figures dt {
+    color: var(--zenith-text-muted);
     font-size: var(--zenith-fs-lg);
-    color: var(--zenith-text-muted);
+    font-weight: 400;
 }
 
-.zenith-yreview__months {
+.zenith-yreview__body {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: var(--zenith-space-4);
-    margin-top: var(--zenith-space-4);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zenith-space-32);
 }
-
-.zenith-yreview__month {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    border-radius: var(--zenith-radius-sm);
-    font-size: var(--zenith-fs-xs);
+@container zenith-jyear (min-width: 760px) {
+    .zenith-yreview__body {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+        gap: var(--zenith-space-48);
+    }
+}
+@container zenith-jyear (max-width: 480px) {
+    .zenith-yreview__figures dd {
+        font-size: var(--zenith-fs-6xl);
+    }
+}
+.zenith-yreview__facts dl {
+    margin: 0;
+}
+.zenith-yreview__facts dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-16);
+    padding-block: var(--zenith-space-6);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-yreview__facts dt {
+    flex: none;
+    max-width: 60%;
+    font-weight: 400;
+}
+.zenith-yreview__facts dd {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
     color: var(--zenith-text-muted);
-    background: var(--zenith-bg-secondary);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-xl);
+    font-style: italic;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .zenith-yreview__picture {
     display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-8);
-    padding-top: var(--zenith-space-16);
-    border-top: 1px solid var(--zenith-line);
-}
-
-.zenith-yreview__choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6) var(--zenith-space-12);
-}
-
-.zenith-yreview__choice {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    font-size: var(--zenith-fs-lg);
-}
-
-.zenith-yreview__picture > button {
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
+    gap: var(--zenith-space-4);
 }
 
 /* ── Review notes in the journal's settings ── */

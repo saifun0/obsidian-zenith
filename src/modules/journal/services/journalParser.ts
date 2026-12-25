@@ -31,11 +31,34 @@ export function notesSection(body: string): string | null {
     return sectionUnder(body, NOTES_HEADINGS);
 }
 
+/** The notes heading as this note has it written, or null when it has none. */
+export function notesHeading(body: string): string | null {
+    return findSection(body, NOTES_HEADINGS)?.heading ?? null;
+}
+
+/**
+ * What the day says about itself: the notes section, or — in a note written
+ * without the template — the whole of it. The template's own headings and
+ * scaffolding are not something anyone wrote.
+ */
+export function proseOf(body: string): string {
+    const section = notesSection(body);
+    return (section ?? (/^#{1,6}\s/m.test(body) ? '' : body)).trim();
+}
+
 /** The text under the first heading named one of `headings`, or null. */
 function sectionUnder(body: string, headings: readonly string[]): string | null {
+    return findSection(body, headings)?.text ?? null;
+}
+
+function findSection(
+    body: string,
+    headings: readonly string[]
+): { heading: string; text: string } | null {
     const lines = body.split(/\r?\n/);
     let level = 0;
     let start = -1;
+    let named = '';
     let fence: FenceMarker | null = null;
 
     for (let i = 0; i < lines.length; i++) {
@@ -57,14 +80,17 @@ function sectionUnder(body: string, headings: readonly string[]): string | null 
             if (headings.includes(text)) {
                 level = heading[1].length;
                 start = i + 1;
+                named = heading[2];
             }
             continue;
         }
 
-        if (heading[1].length <= level) return lines.slice(start, i).join('\n');
+        if (heading[1].length <= level) {
+            return { heading: named, text: lines.slice(start, i).join('\n') };
+        }
     }
 
-    return start === -1 ? null : lines.slice(start).join('\n');
+    return start === -1 ? null : { heading: named, text: lines.slice(start).join('\n') };
 }
 
 /**

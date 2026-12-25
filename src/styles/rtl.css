@@ -405,8 +405,6 @@ body.zenith-rtl .zenith-hmon__label,
 body.zenith-rtl .zenith-hmon__corner {
     left: auto;
     right: 0;
-    border-right: 0;
-    border-left: 1px solid var(--zenith-line);
 }
 body.zenith-rtl .zenith-hmon__label {
     flex-direction: row;
@@ -591,27 +589,9 @@ body.zenith-rtl .modal-container.zenith-ritual-modal-window .zenith-ritual-modal
 }
 
 /* All prose and task titles in the morning/evening page follow Arabic
-   reading order. The task status remains the rightmost leading control and
-   secondary actions naturally stay at the left end of each row. */
+   reading order; the rows themselves are laid out by logical sides. */
 body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual,
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__section,
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__heading,
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__empty,
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__title,
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__actions,
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__tomorrow {
-    direction: rtl;
-    text-align: right;
-}
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__task {
-    direction: rtl;
-    flex-direction: row;
-    text-align: right;
-}
-body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__title {
-    flex: 1 1 auto;
-    min-width: 0;
-}
+body.zenith-rtl .modal.zenith-ritual-modal-window .zenith-ritual__task,
 body.zenith-rtl .modal.zenith-ritual-modal-window input.zenith-ritual__line {
     direction: rtl;
     text-align: right;
@@ -640,6 +620,14 @@ body.zenith-rtl .zenith-dialog {
    so "10 أكتوبر" does not run its figures into the month. */
 body.zenith-rtl .zenith-trow__margin,
 body.zenith-rtl .zenith-trow__under,
+body.zenith-rtl .zenith-tline__when,
+body.zenith-rtl .zenith-jday__section-title > small,
+body.zenith-rtl .zenith-jday__empty,
+body.zenith-rtl .zenith-jday__more,
+body.zenith-rtl .zenith-jago > header > span,
+body.zenith-rtl .zenith-ritual__when,
+body.zenith-rtl .zenith-ritual__line,
+body.zenith-rtl .zenith-yreview__facts dd,
 body.zenith-rtl .zenith-pempty__lead,
 body.zenith-rtl .zenith-tgroup__placeholder,
 body.zenith-rtl .zenith-goal__when,

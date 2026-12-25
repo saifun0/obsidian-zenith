@@ -77,6 +77,29 @@ export function setTrackerValue(
     });
 }
 
+/**
+ * Add a paragraph to what the day says about itself: under the note's own
+ * "Notes" heading, in whichever language it is in, or at its end.
+ */
+export async function writeToNotes(
+    app: App,
+    settings: ZenithSettings,
+    date: string,
+    text: string
+): Promise<boolean> {
+    const config = journalConfig(settings);
+    try {
+        const writer = new JournalWriter(app);
+        const file = await writer.ensureNote(config, date);
+        await writer.appendToNotes(file, text.trim());
+        return true;
+    } catch (err) {
+        console.error('Zenith: failed to write into the daily note:', err);
+        new Notice(translate(config.locale, 'journal.error.write'));
+        return false;
+    }
+}
+
 /** Create the day's note if needed and open it in the workspace. */
 export async function openDailyNote(
     app: App,

@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { AppContext } from '../../context/AppContext';
 import { translateNow } from '../../core/i18n';
 import type ZenithPlugin from '../../main';
-import { YearReview } from './components/YearReview';
+import { YearReviewPage } from './components/YearReview';
 
 /** The year in review, in a modal so a command or a year's summary can open it. */
 export class YearReviewModal extends PageModal {
@@ -30,7 +30,7 @@ export class YearReviewModal extends PageModal {
             createElement(
                 AppContext.Provider,
                 { value: { app: this.app, plugin: this.plugin } },
-                createElement(YearReview, { initialYear: this.year })
+                createElement(YearReviewPage, { initialYear: this.year })
             )
         );
     }

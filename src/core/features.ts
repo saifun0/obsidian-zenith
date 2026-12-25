@@ -190,6 +190,7 @@ export const FEATURES = [
     }),
     feature('journal.yearInReview', 'journal'),
     feature('journal.wordCount', 'journal'),
+    feature('journal.yearAgo', 'journal'),
     feature('journal.stats', 'journal'),
     feature('journal.widget', 'journal'),
 

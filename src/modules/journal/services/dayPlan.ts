@@ -1,4 +1,5 @@
 import { PRIORITY_WEIGHT } from '../../../core/constants';
+import type { DayLinePart } from '../../../components/shared/DayLine';
 import type { Task } from '../../../store/taskSlice';
 
 /**
@@ -64,4 +65,33 @@ export function mainTaskOf(tasks: readonly Task[]): Task | null {
             PRIORITY_WEIGHT[b.priority] - PRIORITY_WEIGHT[a.priority] ||
             (b.timerMinutes ?? 0) - (a.timerMinutes ?? 0)
     )[0];
+}
+
+/** How long a task with an hour and no length is drawn for. */
+const SLOT = 30;
+
+/** The plan as the parts of a day's line: what has an hour, classes in blue. */
+export function planParts(plan: readonly PlanItem[], now: number | null): DayLinePart[] {
+    return plan.flatMap((item): DayLinePart[] => {
+        if (item.start === null) return [];
+        if (item.kind === 'class') {
+            const { subject, end } = item.lesson;
+            return [{ key: item.key, start: item.start, end, tone: 'class', title: subject }];
+        }
+        const till = minutesOf(item.task.dueEndTime);
+        const end =
+            till !== null && till > item.start
+                ? till
+                : item.start + (item.task.timerMinutes ?? SLOT);
+        const on = now !== null && item.start <= now && now < end;
+        return [
+            {
+                key: item.key,
+                start: item.start,
+                end,
+                tone: on ? 'now' : 'task',
+                title: item.task.title,
+            },
+        ];
+    });
 }

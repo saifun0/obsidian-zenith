@@ -1,11 +1,13 @@
 import React, { useState, type FC } from 'react';
 import { Notice } from 'obsidian';
+import { Plus } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import { startOfWeek } from '../../../core/calendarDates';
 import { useLongPress } from '../../../core/useLongPress';
+import { ICON } from '../../../components/shared/iconSize';
 import { Popover, usePopover } from '../../../components/shared/Popover';
 import type { WeekCount, WeekLog } from '../services/taskDetails';
 import type { TaskQuota } from '../services/taskFormat';
@@ -30,7 +32,7 @@ const CHART_WEEKS = 8;
  * the week's target where there is one, drawn as a line across. A week that
  * met it is in the accent.
  */
-const WeekBars: FC<{
+export const WeekBars: FC<{
     series: WeekAmount[];
     thisWeek: string;
     target?: number;
@@ -95,7 +97,9 @@ export const QuotaTally: FC<{
     towards?: number;
     /** Its weeks, when they are more than the line's own: the same goal's, week by week. */
     history?: WeekAmount[];
-}> = ({ item, towards, history }) => {
+    /** A button with words, "Add time", where the figures stand beside it already. */
+    button?: boolean;
+}> = ({ item, towards, history, button }) => {
     const { app, plugin } = useApp();
     const t = useTranslation();
     const weekStart = useZenithStore((s) => s.settings.journalWeekStart);
@@ -205,18 +209,31 @@ export const QuotaTally: FC<{
                 {...pop.anchorProps}
                 {...countHandlers}
                 type="button"
-                className={`zenith-tally zenith-hours${count ? ' is-count' : ''}${share >= 1 ? ' is-full' : ''}`}
+                className={
+                    button
+                        ? 'zenith-btn zenith-btn--outline zenith-btn--md'
+                        : `zenith-tally zenith-hours${count ? ' is-count' : ''}${share >= 1 ? ' is-full' : ''}`
+                }
                 title={story}
                 aria-label={`${t(count ? 'tasks.count.addOne' : 'tasks.hours.add')} · ${story}`}
                 disabled={busy && count}
             >
-                {t(target.weekly ? `tasks.${kind}.tallyWeek` : `tasks.${kind}.tally`, {
-                    done: amount(done),
-                    target: amount(target.amount),
-                })}
-                <span className="zenith-tally__line" aria-hidden="true">
-                    <i style={{ width: `${share * 100}%` }} />
-                </span>
+                {button ? (
+                    <>
+                        <Plus size={ICON.sm} />
+                        {t(count ? 'tasks.count.addOne' : 'tasks.hours.add')}
+                    </>
+                ) : (
+                    <>
+                        {t(target.weekly ? `tasks.${kind}.tallyWeek` : `tasks.${kind}.tally`, {
+                            done: amount(done),
+                            target: amount(target.amount),
+                        })}
+                        <span className="zenith-tally__line" aria-hidden="true">
+                            <i style={{ width: `${share * 100}%` }} />
+                        </span>
+                    </>
+                )}
             </button>
             <Popover
                 anchor={pop.anchor}

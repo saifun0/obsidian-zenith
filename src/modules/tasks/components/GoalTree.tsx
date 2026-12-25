@@ -1,18 +1,19 @@
 import React, {
     createContext,
     useContext,
+    useEffect,
     useMemo,
     useRef,
     useState,
     type FC,
-    type ReactNode,
 } from 'react';
 import { Menu, Notice } from 'obsidian';
-import { MoreHorizontal, Plus } from 'lucide-react';
+import { ChevronRight, MoreHorizontal, Plus } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
+import { startOfWeek } from '../../../core/calendarDates';
 import { useLongPress } from '../../../core/useLongPress';
 import { useFeature } from '../../../core/useFeature';
 import { openFileAtLine } from '../../../core/openInVault';
@@ -24,6 +25,7 @@ import {
     buildGoals,
     habitsUnder,
     quietWeeks,
+    stepsClosed,
     weeksUnder,
     type GoalNode,
 } from '../services/goalTree';
@@ -33,7 +35,7 @@ import { marginText, subtaskWhen } from '../services/taskMargin';
 import { quickParse } from '../services/quickParse';
 import { countSubtasks } from '../services/taskStats';
 import { taskHolding } from '../services/taskOverview';
-import { amountTowards, formatHours, quotaShown } from '../services/taskHours';
+import { formatAmount, quotaShown, weekSeries } from '../services/taskHours';
 import { isRunningFor } from '../services/taskTimer';
 import { TimerService } from '../services/timerService';
 import { TaskStatusControl } from './taskStatusUi';
@@ -42,12 +44,15 @@ import { GoalLinkPicker } from './GoalLinkPicker';
 import { GoalProjectPicker } from './GoalProjectPicker';
 import { projectSteps } from '../../projects/services/projectGoals';
 import { GoalMovePicker } from './GoalMovePicker';
-import { QuotaTally } from './QuotaTally';
+import { QuotaTally, WeekBars } from './QuotaTally';
 import { TaskTimerButton } from './TaskTimerButton';
 import { TaskTitle } from './TaskTitle';
+import { STEP_HOLD_MS } from './useSteps';
 
 import { ICON } from '../../../components/shared/iconSize';
 import { PageEmpty } from '../../../components/shared/PageEmpty';
+import { Rolling, rollFigures } from '../../../components/shared/Rolling';
+import { useRowMotion } from '../../../components/shared/useRowMotion';
 const NONE: readonly string[] = [];
 
 /** The whole tree, for whatever row needs to name a place in it — "move under…". */
@@ -86,20 +91,6 @@ function useFolds(): Folds {
             });
         },
     };
-}
-
-/** Items with a dot between them, as the tally under the day has. */
-function dotted(items: ReactNode[]): ReactNode[] {
-    return items.flatMap((item, i) =>
-        i === 0
-            ? [item]
-            : [
-                  <span key={`dot${i}`} className="zenith-goal__dot" aria-hidden="true">
-                      ·
-                  </span>,
-                  item,
-              ]
-    );
 }
 
 /**
@@ -177,7 +168,15 @@ export const GoalTree: FC<{ tasks: Task[]; goalTag: string }> = ({ tasks, goalTa
     );
 };
 
-/** One goal: its head, the line under it, the line of ink, and what hangs under it. */
+/** Weeks drawn beside a goal, this one the last. */
+const WEEKS = 8;
+/** Closed steps shown as they are; more of them go behind "Done". */
+const CLOSED_SHOWN = 2;
+
+/**
+ * One goal: its name and its day, how far along it is, what hangs under it —
+ * and beside it, how the last eight weeks went.
+ */
 const GoalSection: FC<{ goal: GoalNode; tasks: Task[]; folds: Folds; goalTag: string }> = ({
     goal,
     tasks,
@@ -187,126 +186,157 @@ const GoalSection: FC<{ goal: GoalNode; tasks: Task[]; folds: Folds; goalTag: st
     const t = useTranslation();
     const timerOn = useFeature('tasks.timer');
     const weekStart = useZenithStore((s) => s.settings.journalWeekStart);
-    const [adding, setAdding] = useState(false);
+    const field = useRef<HTMLInputElement>(null);
     const folded = folds.isFolded(goal);
+    const closed = isClosed(goal.status);
     const today = getTodayString();
-    const when = goal.task?.dueDate ? marginText(goal.task, today, t, false) : null;
     const habits = habitsUnder(goal).filter((habit) => quotaShown(habit.target, timerOn));
     // Hours or times in all, its own — or nothing to measure yet, and no line for it.
-    const inAll = !!goal.target && !goal.target.weekly;
-    const measured = goal.children.length > 0 || inAll;
+    const inAll =
+        goal.target && !goal.target.weekly && quotaShown(goal.target, timerOn) ? goal.target : null;
+    const measured = goal.total > 0 || !!inAll;
 
-    const meta: ReactNode[] = [];
-    if (goal.total > 0) {
-        meta.push(
-            <button
-                key="count"
-                type="button"
-                className="zenith-goal__count"
-                aria-expanded={!folded}
-                title={t(folded ? 'tasks.goals.unfold' : 'tasks.goals.fold')}
-                onClick={() => folds.toggle(goal)}
-            >
-                {goal.done}/{goal.total}
-            </button>
-        );
-    }
-    if (quotaShown(goal.target, timerOn)) {
-        meta.push(
-            <QuotaTally
-                key="hours"
-                item={goal}
-                towards={inAll ? putIn(goal) : undefined}
-                history={inAll ? weeksUnder(goal, !!goal.target?.count) : undefined}
-            />
-        );
-    }
-    if (when?.text) {
-        meta.push(
-            <span key="when" className={`zenith-goal__when is-${when.tone}`}>
-                {when.text}
-            </span>
-        );
-    }
-    // The week of the habits under it, which its line does not count: the
-    // hours and the times, each summed with its own kind.
-    for (const count of [false, true]) {
-        const kind = habits.filter((h) => !!h.target?.count === count);
-        if (kind.length === 0) continue;
-        const done = kind.reduce((sum, h) => sum + amountTowards(h, today, weekStart), 0);
-        const target = kind.reduce((sum, h) => sum + (h.target?.amount ?? 0), 0);
-        meta.push(
-            <span key={count ? 'week-count' : 'week'} className="zenith-goal__week">
-                {count
-                    ? t('tasks.goals.weekCount', { done, target })
-                    : t('tasks.goals.week', {
-                          done: formatHours(done, t.locale),
-                          target: formatHours(target, t.locale),
-                      })}
-            </span>
-        );
-    }
+    // What the weeks are of: the hours or the times the goal asks for, or its
+    // first habit does; for a goal of steps, the steps closed.
+    const quota = inAll ? goal : habits[0];
+    const count = !!quota?.target?.count;
+    const weeks = quota ? weeksUnder(goal, count) : stepsClosed(goal, weekStart);
+    const week = startOfWeek(today, weekStart);
+    const series = weekSeries(weeks, week, WEEKS);
+    const thisWeek = series[series.length - 1].amount;
+    const asked = habits
+        .filter((h) => !!h.target?.count === count)
+        .reduce((sum, h) => sum + (h.target?.amount ?? 0), 0);
+    const amount = (n: number) =>
+        quota?.target ? formatAmount(quota.target, n, t.locale) : n.toLocaleString(t.locale);
+    const unit = !quota ? 'steps' : count ? 'times' : 'hours';
+    const said =
+        asked > 0
+            ? t(`tasks.goals.weekOf.${unit}`, { done: amount(thisWeek), target: amount(asked) })
+            : t.plural(`tasks.goals.weekSum.${unit}`, count || !quota ? thisWeek : 2, {
+                  count: amount(thisWeek),
+              });
+    const beside = !closed && !folded && (!!quota || series.some((w) => w.amount > 0));
+
     // Nothing done towards it for a fortnight or more: said once, quietly.
     const quiet = quietWeeks(goal, today);
-    if (quiet) {
-        meta.push(
-            <span key="quiet" className="zenith-goal__quiet">
-                {t.plural('tasks.goals.quiet', quiet)}
-            </span>
-        );
-    }
-    // Folded, the goal still says what to do next.
-    if (folded && goal.next) {
-        meta.push(
-            <span key="next" className="zenith-goal__nextis">
-                {t('tasks.goals.nextIs', { name: goal.next.title })}
-            </span>
-        );
-    }
 
     return (
-        <section className={`zenith-goal${isClosed(goal.status) ? ' is-closed' : ''}`}>
-            <NodeRow
-                node={goal}
-                parent={null}
-                tasks={tasks}
-                goalTag={goalTag}
-                head
-                onAdd={() => {
-                    if (folded) folds.toggle(goal);
-                    setAdding(true);
-                }}
-            />
-            {meta.length > 0 && <div className="zenith-goal__meta">{dotted(meta)}</div>}
-            {/* A goal that is closed has nothing left to measure, and one
-                with no steps and no hours has nothing to measure yet. */}
-            {!isClosed(goal.status) && measured && (
-                <div
-                    className="zenith-goal__progress"
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(goal.progress * 100)}
-                >
-                    <span style={{ width: `${goal.progress * 100}%` }} />
-                </div>
-            )}
-            {!folded && (goal.children.length > 0 || adding) && (
-                <Steps
+        <section
+            className={['zenith-goal', closed ? 'is-closed' : '', beside ? 'has-weeks' : '']
+                .filter(Boolean)
+                .join(' ')}
+        >
+            <div className="zenith-goal__body">
+                <NodeRow
                     node={goal}
+                    parent={null}
                     tasks={tasks}
-                    folds={folds}
                     goalTag={goalTag}
-                    nextKey={goal.next?.key}
-                    adding={adding}
-                    onAdded={() => setAdding(false)}
+                    head
+                    onAdd={() => {
+                        if (folded) folds.toggle(goal);
+                        window.setTimeout(() => field.current?.focus(), 0);
+                    }}
                 />
+                {/* A goal that is closed has nothing left to measure, and one
+                    with no steps and no hours has nothing to measure yet. */}
+                {!closed && measured && (
+                    <div className="zenith-goal__along">
+                        <div
+                            className="zenith-goal__progress"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(goal.progress * 100)}
+                        >
+                            <span style={{ width: `${goal.progress * 100}%` }} />
+                        </div>
+                        <button
+                            type="button"
+                            className="zenith-goal__count"
+                            aria-expanded={!folded}
+                            title={t(folded ? 'tasks.goals.unfold' : 'tasks.goals.fold')}
+                            onClick={() => folds.toggle(goal)}
+                        >
+                            {rollFigures(
+                                inAll
+                                    ? t(`tasks.goals.allOf.${inAll.count ? 'times' : 'hours'}`, {
+                                          done: formatAmount(inAll, putIn(goal), t.locale),
+                                          target: formatAmount(inAll, inAll.amount, t.locale),
+                                      })
+                                    : t('tasks.goals.allOf.times', {
+                                          done: goal.done,
+                                          target: goal.total,
+                                      })
+                            )}
+                        </button>
+                    </div>
+                )}
+                {!folded && quiet && (
+                    <p className="zenith-goal__quiet">{t.plural('tasks.goals.quiet', quiet)}</p>
+                )}
+                {/* Folded, the goal still says what to do next. */}
+                {folded && goal.next && (
+                    <p className="zenith-goal__nextis">
+                        {t('tasks.goals.nextIs', { name: goal.next.title })}
+                    </p>
+                )}
+                {!folded && (
+                    <Steps
+                        node={goal}
+                        tasks={tasks}
+                        folds={folds}
+                        goalTag={goalTag}
+                        nextKey={goal.next?.key}
+                        adding={!closed}
+                        field={field}
+                    />
+                )}
+            </div>
+            {beside && (
+                <aside className="zenith-goal__weeks">
+                    <header>
+                        <span>{t('tasks.goals.weeks')}</span>
+                        <em>{rollFigures(said)}</em>
+                    </header>
+                    <WeekBars
+                        series={series}
+                        thisWeek={week}
+                        target={asked || undefined}
+                        label={t('tasks.hours.chart')}
+                        say={amount}
+                    />
+                    {quota && (
+                        <div className="zenith-goal__put">
+                            <QuotaTally
+                                item={quota}
+                                towards={inAll ? putIn(goal) : undefined}
+                                history={inAll ? weeks : undefined}
+                                button
+                            />
+                            {timerOn && !count && (
+                                <TaskTimerButton
+                                    filePath={quota.filePath}
+                                    lineNumber={quota.lineNumber}
+                                    title={quota.title}
+                                    timerMinutes={quota.timerMinutes}
+                                    size={ICON.md}
+                                />
+                            )}
+                        </div>
+                    )}
+                </aside>
             )}
         </section>
     );
 };
 
-/** What hangs under a node, and the field for one more at the end. */
+/**
+ * What hangs under a node: what is open, then what is closed, and the field
+ * for one more between them. One just closed waits a moment where it was, so
+ * that it is seen to be struck through before it goes down.
+ */
 const Steps: FC<{
     node: GoalNode;
     tasks: Task[];
@@ -314,27 +344,82 @@ const Steps: FC<{
     goalTag: string;
     nextKey?: string;
     adding: boolean;
-    onAdded: () => void;
-}> = ({ node, tasks, folds, goalTag, nextKey, adding, onAdded }) => (
-    <ul className="zenith-goal__steps">
-        {node.children.map((child) => (
-            <Branch
-                key={child.key}
-                node={child}
-                parent={node}
-                tasks={tasks}
-                folds={folds}
-                goalTag={goalTag}
-                nextKey={nextKey}
-            />
-        ))}
-        {adding && (
-            <li>
-                <StepField node={node} onDone={onAdded} />
-            </li>
-        )}
-    </ul>
-);
+    /** The goal's own field, which stays there; a stage's goes away when left. */
+    field?: React.RefObject<HTMLInputElement>;
+    onAdded?: () => void;
+}> = ({ node, tasks, folds, goalTag, nextKey, adding, field, onAdded }) => {
+    const t = useTranslation();
+    const [showClosed, setShowClosed] = useState(false);
+    const held = useJustClosed(node.children);
+    const down = (child: GoalNode) => isClosed(child.status) && !held.has(child.foldKey);
+    const open = node.children.filter((child) => !down(child));
+    const closed = node.children.filter(down);
+    const branch = (child: GoalNode) => (
+        <Branch
+            key={child.foldKey}
+            node={child}
+            parent={node}
+            tasks={tasks}
+            folds={folds}
+            goalTag={goalTag}
+            nextKey={nextKey}
+        />
+    );
+    const listRef = useRef<HTMLUListElement>(null);
+    const folding = closed.length > CLOSED_SHOWN;
+    const shown = !folding || showClosed;
+    useRowMotion(listRef, [...open, { foldKey: '/' }, ...closed].map((c) => c.foldKey).join('|'), {
+        folded: new Map(shown ? [] : closed.map((c) => [c.foldKey, 'done'] as const)),
+    });
+
+    return (
+        <ul className="zenith-goal__steps" ref={listRef}>
+            {open.map(branch)}
+            {adding && (
+                <li>
+                    <StepField node={node} field={field} onDone={onAdded} />
+                </li>
+            )}
+            {folding && (
+                <li data-row="done">
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word zenith-goal__fold"
+                        aria-expanded={showClosed}
+                        onClick={() => setShowClosed(!showClosed)}
+                    >
+                        <ChevronRight size={ICON.sm} />
+                        {t('tasks.lines.done')} <Rolling value={closed.length} />
+                    </button>
+                </li>
+            )}
+            {shown && closed.map(branch)}
+        </ul>
+    );
+};
+
+/** The steps closed since they were last looked at, for as long as a closed one waits. */
+function useJustClosed(nodes: readonly GoalNode[]): ReadonlySet<string> {
+    const before = useRef(new Map<string, boolean>());
+    const [held, setHeld] = useState<ReadonlySet<string>>(() => new Set<string>());
+    // Worked out while rendering: an effect would first draw it down there.
+    const fresh = nodes
+        .filter((n) => isClosed(n.status) && before.current.get(n.foldKey) === false)
+        .map((n) => n.foldKey);
+    const key = fresh.join('|');
+    useEffect(() => {
+        before.current = new Map(nodes.map((n) => [n.foldKey, isClosed(n.status)]));
+    }, [nodes]);
+    useEffect(() => {
+        if (key) setHeld(new Set(key.split('|')));
+    }, [key]);
+    useEffect(() => {
+        if (held.size === 0) return;
+        const timer = window.setTimeout(() => setHeld(new Set()), STEP_HOLD_MS);
+        return () => window.clearTimeout(timer);
+    }, [held]);
+    return key ? new Set([...held, ...fresh]) : held;
+}
 
 /** A step and, under it, its own steps. */
 const Branch: FC<{
@@ -350,7 +435,11 @@ const Branch: FC<{
     const folded = stage && folds.isFolded(node);
 
     return (
-        <li className="zenith-goal__branch">
+        <li
+            className="zenith-goal__branch"
+            data-row={node.foldKey}
+            data-part={isClosed(node.status) ? 'done' : 'open'}
+        >
             <NodeRow
                 node={node}
                 parent={parent}
@@ -422,16 +511,13 @@ const NodeRow: FC<{
     const closed = isClosed(node.status);
     const edited = node.task ?? taskHolding(tasks, node.filePath, node.lineNumber);
     const stage = !head && node.children.length > 0;
-    // A goal's day is under its name; a step's is in the margin — a subtask's
-    // own, or the hour it has of its task's day.
+    // A subtask's own day, or the hour it has of its task's.
     const today = getTodayString();
-    const when = head
-        ? null
-        : node.task
-          ? node.task.dueDate
-              ? marginText(node.task, today, t, false)
-              : null
-          : subtaskWhen(node, today, t);
+    const when = node.task
+        ? node.task.dueDate
+            ? marginText(node.task, today, t, false)
+            : null
+        : subtaskWhen(node, today, t);
 
     /**
      * Delete the line and what is written under it — asked first, by name and
@@ -552,6 +638,14 @@ const NodeRow: FC<{
                     })
             );
         }
+        if (head) {
+            m.addItem((item) =>
+                item
+                    .setTitle(t(closed ? 'tasks.goals.reopen' : 'tasks.goals.close'))
+                    .setIcon(closed ? 'rotate-ccw' : 'circle-check')
+                    .onClick(() => void setStatus(closed ? 'todo' : 'done'))
+            );
+        }
         m.addSeparator();
         m.addItem((item) =>
             item
@@ -604,6 +698,7 @@ const NodeRow: FC<{
         head && 'is-head',
         stage && 'is-stage',
         closed && 'is-closed',
+        running && 'is-running',
     ]
         .filter(Boolean)
         .join(' ');
@@ -611,12 +706,16 @@ const NodeRow: FC<{
     return (
         <>
             <div className={rowClass} onContextMenu={press.onContextMenu}>
-                <TaskStatusControl
-                    status={node.status}
-                    size={head ? ICON.lg : ICON.md}
-                    ready={node.ready}
-                    onChange={(s) => void setStatus(s)}
-                />
+                {/* A goal is closed from its menu, or by the offer it makes
+                    when everything under it is done. */}
+                {(!head || closed || node.ready) && (
+                    <TaskStatusControl
+                        status={node.status}
+                        size={head ? ICON.lg : ICON.md}
+                        ready={node.ready}
+                        onChange={(s) => void setStatus(s)}
+                    />
+                )}
                 <span className="zenith-goal__title">
                     <span
                         className="zenith-goal__name"
@@ -681,35 +780,37 @@ const NodeRow: FC<{
                         <span className="zenith-goal__when is-next">{t('tasks.goals.next')}</span>
                     )
                 )}
-                {timerOn && !closed && (
-                    <span className={`zenith-goal__timer${running ? ' is-running' : ''}`}>
-                        <TaskTimerButton
-                            filePath={node.filePath}
-                            lineNumber={node.lineNumber}
-                            title={node.title}
-                            timerMinutes={node.timerMinutes}
-                            size={ICON.sm}
-                        />
-                    </span>
-                )}
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-goal__act is-add"
-                    aria-label={t('tasks.goals.addStep')}
-                    title={t('tasks.goals.addStep')}
-                    onClick={onAdd}
-                >
-                    <Plus size={ICON.sm} />
-                </button>
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-goal__act"
-                    aria-label={t('tasks.goals.menu')}
-                    title={t('tasks.goals.menu')}
-                    onClick={(e) => menu(e.nativeEvent)}
-                >
-                    <MoreHorizontal size={ICON.sm} />
-                </button>
+                <span className="zenith-goal__acts">
+                    {timerOn && !closed && !head && (
+                        <span className={`zenith-goal__timer${running ? ' is-running' : ''}`}>
+                            <TaskTimerButton
+                                filePath={node.filePath}
+                                lineNumber={node.lineNumber}
+                                title={node.title}
+                                timerMinutes={node.timerMinutes}
+                                size={ICON.sm}
+                            />
+                        </span>
+                    )}
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-goal__act is-add"
+                        aria-label={t('tasks.goals.addStep')}
+                        title={t('tasks.goals.addStep')}
+                        onClick={onAdd}
+                    >
+                        <Plus size={ICON.sm} />
+                    </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-goal__act"
+                        aria-label={t('tasks.goals.menu')}
+                        title={t('tasks.goals.menu')}
+                        onClick={(e) => menu(e.nativeEvent)}
+                    >
+                        <MoreHorizontal size={ICON.sm} />
+                    </button>
+                </span>
             </div>
 
             {editing && edited && (
@@ -768,7 +869,11 @@ const NodeRow: FC<{
  * after a step is written, for the one after; Escape, or leaving it empty,
  * puts it away.
  */
-const StepField: FC<{ node: GoalNode; onDone: () => void }> = ({ node, onDone }) => {
+const StepField: FC<{
+    node: GoalNode;
+    field?: React.RefObject<HTMLInputElement>;
+    onDone?: () => void;
+}> = ({ node, field, onDone }) => {
     const { app, plugin } = useApp();
     const t = useTranslation();
     const natural = useFeature('tasks.naturalInput');
@@ -820,10 +925,12 @@ const StepField: FC<{ node: GoalNode; onDone: () => void }> = ({ node, onDone })
                 placeholder={t('tasks.goals.stepPlaceholder')}
                 aria-label={t('tasks.goals.addStep')}
                 enterKeyHint="done"
-                autoFocus
+                ref={field}
+                // The goal's own field is always there; a stage's was asked for.
+                autoFocus={!field}
                 onChange={(e) => setText(e.target.value)}
                 onBlur={() => {
-                    if (!text.trim()) onDone();
+                    if (!text.trim()) onDone?.();
                 }}
                 onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -831,7 +938,8 @@ const StepField: FC<{ node: GoalNode; onDone: () => void }> = ({ node, onDone })
                         void add();
                     } else if (e.key === 'Escape') {
                         setText('');
-                        onDone();
+                        onDone?.();
+                        e.currentTarget.blur();
                     }
                 }}
             />

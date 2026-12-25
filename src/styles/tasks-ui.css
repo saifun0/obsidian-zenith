@@ -2135,3 +2135,166 @@ body.zenith-rtl .zenith-steps__foldbtn[aria-expanded='false'] > svg {
         min-height: 44px;
     }
 }
+
+/* ── A day's tasks beside something else (TaskLines) ──
+   The rows of the Tasks page and the calendar: the hour in the margin, the ink
+   circle, the words, a hairline from the words to the end. */
+.zenith-tlines {
+    --tl-when: 44px;
+    position: relative;
+    container: zenith-tlines / inline-size;
+}
+.zenith-tlines > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.zenith-tlines__empty {
+    margin: 0;
+    color: var(--zenith-text-faint);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-xl);
+    font-style: italic;
+}
+.zenith-tline {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-height: 40px;
+    margin: 0;
+}
+.zenith-tline::after {
+    content: '';
+    position: absolute;
+    inset-inline: calc(var(--tl-when) + 28px + 2 * var(--zenith-space-8)) 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--zenith-line);
+}
+.zenith-tline:last-child::after {
+    display: none;
+}
+.zenith-tline__when {
+    flex: none;
+    width: var(--tl-when);
+    color: var(--zenith-text-muted);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-lg);
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-none);
+    text-align: end;
+    white-space: nowrap;
+}
+.zenith-tline__when.is-late {
+    color: var(--zenith-danger);
+}
+.zenith-tline__mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+}
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tline__name {
+    flex: 1 1 0;
+    justify-content: flex-start;
+    min-width: 0;
+    height: auto;
+    min-height: 40px;
+    padding-block: var(--zenith-space-6);
+    color: var(--text-normal);
+    font-size: var(--zenith-fs-lg);
+    font-weight: 400;
+    line-height: var(--zenith-lh-snug);
+    text-align: start;
+    white-space: normal;
+}
+:is(.zenith-root, .zenith-surface) .zenith-tline.is-heavy .zenith-btn.zenith-tline__name {
+    font-weight: 600;
+}
+/* Closed: the line is drawn through the words, the ink goes out of them. */
+.zenith-tline__words {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    background: linear-gradient(currentColor, currentColor) 0 56% / 0 1px no-repeat;
+    transition: background-size var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-tline.is-closed .zenith-tline__words {
+    background-size: 100% 1px;
+}
+:is(.zenith-root, .zenith-surface) .zenith-tline.is-closed .zenith-btn.zenith-tline__name,
+.zenith-tline.is-closed .zenith-tline__when {
+    color: var(--zenith-text-faint);
+}
+.zenith-tline[data-flying] {
+    z-index: 3;
+    border-radius: var(--zenith-radius-sm);
+    background: var(--zenith-bg-primary);
+    box-shadow: var(--zenith-elev-2);
+    pointer-events: none;
+}
+
+:is(.zenith-root, .zenith-surface) .zenith-btn:is(.zenith-tlines__more, .zenith-tlines__fold) {
+    display: flex;
+    min-height: 36px;
+    margin-inline-start: calc(var(--tl-when) + var(--zenith-space-8));
+    padding-inline: var(--zenith-space-4);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tlines__more {
+    margin-inline-start: calc(var(--tl-when) + 28px + var(--zenith-space-12));
+}
+.zenith-tlines__fold > svg {
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+.zenith-tlines__fold[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
+}
+
+/* A phone gives the words the width, and the hour the end of the line. */
+@container zenith-tlines (max-width: 420px) {
+    .zenith-tline {
+        min-height: 48px;
+    }
+    .zenith-tline::after {
+        inset-inline-start: calc(23px + var(--zenith-space-8));
+    }
+    .zenith-tline__mark {
+        margin-inline-start: -5px;
+    }
+    .zenith-tline__when {
+        order: 3;
+        width: auto;
+        font-size: var(--zenith-fs-xl);
+    }
+    .zenith-tline__undo {
+        order: 4;
+    }
+    :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tline__name {
+        min-height: 48px;
+        font-size: var(--zenith-fs-2xl);
+    }
+    :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tlines__more {
+        min-height: 44px;
+        margin-inline-start: calc(19px + var(--zenith-space-8));
+        font-size: var(--zenith-fs-xl);
+    }
+    :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tlines__fold {
+        min-height: 44px;
+        margin-inline-start: 0;
+        font-size: var(--zenith-fs-xl);
+    }
+}
+/* 44px to press, and no larger to look at: beside it is the name. */
+@media (pointer: coarse) {
+    .zenith-tline__mark {
+        position: relative;
+    }
+    .zenith-tline .zenith-status__btn::after {
+        content: '';
+        position: absolute;
+        inset: -8px;
+    }
+}

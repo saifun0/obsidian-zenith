@@ -17,7 +17,8 @@ import { TaskEditorModal } from './TaskEditorModal';
 import { TaskQuickLine, type TaskDraft } from './TaskQuickLine';
 import { RepeatHintLine } from './RepeatHintLine';
 import { GoalTree } from './GoalTree';
-import { listedTasks, openGoals } from '../services/goalTree';
+import { buildGoals, goalsWeek, listedTasks, openGoals } from '../services/goalTree';
+import { formatHours } from '../services/taskHours';
 import { daySummary, type DaySummary } from '../services/taskOverview';
 import { lateTasks } from '../services/spreadOverdue';
 import { runSpreadOverdue } from '../services/spreadRun';
@@ -264,6 +265,25 @@ export const TasksApp: FC = () => {
         [listed, now, t]
     );
     const late = useMemo(() => lateTasks(listed, getTodayString()).length, [listed]);
+    /** The goals' page says how many there are, and how their week goes. */
+    const timerOn = useFeature('tasks.timer');
+    const goalsLead = useMemo(() => {
+        if (!showGoals || goalCount === 0) return '';
+        const goals = buildGoals(tasks, goalTag);
+        const now = { today: getTodayString(), weekStart };
+        const week = [false, true].flatMap((count) => {
+            const { done, target } = goalsWeek(goals, count, now);
+            if (!target || (!count && !timerOn)) return [];
+            const say = (n: number) =>
+                count ? n.toLocaleString(t.locale) : formatHours(n, t.locale);
+            const params = { done: say(done), target: say(target) };
+            return [t(`tasks.goals.weekOf.${count ? 'times' : 'hours'}`, params)];
+        });
+        const lead = t.plural('tasks.goals.lead', goalCount);
+        return week.length
+            ? t('tasks.goals.leadWeek', { goals: lead, week: week.join(', ') })
+            : lead;
+    }, [showGoals, goalCount, tasks, goalTag, weekStart, timerOn, t]);
 
     const tabs: Array<{ id: Tab; text: string; count?: number }> = useMemo(
         () => [
@@ -493,6 +513,7 @@ export const TasksApp: FC = () => {
     // ── Render ───────────────────────────────────────
 
     const statsShown = statsOn && showStats;
+    const goalsShown = showGoals && !statsShown;
 
     const empty =
         listed.length === 0 ? (
@@ -515,10 +536,14 @@ export const TasksApp: FC = () => {
         <div className="zenith-tasks" ref={rootRef} tabIndex={-1} onKeyDown={onKeyDown}>
             {/* The page inside the scroller: the scroller is the container the
                 layout asks how wide it is, and a container cannot restyle itself. */}
-            <div className={`zenith-tasks__page ${statsShown ? 'is-stats' : ''}`}>
+            <div
+                className={`zenith-tasks__page ${statsShown ? 'is-stats' : goalsShown ? 'is-goals' : ''}`}
+            >
                 <header className="zenith-tasks-head">
                     <div className="zenith-tasks-head__top">
-                        <h2 className="zenith-tasks-head__day">{dayHeading(t.locale)}</h2>
+                        <h2 className="zenith-tasks-head__day">
+                            {goalsShown ? t('tasks.tab.goals') : dayHeading(t.locale)}
+                        </h2>
                         {!inMenu && (
                             <div className="zenith-tasks-head__actions">
                                 <button
@@ -545,8 +570,10 @@ export const TasksApp: FC = () => {
                     </div>
 
                     {/* A blank page is not told it has three kinds of nothing. */}
-                    {listed.length > 0 && (
-                        <p className="zenith-tasks-head__lead">{rollFigures(lead)}</p>
+                    {(goalsShown ? goalsLead : listed.length > 0) && (
+                        <p className="zenith-tasks-head__lead">
+                            {rollFigures(goalsShown ? goalsLead : lead)}
+                        </p>
                     )}
 
                     <nav className="zenith-wordtabs" aria-label={t('tasks.title')}>
@@ -674,12 +701,8 @@ export const TasksApp: FC = () => {
                     )}
                 </div>
 
-                {tasks.length > 0 && !statsShown && (
-                    <TasksSide
-                        tasks={tasks}
-                        listed={listed}
-                        onGoals={showGoals ? undefined : () => setTab('goals')}
-                    />
+                {tasks.length > 0 && !statsShown && !goalsShown && (
+                    <TasksSide tasks={tasks} listed={listed} onGoals={() => setTab('goals')} />
                 )}
 
                 {draft && (

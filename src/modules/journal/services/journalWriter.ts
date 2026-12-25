@@ -6,6 +6,7 @@ import { insertTextUnderHeading, appendBlock } from '../../../services/markdownS
 import type { ZenithSettings } from '../../../store/settingsSlice';
 import { journalNotePath, isoToDate, formatJournalDate } from './journalDates';
 import { BUILTIN_PROMPTS, parsePrompts, pickPrompt } from './dailyPrompt';
+import { notesHeading, notesSection } from './journalParser';
 
 /** The subset of settings the journal services need, resolved once per call. */
 export interface JournalConfig {
@@ -214,6 +215,21 @@ export class JournalWriter {
     async appendUnderHeading(file: TFile, heading: string, block: string): Promise<void> {
         await this.app.vault.process(file, (data) => {
             return insertTextUnderHeading(data, heading, block) ?? appendBlock(data, block);
+        });
+    }
+
+    /**
+     * Add a paragraph under the notes heading, whatever language it is in, set
+     * off by an empty line from what is there; at the end without one.
+     */
+    async appendToNotes(file: TFile, text: string): Promise<void> {
+        await this.app.vault.process(file, (data) => {
+            const heading = notesHeading(data);
+            const paragraph = notesSection(data)?.trim() ? `\n${text}` : text;
+            return (
+                (heading && insertTextUnderHeading(data, heading, paragraph)) ??
+                appendBlock(data, `\n${text}`)
+            );
         });
     }
 

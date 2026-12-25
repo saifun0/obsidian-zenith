@@ -17,40 +17,38 @@ export function lastEntryWhen(last: string, today: string, locale: string): stri
     );
 }
 
+/** The comma between two parts of a sentence, where it is not ", ". */
+const COMMA: Partial<Record<Translator['locale'], string>> = { ar: '، ', zh: '，' };
+
 /**
- * The journal's last thirty days, as the line under the page's title.
+ * The journal's last thirty days, as the sentence under the page's title.
  *
- * It was four figures in four boxes over the month. As a line it says the same
- * and stands where a reader looks first — and it names its own window, which
- * the boxes left to a caption under them: the title is a month, and these are
- * not that month's figures.
+ * It names its own window: the title is a month, and these are not that
+ * month's figures. On a phone the title is a day, the line is half as long,
+ * and it says the run first.
  *
- * The last entry is said only when it is news. A journal written in today has
- * a streak that says so already; "last entry — today" was the fourth box's
- * whole content on every day the journal was being kept.
+ * The last entry is said only when it is news: a journal written in today has
+ * a streak that says so already.
  */
 export function journalTally(
     stats: JournalStatsResult,
     today: string,
     t: Translator,
-    options: { words: boolean }
-): string[] {
-    if (stats.lastEntryDate === null) return [t('journal.tally.none')];
-    const locale = intlLocale(t.locale);
-
-    const line = [
-        t('journal.tally.days', { count: stats.inRange, days: stats.windowDays }),
-        t('journal.tally.streak', { count: stats.currentStreak, best: stats.longestStreak }),
-    ];
-    if (stats.lastEntryDate !== today) {
-        line.push(t('journal.tally.last', { when: lastEntryWhen(stats.lastEntryDate, today, locale) }));
+    short = false
+): string {
+    if (stats.lastEntryDate === null) return t('journal.tally.none');
+    const run = t.plural('journal.tally.run', stats.currentStreak);
+    const line = short
+        ? [run, t.plural('journal.tally.entries', stats.inRange, { days: stats.windowDays })]
+        : [
+              t.plural('journal.tally.days', stats.inRange, { days: stats.windowDays }),
+              run,
+              t('journal.tally.best', { best: stats.longestStreak }),
+          ];
+    if (!short && stats.lastEntryDate !== today) {
+        const when = lastEntryWhen(stats.lastEntryDate, today, intlLocale(t.locale));
+        line.push(t('journal.tally.last', { when }));
     }
-    // Not "0 words": a journal kept in ticks and scales is not one that failed
-    // to be written.
-    if (options.words && stats.words > 0) {
-        line.push(
-            t.plural('journal.words', stats.words, { count: stats.words.toLocaleString(locale) })
-        );
-    }
-    return line;
+    const text = line.join(COMMA[t.locale] ?? ', ');
+    return text.charAt(0).toLocaleUpperCase(intlLocale(t.locale)) + text.slice(1);
 }

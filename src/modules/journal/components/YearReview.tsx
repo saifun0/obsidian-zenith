@@ -1,12 +1,15 @@
 import React, { useMemo, useState, type FC } from 'react';
-import { ChevronLeft, ChevronRight, ImageDown } from 'lucide-react';
-import { Notice } from 'obsidian';
+import { ChevronLeft, ChevronRight, ImageDown, SlidersHorizontal } from 'lucide-react';
+import { Menu, Notice } from 'obsidian';
+import { showMenuAt } from '../../../core/menuAt';
+import { useFeature } from '../../../core/useFeature';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
-import { trackerColor } from '../../../core/journalConfig';
 import { useZenithStore } from '../../../store';
 import { challengeProgress } from '../../content/services/challenge';
+import { openDailyNote } from '../services/journalActions';
+import { entriesByDate } from '../services/journalStats';
 import { usableTrackers } from '../services/usableTrackers';
 import {
     IMAGE_DEFAULTS,
@@ -18,6 +21,7 @@ import {
     type ImageSection,
 } from '../services/yearReview';
 import { availableSections, summaryLabels } from './SummaryBlock';
+import { YearPixels } from './YearPixels';
 
 import { ICON } from '../../../components/shared/iconSize';
 /** An SVG string as PNG bytes, through a canvas — nothing leaves the device. */
@@ -73,33 +77,42 @@ function themeColors() {
     }
 }
 
+/** What a year is drawn from, for both the page and the window. */
+interface YearReviewProps {
+    year: number;
+    selected?: string;
+    onSelect: (date: string) => void;
+}
+
 /**
- * The year in review: a figure per module that has something to say, the
- * habits' best runs, and the mood across the twelve months. Nothing to fill
- * in — it is the year's notes, read back.
+ * The year in review: a figure per module that has something to say, the days
+ * of one habit as dots, and what stood out. Nothing to fill in — it is the
+ * year's notes, read back.
  */
-export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
+export const YearReview: FC<YearReviewProps> = ({ year, selected = '', onSelect }) => {
     const t = useTranslation();
     const { app } = useApp();
+    const locale = intlLocale(t.locale);
     const settings = useZenithStore((s) => s.settings);
     const tasks = useZenithStore((s) => s.tasks);
     const entries = useZenithStore((s) => s.journalEntries);
     const content = useZenithStore((s) => s.contentItems);
+    const reviewOn = useFeature('journal.yearInReview');
     const today = getTodayString();
-    const [year, setYear] = useState(initialYear);
     const [picture, setPicture] = useState<ImageSection[]>([...IMAGE_DEFAULTS]);
     const [saving, setSaving] = useState(false);
+    const [trackerId, setTrackerId] = useState<string | null>(null);
 
+    const trackers = useMemo(() => usableTrackers(settings), [settings]);
+    const tracker =
+        trackers.find((x) => x.id === trackerId) ??
+        trackers.find((x) => x.kind === 'scale') ??
+        trackers[0];
+    const byDate = useMemo(() => entriesByDate(entries), [entries]);
     const sections = useMemo(() => availableSections(settings), [settings]);
     const review = useMemo(
-        () =>
-            yearReview(
-                { tasks, entries, trackers: usableTrackers(settings), content },
-                year,
-                today,
-                sections
-            ),
-        [tasks, entries, content, settings, year, today, sections]
+        () => yearReview({ tasks, entries, trackers, content }, year, today, sections),
+        [tasks, entries, content, trackers, year, today, sections]
     );
     const labels = summaryLabels(t, settings, String(year));
     const { summary } = review;
@@ -112,10 +125,6 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
           )
         : [];
 
-    if (!reviewAvailable(year, today)) {
-        return <p className="zenith-yreview__empty">{t('review.year.notYet')}</p>;
-    }
-
     const prayerTotal = summary.prayer
         ? summary.prayer.ontime + summary.prayer.late + summary.prayer.missed
         : 0;
@@ -125,15 +134,19 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
     if (summary.tasks && summary.tasks.done > 0) {
         figures.push({
             section: 'tasks',
-            value: String(summary.tasks.done),
-            label: t('review.year.tasks'),
+            value: summary.tasks.done.toLocaleString(locale),
+            label: t.plural('review.year.tasks', summary.tasks.done),
         });
     }
     if (summary.words && summary.words.total > 0) {
+        const { total } = summary.words;
         figures.push({
             section: 'words',
-            value: summary.words.total.toLocaleString(intlLocale(t.locale)),
-            label: t('review.year.words', { days: t.plural('review.days', summary.words.days) }),
+            // "31 тыс.": to the word, a year's count is a figure nobody reads.
+            value: new Intl.NumberFormat(locale, {
+                notation: total >= 10_000 ? 'compact' : 'standard',
+            }).format(total),
+            label: t.plural('review.year.words', total),
         });
     }
     if (summary.content && summary.content.finished.length > 0) {
@@ -147,7 +160,7 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
     if (best) {
         figures.push({
             section: 'habits',
-            value: String(best.bestRun),
+            value: t.plural('review.days', best.bestRun),
             label: t('review.year.bestRun', { name: best.name }),
         });
     }
@@ -166,9 +179,43 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
         });
     }
 
-    const moodMonths = review.mood ? review.moodByMonth : [];
-    const monthName = (i: number) =>
-        new Date(year, i, 1).toLocaleDateString(intlLocale(t.locale), { month: 'narrow' });
+    /** What stood out, each a name and what it was. */
+    const facts: Array<{ key: string; name: string; value: string }> = [];
+    if (review.fullest !== null) {
+        facts.push({
+            key: 'month',
+            name: t('review.year.fullest'),
+            value: new Intl.DateTimeFormat(locale, { month: 'long' }).format(
+                new Date(year, review.fullest, 1)
+            ),
+        });
+    }
+    if (review.favourite) {
+        facts.push({
+            key: 'favourite',
+            name: t('review.year.favourite'),
+            value: review.favourite.title,
+        });
+    }
+    for (const c of challenge) {
+        facts.push({
+            key: `goal:${c.typeId}`,
+            name: labels.contentType(c.typeId),
+            value: `${c.done} ${t('journal.marks.of', { total: c.target })}`,
+        });
+    }
+    for (const h of review.bestRuns.slice(1, 3)) {
+        facts.push({
+            key: `run:${h.id}`,
+            name: t('review.year.run', { name: h.name }),
+            value: t.plural('review.days', h.bestRun),
+        });
+    }
+    const tag = summary.tasks?.tags[0];
+    if (tag) facts.push({ key: 'tag', name: t('review.year.tag'), value: `#${tag.tag}` });
+    for (const [kind, n] of Object.entries(summary.fasting ?? {})) {
+        facts.push({ key: `fast:${kind}`, name: t(`fast.kind.${kind}`), value: String(n) });
+    }
 
     const savePicture = async () => {
         setSaving(true);
@@ -188,127 +235,126 @@ export const YearReview: FC<{ initialYear: number }> = ({ initialYear }) => {
             setSaving(false);
         }
     };
+    /** What goes into the picture, chosen from a menu on the button beside it. */
+    const choose = (e: React.MouseEvent) => {
+        const menu = new Menu();
+        for (const s of IMAGE_SECTIONS) {
+            if (!figures.some((f) => f.section === s)) continue;
+            const on = picture.includes(s);
+            menu.addItem((item) =>
+                item
+                    .setTitle(t(`review.section.${s}`))
+                    .setChecked(on)
+                    .onClick(() =>
+                        setPicture(on ? picture.filter((p) => p !== s) : [...picture, s])
+                    )
+            );
+        }
+        showMenuAt(menu, e);
+    };
 
     return (
         <div className="zenith-yreview">
-            <div className="zenith-yreview__head">
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
-                    onClick={() => setYear(year - 1)}
-                    aria-label={t('review.year.prev')}
-                >
-                    <ChevronLeft size={ICON.md} />
-                </button>
-                <span className="zenith-yreview__year">{year}</span>
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
-                    onClick={() => setYear(year + 1)}
-                    disabled={!reviewAvailable(year + 1, today)}
-                    aria-label={t('review.year.next')}
-                >
-                    <ChevronRight size={ICON.md} />
-                </button>
+            {reviewOn && figures.length > 0 && (
+                <dl className="zenith-yreview__figures">
+                    {figures.map((f) => (
+                        <div key={f.section}>
+                            <dd>{f.value}</dd>
+                            <dt>{f.label}</dt>
+                        </div>
+                    ))}
+                </dl>
+            )}
+            <div className="zenith-yreview__body">
+                <YearPixels
+                    year={year}
+                    byDate={byDate}
+                    trackers={trackers}
+                    tracker={tracker}
+                    selected={selected}
+                    today={today}
+                    onSelect={onSelect}
+                    onTracker={setTrackerId}
+                />
+                {reviewOn && facts.length > 0 && (
+                    <section className="zenith-yreview__facts">
+                        <h2 className="zenith-jday__section-title">{t('review.year.facts')}</h2>
+                        <dl>
+                            {facts.map((f) => (
+                                <div key={f.key}>
+                                    <dt>{f.name}</dt>
+                                    <dd>{f.value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
+                )}
             </div>
-
-            {/* Twelve months of no mood is no mood: the list always has twelve
-                entries, and the year with nothing in it drew an empty box. */}
-            {figures.length === 0 && !moodMonths.some((m) => m !== null) && (
-                <p className="zenith-yreview__empty">{t('review.empty')}</p>
-            )}
-
-            <div className="zenith-yreview__figures">
-                {figures.map((f) => (
-                    <div key={f.section} className="zenith-yreview__figure">
-                        <b>{f.value}</b>
-                        <span>{f.label}</span>
-                    </div>
-                ))}
-            </div>
-
-            {summary.tasks && summary.tasks.tags.length > 0 && (
-                <p className="zenith-yreview__line">{labels.tasks(summary.tasks)}</p>
-            )}
-            {challenge.map((c) => (
-                <p key={c.typeId} className="zenith-yreview__line">
-                    {t('review.year.challenge', {
-                        type: labels.contentType(c.typeId),
-                        done: c.done,
-                        target: c.target,
-                    })}
-                </p>
-            ))}
-            {review.bestRuns.slice(1, 3).map((h) => (
-                <p key={h.id} className="zenith-yreview__line">
-                    {t('review.year.bestRun', { name: h.name })} —{' '}
-                    {t.plural('review.habit.run', h.bestRun)}
-                </p>
-            ))}
-            {summary.fasting && Object.keys(summary.fasting).length > 0 && (
-                <p className="zenith-yreview__line">
-                    {Object.entries(summary.fasting)
-                        .map(([kind, n]) => `${t(`fast.kind.${kind}`)} — ${n}`)
-                        .join(' · ')}
-                </p>
-            )}
-
-            {review.mood && moodMonths.some((m) => m !== null) && (
-                <div className="zenith-yreview__mood" aria-label={t('review.year.mood')}>
-                    <span className="zenith-yreview__label">{t('review.year.mood')}</span>
-                    <div className="zenith-yreview__months">
-                        {moodMonths.map((avg, i) => (
-                            <span
-                                key={i}
-                                className="zenith-yreview__month"
-                                title={avg === null ? '' : avg.toFixed(1)}
-                                style={
-                                    avg === null || !review.mood
-                                        ? undefined
-                                        : { background: trackerColor(review.mood, avg) }
-                                }
-                            >
-                                {monthName(i)}
-                            </span>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {figures.length > 0 && (
+            {reviewOn && figures.length > 0 && (
                 <div className="zenith-yreview__picture">
-                    <span className="zenith-yreview__label">{t('review.year.image')}</span>
-                    <div className="zenith-yreview__choices">
-                        {IMAGE_SECTIONS.filter((s) => figures.some((f) => f.section === s)).map(
-                            (s) => (
-                                <label key={s} className="zenith-yreview__choice">
-                                    <input
-                                        type="checkbox"
-                                        checked={picture.includes(s)}
-                                        onChange={() =>
-                                            setPicture(
-                                                picture.includes(s)
-                                                    ? picture.filter((p) => p !== s)
-                                                    : [...picture, s]
-                                            )
-                                        }
-                                    />
-                                    {t(`review.section.${s === 'mood' ? 'habits' : s}`)}
-                                </label>
-                            )
-                        )}
-                    </div>
                     <button
                         type="button"
-                        className="zenith-btn zenith-btn--cta"
+                        className="zenith-btn zenith-btn--outline zenith-btn--md"
                         disabled={saving || !figures.some((f) => picture.includes(f.section))}
                         onClick={() => void savePicture()}
                     >
                         <ImageDown size={ICON.sm} />
                         {t('review.year.saveImage')}
                     </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                        title={t('review.year.image')}
+                        aria-label={t('review.year.image')}
+                        onClick={choose}
+                    >
+                        <SlidersHorizontal size={ICON.sm} />
+                    </button>
                 </div>
             )}
         </div>
+    );
+};
+
+/** The review in its own window, opened by a command or from a year's summary. */
+export const YearReviewPage: FC<{ initialYear: number }> = ({ initialYear }) => {
+    const t = useTranslation();
+    const { app } = useApp();
+    const settings = useZenithStore((s) => s.settings);
+    const today = getTodayString();
+    const [year, setYear] = useState(initialYear);
+    return (
+        <>
+            <div className="zenith-yreview__head">
+                <h1>{year}</h1>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                    onClick={() => setYear(year - 1)}
+                    title={t('review.year.prev')}
+                    aria-label={t('review.year.prev')}
+                >
+                    <ChevronLeft size={ICON.md} />
+                </button>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                    onClick={() => setYear(year + 1)}
+                    disabled={!reviewAvailable(year + 1, today)}
+                    title={t('review.year.next')}
+                    aria-label={t('review.year.next')}
+                >
+                    <ChevronRight size={ICON.md} />
+                </button>
+            </div>
+            {reviewAvailable(year, today) ? (
+                <YearReview
+                    year={year}
+                    onSelect={(date) => void openDailyNote(app, settings, date)}
+                />
+            ) : (
+                <p className="zenith-jday__empty">{t('review.year.notYet')}</p>
+            )}
+        </>
     );
 };
