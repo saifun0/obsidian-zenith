@@ -1,5 +1,5 @@
-import React, { useMemo, useState, type FC } from 'react';
-import { Check, Lock, Sparkles } from 'lucide-react';
+import React, { useMemo, useState, type CSSProperties, type FC, type ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import { TFile } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
@@ -31,6 +31,11 @@ import type { FastKind } from '../../prayer/fasting';
 import { REVIEW_KEY, appendSnapshot, reviewRange, setReviewed } from '../services/reviewNotes';
 import { YearReviewModal } from '../YearReviewModal';
 
+import { DynamicIcon } from '../../../components/shared/DynamicIcon';
+import { weekHabits } from '../services/habitMonth';
+import { entriesByDate } from '../services/journalStats';
+import { GooeyDefs } from './GooeyDefs';
+import { HabitTrack } from './HabitTrack';
 import { ICON } from '../../../components/shared/iconSize';
 /** The sections that can say something with the modules and features switched on. */
 export function availableSections(settings: ZenithSettings): SummarySection[] {
@@ -140,7 +145,7 @@ interface SummaryBlockProps {
 
 /**
  * A `zenith-summary` block: a period's numbers, counted live from the notes
- * every time it is drawn. **Freeze** writes them into the note as Markdown
+ * every time it is drawn. The button at its foot writes them into the note as Markdown
  * underneath, so what the week looked like survives edits made after it —
  * and reads without the plugin.
  */
@@ -203,6 +208,8 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
     );
 
     const title = periodTitle(range, t);
+    // A week is named by its number, and its days stand beside it.
+    const [name, span] = period === 'week' ? title.split(' · ') : [title, ''];
     const labels = summaryLabels(t, settings, title);
     const shown = sections.filter((s) => sectionHasData(summary, s));
 
@@ -215,14 +222,132 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
 
     const openLink = (path: string) => void app.workspace.openLinkText(path, sourcePath, false);
 
+    const weekRows = useMemo(
+        () =>
+            period === 'week'
+                ? weekHabits(
+                      entriesByDate(entries),
+                      usableTrackers(settings),
+                      range.start,
+                      today,
+                      settings.journalWeekStart
+                  )
+                : [],
+        [period, entries, settings, range.start, today]
+    );
+
+    /** A line of the block: what is counted, and what it came to. */
+    const line = (key: SummarySection, name: string, value: ReactNode, title?: string) => (
+        <div key={key} className="zenith-summary__line">
+            <span>{name}</span>
+            <span title={title}>{value}</span>
+        </div>
+    );
+
+    const { tasks: done, content: read, prayer, fasting, words } = summary;
+    const rows = shown.map((section) => {
+        if (section === 'tasks' && done) {
+            const total = done.done + done.cancelled + done.open;
+            return line(
+                section,
+                t('review.row.tasks'),
+                `${done.done} ${t('journal.marks.of', { total })}`,
+                labels.tasks(done)
+            );
+        }
+        if (section === 'content' && read) {
+            return line(
+                section,
+                t('review.row.content'),
+                read.finished.length === 0
+                    ? labels.content(read)
+                    : read.finished.map((item, i) => (
+                          <React.Fragment key={`${item.filePath}-${i}`}>
+                              {i > 0 && ', '}
+                              <a className="internal-link" onClick={() => openLink(item.filePath)}>
+                                  {item.title}
+                              </a>
+                          </React.Fragment>
+                      ))
+            );
+        }
+        if (section === 'prayer' && prayer) {
+            return line(section, labels.section(section), labels.prayer(prayer));
+        }
+        if (section === 'fasting' && fasting) {
+            const kinds = Object.entries(fasting).map(([kind, n]) =>
+                labels.fast(kind as FastKind, n)
+            );
+            return line(section, labels.section(section), kinds.join(' · '));
+        }
+        if (section === 'words' && words) {
+            return line(
+                section,
+                t('review.row.words'),
+                t('review.words.short', {
+                    words: words.total.toLocaleString(intlLocale(t.locale)),
+                    days: t.plural('review.days', words.days),
+                })
+            );
+        }
+        return null;
+    });
+
+    const habits = shown.includes('habits') ? (summary.habits ?? []) : [];
+    const trackerOf = new Map(settings.journalTrackers.map((x) => [x.id, x]));
+
     return (
         <div className="zenith-summary">
+            <GooeyDefs />
             <div className="zenith-summary__head">
-                <span className="zenith-summary__title">{title}</span>
+                <span className="zenith-summary__title">{name}</span>
+                {span && <span>{span}</span>}
+            </div>
+
+            {shown.length === 0 && <p className="zenith-summary__empty">{t('review.empty')}</p>}
+            {rows}
+
+            {habits.length > 0 && (
+                <div className="zenith-summary__habits">
+                    {habits.map((h, i) => {
+                        const tracker = trackerOf.get(h.id);
+                        const week = weekRows.find((row) => row.tracker.id === h.id);
+                        return (
+                            <div
+                                key={h.id}
+                                className="zenith-summary__habit"
+                                style={{ '--hmon-color': tracker?.color } as CSSProperties}
+                            >
+                                <DynamicIcon name={tracker?.icon} size={ICON.md} fallback={Check} />
+                                <span className="zenith-summary__habit-name">{h.name}</span>
+                                {week ? (
+                                    <span className="zenith-summary__week">
+                                        <HabitTrack row={week} index={i} t={t} pulse={null} />
+                                    </span>
+                                ) : (
+                                    <span className="zenith-summary__bar" aria-hidden="true">
+                                        <span
+                                            style={{
+                                                width: `${h.days ? (h.kept / h.days) * 100 : 0}%`,
+                                            }}
+                                        />
+                                    </span>
+                                )}
+                                <span className="zenith-summary__figure">
+                                    {h.kept} {t('journal.marks.of', { total: h.days })}
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+
+            <div className="zenith-summary__foot">
+                <span>{range.end >= today && t('review.live')}</span>
                 {period === 'year' && yearOn && (
                     <button
                         type="button"
-                        className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-summary__action"
+                        className="zenith-btn zenith-btn--outline zenith-btn--sm"
                         onClick={() =>
                             new YearReviewModal(
                                 app,
@@ -231,7 +356,6 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                             ).open()
                         }
                     >
-                        <Sparkles size={ICON.sm} />
                         {t('review.year.open')}
                     </button>
                 )}
@@ -245,73 +369,19 @@ const SummaryBody: FC<SummaryBlockProps> = ({ source, sourcePath, lineEnd }) => 
                             void setReviewed(app, file, !reviewed);
                         }}
                     >
-                        <Check size={ICON.sm} />
+                        {reviewed && <Check size={ICON.sm} />}
                         {t(reviewed ? 'review.reviewed' : 'review.markReviewed')}
                     </button>
                 )}
                 <button
                     type="button"
-                    className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-summary__action"
+                    className="zenith-btn zenith-btn--outline zenith-btn--sm"
                     onClick={() => void freeze()}
                     disabled={frozen}
-                    title={t('review.freeze.hint')}
                 >
-                    <Lock size={ICON.sm} />
                     {t(frozen ? 'review.frozenShort' : 'review.freeze')}
                 </button>
             </div>
-
-            {shown.length === 0 && <p className="zenith-summary__empty">{t('review.empty')}</p>}
-
-            {shown.map((section) => (
-                <div key={section} className="zenith-summary__section">
-                    <span className="zenith-summary__label">{labels.section(section)}</span>
-                    {section === 'tasks' && summary.tasks && <p>{labels.tasks(summary.tasks)}</p>}
-                    {section === 'habits' &&
-                        summary.habits?.map((h) => (
-                            <div key={h.id} className="zenith-summary__habit">
-                                <span className="zenith-summary__habit-name">{h.name}</span>
-                                <span className="zenith-summary__bar" aria-hidden="true">
-                                    <span
-                                        style={{
-                                            width: `${h.days ? (h.kept / h.days) * 100 : 0}%`,
-                                        }}
-                                    />
-                                </span>
-                                <span className="zenith-summary__figure">
-                                    {h.kept}/{h.days}
-                                </span>
-                            </div>
-                        ))}
-                    {section === 'content' && summary.content && (
-                        <p>
-                            {labels.content(summary.content)}
-                            {summary.content.finished.map((item, i) => (
-                                <React.Fragment key={`${item.filePath}-${i}`}>
-                                    {i === 0 ? ': ' : ', '}
-                                    <a
-                                        className="internal-link"
-                                        onClick={() => openLink(item.filePath)}
-                                    >
-                                        {item.title}
-                                    </a>
-                                </React.Fragment>
-                            ))}
-                        </p>
-                    )}
-                    {section === 'prayer' && summary.prayer && (
-                        <p>{labels.prayer(summary.prayer)}</p>
-                    )}
-                    {section === 'fasting' && summary.fasting && (
-                        <p>
-                            {Object.entries(summary.fasting)
-                                .map(([kind, n]) => labels.fast(kind as FastKind, n))
-                                .join(' · ')}
-                        </p>
-                    )}
-                    {section === 'words' && summary.words && <p>{labels.words(summary.words)}</p>}
-                </div>
-            ))}
         </div>
     );
 };

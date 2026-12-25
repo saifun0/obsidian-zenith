@@ -39,58 +39,124 @@
     font-size: var(--font-ui-smaller);
 }
 
-/* ── First run ──────────────────────────────────────── */
-
-.zenith-first-run__body {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--zenith-space-16);
+/* ── First run ───────────────────────────────────────
+   Cards on a desktop, a list to choose from on a phone: the same buttons. */
+.zenith-first-run__head {
+    display: grid;
+    justify-items: center;
+    gap: var(--zenith-space-6);
+    padding: var(--zenith-space-20) 0 var(--zenith-space-24);
+    text-align: center;
 }
-
-.zenith-first-run__lead {
+.zenith-first-run__head > h1 {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-tight);
+}
+.zenith-first-run__head > p {
     margin: 0;
     color: var(--zenith-text-muted);
 }
-
+.zenith-first-run__mark {
+    margin-bottom: var(--zenith-space-4);
+    color: var(--zenith-accent);
+}
 .zenith-first-run__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: var(--zenith-space-8);
-    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--zenith-space-12);
 }
-
 .zenith-root button.zenith-first-run__card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: var(--zenith-space-4);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: start;
     height: auto;
     padding: var(--zenith-space-16);
     border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-bg-secondary);
+    border-radius: var(--zenith-radius-lg);
+    background: transparent;
     box-shadow: none;
-    text-align: left;
+    text-align: start;
     white-space: normal;
     cursor: pointer;
+    transition:
+        border-color var(--zenith-transition-fast),
+        box-shadow var(--zenith-transition-fast);
 }
-
+.zenith-root button.zenith-first-run__card.is-on {
+    border-color: var(--zenith-accent);
+    box-shadow: inset 0 0 0 1px var(--zenith-accent);
+}
 @media (hover: hover) {
-    .zenith-root button.zenith-first-run__card:hover {
-        border-color: var(--zenith-accent);
+    .zenith-root button.zenith-first-run__card:not(.is-on):hover {
+        border-color: var(--zenith-frame);
+        background: var(--zenith-bg-hover);
     }
 }
-
+/* All of it: the last, and as wide as the rest together. */
+.zenith-first-run__card.is-everything {
+    grid-column: 1 / -1;
+}
+.zenith-first-run__dot {
+    display: none;
+}
+.zenith-first-run__glyphs {
+    display: flex;
+    gap: var(--zenith-space-8);
+    margin-bottom: var(--zenith-space-12);
+    color: var(--zenith-text-muted);
+}
 .zenith-first-run__name {
-    font-weight: 600;
+    font-size: var(--zenith-fs-2xl);
+    font-weight: 500;
     color: var(--zenith-text-normal);
 }
-
 .zenith-first-run__desc {
-    font-size: var(--font-ui-smaller);
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+    line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
+}
+@media (max-width: 640px) {
+    .zenith-first-run__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--zenith-space-4);
+    }
+    .zenith-root button.zenith-first-run__card {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: var(--zenith-space-12);
+        border-color: transparent;
+    }
+    .zenith-root button.zenith-first-run__card.is-on {
+        border-color: transparent;
+        background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+        box-shadow: none;
+    }
+    .zenith-first-run__glyphs {
+        display: none;
+    }
+    .zenith-first-run__dot {
+        display: block;
+        grid-row: span 2;
+        align-self: center;
+        width: 20px;
+        height: 20px;
+        margin-inline-end: var(--zenith-space-12);
+        border: 2px solid var(--zenith-text-muted);
+        border-radius: 50%;
+        transition: border-width var(--zenith-transition-fast);
+    }
+    .zenith-first-run__card.is-on .zenith-first-run__dot {
+        border-width: 6px;
+        border-color: var(--zenith-accent);
+    }
+    /* The cross says it. */
+    .zenith-dialog .zenith-dialog__footer > .zenith-btn.zenith-first-run__skip {
+        display: none;
+    }
 }
 
 /* Settings that run commands or reach the network: said, not counted. */

@@ -65,6 +65,8 @@ scale. The card's settings offer **By the hour** or **Now** instead of the week.
 card for the whole forecast: the days, today by the hour, the sun's way, wind, humidity, UV
 and air. Pressure, pollen and the moon are under **More**.
 
+Without a connection the card shows the last forecast and its date, with **Try again** beside it.
+
 ## Progress
 
 *Dashboard → Period progress.* How far through the day, week, month and year you are: a bar

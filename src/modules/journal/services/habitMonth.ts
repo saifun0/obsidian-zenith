@@ -384,6 +384,22 @@ export function recentHabits(
     return trackers.map((tracker) => habitRow(byDate, tracker, window, today, count, weekStart));
 }
 
+/** Every tracker over the seven days from `start`, each cell numbered by its place. */
+export function weekHabits(
+    byDate: Map<string, JournalEntry>,
+    trackers: readonly JournalTracker[],
+    start: string,
+    today: string,
+    weekStart: 'mon' | 'sun' = 'mon'
+): HabitRow[] {
+    const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+    const elapsed = Math.max(1, days.filter((date) => date <= today).length);
+    return trackers.map((tracker) => {
+        const row = habitRow(byDate, tracker, days, today, elapsed, weekStart);
+        return { ...row, cells: row.cells.map((cell, i) => ({ ...cell, day: i + 1 })) };
+    });
+}
+
 /** A habit's current run, as of one day. */
 export interface HabitStreak {
     /** Consecutive kept days up to that day; rest days carry it, uncounted. */

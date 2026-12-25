@@ -294,6 +294,11 @@ export function getWeather(req: WeatherRequest): Promise<WeatherData | null> {
     return pending;
 }
 
+/** Whether a forecast is past its time: the refresh that should have replaced it did not. */
+export function isStale(data: WeatherData): boolean {
+    return Date.now() - data.fetchedAt >= TTL_MS;
+}
+
 /** Immediately-available cached value (no network), for first paint. */
 export function getCachedWeather(place: WeatherPlace | null): WeatherData | null {
     const key = placeKey(place);

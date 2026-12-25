@@ -27,71 +27,49 @@
 }
 
 .zenith-panel__title {
-    font-size: var(--font-ui-small);
-    font-weight: var(--font-semibold);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-panel__toggle.is-active {
-    color: var(--zenith-accent);
-}
-
-/* ── Command buttons ─────────────────────────────── */
-.zenith-panel__buttons {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-    gap: var(--zenith-space-6);
-    margin-bottom: var(--zenith-space-8);
-}
-
-/* Icon above the label, as on the dashboard launcher: the label gets the
-   tile's whole width, which two Russian words need at a sidebar's width. */
-.zenith-root button.zenith-panel__tile {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--zenith-space-4);
-    min-width: 0;
-    height: auto;
-    padding: var(--zenith-space-8) var(--zenith-space-6);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-primary);
-    color: var(--zenith-text-normal);
-    font-size: var(--font-ui-smaller);
-    text-align: center;
-    box-shadow: none;
-    cursor: pointer;
-    transition: background var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-root button.zenith-panel__tile:hover {
-        background: var(--zenith-bg-hover);
-    }
-}
-
-.zenith-panel__tile .zenith-obsidian-icon {
-    flex: none;
-    color: var(--zenith-text-muted);
-}
-
-/* Two lines rather than one: at a sidebar's usual width two tiles share a
-   row, and "Отметить текущий намаз" cut to "Отметить те…" says nothing. */
-.zenith-panel__tile-label {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-height: var(--zenith-lh-snug);
-    overflow-wrap: anywhere;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
 }
 
 .zenith-panel__row-label {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* What a row ends with: a count, an hour, a hotkey. */
+.zenith-panel__row-label {
+    flex: 1;
+    min-width: 0;
+}
+.zenith-panel__figure {
+    flex: none;
+    font-size: var(--zenith-fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--zenith-text-faint);
+}
+.zenith-panel > .zenith-dayline {
+    margin: 0 var(--zenith-space-8) var(--zenith-space-12);
+}
+.zenith-panel__nav.is-commands {
+    margin-top: var(--zenith-space-8);
+    padding-top: var(--zenith-space-8);
+    border-top: 1px solid var(--zenith-line);
+}
+.zenith-panel__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-4);
+    margin-top: var(--zenith-space-12);
+    padding-inline: var(--zenith-space-8) var(--zenith-space-2);
+}
+.zenith-panel__foot > span {
+    flex: 1;
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+.zenith-panel__bell.has-unread {
+    color: var(--zenith-accent);
 }
 
 /* ── Views ───────────────────────────────────────── */
@@ -110,13 +88,13 @@
     height: auto;
     /* Not `--nav-item-padding`: it keeps 24px on the left for the file tree's
        fold arrow, which these rows don't have. */
-    padding: var(--zenith-space-4) var(--zenith-space-8);
+    padding: var(--zenith-space-6) var(--zenith-space-8);
     border: none;
     border-radius: var(--zenith-radius-xs);
     background: transparent;
     color: var(--nav-item-color, var(--zenith-text-muted));
     font-size: var(--nav-item-size, var(--font-ui-small));
-    text-align: left;
+    text-align: start;
     box-shadow: none;
     cursor: pointer;
 }
@@ -259,10 +237,6 @@
 
 /* A finger needs more room than a pointer. */
 .is-mobile .zenith-root button.zenith-panel__row {
-    padding: var(--zenith-space-8) var(--zenith-space-8);
-}
-
-.is-mobile .zenith-root button.zenith-panel__tile {
     padding: var(--zenith-space-8) var(--zenith-space-8);
 }
 

@@ -1,7 +1,7 @@
-import React, { useMemo, type FC, type ReactNode } from 'react';
+import React, { Fragment, useMemo, type FC, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Plus } from 'lucide-react';
 import { intlLocale, useTranslation } from '../../../core/i18n';
-import type { JournalTracker } from '../../../core/journalConfig';
+import { partAt, type JournalTracker } from '../../../core/journalConfig';
 import type { JournalEntry, TrackerValue } from '../../../store/journalSlice';
 import type { Task } from '../../../store/taskSlice';
 import { useFeature } from '../../../core/useFeature';
@@ -90,15 +90,24 @@ export const DayPanel: FC<DayPanelProps> = ({
             {trackers.length === 0 && (
                 <p className="zenith-jday__empty">{t('journal.noTrackers')}</p>
             )}
-            {trackers.map((tracker) => (
-                <DayMark
-                    key={tracker.id}
-                    tracker={tracker}
-                    value={entry?.values[tracker.id]}
-                    streak={streaks?.get(tracker.id)}
-                    onChange={(next) => onTrackerChange(tracker, next)}
-                />
-            ))}
+            {trackers.map((tracker, i) => {
+                const part = partAt(trackers, i);
+                return (
+                    <Fragment key={tracker.id}>
+                        {part !== undefined && (
+                            <h3 className="zenith-jday__part">
+                                {t(`journal.part.${part ?? 'any'}`)}
+                            </h3>
+                        )}
+                        <DayMark
+                            tracker={tracker}
+                            value={entry?.values[tracker.id]}
+                            streak={streaks?.get(tracker.id)}
+                            onChange={(next) => onTrackerChange(tracker, next)}
+                        />
+                    </Fragment>
+                );
+            })}
         </section>
     );
     const note = (

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { VAULT_STRUCTURE } from '../src/core/VaultScaffoldService';
+import { TFolder, type App } from 'obsidian';
+import { VAULT_STRUCTURE, VaultScaffoldService } from '../src/core/VaultScaffoldService';
 import { DEFAULT_JOURNAL_FOLDER, LEGACY_JOURNAL_FOLDER } from '../src/core/constants';
 
 describe('vault structure', () => {
@@ -48,5 +49,52 @@ describe('journal folder tracks the structure', () => {
         // Nothing writes it.
         expect(LEGACY_JOURNAL_FOLDER).toBe('11 Journal');
         expect(VAULT_STRUCTURE.map((f) => f.name)).not.toContain(LEGACY_JOURNAL_FOLDER);
+    });
+});
+
+describe('what the button does to a vault', () => {
+    const vault = (names: string[]) => {
+        const folder = (path: string) => Object.assign(new TFolder(), { path, name: path });
+        const at = new Map<string, { path: string; name: string }>(
+            names.map((n) => [n, n.endsWith('.md') ? { path: n, name: n } : folder(n)])
+        );
+        const moved: string[] = [];
+        const app = {
+            vault: {
+                getRoot: () => ({ children: names.map((n) => at.get(n)) }),
+                getAbstractFileByPath: (p: string) => at.get(p) ?? null,
+                createFolder: (p: string) => {
+                    at.set(p, folder(p));
+                    return Promise.resolve();
+                },
+            },
+            fileManager: {
+                renameFile: (f: { path: string }, to: string) => {
+                    moved.push(`${f.path} > ${to.replace(/Archived [^/]+/, 'Archived')}`);
+                    return Promise.resolve();
+                },
+            },
+        } as unknown as App;
+        return { service: new VaultScaffoldService(app), moved, at };
+    };
+
+    it('moves nothing until it is asked to', async () => {
+        const { service, moved, at } = vault(['Ideas.md', 'Old', '20 Projects']);
+        const result = await service.scaffold(false);
+        expect(moved).toEqual([]);
+        expect(result.archived).toBe(0);
+        expect(result.created).not.toContain('20 Projects');
+        for (const { name } of VAULT_STRUCTURE) expect(at.has(name)).toBe(true);
+    });
+
+    it('leaves the folders of the structure where they are', async () => {
+        const { service, moved } = vault(['Ideas.md', 'Old', '20 Projects', '50 Archive']);
+        expect(service.itemsToArchive()).toEqual(['Ideas.md', 'Old']);
+        expect(service.existing()).toEqual(['20 Projects', '50 Archive']);
+        await service.scaffold(true);
+        expect(moved).toEqual([
+            'Ideas.md > 50 Archive/Archived/Ideas.md',
+            'Old > 50 Archive/Archived/Old',
+        ]);
     });
 });

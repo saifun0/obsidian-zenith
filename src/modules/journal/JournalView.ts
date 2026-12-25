@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_JOURNAL } from '../../core/constants';
+import { SectionBoundary } from '../../components/shared/SectionBoundary';
 import { AppContext } from '../../context/AppContext';
 import { JournalApp } from './components/JournalApp';
 import type ZenithPlugin from '../../main';
@@ -45,7 +46,11 @@ export class JournalView extends ZenithItemView {
             createElement(
                 AppContext.Provider,
                 { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
-                createElement(JournalApp)
+                createElement(
+                    SectionBoundary,
+                    { name: this.getDisplayText() },
+                    createElement(JournalApp)
+                )
             )
         );
         return Promise.resolve();

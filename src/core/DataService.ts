@@ -293,6 +293,7 @@ export class DataService {
         if (!activeModuleIds.includes('content') || !contentFolderPath.trim()) {
             this.generation.content++;
             store.setContentItems([]);
+            useZenithStore.setState({ brokenNotes: [] });
             store.setContentLoading(false);
             this.dirtyContent.clear();
             return;
@@ -301,7 +302,11 @@ export class DataService {
             'content',
             (on) => useZenithStore.getState().setContentLoading(on),
             () => this.contentParser.parseContent(contentFolderPath),
-            (items) => useZenithStore.getState().setContentItems(items),
+            (items) =>
+                useZenithStore.setState({
+                    contentItems: items,
+                    brokenNotes: this.contentParser.brokenNotes(),
+                }),
             'content'
         );
     }
@@ -440,6 +445,7 @@ export class DataService {
             for (const path of contentPaths) {
                 try {
                     const file = this.markdownAt(path);
+                    if (!file) this.contentParser.forget(path);
                     const item = file ? await this.contentParser.parseFile(file) : null;
                     if (item) fresh.push(item);
                 } catch (err) {
@@ -449,6 +455,7 @@ export class DataService {
             const gone = new Set(contentPaths);
             useZenithStore.setState((s) => ({
                 contentItems: [...s.contentItems.filter((i) => !gone.has(i.filePath)), ...fresh],
+                brokenNotes: this.contentParser.brokenNotes(),
             }));
         }
 

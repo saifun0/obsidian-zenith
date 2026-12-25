@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, type FC, type ReactNode } from 'react';
+import { openNoteRepair } from './NoteRepairWindow';
 import { Notice, Platform } from 'obsidian';
 import { ArrowLeft, Plus } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
@@ -69,10 +70,20 @@ export const ContentApp: FC = () => {
         if (!selectOn) setSelecting(false);
     }, [selectOn]);
 
+    const broken = useZenithStore((s) => s.brokenNotes);
     const reload = useCallback(() => plugin.dataService.reloadContent(), [plugin]);
 
     const lead = useMemo((): ReactNode => {
-        if (items.length === 0) return null;
+        const unread = broken.length > 0 && (
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--link zenith-btn--inline zenith-shelf__unread"
+                onClick={() => openNoteRepair(plugin, broken[0].filePath)}
+            >
+                {t.plural('content.unread', broken.length)}
+            </button>
+        );
+        if (items.length === 0) return unread || null;
         const count = (status: string) => items.filter((i) => i.status === status).length;
         const doing = count('in-progress');
         const done = count('completed');
@@ -88,10 +99,17 @@ export const ContentApp: FC = () => {
                     }).format(score),
                 }),
         ].filter((x): x is string => !!x);
-        return rollFigures(
+        const said = rollFigures(
             facts.length > 0 ? facts.join(', ') : t.plural('content.lead.all', items.length)
         );
-    }, [items, t]);
+        return unread ? (
+            <>
+                {said}. {unread}
+            </>
+        ) : (
+            said
+        );
+    }, [items, broken, plugin, t]);
 
     const statsLead = useMemo(() => {
         if (!stats) return null;

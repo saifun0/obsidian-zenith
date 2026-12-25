@@ -5,6 +5,7 @@ import { useTranslation } from '../../../core/i18n';
 import { SyncSection } from './SyncSection';
 import { vaultModuleFs } from '../../../core/moduleFs';
 import { ConflictInbox, type InboxEntry } from '../services/conflictInbox';
+import { openNoteVersions } from './NoteVersionsWindow';
 import { openFileAtLine } from '../../../core/openInVault';
 
 import { ICON } from '../../../components/shared/iconSize';
@@ -19,7 +20,7 @@ import { ICON } from '../../../components/shared/iconSize';
  */
 export const ConflictInboxPanel: React.FC = () => {
     const t = useTranslation();
-    const { app } = useApp();
+    const { app, plugin } = useApp();
 
     const [entries, setEntries] = useState<InboxEntry[]>([]);
     const [scanning, setScanning] = useState(false);
@@ -56,7 +57,16 @@ export const ConflictInboxPanel: React.FC = () => {
             );
             // A refusal changed nothing, so the row stays — there is still a
             // decision to make about it.
-            if (result.kind !== 'merged') return;
+            // Two texts that both changed: only the reader can say which.
+            if (result.kind !== 'merged') {
+                if (entry.originalExists) {
+                    setNote(null);
+                    openNoteVersions(plugin, entry.originalPath, entry.path, () =>
+                        setEntries((now) => now.filter((e) => e.path !== entry.path))
+                    );
+                }
+                return;
+            }
         } else if (what === 'original') {
             await box.keepOriginal(entry);
             setNote(t('inbox.keptOriginal', { name: entry.originalPath }));

@@ -6,6 +6,7 @@ import { useZenithStore } from '../../store';
 import { useTranslation } from '../../core/i18n';
 import { getTodayString } from '../../core/dateUtils';
 import {
+    DAY_PARTS,
     DEFAULT_SCALE_GOAL,
     DEFAULT_TRACKERS,
     SCALE_MAX,
@@ -14,6 +15,7 @@ import {
     trackerIdProblem,
     weeklyCount,
     withGoalHistory,
+    type DayPart,
     type JournalTracker,
     type TrackerKind,
 } from '../../core/journalConfig';
@@ -307,8 +309,23 @@ export const JournalSettings: React.FC = () => {
                     )}
                 </div>
 
-                {(goalsOn || quitOn) && (
                     <div className="zenith-ctype__row">
+                        <label className="zenith-ctype__field">
+                            <span>{t('settings.journalTrackers.part')}</span>
+                            <Dropdown
+                                size="sm"
+                                value={tracker.part ?? 'any'}
+                                options={(['any', ...DAY_PARTS] as const).map((part) => ({
+                                    value: part,
+                                    label: t(`journal.part.${part}`),
+                                }))}
+                                onChange={(part) =>
+                                    patch(index, {
+                                        part: part === 'any' ? undefined : (part as DayPart),
+                                    })
+                                }
+                            />
+                        </label>
                         {quitOn && tracker.kind !== 'scale' && (
                             <label className="zenith-ctype__field">
                                 <span>{t('settings.journalTrackers.mode')}</span>
@@ -384,7 +401,6 @@ export const JournalSettings: React.FC = () => {
                             </label>
                         )}
                     </div>
-                )}
 
                 {problem && (
                     <div className="zenith-settings__hint zenith-settings__hint--warn">

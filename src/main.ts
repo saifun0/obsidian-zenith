@@ -2,7 +2,7 @@ import { Plugin, Notice, Platform, debounce } from 'obsidian';
 import { ModuleManager } from './core/ModuleManager';
 import { MobileInsets } from './core/mobileInsets';
 import { extendNewMenu } from './core/newMenu';
-import { QuickAddTaskModal } from './modules/tasks/QuickAddTaskModal';
+import { openQuickAdd } from './modules/tasks/components/QuickAddWindow';
 import { DataService } from './core/DataService';
 import { FolderIconService } from './core/FolderIconService';
 import { iconPackPaths } from './core/pluginPaths';
@@ -49,7 +49,7 @@ import { moduleNameNow } from './core/moduleLabels';
 import { Scheduler } from './core/scheduler';
 import { NotificationCenter } from './core/notifications/NotificationCenter';
 import { NotificationCenterModal } from './core/notifications/NotificationCenterModal';
-import { FirstRunModal } from './core/profiles/FirstRunModal';
+import { openFirstRun } from './core/profiles/FirstRunWindow';
 import { ZenithApi } from './api/zenithApi';
 import { ConfirmModal } from './core/ConfirmModal';
 import { TaskWriter } from './modules/tasks/services/taskWriter';
@@ -319,7 +319,7 @@ export default class ZenithPlugin extends Plugin {
             // A config that started empty is offered a template, once. An
             // upgraded one never is — see the v10 migration.
             if (!useZenithStore.getState().settings.profilesOnboarded) {
-                new FirstRunModal(this.app, this).open();
+                openFirstRun(this);
             }
             // A newer Zenith, when there is one — see `core/updateCheck.ts`.
             this.disposers.push(scheduleUpdateCheck(this.manifest.id, this.manifest.version));
@@ -389,7 +389,7 @@ export default class ZenithPlugin extends Plugin {
                             icon: 'lucide-circle-check',
                             offered: () =>
                                 useZenithStore.getState().loadedModuleIds.includes('tasks'),
-                            run: () => new QuickAddTaskModal(this.app, this).open(),
+                            run: () => openQuickAdd(this),
                         },
                         {
                             // On its own page only: a project is made once in a while.

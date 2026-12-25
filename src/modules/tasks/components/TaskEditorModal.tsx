@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState, type FC } from 'react';
+import React, { useImperativeHandle, useMemo, useRef, useState, type FC, type Ref } from 'react';
 import { Notice, Platform } from 'obsidian';
 import {
     CalendarClock,
@@ -59,8 +59,16 @@ interface TaskEditorModalProps {
     openLine?: number;
     /** For a new task: what has been written so far, from the list's line. */
     initial?: TaskDraft;
+    /** Drawn beside the list rather than over it: the footer waits for a change. */
+    beside?: boolean;
+    handle?: Ref<TaskEditorHandle>;
     onClose: () => void;
     onSaved?: () => void | Promise<void>;
+}
+
+export interface TaskEditorHandle {
+    /** Whether it may be left — asked about first, when something would be lost. */
+    leave: () => Promise<boolean>;
 }
 
 const PRIORITY_KEY: Record<Priority, string> = {
@@ -131,6 +139,8 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     editTask,
     openLine,
     initial,
+    beside = false,
+    handle,
     onClose,
     onSaved,
 }) => {
@@ -188,7 +198,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
         editTask?.target ? !!editTask.target.count : !timerOn
     );
     const quota = readQuotaInput(hoursText, quotaCount, hoursWeekly);
-    const [notes, setNotes] = useState(editTask?.description ?? '');
+    const [notes, setNotes] = useState(editTask?.description ?? initial?.notes ?? '');
     const [subtasks, setSubtasks] = useState<string[]>([]);
     const [submitting, setSubmitting] = useState(false);
     const [panel, setPanel] = useState<Panel | null>(null);
@@ -203,7 +213,9 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
      */
     const [split] = useState(() => splitProjectLink(editTask?.attachments ?? [], projects));
     const [attachments, setAttachments] = useState<TaskAttachment[]>(split.rest);
-    const [projectPath, setProjectPath] = useState(split.project?.filePath ?? '');
+    const [projectPath, setProjectPath] = useState(
+        split.project?.filePath ?? initial?.projectPath ?? ''
+    );
 
     /**
      * The projects worth offering, by name — alphabetical, because this is
@@ -267,19 +279,19 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
     const [opened] = useState(snapshot);
     const dirty = snapshot() !== opened;
 
-    const requestClose = async () => {
-        if (!dirty || submitting) {
-            onClose();
-            return;
-        }
-        const discard = await new ConfirmModal(app, {
+    const mayLeave = async () => {
+        if (!dirty || submitting) return true;
+        return new ConfirmModal(app, {
             title: t('tasks.editor.discardTitle'),
             body: t('tasks.editor.discardBody'),
             confirmText: t('tasks.editor.discard'),
             cancelText: t('tasks.editor.keepEditing'),
         }).ask();
-        if (discard) onClose();
     };
+    const requestClose = async () => {
+        if (await mayLeave()) onClose();
+    };
+    useImperativeHandle(handle, () => ({ leave: mayLeave }));
 
     // ── Saving ───────────────────────────────────────
 
@@ -779,7 +791,7 @@ export const TaskEditorModal: FC<TaskEditorModalProps> = ({
             className="zenith-tsheet-dialog zenith-ttask-dialog"
             // A task that exists is opened to be read first.
             quietStart={isEdit && Platform.isPhone}
-            footer={footer}
+            footer={beside && !dirty ? undefined : footer}
         >
             <div
                 className="zenith-tsheet"

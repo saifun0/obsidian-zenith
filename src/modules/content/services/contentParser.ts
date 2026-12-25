@@ -1,7 +1,8 @@
-import { App, TFile } from 'obsidian';
+import { App, TFile, parseYaml } from 'obsidian';
 import { VaultService } from '../../../services/vaultService';
-import type { ContentItem } from '../../../store/contentSlice';
+import type { BrokenNote, ContentItem } from '../../../store/contentSlice';
 import { normalizeContentItem } from './contentFormat';
+import { checkFront } from './frontCheck';
 
 /**
  * ContentParser — parses content items from .md files with YAML frontmatter.
@@ -21,12 +22,15 @@ import { normalizeContentItem } from './contentFormat';
  */
 export class ContentParser {
     private vaultService: VaultService;
+    /** Notes read so far whose properties do not parse, and the line to blame. */
+    private readonly broken = new Map<string, number>();
 
     constructor(app: App) {
         this.vaultService = new VaultService(app);
     }
 
     async parseContent(folderPath: string): Promise<ContentItem[]> {
+        this.broken.clear();
         const files = this.vaultService.getMarkdownFiles(folderPath);
         const items: ContentItem[] = [];
         const BATCH = 32;
@@ -48,6 +52,24 @@ export class ContentParser {
         return items;
     }
 
+    /** The notes that could not be read, for the library to say so. */
+    brokenNotes(): BrokenNote[] {
+        return [...this.broken]
+            .map(([filePath, line]) => ({ filePath, line }))
+            .sort((a, b) => a.filePath.localeCompare(b.filePath));
+    }
+
+    /** A note is gone, or is not the library's any more. */
+    forget(path: string): void {
+        this.broken.delete(path);
+    }
+
+    /** No properties at all: a plain note, or ones that do not read? */
+    private async check(file: TFile): Promise<void> {
+        const error = checkFront(await this.vaultService.readFileContent(file), parseYaml);
+        if (error) this.broken.set(file.path, error.line);
+    }
+
     /**
      * Parse one file into a content item, or null if it isn't one.
      *
@@ -55,10 +77,14 @@ export class ContentParser {
      * file that changed instead of the whole folder — see `DataService`.
      */
     async parseFile(file: TFile): Promise<ContentItem | null> {
+        this.broken.delete(file.path);
         const fm = await this.vaultService.getFrontmatter(file);
 
         // Skip files without proper frontmatter
-        if (!fm.title && !fm.type) return null;
+        if (!fm.title && !fm.type) {
+            if (Object.keys(fm).length === 0) await this.check(file);
+            return null;
+        }
 
         const content = await this.vaultService.readFileContent(file);
         const body = this.vaultService.getBodyContent(content);

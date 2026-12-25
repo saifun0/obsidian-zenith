@@ -43,6 +43,10 @@ export type GoalPeriod = 'day' | 'week';
 /** Which side of the target is good: reach it, or stay under it. */
 export type GoalDirection = 'atLeast' | 'atMost';
 
+/** The parts of a day a habit can belong to, in their order. */
+export const DAY_PARTS = ['morning', 'day', 'evening'] as const;
+export type DayPart = (typeof DAY_PARTS)[number];
+
 /** The fields that make up a tracker's goal — what a goal record keeps. */
 export const GOAL_FIELDS = ['goal', 'max', 'goalPeriod', 'goalCount', 'goalDirection'] as const;
 export type GoalField = (typeof GOAL_FIELDS)[number];
@@ -94,6 +98,11 @@ export interface JournalTracker {
      * cups at most. Absent means at least.
      */
     goalDirection?: GoalDirection;
+    /**
+     * When in the day it is kept. Habits with one are listed by it — morning,
+     * day, evening — and those without stand after them.
+     */
+    part?: DayPart;
     /** Earlier goals, oldest first. See {@link GoalRecord}. */
     goalHistory?: GoalRecord[];
     /**
@@ -123,6 +132,26 @@ export interface JournalTracker {
 /** The trackers a surface should actually show. */
 export function activeTrackers(trackers: readonly JournalTracker[]): JournalTracker[] {
     return trackers.filter((tracker) => !tracker.disabled);
+}
+
+/** The trackers in the order of the day; those with no part of it last, as they were. */
+export function byDayPart(trackers: readonly JournalTracker[]): JournalTracker[] {
+    const at = ({ part }: JournalTracker) => (part ? DAY_PARTS.indexOf(part) : DAY_PARTS.length);
+    return [...trackers].sort((a, b) => at(a) - at(b));
+}
+
+/**
+ * Whether `trackers[i]` opens a new part of the day, in a list in its order:
+ * the part, `null` for those that have none, `undefined` when it is still the
+ * part before. A list that names no part at all has no headings to give.
+ */
+export function partAt(
+    trackers: readonly JournalTracker[],
+    i: number
+): DayPart | null | undefined {
+    const part = trackers[i].part;
+    if (i > 0 ? trackers[i - 1].part === part : !part) return undefined;
+    return part ?? null;
 }
 
 /**

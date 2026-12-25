@@ -575,50 +575,6 @@
     margin-inline-end: auto;
 }
 
-/* ── Tracker rail ──────────────────────────────────────
-   `rail` scrolls sideways and never shrinks its children, so every control
-   stays clickable at every card size; `wrap` flows onto more lines, for the
-   day panel where vertical room is not in question. */
-
-.zenith-trail {
-    display: flex;
-    gap: var(--zenith-space-8);
-}
-.zenith-trail--rail {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    /* Room for the scrollbar so it can't sit on top of the last control. */
-    padding-bottom: var(--zenith-space-4);
-    scrollbar-width: thin;
-    scroll-snap-type: x proximity;
-    -webkit-overflow-scrolling: touch;
-}
-.zenith-trail--wrap {
-    flex-wrap: wrap;
-    align-items: center;
-}
-.zenith-trail--rail .zenith-trail__item {
-    flex: 0 0 auto;
-    scroll-snap-align: start;
-}
-.zenith-trail--wrap .zenith-trail__item {
-    flex: 0 1 auto;
-}
-.zenith-trail__empty {
-    margin: 0;
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-faint);
-}
-
-.zenith-trail--rail::-webkit-scrollbar {
-    height: 6px;
-}
-.zenith-trail--rail::-webkit-scrollbar-thumb {
-    background: var(--zenith-line);
-    border-radius: var(--zenith-radius-pill);
-}
-
 /* ── Tracker controls ─────────────────────────────── */
 
 .zenith-tracker {
@@ -705,14 +661,6 @@
 }
 .zenith-tracker__steps {
     gap: var(--zenith-space-6);
-}
-/* In the wrapping layout a scale may stretch; in the rail it must not. Round
-   marks never stretch — a squashed circle is just a mistake. */
-.zenith-trail--wrap .zenith-tracker--scale {
-    flex: 1 1 220px;
-}
-.zenith-trail--wrap .zenith-tracker--scale .zenith-tracker__steps {
-    flex: none;
 }
 
 /* number → a −/+ stepper */
@@ -819,8 +767,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-8);
-    padding: var(--zenith-space-12) var(--zenith-space-12);
-    border: 1px solid var(--zenith-line);
+    padding: var(--zenith-space-12) var(--zenith-space-16) var(--zenith-space-16);
     border-radius: var(--zenith-radius-lg);
     background: var(--zenith-bg-secondary);
 }
@@ -829,42 +776,18 @@
     align-items: center;
     gap: var(--zenith-space-6);
 }
-.zenith-dblock__title {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-    min-width: 0;
-}
 .zenith-dblock__date {
-    font-size: var(--zenith-fs-lg);
-    font-weight: 600;
-    color: var(--zenith-text-normal);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
 }
 .zenith-dblock__meta {
     display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    font-size: var(--zenith-fs-sm);
+    gap: var(--zenith-space-12);
+    margin-inline-start: auto;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-md);
+    font-style: italic;
     color: var(--zenith-text-muted);
-}
-.zenith-dblock__badge {
-    padding: 1px var(--zenith-space-6);
-    border-radius: var(--zenith-radius-pill);
-    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
-    color: var(--zenith-accent);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
-}
-.zenith-dblock__streak {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    color: var(--color-orange, #e0913b);
 }
 
 /* ── The habits' container ────────────────────────── */
@@ -1092,6 +1015,7 @@
 }
 
 .zenith-hmon__label {
+    grid-column: 1;
     display: flex;
     align-items: center;
     gap: var(--zenith-space-12);
@@ -2002,42 +1926,45 @@ body.is-phone .zenith-ritual__foot > .zenith-btn {
 
 /* ── zenith-summary: a period's numbers inside a note ── */
 .zenith-summary {
+    /* The habit tracks inside take these from the month's grid. */
+    --hmon-row-h: 24px;
+    --hmon-fade: #fff;
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-8) 0;
-    border-top: 1px solid var(--zenith-line);
-    border-bottom: 1px solid var(--zenith-line);
+    gap: var(--zenith-space-12);
+    padding: var(--zenith-space-16) var(--zenith-space-20);
+    border-radius: var(--zenith-radius-lg);
+    background: var(--zenith-bg-secondary);
+    font-size: var(--zenith-fs-lg);
 }
 
-.zenith-summary__head {
+.zenith-summary__head,
+.zenith-summary__line {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--zenith-space-6);
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-16);
+}
+
+.zenith-summary__head > :last-child:not(:first-child) {
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-muted);
 }
 
 .zenith-summary__title {
-    flex: 1;
-    min-width: 10rem;
-    font-weight: 600;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-2xl);
 }
 
-.zenith-summary .zenith-summary__action.is-done {
-    color: var(--zenith-success-ink);
-    border-color: var(--zenith-success);
+.zenith-summary__line > :last-child {
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    text-align: end;
+    color: var(--zenith-text-muted);
 }
 
-.zenith-summary__section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-}
-
-.zenith-summary__section p,
 .zenith-summary__empty {
     margin: 0;
-    font-size: var(--zenith-fs-lg);
 }
 
 .zenith-summary__empty,
@@ -2045,19 +1972,21 @@ body.is-phone .zenith-ritual__foot > .zenith-btn {
     color: var(--zenith-text-faint);
 }
 
-.zenith-summary__label {
-    font-size: var(--zenith-fs-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
-    color: var(--zenith-text-faint);
+.zenith-summary__habits {
+    display: grid;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-4);
 }
 
 .zenith-summary__habit {
     display: grid;
-    grid-template-columns: minmax(6rem, 10rem) 1fr auto;
+    grid-template-columns: auto minmax(6.5em, 1fr) minmax(88px, 126px) 4em;
     align-items: center;
-    gap: var(--zenith-space-8);
-    font-size: var(--zenith-fs-lg);
+    gap: var(--zenith-space-12);
+}
+
+.zenith-summary__habit > svg {
+    color: var(--hmon-color);
 }
 
 .zenith-summary__habit-name {
@@ -2066,23 +1995,48 @@ body.is-phone .zenith-ritual__foot > .zenith-btn {
     white-space: nowrap;
 }
 
+.zenith-summary__week {
+    display: block;
+}
+
 .zenith-summary__bar {
     display: block;
     height: 4px;
     border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-bg-secondary);
+    background: var(--zenith-bg-hover);
     overflow: hidden;
 }
 
 .zenith-summary__bar > span {
     display: block;
     height: 100%;
-    background: var(--zenith-accent);
+    background: var(--hmon-color);
 }
 
 .zenith-summary__figure {
+    font-size: var(--zenith-fs-sm);
     font-variant-numeric: tabular-nums;
+    text-align: end;
     color: var(--zenith-text-muted);
+}
+
+.zenith-summary__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    padding-top: var(--zenith-space-12);
+    border-top: 1px solid var(--zenith-line);
+}
+
+.zenith-summary__foot > span {
+    flex: 1;
+    font-size: var(--zenith-fs-sm);
+    color: var(--zenith-text-faint);
+}
+
+.zenith-summary .zenith-summary__action.is-done {
+    color: var(--zenith-success-ink);
 }
 
 /* ── Year in review ── */
@@ -2229,4 +2183,91 @@ body.is-mobile .zenith-hmon__scroll {
 }
 body.is-mobile .zenith-hmon__scroll::-webkit-scrollbar {
     display: none;
+}
+
+/* ── The days as weeks, on a phone (WeekStrip) ────── */
+.zenith-jweek {
+    display: flex;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--zenith-space-4));
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.zenith-jweek::-webkit-scrollbar {
+    display: none;
+}
+.zenith-jweek > div {
+    display: grid;
+    flex: 0 0 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    scroll-snap-align: start;
+}
+.zenith-root .zenith-btn.zenith-jweek__day {
+    flex-direction: column;
+    gap: var(--zenith-space-4);
+    width: 100%;
+    height: auto;
+    min-height: 62px;
+    color: var(--text-normal);
+    font-weight: 400;
+}
+.zenith-jweek__day > span {
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+    text-transform: capitalize;
+}
+.zenith-jweek__day > b {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 30px;
+    border-radius: var(--zenith-radius-pill);
+    font-size: var(--zenith-fs-2xl);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    transition: background var(--zenith-transition-fast);
+}
+.zenith-jweek .zenith-jweek__day > i {
+    width: 4px;
+    height: 3px;
+    border-radius: var(--zenith-radius-pill);
+    background: transparent;
+    transition: width var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-jweek .zenith-jweek__day > i[style] {
+    background: var(--zenith-text-muted);
+}
+.zenith-root .zenith-btn.zenith-jweek__day.is-ahead {
+    color: var(--zenith-text-faint);
+}
+.zenith-jweek__day.is-today > :is(span, b) {
+    color: var(--text-accent);
+}
+.zenith-jweek__day.is-selected > b {
+    background: var(--zenith-accent);
+    color: var(--text-on-accent, #fff);
+    font-weight: 600;
+}
+
+/* ── Habits by the time of day they are kept at ───── */
+.zenith-hmon__grid .zenith-hmon__part {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    grid-column: 1;
+    align-self: stretch;
+    padding: var(--zenith-space-12) 0 var(--zenith-space-4);
+    background: var(--zenith-bg-primary);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+}
+.zenith-hmon__partband {
+    align-self: stretch;
+    background: var(--hmon-band);
+}
+.zenith-jday__part {
+    margin: var(--zenith-space-12) 0 0;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+    font-weight: 400;
 }

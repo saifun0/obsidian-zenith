@@ -213,6 +213,18 @@ the file, the closed ones below the open ones, so theirs can be changed under an
 focusable: press
 <kbd>↑</kbd>/<kbd>↓</kbd> to move a row without a pointer.
 
+## Many tasks at once
+
+**"…" → Select** marks several tasks: the bar at the bottom sets their date, priority or project,
+closes them or deletes them. It can be undone. With more than forty open tasks **Select** stands
+in the header itself, a group shows nine rows and **"N more"**, and projects appear beside the
+list to narrow it to one.
+
+On an iPad the list and the open task stand side by side. Changes to the open task are saved with
+the button at its foot; until there are any, there is no button.
+
+If a change could not be written to the file, the task itself says so, with **Try again**.
+
 ## Goals
 
 **Goals** are a page of their own in Tasks. A goal is a task tagged `#goal` (the tag is set in

@@ -21,10 +21,15 @@
  * The third is `.zenith-surface`: what is portalled onto <body> and so is
  * outside every root — a popover, the lightbox. It had native theme colours
  * with fallbacks written out, and could not use a button of the vocabulary,
- * whose colours are these. */
+ * whose colours are these.
+ *
+ * And the two frames of Obsidian's that Zenith writes over, its modal and its
+ * prompt, for the same reason. */
 .zenith-root,
 .zenith-settings-wrapper,
-.zenith-surface {
+.zenith-surface,
+.zenith-window,
+.zenith-search {
     /* ── Surface Colors ─────────────────────────── */
     --zenith-bg-primary: var(--background-primary);
     --zenith-bg-secondary: var(--background-secondary);

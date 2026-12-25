@@ -11,7 +11,6 @@ import {
     TimeField,
 } from '../../../components/ui/fields';
 import { AttachmentField } from '../../../modules/tasks/components/AttachmentField';
-import { QuickAddForm } from '../../../modules/tasks/components/QuickAddForm';
 import type { TaskAttachment } from '../../../modules/tasks/services/taskDetails';
 import { ProgressFigures } from '../../../modules/content/components/ProgressFigures';
 import type { ProgressValue } from '../../../modules/content/services/progress';
@@ -820,11 +819,6 @@ const ObsidianDialogFields: React.FC = () => {
                     placeholder={t('profiles.namePlaceholder')}
                     {...prompt}
                 />
-            </Demo>
-            <Demo label="QuickAddForm" source="QuickAddTaskModal" wide>
-                <div className="zenith-quick-add">
-                    <QuickAddForm autoFocus={false} onSubmit={() => Promise.resolve()} />
-                </div>
             </Demo>
         </Section>
     );

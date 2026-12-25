@@ -1,12 +1,11 @@
-import { App, Modal, Notice } from 'obsidian';
+import { App, Modal, Notice, ToggleComponent } from 'obsidian';
 import { VaultScaffoldService, VAULT_STRUCTURE } from './VaultScaffoldService';
 import { applyIcon } from './icons/applyIcon';
 import { translateNow as t, translateNowPlural as tp } from './i18n';
 
 /**
- * VaultScaffoldModal — confirmation for the (destructive) "set up vault
- * structure" action. Clearly states that all current top-level content will be
- * moved into the archive before proceeding.
+ * The vault's folders: which will be made, which are there already, and — a
+ * switch, off until it is asked for — what else would go to the archive.
  */
 export class VaultScaffoldModal extends Modal {
     private readonly service: VaultScaffoldService;
@@ -20,59 +19,47 @@ export class VaultScaffoldModal extends Modal {
     onOpen(): void {
         const { contentEl, titleEl } = this;
         titleEl.setText(t('scaffold.title'));
+        this.modalEl.addClass('zenith-window');
         contentEl.addClass('zenith-scaffold');
 
-        const items = this.service.itemsToArchive();
-
-        contentEl.createEl('p', {
-            text: t('scaffold.intro'),
-        });
+        const there = new Set(this.service.existing());
         const list = contentEl.createDiv({ cls: 'zenith-scaffold__folders' });
         for (const { name, icon } of VAULT_STRUCTURE) {
-            const row = list.createSpan({ cls: 'zenith-scaffold__folder' });
-            // Shows what you're about to get, rather than describing it.
-            applyIcon(row.createSpan({ cls: 'zenith-scaffold__folder-icon' }), icon, 14);
+            const kept = there.has(name);
+            const row = list.createDiv({
+                cls: `zenith-scaffold__folder${kept ? ' is-kept' : ''}`,
+            });
+            applyIcon(row.createSpan({ cls: 'zenith-scaffold__folder-icon' }), icon, 16);
             row.createSpan({ text: name });
+            if (kept) row.createEl('small', { text: t('scaffold.kept') });
         }
 
+        const items = this.service.itemsToArchive();
+        let archive = false;
         if (items.length > 0) {
-            const warn = contentEl.createDiv({ cls: 'zenith-scaffold__warn' });
-            warn.createEl('strong', {
-                text: tp('scaffold.willArchive', items.length),
-            });
-            warn.createDiv({
-                cls: 'zenith-scaffold__warn-desc',
-                text: t('scaffold.willArchive.desc'),
-            });
-            const preview = items.slice(0, 12).join(', ') + (items.length > 12 ? '…' : '');
-            warn.createDiv({ cls: 'zenith-scaffold__preview', text: preview });
-        } else {
-            contentEl.createEl('p', {
-                cls: 'zenith-scaffold__note',
-                text: t('scaffold.empty'),
-            });
+            const row = contentEl.createDiv({ cls: 'zenith-scaffold__archive' });
+            const words = row.createDiv();
+            words.createDiv({ text: t('scaffold.archive') });
+            const names = items.slice(0, 6).join(', ') + (items.length > 6 ? '…' : '');
+            words.createEl('small', { text: `${tp('scaffold.items', items.length)}: ${names}` });
+            new ToggleComponent(row).setValue(false).onChange((on) => (archive = on));
         }
 
         const actions = contentEl.createDiv({ cls: 'zenith-scaffold__actions' });
-        const cancel = actions.createEl('button', { text: t('scaffold.cancel') });
+        const cancel = actions.createEl('button', { text: t('common.cancel') });
         cancel.addEventListener('click', () => this.close());
-
-        const confirm = actions.createEl('button', {
-            text: items.length > 0 ? t('scaffold.createAndArchive') : t('scaffold.create'),
-            cls: 'mod-cta',
-        });
-        confirm.addEventListener('click', () => void this.run(confirm));
+        const confirm = actions.createEl('button', { text: t('common.create'), cls: 'mod-cta' });
+        confirm.addEventListener('click', () => void this.run(confirm, archive));
     }
 
-    private async run(btn: HTMLButtonElement): Promise<void> {
+    private async run(btn: HTMLButtonElement, archive: boolean): Promise<void> {
         if (this.busy) return;
         this.busy = true;
         btn.disabled = true;
         btn.setText(t('scaffold.working'));
         try {
-            const result = await this.service.scaffold();
+            const result = await this.service.scaffold(archive);
             const parts = [tp('scaffold.done.created', result.created.length)];
-            if (result.iconed > 0) parts.push(tp('scaffold.done.iconed', result.iconed));
             if (result.archived > 0) parts.push(tp('scaffold.done.archived', result.archived));
             new Notice(t('scaffold.done', { parts: parts.join(', ') }));
             this.onDone?.();
@@ -81,7 +68,7 @@ export class VaultScaffoldModal extends Modal {
             console.error('Zenith: vault scaffold failed', err);
             new Notice(t('scaffold.failed'));
             btn.disabled = false;
-            btn.setText(t('scaffold.createAndArchive'));
+            btn.setText(t('common.create'));
         } finally {
             this.busy = false;
         }

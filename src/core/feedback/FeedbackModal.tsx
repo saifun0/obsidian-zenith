@@ -1,21 +1,12 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Notice } from 'obsidian';
-import {
-    Bug,
-    Check,
-    CheckCircle2,
-    Copy,
-    ExternalLink,
-    Heart,
-    Lightbulb,
-    MessageSquare,
-    Send,
-    Star,
-} from 'lucide-react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
+import { FailLine } from '../../components/shared/FailLine';
 import { Modal } from '../../components/shared/Modal';
+import { Segmented } from '../../components/shared/Segmented';
+import { Switch } from '../../components/shared/Switch';
 import { useApp } from '../../context/AppContext';
 import { useTranslation } from '../i18n';
-import { GITHUB_ISSUES_URL } from '../links';
 import { openDialog } from '../openDialog';
 import { useZenithStore } from '../../store';
 import type ZenithPlugin from '../../main';
@@ -24,8 +15,6 @@ import {
     buildFeedbackIssueLink,
     buildFeedbackPayload,
     collectFeedbackDiagnostics,
-    FEEDBACK_CATEGORIES,
-    formatDiagnosticsLine,
     formatFeedbackMarkdown,
     MAX_FEEDBACK_CONTACT,
     MAX_FEEDBACK_MESSAGE,
@@ -41,12 +30,8 @@ interface FeedbackModalProps {
     onClose: () => void;
 }
 
-const CATEGORY_ICONS: Record<FeedbackCategory, React.ReactNode> = {
-    general: <MessageSquare size={ICON.sm} />,
-    praise: <Heart size={ICON.sm} />,
-    idea: <Lightbulb size={ICON.sm} />,
-    bug: <Bug size={ICON.sm} />,
-};
+/** As they are offered: what is written most often first. */
+const TOPICS: readonly FeedbackCategory[] = ['idea', 'bug', 'praise', 'general'];
 
 /** Open the feedback dialog from anywhere in the plugin. */
 export function openFeedbackModal(
@@ -59,19 +44,18 @@ export function openFeedbackModal(
 }
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
-    initialCategory = 'general',
+    initialCategory = 'idea',
     onClose,
 }) => {
     const { plugin } = useApp();
     const t = useTranslation();
     const formId = useId();
 
-    const [rating, setRating] = useState<number>(0);
-    const [hoverRating, setHoverRating] = useState<number>(0);
     const [category, setCategory] = useState<FeedbackCategory>(initialCategory);
     const [message, setMessage] = useState('');
     const [contact, setContact] = useState('');
     const [includeDiagnostics, setIncludeDiagnostics] = useState(true);
+    const [showSent, setShowSent] = useState(false);
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
     const [failedState, setFailedState] = useState<{
@@ -95,9 +79,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     }, []);
 
     const diagnostics = useMemo(() => collectFeedbackDiagnostics(plugin), [plugin]);
-    const diagnosticsLine = useMemo(() => formatDiagnosticsLine(diagnostics), [diagnostics]);
 
-    const shownRating = hoverRating || rating;
     const canSend = message.trim().length > 0 && !sending;
     const showCounter = message.length >= Math.floor(MAX_FEEDBACK_MESSAGE * 0.65);
     const nearLimit = message.length >= Math.floor(MAX_FEEDBACK_MESSAGE * 0.9);
@@ -116,7 +98,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     const handleSubmit = async (e?: React.FormEvent) => {
         e?.preventDefault();
         const payload = buildFeedbackPayload(
-            { rating, category, message, contact, includeDiagnostics },
+            { rating: 0, category, message, contact, includeDiagnostics },
             diagnostics
         );
         if (!payload || sending) return;
@@ -145,7 +127,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
      * fallbacks must carry that, not what was in the form when sending failed.
      */
     const currentPayload = () =>
-        buildFeedbackPayload({ rating, category, message, contact, includeDiagnostics }, diagnostics);
+        buildFeedbackPayload({ rating: 0, category, message, contact, includeDiagnostics }, diagnostics);
 
     const handleCopyFallback = async () => {
         if (!failedState) return;
@@ -186,7 +168,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
     if (sent) {
         return (
             <Modal
-                title={t('feedback.title')}
+                title={t('feedback.thanks.title')}
                 size="sm"
                 onClose={onClose}
                 footer={
@@ -195,16 +177,13 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     </button>
                 }
             >
-                <div className="zenith-feedback__thanks">
-                    <div className="zenith-feedback__thanks-icon">
-                        <CheckCircle2 size={28} />
-                    </div>
-                    <h4 className="zenith-feedback__thanks-title">{t('feedback.thanks.title')}</h4>
-                    <p className="zenith-feedback__thanks-body">{t('feedback.thanks.body')}</p>
-                </div>
+                <p className="zenith-dialog__sub">{t('feedback.thanks.body')}</p>
             </Modal>
         );
     }
+
+    // What would leave this device, word for word, for whoever wants to read it first.
+    const outgoing = currentPayload();
 
     return (
         <Modal
@@ -215,7 +194,16 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 <>
                     <button
                         type="button"
-                        className="zenith-btn zenith-btn--outline"
+                        className="zenith-btn zenith-btn--word zenith-dialog__aside"
+                        aria-expanded={showSent}
+                        disabled={!outgoing}
+                        onClick={() => setShowSent((v) => !v)}
+                    >
+                        {t('feedback.outgoing')}
+                    </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--ghost"
                         onClick={handleClose}
                         disabled={sending}
                     >
@@ -227,7 +215,6 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                         className="zenith-btn zenith-btn--cta"
                         disabled={!canSend}
                     >
-                        <Send size={ICON.sm} />
                         {sending ? t('feedback.sending') : t('feedback.send')}
                     </button>
                 </>
@@ -238,80 +225,18 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 className="zenith-form zenith-feedback"
                 onSubmit={(e) => void handleSubmit(e)}
             >
-                <p className="zenith-feedback__lead">{t('feedback.lead')}</p>
+                <Segmented
+                    label={t('feedback.category.label')}
+                    value={category}
+                    onChange={setCategory}
+                    options={TOPICS.map((id) => ({ id, label: t(`feedback.category.${id}`) }))}
+                />
 
                 <div className="zenith-field">
-                    <span className="zenith-field__label">{t('feedback.rating.label')}</span>
-                    <div
-                        className="zenith-feedback__stars"
-                        onMouseLeave={() => setHoverRating(0)}
-                    >
-                        {[1, 2, 3, 4, 5].map((star) => {
-                            const filled = star <= shownRating;
-                            return (
-                                <button
-                                    key={star}
-                                    type="button"
-                                    className={`zenith-feedback__star${filled ? ' is-filled' : ''}`}
-                                    aria-label={`${star} / 5`}
-                                    aria-pressed={rating === star}
-                                    onMouseEnter={() => setHoverRating(star)}
-                                    onClick={() => setRating(rating === star ? 0 : star)}
-                                >
-                                    <Star size={ICON.lg} />
-                                </button>
-                            );
-                        })}
-                        <span className="zenith-feedback__rating-caption">
-                            {shownRating > 0
-                                ? t(`feedback.rating.${shownRating}`)
-                                : t('feedback.rating.optional')}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="zenith-field">
-                    <span className="zenith-field__label">{t('feedback.category.label')}</span>
-                    <div
-                        className="zenith-feedback__categories"
-                        role="group"
-                        aria-label={t('feedback.category.label')}
-                    >
-                        {FEEDBACK_CATEGORIES.map((cat) => {
-                            const active = category === cat;
-                            return (
-                                <button
-                                    key={cat}
-                                    type="button"
-                                    aria-pressed={active}
-                                    className={`zenith-feedback__cat${active ? ' is-active' : ''}`}
-                                    onClick={() => setCategory(cat)}
-                                >
-                                    {CATEGORY_ICONS[cat]}
-                                    <span>{t(`feedback.category.${cat}`)}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                <div className="zenith-field">
-                    <div className="zenith-feedback__field-head">
-                        <label className="zenith-field__label" htmlFor="zenith-feedback-message">
-                            {t('feedback.message.label')}
-                        </label>
-                        {showCounter && (
-                            <span
-                                className={`zenith-feedback__counter${nearLimit ? ' is-near-limit' : ''}`}
-                            >
-                                {message.length} / {MAX_FEEDBACK_MESSAGE}
-                            </span>
-                        )}
-                    </div>
                     <textarea
-                        id="zenith-feedback-message"
                         className="zenith-input zenith-field__input zenith-field__textarea zenith-feedback__textarea"
-                        rows={4}
+                        aria-label={t('feedback.message.label')}
+                        rows={5}
                         maxLength={MAX_FEEDBACK_MESSAGE}
                         placeholder={t(`feedback.placeholder.${category}`)}
                         value={message}
@@ -326,45 +251,51 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                             }
                         }}
                     />
-                </div>
-
-                <div className="zenith-field">
-                    <label className="zenith-field__label" htmlFor="zenith-feedback-contact">
-                        {t('feedback.contact.label')}
-                    </label>
-                    <input
-                        id="zenith-feedback-contact"
-                        type="text"
-                        className="zenith-input zenith-field__input"
-                        maxLength={MAX_FEEDBACK_CONTACT}
-                        placeholder={t('feedback.contact.placeholder')}
-                        value={contact}
-                        onChange={(e) => setContact(e.target.value)}
-                    />
-                </div>
-
-                <label className="zenith-feedback__diag">
-                    <input
-                        type="checkbox"
-                        checked={includeDiagnostics}
-                        onChange={(e) => setIncludeDiagnostics(e.target.checked)}
-                    />
-                    <span className="zenith-feedback__diag-text">
-                        <span className="zenith-feedback__diag-title">
-                            {t('feedback.diagnostics.label')}
+                    {showCounter && (
+                        <span
+                            className={`zenith-feedback__counter${nearLimit ? ' is-near-limit' : ''}`}
+                        >
+                            {message.length} / {MAX_FEEDBACK_MESSAGE}
                         </span>
-                        <code className="zenith-feedback__diag-code">{diagnosticsLine}</code>
+                    )}
+                </div>
+
+                <input
+                    type="text"
+                    className="zenith-input zenith-field__input"
+                    aria-label={t('feedback.contact.placeholder')}
+                    maxLength={MAX_FEEDBACK_CONTACT}
+                    placeholder={t('feedback.contact.placeholder')}
+                    value={contact}
+                    onChange={(e) => setContact(e.target.value)}
+                />
+
+                <div className="zenith-dialog__switchrow">
+                    <span>
+                        {t('feedback.diagnostics.label')}
+                        <small>{t('feedback.diagnostics.desc')}</small>
                     </span>
-                </label>
+                    <Switch
+                        checked={includeDiagnostics}
+                        onChange={setIncludeDiagnostics}
+                        label={t('feedback.diagnostics.label')}
+                    />
+                </div>
+
+                {showSent && outgoing && (
+                    <pre className="zenith-feedback__outgoing">
+                        {formatFeedbackMarkdown(outgoing)}
+                    </pre>
+                )}
 
                 {failedState && (
                     <div className="zenith-feedback__fallback" role="alert">
-                        <div className="zenith-feedback__fallback-text">
+                        <FailLine>
                             {failedState.result.reason === 'server' &&
                             failedState.result.status === 429
                                 ? t('feedback.fallback.rateLimited')
                                 : t('feedback.fallback.body')}
-                        </div>
+                        </FailLine>
                         <div className="zenith-feedback__fallback-actions">
                             <button
                                 type="button"
@@ -385,18 +316,6 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                         </div>
                     </div>
                 )}
-
-                <div className="zenith-feedback__github-hint">
-                    <span>{t('feedback.githubHint')} </span>
-                    <a
-                        href={GITHUB_ISSUES_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="zenith-feedback__github-link"
-                    >
-                        GitHub Issues
-                    </a>
-                </div>
             </form>
         </Modal>
     );

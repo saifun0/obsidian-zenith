@@ -14,7 +14,7 @@ import { VaultScaffoldModal } from '../../../core/VaultScaffoldModal';
 import { FeedbackModal } from '../../../core/feedback/FeedbackModal';
 import { ImagePickerModal } from '../../../components/shared/ImagePickerModal';
 import { VaultFilePickerModal } from '../../../components/shared/VaultFilePickerModal';
-import { QuickAddTaskModal } from '../../../modules/tasks/QuickAddTaskModal';
+import { QuickAddWindow } from '../../../modules/tasks/components/QuickAddWindow';
 import { TaskEditorModal } from '../../../modules/tasks/components/TaskEditorModal';
 import { TaskLinkPickerModal } from '../../../modules/tasks/components/TaskLinkPickerModal';
 import { ImageLightbox } from '../../../modules/tasks/components/ImageLightbox';
@@ -26,7 +26,7 @@ import { SeriesModal } from '../../../modules/content/components/SeriesModal';
 import { SeriesSuggestModal } from '../../../modules/content/components/SeriesSuggestModal';
 import { groupSeries } from '../../../modules/content/services/series';
 import { ProjectSheet } from '../../../modules/projects/components/ProjectSheet';
-import { SyncQuickModal } from '../../../modules/sync/SyncQuickModal';
+import { SyncQuickWindow } from '../../../modules/sync/components/SyncQuickWindow';
 import { MediaPicker } from '../../../modules/media/components/MediaPicker';
 import { WeatherExpanded } from '../../../modules/weather/components/WeatherExpanded';
 import { getCachedWeather } from '../../../modules/weather/weatherService';
@@ -330,12 +330,13 @@ export const MODAL_CATALOG: readonly ModalEntry[] = [
     },
     {
         id: 'quickAddTask',
-        name: 'QuickAddTaskModal',
+        name: 'QuickAddWindow',
         owner: 'tasks',
-        kind: 'obsidian',
+        kind: 'react',
         writes: true,
-        create: ({ app, plugin, report }) =>
-            new QuickAddTaskModal(app, plugin, () => report('added')),
+        render: ({ report }, onClose) => (
+            <QuickAddWindow onClose={onClose} onSubmitted={() => report('added')} />
+        ),
     },
     {
         id: 'taskEditor',
@@ -444,11 +445,11 @@ export const MODAL_CATALOG: readonly ModalEntry[] = [
     },
     {
         id: 'syncQuick',
-        name: 'SyncQuickModal',
+        name: 'SyncQuickWindow',
         owner: 'sync',
-        kind: 'obsidian',
+        kind: 'react',
         writes: true,
-        create: ({ app, plugin }) => new SyncQuickModal(app, plugin),
+        render: (_ctx, onClose) => <SyncQuickWindow onClose={onClose} />,
     },
     {
         id: 'mediaPicker',

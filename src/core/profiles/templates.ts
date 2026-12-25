@@ -17,6 +17,8 @@ export interface ProfileTemplate {
     id: string;
     /** Lucide icon for its card. */
     icon: string;
+    /** What it is made of, for its card in the first window. */
+    glyphs: readonly string[];
     modules: readonly string[];
     /** Features switched on among the template's modules; the rest of theirs go off. */
     on: readonly FeatureId[] | 'all';
@@ -49,6 +51,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'minimum',
         icon: 'circle',
+        glyphs: ['layout-dashboard', 'list-checks', 'notebook-pen'],
         modules: ['dashboard', 'tasks', 'journal', 'search'],
         on: [
             ...BASICS,
@@ -67,6 +70,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'everything',
         icon: 'layers',
+        glyphs: ['layout-grid'],
         modules: [
             'dashboard',
             'navigator',
@@ -89,6 +93,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'habits',
         icon: 'repeat',
+        glyphs: ['notebook-pen', 'sunrise', 'bar-chart-3'],
         modules: ['dashboard', 'navigator', 'journal', 'tasks', 'search'],
         on: [
             ...BASICS,
@@ -120,6 +125,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'planning',
         icon: 'calendar-check',
+        glyphs: ['list-checks', 'calendar-days', 'folder-kanban'],
         // The journal only as the place captured tasks are written to.
         modules: [
             'dashboard',
@@ -165,6 +171,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'prayer',
         icon: 'moon-star',
+        glyphs: ['moon-star', 'calendar-days', 'notebook-pen'],
         // The journal in its smallest form: the day's prayers are written
         // into the daily note.
         modules: ['dashboard', 'navigator', 'prayer', 'journal', 'search'],
@@ -188,6 +195,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'study',
         icon: 'graduation-cap',
+        glyphs: ['graduation-cap', 'calendar-days', 'list-checks'],
         modules: [
             'dashboard',
             'navigator',
@@ -223,6 +231,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
     {
         id: 'reading',
         icon: 'book-open',
+        glyphs: ['library', 'star', 'target'],
         modules: ['dashboard', 'navigator', 'content', 'search'],
         on: [
             ...BASICS,

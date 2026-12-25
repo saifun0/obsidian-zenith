@@ -33,7 +33,7 @@ export class NotificationCenterModal extends PageModal {
         // differ in the class used by the native header close control, so tag
         // either supported native selector with our stable class.
         this.containerEl.addClass('zenith-notify-modal-window');
-        this.modalEl.addClass('zenith-notify-modal-window');
+        this.modalEl.addClass('zenith-window', 'zenith-notify-modal-window');
         const nativeClose = this.containerEl.querySelector<HTMLElement>(
             '.modal-close-button, .modal-header-button'
         );

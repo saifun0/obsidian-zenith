@@ -1,4 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef, type FC } from 'react';
+import type { Task } from '../../../store/taskSlice';
+import { useElementWidth } from '../../dashboard/grid/useElementWidth';
+import { bucketOf } from '../services/taskBuckets';
+import { closedGroups, detailKey } from '../services/taskViewState';
+import { LONG_LIST, projectCounts, projectOfTasks } from '../services/taskProjects';
+import { PickBar } from './PickBar';
+import { ProjectChips, SideProjects } from './ProjectFilter';
+import { TaskBeside } from './TaskBeside';
+import { TaskPageContext, type TaskPage } from './taskPage';
 import { Menu, Platform } from 'obsidian';
 import { MoreHorizontal, RotateCw, Search } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
@@ -13,7 +22,7 @@ import { isFiltering, parseSearch } from '../services/taskSearch';
 import { SearchField } from '../../../components/ui/fields';
 import { TaskList } from './TaskList';
 import { TaskStats } from './TaskStats';
-import { TaskEditorModal } from './TaskEditorModal';
+import { TaskEditorModal, type TaskEditorHandle } from './TaskEditorModal';
 import { TaskQuickLine, type TaskDraft } from './TaskQuickLine';
 import { RepeatHintLine } from './RepeatHintLine';
 import { GoalTree } from './GoalTree';
@@ -100,6 +109,12 @@ function leadLine({ today, late, done, next }: DaySummary, t: Translator): strin
 const isTyping = (el: EventTarget | null) =>
     el instanceof HTMLElement &&
     (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+
+/** A pane this wide has room for the open task beside the list. */
+const BESIDE_FROM = 860;
+
+/** A task picked, by its line and its words: the line alone may be another's by the next look. */
+const pickKey = (task: Task) => `${task.id} ${task.title}`;
 
 // ── Component ────────────────────────────────────────
 
@@ -346,11 +361,111 @@ export const TasksApp: FC = () => {
         setSearchOpen(false);
     };
 
+    // ── A long list ──────────────────────────────────
+
+    const openCount = useMemo(
+        () => listed.filter((x) => x.status !== 'done' && x.status !== 'cancelled').length,
+        [listed]
+    );
+    const long = openCount >= LONG_LIST;
+    const projectLinksOn = useFeature('projects.taskLinks');
+    const allProjects = useZenithStore((s) => s.projects);
+    const projectOf = useMemo(
+        () => projectOfTasks(long && projectLinksOn ? listed : [], allProjects),
+        [long, projectLinksOn, listed, allProjects]
+    );
+    const byProject = useMemo(() => projectCounts(listed, projectOf), [listed, projectOf]);
+    const [projectPath, setProjectPath] = useState('');
+    // One that is gone, or has nothing left to do, is not kept to.
+    const project = byProject.find((x) => x.project.filePath === projectPath)?.project;
+    const rows = useMemo(
+        () => (project ? shown.filter((x) => projectOf.get(x.id) === project) : shown),
+        [shown, project, projectOf]
+    );
+
+    // ── Several at once ──────────────────────────────
+
+    /** Those picked, by note and words; `null` when a tap opens a task. */
+    const [picked, setPicked] = useState<ReadonlyMap<string, Task> | null>(null);
+    const canPick = tab !== 'done' && !showGoals && !(statsOn && showStats) && openCount > 0;
+    const picking = canPick && picked !== null;
+    const stopPicking = () => setPicked(null);
+    useEffect(() => {
+        if (!canPick) setPicked(null);
+    }, [canPick]);
+
+    const closed = useZenithStore((s) => closedGroups(s.settings.taskView));
+    /** What is there to be picked: open, and not folded away with its group. */
+    const pickable = useMemo(
+        () =>
+            rows.filter(
+                (x) =>
+                    x.status !== 'done' &&
+                    x.status !== 'cancelled' &&
+                    !(
+                        groupMode !== 'none' &&
+                        closed.includes(
+                            groupMode === 'file' ? x.filePath : bucketOf(x, getTodayString())
+                        )
+                    )
+            ),
+        [rows, groupMode, closed]
+    );
+
+    // ── The task beside the list, on a tablet ────────
+
+    const splitRef = useRef<HTMLDivElement>(null);
+    const wide = useElementWidth(splitRef) >= BESIDE_FROM && Platform.isTablet;
+    const [beside, setBeside] = useState<{ task: Task; step?: number; at: number } | null>(null);
+    const besideRef = useRef<TaskEditorHandle>(null);
+    const besideShown = wide && !picking ? beside : null;
+
+    const page = useMemo<TaskPage>(
+        () => ({
+            picking: picking
+                ? {
+                      has: (task) => picked?.has(pickKey(task)) ?? false,
+                      toggle: (task) =>
+                          setPicked((was) => {
+                              const next = new Map(was);
+                              if (!next.delete(pickKey(task))) next.set(pickKey(task), task);
+                              return next;
+                          }),
+                  }
+                : undefined,
+            beside: wide
+                ? {
+                      key: besideShown && detailKey(besideShown.task),
+                      open: (task, step) =>
+                          void (async () => {
+                              if (besideRef.current && !(await besideRef.current.leave())) return;
+                              setBeside({ task, step, at: Date.now() });
+                          })(),
+                  }
+                : undefined,
+        }),
+        [picking, picked, wide, besideShown]
+    );
+
     // ── The menu behind ⋯ ────────────────────────────
 
     const reload = useCallback(() => plugin.dataService.reloadTasks(), [plugin]);
 
     const viewGroups: ViewActionGroup[] = [
+        {
+            id: 'pick',
+            actions: canPick
+                ? [
+                      {
+                          id: 'pick',
+                          title: t('tasks.pick'),
+                          icon: 'list-checks',
+                          checked: picking,
+                          run: () => setPicked(picking ? null : new Map()),
+                      },
+                  ]
+                : [],
+        },
         {
             id: 'page',
             actions: [
@@ -504,6 +619,9 @@ export const TasksApp: FC = () => {
         } else if (e.code === 'Slash' || e.key === '/') {
             e.preventDefault();
             openSearch();
+        } else if (e.key === 'Escape' && picking) {
+            e.preventDefault();
+            stopPicking();
         } else if (e.key === 'Escape' && searchOpen) {
             e.preventDefault();
             closeSearch();
@@ -532,187 +650,264 @@ export const TasksApp: FC = () => {
             />
         );
 
+    // Said on the page only where there is something to pick through; in "…" always.
+    const pickButton = (picking || (long && canPick)) && (
+        <button
+            type="button"
+            className="zenith-btn zenith-btn--word zenith-tasks-head__pick"
+            aria-pressed={picking}
+            onClick={() => setPicked(picking ? null : new Map())}
+        >
+            {t(picking ? 'common.cancel' : 'tasks.pick')}
+        </button>
+    );
+
     return (
-        <div className="zenith-tasks" ref={rootRef} tabIndex={-1} onKeyDown={onKeyDown}>
-            {/* The page inside the scroller: the scroller is the container the
+        <TaskPageContext.Provider value={page}>
+            <div className="zenith-tsplit" ref={splitRef}>
+                <div className="zenith-tasks" ref={rootRef} tabIndex={-1} onKeyDown={onKeyDown}>
+                    {/* The page inside the scroller: the scroller is the container the
                 layout asks how wide it is, and a container cannot restyle itself. */}
-            <div
-                className={`zenith-tasks__page ${statsShown ? 'is-stats' : goalsShown ? 'is-goals' : ''}`}
-            >
-                <header className="zenith-tasks-head">
-                    <div className="zenith-tasks-head__top">
-                        <h2 className="zenith-tasks-head__day">
-                            {goalsShown ? t('tasks.tab.goals') : dayHeading(t.locale)}
-                        </h2>
-                        {!inMenu && (
-                            <div className="zenith-tasks-head__actions">
-                                <button
-                                    type="button"
-                                    className={`zenith-phead__btn ${searchOpen ? 'is-on' : ''}`}
-                                    aria-label={t('tasks.searchOpen')}
-                                    title={`${t('tasks.searchOpen')} (/)`}
-                                    aria-pressed={searchOpen}
-                                    onClick={() => (searchOpen ? closeSearch() : openSearch())}
-                                >
-                                    <Search size={ICON.md} />
-                                </button>
-                                <button
-                                    type="button"
-                                    className="zenith-phead__btn"
-                                    aria-label={t('tasks.view.menu')}
-                                    title={t('tasks.view.menu')}
-                                    onClick={openMenu}
-                                >
-                                    <MoreHorizontal size={ICON.lg} />
-                                </button>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* A blank page is not told it has three kinds of nothing. */}
-                    {(goalsShown ? goalsLead : listed.length > 0) && (
-                        <p className="zenith-tasks-head__lead">
-                            {rollFigures(goalsShown ? goalsLead : lead)}
-                        </p>
-                    )}
-
-                    <nav className="zenith-wordtabs" aria-label={t('tasks.title')}>
-                        {(tasks.length ? tabs : []).map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                className={`zenith-wordtabs__tab ${tab === item.id && !statsShown ? 'is-on' : ''}`}
-                                aria-pressed={tab === item.id && !statsShown}
-                                onClick={() => {
-                                    setShowStats(false);
-                                    setTab(item.id);
-                                }}
-                            >
-                                {item.text}
-                                {!!item.count && (
-                                    <Rolling
-                                        className="zenith-wordtabs__count"
-                                        value={item.count}
-                                    />
+                    <div
+                        className={`zenith-tasks__page ${statsShown ? 'is-stats' : goalsShown ? 'is-goals' : ''}`}
+                    >
+                        <header className="zenith-tasks-head">
+                            <div className="zenith-tasks-head__top">
+                                <h2 className="zenith-tasks-head__day">
+                                    {goalsShown ? t('tasks.tab.goals') : dayHeading(t.locale)}
+                                </h2>
+                                {inMenu ? (
+                                    pickButton
+                                ) : (
+                                    <div className="zenith-tasks-head__actions">
+                                        <button
+                                            type="button"
+                                            className={`zenith-phead__btn ${searchOpen ? 'is-on' : ''}`}
+                                            aria-label={t('tasks.searchOpen')}
+                                            title={`${t('tasks.searchOpen')} (/)`}
+                                            aria-pressed={searchOpen}
+                                            onClick={() =>
+                                                searchOpen ? closeSearch() : openSearch()
+                                            }
+                                        >
+                                            <Search size={ICON.md} />
+                                        </button>
+                                        {pickButton}
+                                        <button
+                                            type="button"
+                                            className="zenith-phead__btn"
+                                            aria-label={t('tasks.view.menu')}
+                                            title={t('tasks.view.menu')}
+                                            onClick={openMenu}
+                                        >
+                                            <MoreHorizontal size={ICON.lg} />
+                                        </button>
+                                    </div>
                                 )}
-                            </button>
-                        ))}
-                        {tasksLoading && (
-                            <RotateCw
-                                size={ICON.xs}
-                                className="zenith-spin zenith-wordtabs__busy"
-                            />
-                        )}
-                    </nav>
+                            </div>
 
-                    {searchOpen && !statsShown && (
-                        <div
-                            className="zenith-tasks-search"
-                            ref={searchBoxRef}
-                            onFocus={() => setSearchFocus(true)}
-                            onBlur={(e) => {
-                                if (!e.currentTarget.contains(e.relatedTarget))
-                                    setSearchFocus(false);
-                            }}
-                        >
-                            <SearchField
-                                value={search}
-                                onChange={setSearch}
-                                placeholder={t('tasks.searchHint')}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Escape') {
-                                        e.preventDefault();
-                                        e.stopPropagation();
-                                        closeSearch();
-                                        rootRef.current?.focus();
-                                    }
-                                }}
-                                aria-label={t('tasks.searchOpen')}
-                            />
-                            <div
-                                className={`zenith-tasks-search__chips ${searchFocus || !search ? 'is-shown' : ''}`}
-                            >
-                                {suggestions.map((token) => (
+                            {/* A blank page is not told it has three kinds of nothing. */}
+                            {(goalsShown ? goalsLead : listed.length > 0) && (
+                                <p className="zenith-tasks-head__lead">
+                                    {rollFigures(goalsShown ? goalsLead : lead)}
+                                </p>
+                            )}
+
+                            <nav className="zenith-wordtabs" aria-label={t('tasks.title')}>
+                                {(tasks.length ? tabs : []).map((item) => (
                                     <button
-                                        key={token}
+                                        key={item.id}
                                         type="button"
-                                        className="zenith-tasks-search__chip"
-                                        onMouseDown={(e) => e.preventDefault()}
-                                        onClick={() => addToken(token)}
+                                        className={`zenith-wordtabs__tab ${tab === item.id && !statsShown ? 'is-on' : ''}`}
+                                        aria-pressed={tab === item.id && !statsShown}
+                                        onClick={() => {
+                                            setShowStats(false);
+                                            setTab(item.id);
+                                        }}
                                     >
-                                        {token}
+                                        {item.text}
+                                        {!!item.count && (
+                                            <Rolling
+                                                className="zenith-wordtabs__count"
+                                                value={item.count}
+                                            />
+                                        )}
                                     </button>
                                 ))}
-                            </div>
-                        </div>
-                    )}
-                </header>
+                                {tasksLoading && (
+                                    <RotateCw
+                                        size={ICON.xs}
+                                        className="zenith-spin zenith-wordtabs__busy"
+                                    />
+                                )}
+                            </nav>
 
-                <div className="zenith-tasks__main">
-                    {statsShown ? (
-                        <TaskStats tasks={tasks} />
-                    ) : showGoals ? (
-                        <>
-                            <TimerCard line />
-                            <GoalTree tasks={tasks} goalTag={goalTag} />
-                        </>
-                    ) : (
-                        <>
-                            {tab !== 'done' && <TaskQuickLine ref={quickRef} onExpand={setDraft} />}
-                            <TimerCard line />
-                            {repeatsOn && tab === 'all' && !filtering && (
-                                <RepeatHintLine tasks={tasks} />
-                            )}
-                            {reorderMode && (
-                                <button
-                                    type="button"
-                                    className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tasks-reorder"
-                                    onClick={() => setReorderMode(false)}
-                                >
-                                    {t('tasks.view.reorderDone')}
-                                </button>
-                            )}
-                            {tasksLoading && tasks.length === 0 ? (
+                            {searchOpen && !statsShown && (
                                 <div
-                                    className="zenith-tasks-loading"
-                                    role="status"
-                                    aria-label={t('tasks.loading')}
+                                    className="zenith-tasks-search"
+                                    ref={searchBoxRef}
+                                    onFocus={() => setSearchFocus(true)}
+                                    onBlur={(e) => {
+                                        if (!e.currentTarget.contains(e.relatedTarget))
+                                            setSearchFocus(false);
+                                    }}
                                 >
-                                    {[62, 48, 71, 40].map((w) => (
-                                        <span
-                                            key={w}
-                                            className="zenith-skeleton zenith-tasks-loading__row"
-                                            style={{ width: `${w}%` }}
-                                        />
-                                    ))}
+                                    <SearchField
+                                        value={search}
+                                        onChange={setSearch}
+                                        placeholder={t('tasks.searchHint')}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Escape') {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                closeSearch();
+                                                rootRef.current?.focus();
+                                            }
+                                        }}
+                                        aria-label={t('tasks.searchOpen')}
+                                    />
+                                    <div
+                                        className={`zenith-tasks-search__chips ${searchFocus || !search ? 'is-shown' : ''}`}
+                                    >
+                                        {suggestions.map((token) => (
+                                            <button
+                                                key={token}
+                                                type="button"
+                                                className="zenith-tasks-search__chip"
+                                                onMouseDown={(e) => e.preventDefault()}
+                                                onClick={() => addToken(token)}
+                                            >
+                                                {token}
+                                            </button>
+                                        ))}
+                                    </div>
                                 </div>
-                            ) : (
-                                <TaskList
-                                    tasks={shown}
-                                    page={tab}
-                                    groupMode={groupMode}
-                                    sort={filters.sort}
-                                    reorderable={byHand.tasks}
-                                    subtasksReorderable={byHand.subtasks}
-                                    empty={empty}
-                                />
                             )}
-                        </>
-                    )}
+                        </header>
+
+                        <div className="zenith-tasks__main">
+                            {statsShown ? (
+                                <TaskStats tasks={tasks} />
+                            ) : showGoals ? (
+                                <>
+                                    <TimerCard line />
+                                    <GoalTree tasks={tasks} goalTag={goalTag} />
+                                </>
+                            ) : (
+                                <>
+                                    {byProject.length > 1 && (
+                                        <ProjectChips
+                                            counts={byProject}
+                                            all={openCount}
+                                            chosen={project}
+                                            onChoose={setProjectPath}
+                                        />
+                                    )}
+                                    {tab !== 'done' && !picking && (
+                                        <TaskQuickLine ref={quickRef} onExpand={setDraft} />
+                                    )}
+                                    <TimerCard line />
+                                    {repeatsOn && tab === 'all' && !filtering && (
+                                        <RepeatHintLine tasks={tasks} />
+                                    )}
+                                    {reorderMode && (
+                                        <button
+                                            type="button"
+                                            className="zenith-btn zenith-btn--link zenith-btn--inline zenith-tasks-reorder"
+                                            onClick={() => setReorderMode(false)}
+                                        >
+                                            {t('tasks.view.reorderDone')}
+                                        </button>
+                                    )}
+                                    {tasksLoading && tasks.length === 0 ? (
+                                        <div
+                                            className="zenith-tasks-loading"
+                                            role="status"
+                                            aria-label={t('tasks.loading')}
+                                        >
+                                            {[62, 48, 71, 40].map((w) => (
+                                                <span
+                                                    key={w}
+                                                    className="zenith-skeleton zenith-tasks-loading__row"
+                                                    style={{ width: `${w}%` }}
+                                                />
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <TaskList
+                                            tasks={rows}
+                                            page={`${tab} ${project?.filePath ?? ''}`}
+                                            long={long}
+                                            groupMode={groupMode}
+                                            sort={filters.sort}
+                                            reorderable={byHand.tasks && !picking}
+                                            subtasksReorderable={byHand.subtasks && !picking}
+                                            empty={empty}
+                                        />
+                                    )}
+                                    {picking && picked && (
+                                        <PickBar
+                                            picked={[...picked.values()]}
+                                            onAll={
+                                                pickable.length > picked.size
+                                                    ? () =>
+                                                          setPicked(
+                                                              new Map(
+                                                                  pickable.map((x) => [
+                                                                      pickKey(x),
+                                                                      x,
+                                                                  ])
+                                                              )
+                                                          )
+                                                    : undefined
+                                            }
+                                            onNone={() => setPicked(new Map())}
+                                            onDone={stopPicking}
+                                        />
+                                    )}
+                                </>
+                            )}
+                        </div>
+
+                        {tasks.length > 0 && !statsShown && !goalsShown && (
+                            <TasksSide
+                                tasks={tasks}
+                                listed={listed}
+                                projects={
+                                    byProject.length > 1 && (
+                                        <SideProjects
+                                            counts={byProject}
+                                            all={openCount}
+                                            chosen={project}
+                                            onChoose={setProjectPath}
+                                        />
+                                    )
+                                }
+                                onGoals={() => setTab('goals')}
+                            />
+                        )}
+
+                        {draft && (
+                            <TaskEditorModal
+                                initial={draft}
+                                onClose={() => setDraft(null)}
+                                onSaved={reload}
+                            />
+                        )}
+                    </div>
                 </div>
-
-                {tasks.length > 0 && !statsShown && !goalsShown && (
-                    <TasksSide tasks={tasks} listed={listed} onGoals={() => setTab('goals')} />
-                )}
-
-                {draft && (
-                    <TaskEditorModal
-                        initial={draft}
-                        onClose={() => setDraft(null)}
-                        onSaved={reload}
+                {besideShown && (
+                    <TaskBeside
+                        key={besideShown.at}
+                        task={besideShown.task}
+                        step={besideShown.step}
+                        handle={besideRef}
+                        onClose={() => setBeside(null)}
+                        onFresh={(task) => setBeside({ task, at: Date.now() })}
+                        reload={reload}
                     />
                 )}
             </div>
-        </div>
+        </TaskPageContext.Provider>
     );
 };

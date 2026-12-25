@@ -7,6 +7,7 @@ import React, {
     type FC,
     type ReactNode,
 } from 'react';
+import { openNoteRepair } from './NoteRepairWindow';
 import { Notice, Platform } from 'obsidian';
 import { ChevronRight, Layers, Trash2, X } from 'lucide-react';
 import type { ContentItem } from '../../../store/contentSlice';
@@ -72,7 +73,8 @@ export const ContentGallery: FC<ContentGalleryProps> = ({
     onCreateInSeries,
 }) => {
     const t = useTranslation();
-    const { app } = useApp();
+    const { app, plugin } = useApp();
+    const broken = useZenithStore((s) => s.brokenNotes);
     const typeOf = types.typeOf;
     const patchContentItem = useZenithStore((s) => s.patchContentItem);
     const resumeOn = useFeature('content.resume');
@@ -408,6 +410,25 @@ export const ContentGallery: FC<ContentGalleryProps> = ({
                         <X size={ICON.md} />
                     </button>
                 </div>
+            )}
+
+            {!narrowed && !selecting && broken.length > 0 && (
+                <section className="zenith-shelf__part">
+                    {heading(t('content.unread.title'), broken.length)}
+                    <div className="zenith-shelf__grid">
+                        {broken.map((note) => (
+                            <button
+                                key={note.filePath}
+                                type="button"
+                                className="zenith-shelf__broken"
+                                onClick={() => openNoteRepair(plugin, note.filePath)}
+                            >
+                                <b>{note.filePath.split('/').pop()}</b>
+                                <span>{t('content.unread.line', { line: String(note.line) })}</span>
+                            </button>
+                        ))}
+                    </div>
+                </section>
             )}
 
             {shown.length === 0 ? (

@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BaseModule } from '../../core/IModule';
 import { useZenithStore } from '../../store';
-import { SyncQuickModal } from './SyncQuickModal';
+import { openSyncQuick } from './components/SyncQuickWindow';
 import { syncSettingsSchema } from './settings.schema';
 import { SettingsSyncService } from './services/settingsSync';
 import { FileSyncService } from './services/fileSync';
@@ -239,7 +239,7 @@ export class SyncModule extends BaseModule {
      * costs a tab.
      */
     activateView(): Promise<void> {
-        new SyncQuickModal(this.plugin.app, this.plugin).open();
+        openSyncQuick(this.plugin);
         return Promise.resolve();
     }
 

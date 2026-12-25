@@ -143,12 +143,11 @@ export function buildFeedbackPayload(
 /** Plain Markdown copy of the submission, for clipboard or GitHub fallback. */
 export function formatFeedbackMarkdown(payload: FeedbackPayload): string {
     const lines: string[] = [];
-    const stars =
-        payload.rating > 0
-            ? `${'★'.repeat(payload.rating)}${'☆'.repeat(5 - payload.rating)} (${payload.rating}/5)`
-            : '—';
     lines.push(`**Category:** ${payload.category}`);
-    lines.push(`**Rating:** ${stars}`);
+    if (payload.rating > 0) {
+        const stars = '★'.repeat(payload.rating) + '☆'.repeat(5 - payload.rating);
+        lines.push(`**Rating:** ${stars} (${payload.rating}/5)`);
+    }
     if (payload.contact) lines.push(`**Contact:** ${payload.contact}`);
     lines.push('', payload.message);
     if (payload.diagnostics) {

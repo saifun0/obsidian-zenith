@@ -60,6 +60,8 @@ so re-adding a tracker finds its history rather than a blank slate.
   by staying under it, zero included; going over is a miss, not a partial day.
 - **Rest days.** Write `rest` (or `отдых`) as a tracker's value — `sport: rest` — and that day
   neither breaks a streak nor adds to it: a planned day off is not a lapse.
+- **Time of day.** Morning, day or evening. The habit month and the day's page group the habits by
+  it; a habit without one comes last.
 - **Changing a goal does not rewrite the past.** The old goal is kept for the days before
   today, so raising "3 a week" to 5 does not turn last month's good weeks into failures.
 
@@ -79,12 +81,9 @@ block to your own template to get the same.
 The date comes from the note the block sits in, not from the clock — so opening last
 Tuesday and ticking a habit records it against last Tuesday.
 
-In the block the controls **scroll sideways rather than wrap**: a block is one line of a
-note, and a line that grew with the number of habits would push the note about. On the
-Check-in card they wrap onto as many lines as they need, so every habit is in sight at
-once; a card too small for all of them scrolls down. Either way none is ever dropped — the
-controls that used to wrap were cut off when a card was resized small, which silently made
-some habits un-tickable at some sizes.
+The trackers are round marks, the ones on the Check-in card, all in sight at once. A tick is put
+with one press; a scale or a number opens its field, and the mark fills as far as the goal is
+met. Beside the date stands how many are marked.
 
 Pattern tokens are `YYYY`, `YY`, `MMMM`, `MMM`, `MM`, `M`, `DD`, `D`, `dddd`, `ddd`, with
 `[…]` for literals; a `/` nests notes in subfolders (`YYYY/MM/DD`). Month and weekday names
@@ -263,9 +262,9 @@ up and still due (and the tags of the ones done); each habit's kept days and bes
 finished and started in the library; prayers on time; fasts; words written. Days after today are
 never counted — a week under way is reported as far as it has got.
 
-- **Freeze** writes the numbers into the note, under the block, as a Markdown callout — so the
+- **Write into the note** puts the numbers into the note, under the block, as a Markdown callout — so the
   week stays what it was even if its notes are edited later, and reads without the plugin.
-  Nothing already in the note is changed; freezing again adds another snapshot.
+  Nothing already in the note is changed; writing again adds another snapshot.
 - **Mark reviewed** (in a review note) sets `reviewed: true`; pressing it again removes the key.
 
 With **Periodic Notes** also on, the settings warn that its notes and Zenith's are two separate

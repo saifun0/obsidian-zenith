@@ -56,10 +56,17 @@ export interface ContentItem {
     updatedAt?: number;
 }
 
+export interface BrokenNote {
+    filePath: string;
+    line: number;
+}
+
 // ── Content Slice ────────────────────────────────────
 
 export interface ContentSlice {
     contentItems: ContentItem[];
+    /** Notes in the library's folder whose properties do not read, and the line. */
+    brokenNotes: readonly BrokenNote[];
     contentLoading: boolean;
     /**
      * An item the library should open on next render, set from outside the
@@ -93,6 +100,7 @@ export interface ContentSlice {
 
 export const createContentSlice: ZenithSliceCreator<ContentSlice> = (set) => ({
     contentItems: [],
+    brokenNotes: [],
     contentLoading: false,
     focusContentId: null,
     contentGenreFilter: null,

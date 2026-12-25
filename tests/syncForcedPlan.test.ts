@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildForcedPlan } from '../src/modules/sync/services/syncPlan';
+import { buildForcedPlan, keepDeleted } from '../src/modules/sync/services/syncPlan';
 import { autoHold } from '../src/modules/sync/autoPolicy';
 import type {
     FileEntity,
@@ -189,5 +189,19 @@ describe('a forced plan cannot run unattended', () => {
     it('is held back by the automatic gate', () => {
         const plan = buildForcedPlan([f('a.md', 1, T)], [], [], 'push', opts());
         expect(autoHold(plan, 'smart')).toBe('forced_overwrite');
+    });
+});
+
+describe('keeping what was about to be deleted', () => {
+    it('brings it back on the side that lost it, and touches nothing else', () => {
+        const local = [f('a.md', 10, T), f('same.md', 5, T)];
+        const remote = [f('gone.md', 5, T), f('same.md', 5, T)];
+        const pushed = keepDeleted(buildForcedPlan(local, remote, [], 'push', opts()));
+        expect(at(pushed, 'gone.md')).toBe('remote_is_created_then_pull');
+        expect(at(pushed, 'a.md')).toBe('local_is_created_then_push');
+        expect(pushed.stats.deleteRemote + pushed.stats.deleteLocal).toBe(0);
+
+        const pulled = keepDeleted(buildForcedPlan(local, remote, [], 'pull', opts()));
+        expect(at(pulled, 'a.md')).toBe('local_is_created_then_push');
     });
 });

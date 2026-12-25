@@ -30,7 +30,6 @@ export const SEARCH_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'search.hint.done': 'done',
         'search.hint.note': 'the note',
         'search.hint.tab': 'in a new tab',
-        'search.hint.close': 'to close',
         'search.ribbon': 'Search Zenith',
 
         'settings.searchHotkey': 'Hotkey',
@@ -80,7 +79,6 @@ export const SEARCH_STRINGS: { en: Record<string, string>; ru: Record<string, st
         'search.hint.done': 'выполнено',
         'search.hint.note': 'заметка',
         'search.hint.tab': 'в новой вкладке',
-        'search.hint.close': 'закрыть',
         'search.ribbon': 'Поиск по Zenith',
 
         'settings.searchHotkey': 'Горячая клавиша',

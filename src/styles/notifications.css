@@ -1,89 +1,81 @@
 /* ── Notification center ─────────────────────────────
    A plain list, the way the rest of the plugin draws lists: no card per item,
-   a hairline between them, and unread marked by a dot rather than a fill. */
+   a hairline between them, and unread told by its full ink. */
 
-.zenith-notify-modal {
-    padding-top: 0;
+.modal.zenith-notify-modal-window {
+    width: min(520px, 94vw);
 }
-
-.zenith-notify__bar {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--zenith-space-4);
-    margin-bottom: var(--zenith-space-8);
-}
-
 .zenith-notify__day {
-    margin: var(--zenith-space-16) 0 var(--zenith-space-4);
-    font-size: var(--font-ui-smaller);
-    font-weight: 600;
-    color: var(--zenith-text-faint);
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
+    margin: var(--zenith-space-20) 0 var(--zenith-space-2);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+    color: var(--zenith-text-normal);
 }
-
+.zenith-notify > section:first-child .zenith-notify__day {
+    margin-top: 0;
+}
 .zenith-notify__list {
     list-style: none;
     margin: 0;
     padding: 0;
 }
-
 .zenith-notify__item {
     display: flex;
-    align-items: flex-start;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-8) 0 var(--zenith-space-8) var(--zenith-space-16);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--zenith-space-8);
+    padding-block: var(--zenith-space-6);
     border-bottom: 1px solid var(--zenith-line);
-    position: relative;
 }
-
-.zenith-notify__item.is-unread::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: calc(var(--zenith-space-8) + 6px);
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--zenith-accent);
-}
-
 .zenith-notify__text {
     flex: 1;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
 }
-
+.zenith-notify button.zenith-notify__text {
+    display: block;
+    height: auto;
+    padding: var(--zenith-space-4) 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+    cursor: pointer;
+}
+.zenith-notify__title,
+.zenith-notify__meta {
+    display: block;
+    overflow-wrap: anywhere;
+}
 .zenith-notify__title {
+    font-size: var(--zenith-fs-xl);
+    color: var(--zenith-text-muted);
+}
+.zenith-notify__item.is-unread .zenith-notify__title {
     color: var(--zenith-text-normal);
 }
-
-.zenith-notify__item:not(.is-unread) .zenith-notify__title {
-    color: var(--zenith-text-muted);
+@media (hover: hover) {
+    .zenith-notify button.zenith-notify__text:hover .zenith-notify__title {
+        color: var(--zenith-accent);
+    }
 }
-
-.zenith-notify__body,
 .zenith-notify__meta {
-    font-size: var(--font-ui-smaller);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-notify__meta {
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
-
-.zenith-notify__missed {
-    margin-left: var(--zenith-space-8);
-    color: var(--text-warning);
-}
-
-/* Always visible: this list is used on phones, and a phone has no hover. */
 .zenith-notify__actions {
     display: flex;
-    gap: var(--zenith-space-2);
-    flex-shrink: 0;
+    flex: none;
+}
+.zenith-notify__snooze {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-6);
+    padding-block: var(--zenith-space-4) var(--zenith-space-6);
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard);
 }
 
 /* ── The popup itself ─────────────────────────────── */

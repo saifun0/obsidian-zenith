@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
-import { CornerDownRight, Link2 } from 'lucide-react';
+import { Link2 } from 'lucide-react';
 import { Modal } from '../../../components/shared/Modal';
 import { SearchField } from '../../../components/ui/fields';
 import { getTodayString } from '../../../core/dateUtils';
@@ -99,17 +99,19 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
         [allItems, query, includeClosed, excludeKey, existingAttachments]
     );
 
-    // When active-only search finds nothing, check whether completed tasks match
-    // so we can offer a one-click reveal instead of a dead end.
-    const hiddenClosedCount = useMemo(() => {
-        if (includeClosed || matches.length > 0 || !query.trim()) return 0;
-        return searchLinkableItems(allItems, {
-            query,
-            includeClosed: true,
-            excludeKey,
-            existingAttachments,
-        }).length;
-    }, [allItems, query, includeClosed, matches.length, excludeKey, existingAttachments]);
+    // How many more the closed ones would add, for the word at the foot.
+    const closedCount = useMemo(() => {
+        if (includeClosed) return 0;
+        const count = (closed: boolean) =>
+            searchLinkableItems(allItems, {
+                query,
+                includeClosed: closed,
+                excludeKey,
+                existingAttachments,
+                limit: Number.MAX_SAFE_INTEGER,
+            }).length;
+        return Math.max(0, count(true) - count(false));
+    }, [allItems, query, includeClosed, excludeKey, existingAttachments]);
 
     const manualTarget = useMemo(() => {
         if (!onPickManual) return '';
@@ -170,13 +172,35 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
 
     const today = getTodayString();
 
+    const picked = activeIndex < matches.length || !!manualTarget;
     const footer = (
-        <div className="zenith-taskpick__foot">
-            <span className="zenith-taskpick__keys">{t('tasks.linkPicker.keys')}</span>
-            <button type="button" className="zenith-btn zenith-btn--outline" onClick={onClose}>
+        <>
+            {closedCount > 0 || includeClosed ? (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--word zenith-dialog__aside"
+                    aria-pressed={includeClosed}
+                    onClick={() => setIncludeClosed((v) => !v)}
+                >
+                    {includeClosed
+                        ? t('tasks.linkPicker.hideClosed')
+                        : t('tasks.linkPicker.showClosed', { count: closedCount })}
+                </button>
+            ) : (
+                <span className="zenith-dialog__aside" />
+            )}
+            <button type="button" className="zenith-btn zenith-btn--ghost" onClick={onClose}>
                 {t('common.cancel')}
             </button>
-        </div>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--cta"
+                disabled={totalCount === 0 || !picked}
+                onClick={() => selectAt(activeIndex)}
+            >
+                {t('tasks.linkPicker.link')}
+            </button>
+        </>
     );
 
     return (
@@ -197,42 +221,11 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                     autoFocus
                     onKeyDown={handleSearchKeyDown}
                 />
-                <div
-                    className="zenith-taskpick__filters"
-                    role="group"
-                    aria-label={t('tasks.linkPicker.filterLabel')}
-                >
-                    <button
-                        type="button"
-                        className={`zenith-taskpick__filter ${!includeClosed ? 'is-on' : ''}`}
-                        aria-pressed={!includeClosed}
-                        onClick={() => setIncludeClosed(false)}
-                    >
-                        {t('tasks.linkPicker.active')}
-                    </button>
-                    <button
-                        type="button"
-                        className={`zenith-taskpick__filter ${includeClosed ? 'is-on' : ''}`}
-                        aria-pressed={includeClosed}
-                        onClick={() => setIncludeClosed(true)}
-                    >
-                        {t('tasks.linkPicker.all')}
-                    </button>
-                </div>
             </div>
 
             {totalCount === 0 ? (
                 <div className="zenith-taskpick__empty">
                     <p className="zenith-taskpick__none">{t('tasks.linkPicker.none')}</p>
-                    {hiddenClosedCount > 0 && (
-                        <button
-                            type="button"
-                            className="zenith-btn zenith-btn--outline zenith-btn--sm zenith-taskpick__reveal"
-                            onClick={() => setIncludeClosed(true)}
-                        >
-                            {t('tasks.linkPicker.showClosed', { count: hiddenClosedCount })}
-                        </button>
-                    )}
                 </div>
             ) : (
                 <ul
@@ -245,6 +238,13 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                         const { item, indentDepth, showBreadcrumb } = match;
                         const active = idx === activeIndex;
                         const closed = isClosedItem(item);
+                        // What it is a part of; a subtask under its own task needs no telling.
+                        const under =
+                            showBreadcrumb && item.parents.length > 0
+                                ? item.parents.join(' › ')
+                                : indentDepth > 0
+                                  ? ''
+                                  : item.noteName;
                         const dueLabel = item.dueDate ? shortDate(item.dueDate, today, t) : '';
                         return (
                             <li key={item.key} role="presentation">
@@ -264,18 +264,13 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                     style={
                                         indentDepth > 0
                                             ? {
-                                                  paddingLeft: `${10 + Math.min(indentDepth, 4) * 18}px`,
+                                                  paddingInlineStart: `${10 + Math.min(indentDepth, 4) * 18}px`,
                                               }
                                             : undefined
                                     }
                                     onMouseEnter={() => setActiveIndex(idx)}
                                     onClick={() => selectAt(idx)}
                                 >
-                                    {indentDepth > 0 && (
-                                        <span className="zenith-taskpick__elbow" aria-hidden="true">
-                                            <CornerDownRight size={ICON.xs} />
-                                        </span>
-                                    )}
                                     <span className="zenith-taskpick__status" aria-hidden="true">
                                         <StatusBox status={item.status} size={ICON.sm} />
                                     </span>
@@ -283,29 +278,15 @@ export const TaskLinkPickerModal: FC<TaskLinkPickerModalProps> = ({
                                         <span className="zenith-taskpick__title">
                                             {highlightWords(item.plain, query)}
                                         </span>
-                                        {showBreadcrumb && item.parents.length > 0 && (
+                                        {under && (
                                             <span className="zenith-taskpick__crumb">
-                                                <CornerDownRight
-                                                    size={ICON.xs}
-                                                    aria-hidden="true"
-                                                />
-                                                <span>
-                                                    {highlightWords(
-                                                        item.parents.join(' › '),
-                                                        query
-                                                    )}
-                                                </span>
+                                                {highlightWords(under, query)}
                                             </span>
                                         )}
                                     </span>
-                                    <span className="zenith-taskpick__meta">
-                                        {dueLabel && (
-                                            <span className="zenith-taskpick__due">{dueLabel}</span>
-                                        )}
-                                        <span className="zenith-taskpick__where">
-                                            {item.noteName}
-                                        </span>
-                                    </span>
+                                    {dueLabel && (
+                                        <span className="zenith-taskpick__due">{dueLabel}</span>
+                                    )}
                                 </button>
                             </li>
                         );

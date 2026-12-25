@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState, type FC } from 'react';
-import { CloudOff, MapPin } from 'lucide-react';
+import { CloudOff, WifiOff } from 'lucide-react';
 import { useZenithStore } from '../../store';
-import { resolveLocale, useTranslation, type Translator } from '../../core/i18n';
+import { intlLocale, resolveLocale, useTranslation, type Translator } from '../../core/i18n';
 import { useNow } from '../../core/useNow';
 import { useFeature } from '../../core/useFeature';
 import { useApp } from '../../context/AppContext';
-import { FailLine } from '../../components/shared/FailLine';
 import { Segmented } from '../../components/shared/Segmented';
 import { ICON } from '../../components/shared/iconSize';
 import { openZenithSettings } from '../../settings/openSettings';
@@ -13,7 +12,13 @@ import { preferredPlace, searchPlaces } from '../../services/geocode';
 import type { DashboardWidgetProps, WidgetSettingsProps } from '../dashboard/widgets';
 import { useWidgetConfig } from '../dashboard/widgetConfig';
 import { WidgetEmpty } from '../dashboard/components/WidgetEmpty';
-import { getCachedWeather, getWeather, describeWeather, type WeatherData } from './weatherService';
+import {
+    describeWeather,
+    getCachedWeather,
+    getWeather,
+    isStale,
+    type WeatherData,
+} from './weatherService';
 import { measured, temperature, unitSystem, wind as windOf } from './weatherFormat';
 import { HourCurve } from './components/HourCurve';
 import { WeekColumns } from './components/WeekColumns';
@@ -95,7 +100,8 @@ export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.
             try {
                 const result = await getWeather({ place, allowIpLookup, lang, includeAir, force });
                 setData(result);
-                setFailed(result === null);
+                // An old forecast is given back when a new one cannot be had.
+                setFailed(result === null || isStale(result));
             } finally {
                 setLoading(false);
             }
@@ -139,20 +145,14 @@ export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.
     if (!data) {
         return (
             <div className="zenith-wx">
-                {failed && !place ? (
-                    // Nothing broke: nobody has said where to look.
-                    <WidgetEmpty icon={<MapPin size={ICON.sm} />}>
-                        {t('weather.noPlace')}{' '}
-                        <button
-                            type="button"
-                            className="zenith-btn zenith-btn--link"
-                            onClick={() => openZenithSettings(plugin, 'weather')}
-                        >
-                            {t('weather.noPlace.choose')}
-                        </button>
-                    </WidgetEmpty>
-                ) : failed ? (
-                    <FailLine onRetry={() => void load(true)}>{t('weather.unavailable')}</FailLine>
+                {failed ? (
+                    <NoForecast
+                        // Nothing broke when nobody has said where to look.
+                        about={place ? 'none' : 'noPlace'}
+                        onAct={() =>
+                            place ? void load(true) : openZenithSettings(plugin, 'weather')
+                        }
+                    />
                 ) : (
                     <WidgetEmpty icon={<CloudOff size={ICON.sm} />}>
                         {t('weather.loading')}
@@ -169,7 +169,7 @@ export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.
         <>
             <button
                 type="button"
-                className="zenith-wx"
+                className={`zenith-wx${failed && !loading ? ' is-stale' : ''}`}
                 aria-label={t('weather.openDetails')}
                 onClick={() => setExpanded(true)}
             >
@@ -198,6 +198,19 @@ export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.
                     </span>
                 )}
             </button>
+            {failed && !loading && (
+                <p className="zenith-wx__stale" role="status">
+                    <WifiOff size={ICON.sm} aria-hidden="true" />
+                    <span>{t('weather.stale', { time: fetchedWhen(data.fetchedAt, t) })}</span>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--link"
+                        onClick={() => void load(true)}
+                    >
+                        {t('common.tryAgain')}
+                    </button>
+                </p>
+            )}
             {expanded && (
                 <WeatherExpanded
                     data={data}
@@ -212,6 +225,41 @@ export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.
                 />
             )}
         </>
+    );
+};
+
+/** "9:12" today, "24 Sept" before it. */
+function fetchedWhen(at: number, t: Translator): string {
+    const date = new Date(at);
+    return new Date().toDateString() === date.toDateString()
+        ? date.toLocaleTimeString(intlLocale(t.locale), { hour: 'numeric', minute: '2-digit' })
+        : date.toLocaleDateString(intlLocale(t.locale), { day: 'numeric', month: 'short' });
+}
+
+/** The heights of the week that is not there: a hint of the card, not a forecast. */
+const GHOST = [28, 14, 14, 20, 34, 30, 24];
+const GHOST_FROM = [14, 18, 8, 12, 10, 22, 18];
+
+/** No forecast to show: the outline of one, what is missing and the way to it. */
+const NoForecast: FC<{ about: 'none' | 'noPlace'; onAct: () => void }> = ({ about, onAct }) => {
+    const t = useTranslation();
+    return (
+        <div className="zenith-wx__none" role={about === 'none' ? 'alert' : undefined}>
+            <span className="zenith-wx__ghost" aria-hidden="true">
+                {GHOST.map((height, i) => (
+                    <i key={i} style={{ height, marginBottom: GHOST_FROM[i] }} />
+                ))}
+            </span>
+            <b>{t(`weather.${about}`)}</b>
+            <span>{t(`weather.${about}.sub`)}</span>
+            <button
+                type="button"
+                className={`zenith-btn zenith-btn--${about === 'none' ? 'outline' : 'cta'}`}
+                onClick={onAct}
+            >
+                {t(about === 'none' ? 'common.tryAgain' : 'weather.noPlace.choose')}
+            </button>
+        </div>
     );
 };
 

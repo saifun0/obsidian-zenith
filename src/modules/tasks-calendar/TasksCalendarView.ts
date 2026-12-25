@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_TASKS_CALENDAR } from '../../core/constants';
+import { SectionBoundary } from '../../components/shared/SectionBoundary';
 import { AppContext } from '../../context/AppContext';
 import { TasksCalendarApp } from './components/TasksCalendarApp';
 import type ZenithPlugin from '../../main';
@@ -49,7 +50,11 @@ export class TasksCalendarView extends ZenithItemView {
             createElement(
                 AppContext.Provider,
                 { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
-                createElement(TasksCalendarApp)
+                createElement(
+                    SectionBoundary,
+                    { name: this.getDisplayText() },
+                    createElement(TasksCalendarApp)
+                )
             )
         );
         return Promise.resolve();

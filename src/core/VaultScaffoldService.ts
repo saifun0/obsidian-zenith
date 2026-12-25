@@ -1,4 +1,4 @@
-import { App, TFolder, getIconIds, normalizePath } from 'obsidian';
+import { App, TFolder, type TAbstractFile, getIconIds, normalizePath } from 'obsidian';
 import { toLocalIsoDate } from './dateUtils';
 import { useZenithStore } from '../store';
 import { DEFAULT_JOURNAL_FOLDER, DEFAULT_TASKS_FOLDER } from './constants';
@@ -45,30 +45,42 @@ export interface ScaffoldResult {
 }
 
 /**
- * VaultScaffoldService — creates the standard folder structure and archives all
- * pre-existing top-level content into `50 Archive/Archived <timestamp>/`.
+ * VaultScaffoldService — creates the standard folder structure and, when asked
+ * to, moves the rest of the vault's top level into
+ * `50 Archive/Archived <timestamp>/`.
  *
- * This is destructive (it moves the user's existing files), so callers MUST
- * confirm with the user first (see VaultScaffoldModal). Moves go through
+ * That second part moves the user's own files, so it is off until they switch
+ * it on (see VaultScaffoldModal). Moves go through
  * `fileManager.renameFile` so internal links are preserved.
  */
 export class VaultScaffoldService {
     constructor(private readonly app: App) {}
 
-    /** Top-level items that would be archived (everything except the archive folder). */
+    /** Top-level items that would be archived. */
     itemsToArchive(): string[] {
-        return this.app.vault
-            .getRoot()
-            .children.filter((f) => f.path !== ARCHIVE_ROOT)
-            .map((f) => f.name);
+        return this.toArchive(this.app.vault.getRoot().children).map((f) => f.name);
     }
 
-    async scaffold(): Promise<ScaffoldResult> {
+    /** The structure's own folders stay: they are what the rest is moved away from. */
+    private toArchive(children: readonly TAbstractFile[]): TAbstractFile[] {
+        const own = new Set(VAULT_STRUCTURE.map((f) => f.name));
+        return children.filter((f) => !(own.has(f.path) && f instanceof TFolder));
+    }
+
+    /** Structure folders that are there already, and are left as they are. */
+    existing(): string[] {
+        return VAULT_STRUCTURE.map((f) => f.name).filter(
+            (name) => this.app.vault.getAbstractFileByPath(name) instanceof TFolder
+        );
+    }
+
+    /** @param archive Move what stands at the vault's root into the archive first. */
+    async scaffold(archive: boolean): Promise<ScaffoldResult> {
         const root = this.app.vault.getRoot();
 
         // Snapshot BEFORE we create anything, so freshly-made folders aren't archived.
         const existing = root.children.slice();
-        const toMove = existing.filter((f) => f.path !== ARCHIVE_ROOT);
+        const toMove = archive ? this.toArchive(existing) : [];
 
         // 1. Ensure the archive root exists.
         await this.ensureFolder(ARCHIVE_ROOT);

@@ -298,3 +298,8 @@
 body.zenith-rtl [data-more] {
     --zenith-fade-to: left;
 }
+
+.zenith-root input.zenith-utimer__minutes {
+    width: 5rem;
+    text-align: end;
+}

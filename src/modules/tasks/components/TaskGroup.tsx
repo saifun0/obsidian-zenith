@@ -17,6 +17,8 @@ export const CLOSED_TODAY = 'doneToday';
 
 interface TaskGroupProps {
     group: TaskListGroup;
+    /** Show the rows behind "N more". */
+    onShowAll: () => void;
     sortable: SortableApi;
     /** False when the current sort derives the order, so dragging is off. */
     reorderable: boolean;
@@ -44,6 +46,7 @@ interface TaskGroupProps {
  */
 export const TaskGroup: FC<TaskGroupProps> = ({
     group,
+    onShowAll,
     sortable,
     reorderable,
     subtasksReorderable,
@@ -76,6 +79,8 @@ export const TaskGroup: FC<TaskGroupProps> = ({
     if (empty && !droppable && today.length === 0) return null;
     // A group without a title is the flat list; it has nothing to fold by.
     const folded = !!group.title && closed && !(empty && droppable);
+    const rows = group.items.slice(0, group.shown);
+    const more = group.items.length - rows.length;
     const count = group.items.filter((it) => !it.closing).length;
 
     return (
@@ -140,7 +145,7 @@ export const TaskGroup: FC<TaskGroupProps> = ({
             ) : (
                 !folded && (
                     <div className="zenith-tgroup__rows">
-                        {group.items.map(({ key, task, closing }) => (
+                        {rows.map(({ key, task, closing }) => (
                             <TaskItem
                                 key={key}
                                 name={key}
@@ -161,6 +166,16 @@ export const TaskGroup: FC<TaskGroupProps> = ({
                                 subtasksReorderable={subtasksReorderable && !closing}
                             />
                         ))}
+                        {more > 0 && (
+                            <button
+                                type="button"
+                                data-row={`more:${group.id}`}
+                                className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-btn--flush zenith-tgroup__more"
+                                onClick={onShowAll}
+                            >
+                                {t('tasks.group.more', { count: String(more) })}
+                            </button>
+                        )}
                     </div>
                 )
             )}

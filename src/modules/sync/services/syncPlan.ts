@@ -498,6 +498,24 @@ export function toPrevRecord(local: FileEntity, remote: FileEntity): PrevSyncRec
 
 // ── Aggregates ───────────────────────────────────────
 
+/**
+ * The same plan with nothing deleted: what is gone on one side is brought back
+ * there from the side that still has it. The answer to "delete 214 files?"
+ * when the files were not meant to go.
+ */
+export function keepDeleted(plan: SyncPlan): SyncPlan {
+    const items = plan.items.map((item): SyncPlanItem => {
+        if (item.decision === 'remote_is_deleted_thus_also_delete_local') {
+            return { ...item, decision: 'local_is_created_then_push' };
+        }
+        if (item.decision === 'local_is_deleted_thus_also_delete_remote') {
+            return { ...item, decision: 'remote_is_created_then_pull' };
+        }
+        return item;
+    });
+    return { ...plan, items, stats: tally(items) };
+}
+
 function byKey(entities: FileEntity[]): Map<string, FileEntity> {
     const map = new Map<string, FileEntity>();
     for (const e of entities) map.set(e.key, e);

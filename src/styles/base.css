@@ -58,13 +58,11 @@
    touches our hand-authored SVGs (pie chart, etc.). */
 .zenith-root svg.lucide,
 .zenith-settings svg.lucide,
-.zenith-quick-add svg.lucide,
 .zenith-pop svg.lucide {
     flex-shrink: 0;
 }
 .zenith-root svg.lucide:not(#_),
 .zenith-settings svg.lucide:not(#_),
-.zenith-quick-add svg.lucide:not(#_),
 .zenith-pop svg.lucide:not(#_) {
     width: auto;
     height: auto;
@@ -325,51 +323,37 @@ button.zenith-icons__item.is-current {
 
 /* ── Vault scaffold modal ───────────────────────────── */
 .zenith-scaffold__folders {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6);
-    margin: var(--zenith-space-8) 0 var(--zenith-space-16);
+    display: grid;
+    gap: var(--zenith-space-8);
+    margin: var(--zenith-space-12) 0 var(--zenith-space-16);
+    padding: var(--zenith-space-12) var(--zenith-space-16);
+    border-radius: var(--zenith-radius-md);
+    background: var(--background-primary);
 }
 .zenith-scaffold__folder {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--background-secondary);
-    border: 1px solid var(--zenith-frame);
-    font-size: var(--zenith-fs-md);
+    gap: var(--zenith-space-12);
 }
-/* The chips preview the icon each folder will get, so the button's promise is
-   visible before it is taken. */
 .zenith-scaffold__folder-icon {
     display: inline-flex;
-    align-items: center;
     color: var(--text-muted);
 }
-.zenith-scaffold__folder-icon svg {
-    display: block;
-}
-.zenith-scaffold__warn {
-    padding: var(--zenith-space-12) var(--zenith-space-12);
-    border-radius: var(--zenith-radius-md);
-    background: color-mix(in srgb, var(--color-orange, #e0a030) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-orange, #e0a030) 40%, transparent);
-    margin-bottom: var(--zenith-space-16);
-}
-.zenith-scaffold__warn-desc {
-    font-size: var(--zenith-fs-lg);
+.zenith-scaffold__folder.is-kept {
     color: var(--text-muted);
-    margin-top: var(--zenith-space-6);
 }
-.zenith-scaffold__preview {
+.zenith-scaffold small {
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
-    margin-top: var(--zenith-space-8);
-    word-break: break-word;
 }
-.zenith-scaffold__note {
-    color: var(--text-muted);
+.zenith-scaffold__folder > small {
+    margin-inline-start: auto;
+}
+.zenith-scaffold__archive {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-16);
 }
 .zenith-scaffold__actions {
     display: flex;
@@ -390,14 +374,35 @@ button.zenith-icons__item.is-current {
 .modal.zenith-ask {
     width: min(440px, 92vw);
 }
-.zenith-ask .modal-title {
-    padding-right: var(--zenith-space-24);
-    font-family: 'Zenith Spectral', 'Georgia', 'Times New Roman', serif;
-    font-size: var(--zenith-fs-4xl);
+.modal.zenith-window {
+    border-radius: var(--zenith-radius-lg);
+}
+.zenith-window .modal-title {
+    padding-inline-end: var(--zenith-space-24);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-5xl);
     font-weight: 400;
     line-height: var(--zenith-lh-snug);
-    letter-spacing: var(--zenith-track-tight);
     text-wrap: balance;
+}
+.zenith-window.zenith-ask .modal-title {
+    font-size: var(--zenith-fs-4xl);
+}
+/* The last line of a window: a quiet fact, and what can be done about it. */
+.zenith-window__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-16);
+    min-height: 44px;
+    margin-top: var(--zenith-space-20);
+    padding-top: var(--zenith-space-12);
+    border-top: 1px solid var(--zenith-line);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
+}
+.zenith-window > .modal-content.zenith-root {
+    background: none;
 }
 .zenith-ask .zenith-prompt p {
     margin: 0;
@@ -415,12 +420,21 @@ button.zenith-icons__item.is-current {
     gap: var(--zenith-space-8);
     margin-top: var(--zenith-space-16);
 }
+/* What destroys something says so without shouting. */
+.zenith-ask .zenith-prompt__actions button.mod-warning {
+    background: color-mix(in srgb, var(--text-error) 18%, transparent);
+    box-shadow: none;
+    color: var(--text-error);
+}
 .zenith-ask .zenith-prompt__actions button:not(.mod-cta):not(.mod-warning) {
     background: transparent;
     box-shadow: none;
     color: var(--text-muted);
 }
 @media (hover: hover) {
+    .zenith-ask .zenith-prompt__actions button.mod-warning:hover {
+        background: color-mix(in srgb, var(--text-error) 28%, transparent);
+    }
     .zenith-ask .zenith-prompt__actions button:not(.mod-cta):not(.mod-warning):hover {
         background: var(--background-modifier-hover);
         color: var(--text-normal);

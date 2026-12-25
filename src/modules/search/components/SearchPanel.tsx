@@ -2,6 +2,7 @@ import React, { useDeferredValue, useEffect, useMemo, useRef, useState, type FC 
 import { Platform } from 'obsidian';
 import { useTranslation, type Translator } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
+import { KeyHint } from '../../../components/shared/KeyHint';
 import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
 import { useSearchSources, type SearchSource, type Snippet } from '../searchSources';
 import { flatRows, rankResults, type ReadSource, type ResultRow } from '../rank';
@@ -14,7 +15,7 @@ import { recordPick } from '../recents';
  * `.suggestion-item` — so it looks like the command palette in every theme,
  * and on a phone sits where the palette does, with the line at the bottom by
  * the keyboard. What is Zenith's own is small: the group headings, the chips a
- * new task was read into, the ✓, and a note's folder.
+ * new task was read into, the ✓, a note's folder, and the keys at the foot.
  */
 
 /** A source's call, kept from taking the panel down with it. */
@@ -191,11 +192,9 @@ export const SearchPanel: FC<{ close: () => void }> = ({ close }) => {
             const { row: create } = row;
             return (
                 <div key={`create:${create.label}`} {...common}>
-                    <div className="suggestion-icon">
-                        <span className="suggestion-flair">
-                            <Icon name={create.icon ?? 'plus'} />
-                        </span>
-                    </div>
+                    <span className="zenith-search__plus" aria-hidden="true">
+                        <Icon name={create.icon ?? 'plus'} />
+                    </span>
                     <div className="suggestion-content">
                         <div className="suggestion-title">
                             <span className="zenith-search__kind">{create.label}</span>
@@ -218,11 +217,6 @@ export const SearchPanel: FC<{ close: () => void }> = ({ close }) => {
         const { item } = row;
         return (
             <div key={item.id} {...common}>
-                <div className="suggestion-icon">
-                    <span className="suggestion-flair">
-                        <Icon name={row.icon} />
-                    </span>
-                </div>
                 <div className="suggestion-content">
                     <div className="suggestion-title">{item.title}</div>
                     {item.snippet && (
@@ -274,22 +268,24 @@ export const SearchPanel: FC<{ close: () => void }> = ({ close }) => {
         );
     };
 
-    const hints: Array<[string, string]> = [['↑↓', t('search.hint.move')]];
-    if (current?.kind === 'create') hints.push(['↵', t('search.hint.create')]);
-    else if (current) hints.push(['↵', t('search.hint.open')]);
+    const hints: Array<[string, string]> = [['↑ ↓', t('search.hint.move')]];
+    if (current?.kind === 'create') hints.push(['Enter', t('search.hint.create')]);
+    else if (current) hints.push(['Enter', t('search.hint.open')]);
     if (current?.kind === 'item' && current.item.complete) {
-        hints.push([`${MOD} ↵`, t('search.hint.done')]);
+        hints.push([`${MOD} Enter`, t('search.hint.done')]);
     } else if (current?.kind === 'item' && current.item.openInTab) {
-        hints.push([`${MOD} ↵`, t('search.hint.tab')]);
+        hints.push([`${MOD} Enter`, t('search.hint.tab')]);
     }
     if (current?.kind === 'item' && current.item.reveal) {
-        hints.push([`${ALT} ↵`, t('search.hint.note')]);
+        hints.push([`${ALT} Enter`, t('search.hint.note')]);
     }
-    hints.push(['esc', t('search.hint.close')]);
 
     return (
         <>
             <div className={`prompt-input-container${Platform.isPhone ? ' mod-raised' : ''}`}>
+                <span className="zenith-search__glass" aria-hidden="true">
+                    <ObsidianIcon name="search" />
+                </span>
                 <input
                     ref={inputRef}
                     className="prompt-input"
@@ -320,12 +316,11 @@ export const SearchPanel: FC<{ close: () => void }> = ({ close }) => {
                 )}
             </div>
             {!Platform.isPhone && (
-                <div className="prompt-instructions">
+                <div className="zenith-search__foot zenith-keyhints">
                     {hints.map(([keys, what]) => (
-                        <div key={keys} className="prompt-instruction">
-                            <span className="prompt-instruction-command">{keys}</span>
-                            <span>{what}</span>
-                        </div>
+                        <KeyHint key={keys} keys={keys}>
+                            {what}
+                        </KeyHint>
                     ))}
                 </div>
             )}

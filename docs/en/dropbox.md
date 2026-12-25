@@ -82,3 +82,9 @@ production status.
 **Sync feels slow, or a lot of files fail.** Lower **Parallel transfers**. Zenith already
 waits out Dropbox's rate limiting rather than failing the file, but fewer transfers at
 once means it has less to wait out.
+
+## Two versions of one note
+
+When a note was changed on two devices, Zenith keeps both versions. The window **Two versions of a
+note** sets them side by side and asks only where they differ: one, the other or both. Until you
+press **Join**, nothing changes.

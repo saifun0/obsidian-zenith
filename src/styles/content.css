@@ -1636,3 +1636,75 @@ button.zenith-ctype__chip {
 .zenith-ctype.is-hidden .zenith-ctype__fields {
     opacity: 0.5;
 }
+
+/* ── A note whose properties do not read ───────────── */
+.zenith-root button.zenith-shelf__unread {
+    color: var(--zenith-warning-ink);
+}
+/* Where its cover would stand: its file name, and the line to blame. */
+.zenith-root button.zenith-shelf__broken {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    align-self: start;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    padding: var(--zenith-space-12);
+    border: 1px dashed var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
+    background: transparent;
+    box-shadow: none;
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+    cursor: pointer;
+}
+.zenith-shelf__broken > b {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+    color: var(--zenith-text-normal);
+    overflow-wrap: anywhere;
+}
+.zenith-shelf__broken > span {
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-warning-ink);
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-shelf__broken:hover {
+        background: var(--zenith-bg-hover);
+    }
+}
+.zenith-repair > pre {
+    margin: var(--zenith-space-16) 0;
+    padding-block: var(--zenith-space-12);
+    border-radius: var(--zenith-radius-md);
+    background: var(--zenith-bg-primary);
+    overflow-x: auto;
+}
+.zenith-repair code {
+    display: block;
+    width: max-content;
+    min-width: 100%;
+    padding: 0 var(--zenith-space-12);
+    background: none;
+    counter-increment: line;
+    font-family: var(--font-monospace);
+    font-size: var(--zenith-fs-md);
+    line-height: var(--zenith-lh-relaxed);
+    color: var(--zenith-text-normal);
+    white-space: pre;
+}
+.zenith-repair code::before {
+    content: counter(line);
+    display: inline-block;
+    width: 24px;
+    margin-inline-end: var(--zenith-space-12);
+    text-align: end;
+    color: var(--zenith-text-faint);
+}
+.zenith-repair code.is-wrong {
+    background: color-mix(in srgb, var(--zenith-warning) 16%, transparent);
+}

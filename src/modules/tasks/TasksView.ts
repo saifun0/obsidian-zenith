@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_TASKS } from '../../core/constants';
+import { SectionBoundary } from '../../components/shared/SectionBoundary';
 import { AppContext } from '../../context/AppContext';
 import { TasksApp } from './components/TasksApp';
 import type ZenithPlugin from '../../main';
@@ -45,7 +46,11 @@ export class TasksView extends ZenithItemView {
             createElement(
                 AppContext.Provider,
                 { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
-                createElement(TasksApp)
+                createElement(
+                    SectionBoundary,
+                    { name: this.getDisplayText() },
+                    createElement(TasksApp)
+                )
             )
         );
         return Promise.resolve();

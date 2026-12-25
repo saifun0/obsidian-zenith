@@ -271,101 +271,37 @@ body.zenith-no-motion .zenith-status__box.is-inked .zenith-status__tick {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-/* ── Quick add (an Obsidian modal around a React form) ── */
-.zenith-quick-add__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-12);
-}
-
-.zenith-quick-add__field {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-6);
-    min-width: 0;
-}
-
-/* The dialog forms' label, restated: this modal is outside `.zenith-dialog`. */
-.zenith-quick-add__label {
-    color: var(--text-muted);
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    letter-spacing: var(--zenith-track-caps);
-    text-transform: uppercase;
-}
-
-.zenith-quick-add__field .zenith-input {
+/* ── Quick add: the line is the window ─────────────── */
+.zenith-dialog input.zenith-quickadd__line {
     width: 100%;
-}
-
-.zenith-quick-add__row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: var(--zenith-space-12);
-}
-
-.zenith-quick-add__actions {
-    display: flex;
-    justify-content: flex-end;
-}
-
-/* What the phrase was understood to say, one chip per piece. Obsidian's own
-   variables: the modal is outside `.zenith-root`. */
-.zenith-quick-add__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6);
-}
-
-.zenith-quick-add__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    padding: var(--zenith-space-2) 0;
-    padding-inline: var(--zenith-space-8) var(--zenith-space-4);
-    border-radius: var(--zenith-radius-pill);
-    background: var(--background-modifier-hover);
-    color: var(--text-normal);
-    font-size: var(--zenith-fs-md);
-    white-space: nowrap;
-}
-
-.zenith-quick-add button.zenith-quick-add__chip-remove {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
+    height: 40px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: transparent;
+    border-radius: 0;
+    background: none;
     box-shadow: none;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-5xl);
+    color: var(--zenith-text-normal);
+}
+.zenith-dialog input.zenith-quickadd__line::placeholder {
     color: var(--zenith-text-faint);
-    cursor: pointer;
 }
-
-@media (hover: hover) {
-    .zenith-quick-add button.zenith-quick-add__chip-remove:hover {
-        background: var(--background-modifier-border);
-        color: var(--text-normal);
-    }
+.zenith-quickadd .zenith-tsheet__chips {
+    margin-top: var(--zenith-space-12);
 }
-
-.zenith-quick-add button.zenith-quick-add__suggestion {
-    padding: var(--zenith-space-2) var(--zenith-space-8);
-    border: 1px solid var(--zenith-frame);
-    border-radius: var(--zenith-radius-pill);
-    background: transparent;
-    box-shadow: none;
-    color: var(--text-accent);
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
+.zenith-quickadd .zenith-tsheet__panel,
+.zenith-quickadd .zenith-tsheet__note {
+    margin-top: var(--zenith-space-12);
 }
-
-@media (hover: hover) {
-    .zenith-quick-add button.zenith-quick-add__suggestion:hover {
-        background: var(--background-modifier-hover);
+.zenith-quickadd__days {
+    display: flex;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-16);
+}
+@media (min-width: 641px) {
+    .zenith-dialog input.zenith-quickadd__line {
+        padding-inline-end: var(--zenith-space-32);
     }
 }
 
@@ -980,114 +916,52 @@ button.zenith-add-row {
 }
 
 /* ── Task & subtask link picker (TaskLinkPickerModal) ── */
-.zenith-taskpick__bar {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    flex-wrap: wrap;
-}
-.zenith-taskpick__search {
-    flex: 1 1 220px;
-    min-width: 0;
-}
-.zenith-taskpick__filters {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-2);
-    padding: var(--zenith-space-2);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-secondary);
-}
-.zenith-dialog button.zenith-taskpick__filter {
-    height: auto;
-    min-height: 26px;
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    border: none;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    font-size: var(--zenith-fs-sm);
-    font-weight: 500;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    transition:
-        background var(--zenith-transition-fast),
-        color var(--zenith-transition-fast);
-}
-@media (hover: hover) {
-    .zenith-dialog button.zenith-taskpick__filter:hover {
-        color: var(--zenith-text-normal);
-    }
-}
-.zenith-dialog button.zenith-taskpick__filter.is-on {
-    background: var(--zenith-bg-primary);
-    box-shadow: var(--zenith-elev-1);
-    color: var(--zenith-text-normal);
-}
-
 .zenith-taskpick__list {
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-2);
-    margin: var(--zenith-space-12) -6px 0;
+    margin: var(--zenith-space-8) -8px 0;
     padding: 0;
     list-style: none;
-    max-height: min(52vh, 380px);
+    max-height: min(52vh, 400px);
     overflow-y: auto;
 }
 .zenith-dialog button.zenith-taskpick__item {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: flex-start;
-    gap: var(--zenith-space-8);
+    gap: var(--zenith-space-12);
     width: 100%;
     height: auto;
-    min-height: 36px;
-    padding: var(--zenith-space-6) var(--zenith-space-8);
+    min-height: 40px;
+    padding: var(--zenith-space-6) var(--zenith-space-12);
     border: none;
-    border-radius: var(--zenith-radius-sm);
+    border-radius: var(--zenith-radius-md);
     background: transparent;
     box-shadow: none;
     text-align: start;
     white-space: normal;
     cursor: pointer;
-    transition: background var(--zenith-transition-fast);
 }
 .zenith-dialog button.zenith-taskpick__item.is-active {
-    background: var(--zenith-bg-hover);
-}
-@media (hover: hover) {
-    .zenith-dialog button.zenith-taskpick__item:hover {
-        background: var(--zenith-bg-hover);
-    }
-}
-.zenith-taskpick__elbow {
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    margin-top: var(--zenith-space-4);
-    color: var(--zenith-text-faint);
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
 }
 .zenith-taskpick__status {
     display: inline-flex;
-    align-items: center;
     flex: 0 0 auto;
-    margin-top: var(--zenith-space-2);
     color: var(--zenith-text-muted);
 }
 .zenith-taskpick__main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-    flex: 1 1 auto;
+    flex: 1;
     min-width: 0;
+}
+.zenith-taskpick__title,
+.zenith-taskpick__crumb {
+    display: block;
+    line-height: var(--zenith-lh-snug);
+    overflow-wrap: anywhere;
 }
 .zenith-taskpick__title {
     color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-lg);
-    line-height: var(--zenith-lh-snug);
-    overflow-wrap: anywhere;
 }
 .zenith-taskpick__item.is-closed .zenith-taskpick__title {
     text-decoration: line-through;
@@ -1097,62 +971,26 @@ button.zenith-add-row {
     color: var(--zenith-accent);
 }
 .zenith-taskpick__crumb {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    min-width: 0;
-    font-size: var(--zenith-fs-sm);
-    line-height: var(--zenith-lh-snug);
-    color: var(--zenith-text-muted);
-    overflow-wrap: anywhere;
-}
-.zenith-taskpick__mark {
-    padding: 0 1px;
-    border-radius: var(--zenith-radius-2xs);
-    background: color-mix(in srgb, var(--zenith-accent) 24%, transparent);
-    color: inherit;
-}
-.zenith-taskpick__meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    flex: 0 0 auto;
-    margin-top: var(--zenith-space-2);
-    font-size: var(--zenith-fs-sm);
-}
-.zenith-taskpick__due {
-    color: var(--zenith-text-muted);
-}
-.zenith-taskpick__where {
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
-.zenith-taskpick__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-16) var(--zenith-space-4) var(--zenith-space-6);
+.zenith-taskpick__mark {
+    background: none;
+    font-weight: 600;
+    color: var(--zenith-accent);
+}
+.zenith-taskpick__due {
+    flex: 0 0 auto;
+    font-family: var(--zenith-font-ink);
+    font-style: italic;
+    color: var(--zenith-text-muted);
 }
 .zenith-taskpick__none {
     margin: 0;
+    padding: var(--zenith-space-24) 0 var(--zenith-space-8);
     font-family: var(--zenith-font-ink);
-    font-style: italic;
-    color: var(--zenith-text-faint);
-}
-.zenith-taskpick__foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--zenith-space-12);
-    width: 100%;
-}
-.zenith-taskpick__keys {
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-3xl);
+    color: var(--zenith-text-muted);
 }
 
 /* ── Statistics ─────────────────────────────────── */

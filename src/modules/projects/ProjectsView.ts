@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from 'obsidian';
 import { Root, createRoot } from 'react-dom/client';
 import { StrictMode, createElement } from 'react';
 import { VIEW_TYPE_PROJECTS } from '../../core/constants';
+import { SectionBoundary } from '../../components/shared/SectionBoundary';
 import { AppContext } from '../../context/AppContext';
 import { ProjectsApp } from './components/ProjectsApp';
 import type ZenithPlugin from '../../main';
@@ -46,7 +47,11 @@ export class ProjectsView extends ZenithItemView {
                 createElement(
                     AppContext.Provider,
                     { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
-                    createElement(ProjectsApp)
+                    createElement(
+                        SectionBoundary,
+                        { name: this.getDisplayText() },
+                        createElement(ProjectsApp)
+                    )
                 )
             )
         );

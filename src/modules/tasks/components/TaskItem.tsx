@@ -1,6 +1,17 @@
-import React, { useCallback, useMemo, useRef, useState, type CSSProperties, type FC } from 'react';
+import React, {
+    useCallback,
+    useContext,
+    useMemo,
+    useRef,
+    useState,
+    type CSSProperties,
+    type FC,
+} from 'react';
+import { TaskPageContext } from './taskPage';
+import { failureOf, useFailedWrites } from '../services/failedWrites';
+import { TaskFailed } from './TaskFailed';
 import { Notice } from 'obsidian';
-import { GripVertical, MoreHorizontal, Paperclip, Target } from 'lucide-react';
+import { Check, GripVertical, MoreHorizontal, Paperclip, Target } from 'lucide-react';
 import type { Task } from '../../../store/taskSlice';
 import { useZenithStore } from '../../../store';
 import { useApp } from '../../../context/AppContext';
@@ -186,6 +197,7 @@ export const TaskItem: FC<TaskItemProps> = ({
         isRunningFor(s.settings.activeTimer, task.filePath, task.lineNumber)
     );
     const { changeStatus, schedule, remove, reload } = useTaskActions(task);
+    const failed = useFailedWrites((s) => failureOf(s.items, task) !== undefined);
 
     const linkedTask =
         openedLinked &&
@@ -202,9 +214,11 @@ export const TaskItem: FC<TaskItemProps> = ({
 
     const dimmed = task.status === 'done' || task.status === 'cancelled';
     const active = !dimmed && !closing;
+    const page = useContext(TaskPageContext);
+    const picked = !!page.picking?.has(task);
 
     const swipe = useSwipeActions({
-        enabled: active,
+        enabled: active && !page.picking,
         onRight: () => void changeStatus('done'),
         onLeft: () => void schedule('tomorrow'),
     });
@@ -307,7 +321,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                           }
                         : undefined,
                 timer: timerOn && !dimmed,
-                onEdit: () => setEditing(true),
+                onEdit: () => openTask(),
                 onOpen: handleOpen,
                 onDelete: () => void remove(),
             },
@@ -315,16 +329,25 @@ export const TaskItem: FC<TaskItemProps> = ({
         );
 
     const press = useLongPress(
-        (x, y) => menu({ x, y }),
+        (x, y) => {
+            if (!page.picking) menu({ x, y });
+        },
         (e) => {
             e.preventDefault();
             menu(e.nativeEvent);
         }
     );
 
+    const openTask = (step?: number) => {
+        if (page.beside) return page.beside.open(task, step);
+        setEditingStep(step);
+        setEditing(true);
+    };
+
     const openEditor = () => {
         if (closing || press.swallowClick() || swipe.swallowClick()) return;
-        setEditing(true);
+        if (!page.picking) openTask();
+        else if (active) page.picking.toggle(task);
     };
 
     const toggleDetails = (e: React.MouseEvent) => {
@@ -347,7 +370,7 @@ export const TaskItem: FC<TaskItemProps> = ({
     const urgent = active && task.priority === 'urgent';
     const idleTimer = active && timerOn && !timerRunning;
     // How many buttons the hover brings up — the row keeps that much clear.
-    const actionCount = Number(idleTimer) + Number(active) + Number(grip);
+    const actionCount = page.picking ? 0 : Number(idleTimer) + Number(active) + Number(grip);
 
     const tagsSaid = `${tags.map((tag) => `#${tag}`).join(' ')}${moreTags > 0 ? ` +${moreTags}` : ''}`;
     const subsSaid = { done: subs.done, total: subs.total };
@@ -368,6 +391,8 @@ export const TaskItem: FC<TaskItemProps> = ({
                     dragging ? 'is-dragging' : '',
                     dropEdge ? `is-drop-${dropEdge}` : '',
                     closing ? `is-closing is-${closing.phase}` : '',
+                    picked ? 'is-picked' : '',
+                    page.beside?.key === key ? 'is-beside' : '',
                     reorderMode && grip ? 'is-reordering' : '',
                     reorderMode && dragOn && subtasksReorderable && active
                         ? 'is-reordering-subs'
@@ -377,7 +402,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                 ]
                     .filter(Boolean)
                     .join(' ')}
-                onContextMenu={closing ? undefined : press.onContextMenu}
+                onContextMenu={closing || page.picking ? undefined : press.onContextMenu}
             >
                 {active && (
                     <div className="zenith-trow__under" aria-hidden="true">
@@ -425,28 +450,46 @@ export const TaskItem: FC<TaskItemProps> = ({
                             {urgent && <span title={t('priority.urgent')}>!</span>}
                         </span>
 
-                        <TaskStatusControl
-                            status={task.status}
-                            ready={
-                                quotaShown(task.target, timerOn) && !dimmed && quotaReached(task)
-                            }
-                            onChange={(status) => {
-                                if (!closing) void changeStatus(status);
-                            }}
-                        />
+                        {page.picking && active ? (
+                            <span className="zenith-trow__pick" onClick={openEditor}>
+                                <span
+                                    className={`zenith-tick ${picked ? 'is-on' : ''}`}
+                                    aria-hidden="true"
+                                >
+                                    {picked && <Check size={ICON.xs} />}
+                                </span>
+                            </span>
+                        ) : (
+                            <TaskStatusControl
+                                status={task.status}
+                                ready={
+                                    quotaShown(task.target, timerOn) &&
+                                    !dimmed &&
+                                    quotaReached(task)
+                                }
+                                onChange={(status) => {
+                                    if (!closing && !page.picking) void changeStatus(status);
+                                }}
+                            />
+                        )}
 
                         <div
                             className="zenith-trow__head"
-                            role="button"
-                            tabIndex={closing ? -1 : 0}
+                            role={page.picking ? 'checkbox' : 'button'}
+                            aria-checked={page.picking ? picked : undefined}
+                            tabIndex={closing || (page.picking && !active) ? -1 : 0}
                             data-task-head=""
                             data-task-key={key}
                             onClick={openEditor}
                             onKeyDown={(e) => {
                                 if (closing) return;
-                                if (e.key === 'Enter') {
+                                if (page.picking) {
+                                    if (e.key !== 'Enter' && e.key !== ' ') return;
                                     e.preventDefault();
-                                    setEditing(true);
+                                    openEditor();
+                                } else if (e.key === 'Enter') {
+                                    e.preventDefault();
+                                    openTask();
                                 } else if (e.key === ' ') {
                                     e.preventDefault();
                                     void changeStatus(dimmed ? 'todo' : 'done');
@@ -476,7 +519,15 @@ export const TaskItem: FC<TaskItemProps> = ({
                             was cut to the title's width, short of an edge it
                             had all the room to reach. It is still part of what
                             a tap opens. */}
-                        {note && (
+                        {failed && (
+                            <TaskFailed
+                                className="zenith-trow__note"
+                                task={task}
+                                onAgain={(status) => void changeStatus(status)}
+                                onReload={() => void reload()}
+                            />
+                        )}
+                        {!failed && note && (
                             <span
                                 className="zenith-trow__note"
                                 onClick={openEditor}
@@ -488,7 +539,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                 {note}
                             </span>
                         )}
-                        {next && (
+                        {!failed && next && (
                             <span
                                 className="zenith-trow__note is-next"
                                 onClick={openEditor}
@@ -514,7 +565,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                 {t('tasks.next', { name: plainTitle(next.title) })}
                             </span>
                         )}
-                        {active && !next && !note && tags.length > 0 && (
+                        {active && !failed && !next && !note && tags.length > 0 && (
                             <span className="zenith-trow__note is-tags" onClick={openEditor}>
                                 {tagsSaid}
                             </span>
@@ -641,10 +692,7 @@ export const TaskItem: FC<TaskItemProps> = ({
                                         sortable={subtaskSortable}
                                         openAdd={addSignal}
                                         reorderable={dragOn && subtasksReorderable}
-                                        onEdit={(sub) => {
-                                            setEditingStep(sub.lineNumber);
-                                            setEditing(true);
-                                        }}
+                                        onEdit={(sub) => openTask(sub.lineNumber)}
                                     />
                                 )}
                             </div>

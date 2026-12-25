@@ -22,12 +22,12 @@
        have to live inside it to be changed by its queries. */
     --zenith-tpage: 812px;
     --zenith-tbalance: 136px;
-    /* Plus what a phone's chrome covers (base.css): this list scrolls itself. */
+    /* Plus what a phone's chrome covers (base.css). The pane scrolls, not this:
+       with `overflow` here nothing on the page could stick to its edges. */
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
         calc(var(--zenith-space-32, 32px) + var(--zenith-inset-bottom, 0px));
     position: relative;
-    height: 100%;
-    overflow-y: auto;
+    min-height: 100%;
     outline: none;
     /* Rows adapt to the pane, not to the screen: this list is as likely to be
        in a narrow sidebar on a desktop as on a phone. */
@@ -2319,4 +2319,168 @@ body.zenith-no-motion .zenith-trow.is-closing .zenith-trow__ink {
     .zenith-root a.zenith-tlink:hover {
         --zenith-underline: underline 1px currentColor;
     }
+}
+
+/* A tick that did not reach the note, told where it was made. */
+.zenith-tfailed,
+.zenith-trow__note.zenith-tfailed {
+    font-family: inherit;
+    font-size: var(--zenith-fs-md);
+    font-style: normal;
+    color: var(--zenith-warning-ink);
+}
+
+/* ── The open task beside the list, on a tablet ────── */
+.zenith-tsplit {
+    display: flex;
+    min-height: 100%;
+}
+.zenith-tsplit > .zenith-tasks {
+    flex: 1;
+    min-width: 0;
+}
+/* As tall as the pane, whichever way the list is scrolled, and out to the
+   pane's edges: the four measures are the pane's own (`TaskBeside`). */
+.zenith-tbeside {
+    position: sticky;
+    top: 0;
+    flex: none;
+    align-self: flex-start;
+    box-sizing: border-box;
+    width: clamp(340px, 36%, 440px);
+    height: var(--pane-height, 100%);
+    margin-block: calc(-1 * var(--pane-top, 0px)) calc(-1 * var(--pane-bottom, 0px));
+    margin-inline-end: calc(-1 * var(--pane-end, 0px));
+    padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-20)
+        calc(var(--zenith-space-24) + var(--zenith-inset-bottom, 0px));
+    border-inline-start: 1px solid var(--zenith-line);
+    background: var(--zenith-bg-secondary);
+    overflow-y: auto;
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+/* The window without its frame: the panel is the frame here. */
+.zenith-tbeside .zenith-dialog__panel {
+    width: auto;
+    max-width: none;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+.zenith-tbeside .zenith-dialog__body {
+    padding: 0;
+    overflow: visible;
+}
+.zenith-tbeside .zenith-dialog__footer {
+    position: sticky;
+    bottom: 0;
+    padding-inline: 0;
+    background: var(--zenith-bg-secondary);
+}
+.zenith-trow.is-beside > .zenith-trow__sheet::before,
+.zenith-trow.is-picked > .zenith-trow__sheet::before {
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+    opacity: 1;
+}
+
+/* ── A long list ───────────────────────────────────── */
+.zenith-tgroup__rows > .zenith-tgroup__more {
+    margin-inline-start: var(--zenith-tcolumn);
+    color: var(--zenith-text-faint);
+}
+.zenith-tprojects {
+    display: grid;
+}
+.zenith-root button.zenith-tprojects__one {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    width: 100%;
+    height: auto;
+    min-height: 32px;
+    padding: var(--zenith-space-4) var(--zenith-space-8);
+    border: none;
+    border-radius: var(--zenith-radius-md);
+    background: transparent;
+    box-shadow: none;
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+    color: var(--zenith-text-normal);
+    text-align: start;
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-tprojects__one:hover {
+        background: var(--zenith-bg-hover);
+    }
+}
+.zenith-root button.zenith-tprojects__one.is-on {
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+}
+.zenith-tprojects__one > span:nth-last-child(2) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.zenith-tprojects__one > span:last-child {
+    font-variant-numeric: tabular-nums;
+    color: var(--zenith-text-faint);
+}
+.zenith-tprojects__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--project-color, var(--zenith-text-faint));
+}
+/* On a narrow page the same choice is a line of chips over the list. */
+.zenith-tprojects.is-chips {
+    display: flex;
+    gap: var(--zenith-space-8);
+    margin-bottom: var(--zenith-space-16);
+    padding-inline-start: var(--zenith-tcolumn);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.zenith-tprojects.is-chips > .zenith-chip {
+    flex: none;
+}
+@container zenith-tasks (min-width: 1040px) {
+    .zenith-tprojects.is-chips {
+        display: none;
+    }
+}
+
+/* ── Several at once ───────────────────────────────── */
+.zenith-trow__pick {
+    display: grid;
+    place-items: center;
+    width: var(--zenith-tcircle);
+    height: 28px;
+    cursor: pointer;
+}
+.zenith-tpick {
+    position: sticky;
+    bottom: calc(var(--zenith-inset-bottom, 0px) + var(--zenith-space-8));
+    z-index: var(--zenith-z-sticky);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--zenith-space-4) var(--zenith-space-8);
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: var(--zenith-space-24) auto 0;
+    padding: var(--zenith-space-8) var(--zenith-space-8) var(--zenith-space-8)
+        var(--zenith-space-16);
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-xl);
+    background: var(--zenith-bg-secondary);
+    box-shadow: var(--zenith-elev-2);
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle);
+}
+.zenith-tpick > span {
+    margin-inline-end: var(--zenith-space-8);
+    font-variant-numeric: tabular-nums;
 }

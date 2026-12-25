@@ -1,6 +1,7 @@
 import { featureEnabled, type FeatureSettings } from '../../../core/features';
 import {
     activeTrackers,
+    byDayPart,
     withoutGoalExtensions,
     type JournalTracker,
 } from '../../../core/journalConfig';
@@ -19,7 +20,7 @@ export function usableTrackers(
 ): JournalTracker[] {
     const goals = featureEnabled(settings, 'journal.goals');
     const quit = featureEnabled(settings, 'journal.quitHabits');
-    return activeTrackers(settings.journalTrackers).map((tracker) => {
+    return byDayPart(activeTrackers(settings.journalTrackers)).map((tracker) => {
         let out = goals ? { ...tracker, restDays: true } : withoutGoalExtensions(tracker);
         if (!quit && out.mode === 'quit') {
             out = { ...out };

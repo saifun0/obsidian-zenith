@@ -12,7 +12,7 @@ import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
 import { useZenithStore } from '../../../store';
 import { isoToDate } from '../../../core/calendarDates';
-import type { JournalTracker } from '../../../core/journalConfig';
+import { partAt, type JournalTracker } from '../../../core/journalConfig';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import type { JournalEntry, TrackerValue } from '../../../store/journalSlice';
 import { habitMonth, summarize, type HabitCell, type HabitRow } from '../services/habitMonth';
@@ -264,6 +264,11 @@ export const HabitMonth: FC<HabitMonthProps> = ({
     useEffect(() => {
         if (replay > 0) play();
     }, [replay, play]);
+
+    const parts = useMemo(() => {
+        const kept = month.rows.map((row) => row.tracker);
+        return kept.map((_, i) => partAt(kept, i));
+    }, [month.rows]);
 
     /** What the grid currently shows, as one comparable string. */
     const shape = useMemo(
@@ -517,6 +522,19 @@ export const HabitMonth: FC<HabitMonthProps> = ({
 
                     {month.rows.map((row, index) => (
                         <React.Fragment key={row.tracker.id}>
+                            {parts[index] !== undefined && (
+                                <>
+                                    <span className="zenith-hmon__part">
+                                        {t(`journal.part.${parts[index] ?? 'any'}`)}
+                                    </span>
+                                    {selectedDay >= 0 && (
+                                        <span
+                                            className="zenith-hmon__partband"
+                                            style={{ gridColumn: selectedDay + 2 }}
+                                        />
+                                    )}
+                                </>
+                            )}
                             <div
                                 className="zenith-hmon__label"
                                 style={

@@ -1,6 +1,5 @@
-import React, { useMemo, type FC } from 'react';
-import { Menu } from 'obsidian';
-import { Check, Clock, ExternalLink, X } from 'lucide-react';
+import React, { useMemo, useState, type FC } from 'react';
+import { Check, Clock, X, type LucideIcon } from 'lucide-react';
 import { useZenithStore } from '../../store';
 import { intlLocale, useTranslation, type Translator } from '../i18n';
 import { useNow } from '../useNow';
@@ -13,7 +12,7 @@ import {
     type NotificationRecord,
     type SnoozeChoice,
 } from './notificationState';
-import { showMenuAt } from '../menuAt';
+import { commaList } from '../commaList';
 
 import { ICON } from '../../components/shared/iconSize';
 import { PageEmpty } from '../../components/shared/PageEmpty';
@@ -56,10 +55,9 @@ function when(record: NotificationRecord, today: boolean, t: Translator): string
 /**
  * The center's list: today, then earlier.
  *
- * Every action is a visible button rather than something revealed on hover,
- * because this opens on a phone as often as anywhere, and a phone has no
- * hover. Snoozing asks how long through Obsidian's own menu for the same
- * reason — it is the one popup that already works under a thumb.
+ * A row opens what it is about. Its buttons are always there rather than
+ * revealed on hover, because this is read on a phone as often as anywhere, and
+ * a phone has no hover; "later" asks how much later right under the row.
  */
 export const NotificationList: FC<{ center: NotificationCenter }> = ({ center }) => {
     const t = useTranslation();
@@ -72,102 +70,97 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
         [state, now]
     );
 
-    const snooze = (record: NotificationRecord, e: React.MouseEvent) => {
-        const menu = new Menu();
-        for (const choice of SNOOZES) {
-            menu.addItem((item) =>
-                item
-                    .setTitle(t(`notify.snooze.${choice}`))
-                    .onClick(() => center.snooze(record, choice))
-            );
-        }
-        showMenuAt(menu, e);
-    };
+    const settings = useZenithStore((s) => s.settings);
+    /** The one whose "remind me in…" stands open under it. */
+    const [asking, setAsking] = useState<string | null>(null);
 
-    const row = (record: NotificationRecord, isToday: boolean) => (
-        <li
-            key={record.id}
-            className={`zenith-notify__item ${record.readAt ? '' : 'is-unread'} ${
-                record.missed ? 'is-missed' : ''
-            }`}
-        >
-            <div className="zenith-notify__text">
+    // Seen by being on screen, so "Clear" takes everything the list shows.
+    const clear = () => update((s) => clearRead(markAllRead(s, Date.now()), Date.now()));
+
+    const row = (record: NotificationRecord, isToday: boolean) => {
+        const source = `notify.from.${record.source}`;
+        const about = commaList(t, [
+            t.has(source) && t(source),
+            record.body,
+            when(record, isToday, t),
+            record.missed && t('notify.missed'),
+        ]);
+        const words = (
+            <>
                 <span className="zenith-notify__title">{displayTitle(record, t)}</span>
-                {record.body && <span className="zenith-notify__body">{record.body}</span>}
-                <span className="zenith-notify__meta">
-                    {when(record, isToday, t)}
-                    {record.missed && (
-                        <span className="zenith-notify__missed">{t('notify.missed')}</span>
-                    )}
-                </span>
-            </div>
-            <div className="zenith-notify__actions">
-                {record.open && (
+                <span className="zenith-notify__meta">{about}</span>
+            </>
+        );
+        const act = (key: string, Icon: LucideIcon, run: () => void, on = false) => (
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
+                aria-label={t(key)}
+                aria-expanded={key === 'notify.snooze' ? on : undefined}
+                title={t(key)}
+                onClick={run}
+            >
+                <Icon size={ICON.md} />
+            </button>
+        );
+        return (
+            <li
+                key={record.id}
+                className={`zenith-notify__item ${record.readAt ? '' : 'is-unread'}`}
+                data-row={record.id}
+            >
+                {record.open ? (
                     <button
                         type="button"
-                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
-                        aria-label={t('notify.open')}
+                        className="zenith-notify__text is-link"
                         title={t('notify.open')}
                         onClick={() => void center.open(record)}
                     >
-                        <ExternalLink size={ICON.sm} />
+                        {words}
                     </button>
+                ) : (
+                    <div className="zenith-notify__text">{words}</div>
                 )}
-                {center.canComplete(record) && (
-                    <button
-                        type="button"
-                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
-                        aria-label={t('notify.complete')}
-                        title={t('notify.complete')}
-                        onClick={() => void center.complete(record)}
-                    >
-                        <Check size={ICON.sm} />
-                    </button>
+                <div className="zenith-notify__actions">
+                    {act(
+                        'notify.snooze',
+                        Clock,
+                        () => setAsking((id) => (id === record.id ? null : record.id)),
+                        asking === record.id
+                    )}
+                    {center.canComplete(record) &&
+                        act('notify.complete', Check, () => void center.complete(record))}
+                    {act('notify.dismiss', X, () => center.dismiss(record))}
+                </div>
+                {asking === record.id && (
+                    <div className="zenith-notify__snooze">
+                        {SNOOZES.map((choice) => (
+                            <button
+                                key={choice}
+                                type="button"
+                                className="zenith-chip is-sm"
+                                onClick={() => {
+                                    setAsking(null);
+                                    center.snooze(record, choice);
+                                }}
+                            >
+                                {t(`notify.snooze.${choice}`)}
+                            </button>
+                        ))}
+                    </div>
                 )}
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
-                    aria-label={t('notify.snooze')}
-                    title={t('notify.snooze')}
-                    onClick={(e) => snooze(record, e)}
-                >
-                    <Clock size={ICON.sm} />
-                </button>
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-notify__action"
-                    aria-label={t('notify.dismiss')}
-                    title={t('notify.dismiss')}
-                    onClick={() => center.dismiss(record)}
-                >
-                    <X size={ICON.sm} />
-                </button>
-            </div>
-        </li>
-    );
+            </li>
+        );
+    };
 
-    if (today.length === 0 && earlier.length === 0) {
-        return <PageEmpty lead={t('notify.empty')} />;
-    }
+    const { notifyQuietFrom: from, notifyQuietTo: to } = settings;
+    const quiet = from >= 0 && from !== to;
+    const empty = today.length === 0 && earlier.length === 0;
+    const hour = (h: number) => `${h}:00`;
 
     return (
         <div className="zenith-notify">
-            <div className="zenith-notify__bar">
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--sm"
-                    onClick={() => update((s) => markAllRead(s, Date.now()))}
-                >
-                    {t('notify.markAllRead')}
-                </button>
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--sm"
-                    onClick={() => update((s) => clearRead(s, Date.now()))}
-                >
-                    {t('notify.clearRead')}
-                </button>
-            </div>
+            {empty && <PageEmpty lead={t('notify.empty')} />}
             {today.length > 0 && (
                 <section>
                     <h3 className="zenith-notify__day">{t('notify.today')}</h3>
@@ -179,6 +172,22 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                     <h3 className="zenith-notify__day">{t('notify.earlier')}</h3>
                     <ul className="zenith-notify__list">{earlier.map((r) => row(r, false))}</ul>
                 </section>
+            )}
+            {(quiet || !empty) && (
+                <footer className="zenith-window__foot">
+                    <span>
+                        {quiet && t('notify.quietHours', { from: hour(from), to: hour(to) })}
+                    </span>
+                    {!empty && (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--ghost"
+                            onClick={clear}
+                        >
+                            {t('notify.clear')}
+                        </button>
+                    )}
+                </footer>
             )}
         </div>
     );

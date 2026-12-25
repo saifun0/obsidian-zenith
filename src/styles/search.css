@@ -1,52 +1,79 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Zenith — Search
-   Obsidian's own prompt (`.prompt`, `.suggestion-item`), so the panel looks
-   like the command palette in any theme and sits where it does on a phone.
-   Only what the palette has no answer for is drawn here: the group headings,
-   what a new task was read into, the ✓, and a note's folder and found line.
+   Obsidian's own prompt (`.prompt`, `.suggestion-item`), so the panel sits
+   where the command palette does and a phone keeps its line by the keyboard.
+   What is written over it: the line in the planner's hand, a quiet heading
+   for each kind of thing found, and what is known of a row in italics at its
+   end. No icon a row: the heading has said what it is.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
-/* The line is the point of the panel: larger than the palette's on a desktop.
-   A phone keeps Obsidian's, which is sized for the keyboard under it. */
+body:not(.is-phone) .prompt.zenith-search {
+    border-radius: var(--zenith-radius-lg);
+}
+
+/* The line is the point of the panel. */
+.zenith-search .prompt-input-container {
+    display: flex;
+    align-items: center;
+}
+.zenith-search .zenith-search__glass {
+    display: flex;
+    flex: none;
+    padding-inline-start: var(--zenith-space-16);
+    color: var(--text-muted);
+}
 body:not(.is-mobile) .zenith-search input.prompt-input {
-    font-size: var(--font-ui-large);
+    flex: 1;
+    height: 60px;
+    padding-inline: var(--zenith-space-12) var(--zenith-space-48);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-4xl);
 }
 
 .zenith-search .zenith-search__heading {
-    padding: var(--size-4-2) var(--size-4-3) var(--size-2-2);
-    font-size: var(--font-ui-smaller);
-    font-weight: var(--font-semibold);
-    color: var(--text-muted);
+    padding: var(--zenith-space-12) var(--zenith-space-12) var(--zenith-space-4);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
 }
-
 .zenith-search .zenith-search__group:first-child .zenith-search__heading {
-    padding-top: 0;
+    padding-top: var(--zenith-space-4);
 }
 
 /* One line a row, cut short rather than wrapped: the list is for scanning. */
 .zenith-search .zenith-search__row.mod-complex {
     align-items: center;
+    min-height: 36px;
+    padding-block: var(--zenith-space-6);
+    border-radius: var(--zenith-radius-md);
 }
-
+.zenith-search .zenith-search__row.is-selected {
+    background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+}
 .zenith-search .zenith-search__row .suggestion-title {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-
 .zenith-search .zenith-search__row .suggestion-aux {
-    gap: var(--size-4-2);
+    gap: var(--zenith-space-8);
     min-width: 0;
 }
 
-/* "Task" before a line that will become one. */
+/* A line that will become something: its sign, and what it will be. */
+.zenith-search .zenith-search__plus {
+    display: flex;
+    margin-inline-end: var(--zenith-space-8);
+    color: var(--text-accent);
+}
 .zenith-search .zenith-search__kind {
-    margin-inline-end: var(--size-4-2);
+    margin-inline-end: var(--zenith-space-8);
     color: var(--text-accent);
 }
 
 .zenith-search .zenith-search__detail {
-    font-size: var(--font-ui-smaller);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-lg);
+    font-style: italic;
     color: var(--text-muted);
     white-space: nowrap;
 }
@@ -55,7 +82,7 @@ body:not(.is-mobile) .zenith-search input.prompt-input {
 .zenith-search .zenith-search__folder {
     overflow: hidden;
     max-width: 14em;
-    font-size: var(--font-ui-smaller);
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -72,15 +99,14 @@ body:not(.is-mobile) .zenith-search input.prompt-input {
 .zenith-search .zenith-search__chips {
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: var(--size-2-2);
+    gap: var(--zenith-space-4);
 }
-
 .zenith-search .zenith-search__chip {
-    padding: 1px var(--size-4-2);
-    border-radius: var(--zenith-radius-xs);
-    background: var(--background-modifier-hover);
-    font-size: var(--font-ui-smaller);
-    color: var(--text-muted);
+    padding: 1px var(--zenith-space-8);
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--interactive-accent) 18%, transparent);
+    font-size: var(--zenith-fs-md);
+    color: var(--text-accent);
     white-space: nowrap;
 }
 
@@ -92,14 +118,18 @@ body:not(.is-mobile) .zenith-search input.prompt-input {
     /* Inside the row's height, so the row does not grow when it appears. */
     margin-block: calc(-1 * var(--size-2-2));
 }
-
 .zenith-search .zenith-search__row.is-selected .zenith-search__done,
 .zenith-search .zenith-search__row:hover .zenith-search__done,
 .is-mobile .zenith-search .zenith-search__done {
     display: flex;
 }
-
 .is-mobile .zenith-search .zenith-search__done {
     --icon-size: var(--icon-m);
     padding: var(--size-2-3);
+}
+
+.zenith-search .zenith-search__foot {
+    margin: 0;
+    padding: var(--zenith-space-12) var(--zenith-space-20);
+    border-top: 1px solid var(--zenith-line);
 }

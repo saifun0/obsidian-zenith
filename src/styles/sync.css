@@ -608,462 +608,152 @@ body.zenith-no-motion .zenith-syncnotice__fill {
     transition: none;
 }
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Zenith — Sync, the quick dialog
-
-   Opened from the ribbon to answer one question and closed again, so it is
-   sized to its content rather than to the screen and the first screen never
-   scrolls. It reads top to bottom as: the answer (a tinted card, its colour
-   the state), what the last run did, the one button that acts, the one switch
-   people reach for here, and "More" for everything else.
-
-   Buttons go through the block root (parent + tag, 0,2,1) like the rest of
-   Zenith: Obsidian styles bare button:not(.clickable-icon) at (0,1,1) with its
-   own plate and shadow, and a plain class selector ties with that and loses on
-   source order.
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-.zenith-syncq-modal .modal-content {
-    padding-top: var(--zenith-space-4);
+/* ── The sync window, and the two versions of a note ──
+   A list of files, each with the way it goes: the sign, the path, the word. */
+.zenith-syncq .zenith-meter {
+    margin-top: var(--zenith-space-16);
 }
-
-.zenith-syncq {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-16);
-    min-width: 0;
-    font-family: var(--zenith-font);
-}
-
-.zenith-syncq .is-spinning {
-    animation: zenith-sync-spin 1s linear infinite;
-}
-
-.zenith-no-motion .zenith-syncq .is-spinning {
-    animation: none;
-}
-
-/* ── The answer ─────────────────────────────────── */
-.zenith-syncq__hero {
-    --zenith-syncq-tone: var(--zenith-text-muted);
-    --zenith-syncq-tint: var(--zenith-bg-secondary);
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-16);
-    padding: var(--zenith-space-16);
-    border-radius: var(--zenith-radius-lg);
-    background: var(--zenith-syncq-tint);
-}
-
-.zenith-syncq__hero.is-ok {
-    --zenith-syncq-tone: var(--zenith-success);
-    --zenith-syncq-tint: var(--zenith-success-bg);
-}
-
-.zenith-syncq__hero.is-busy {
-    --zenith-syncq-tone: var(--zenith-accent);
-    --zenith-syncq-tint: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
-}
-
-.zenith-syncq__hero.is-warn {
-    --zenith-syncq-tone: var(--zenith-warning);
-    --zenith-syncq-tint: var(--zenith-warning-bg);
-}
-
-.zenith-syncq__hero.is-error {
-    --zenith-syncq-tone: var(--zenith-danger);
-    --zenith-syncq-tint: var(--zenith-danger-bg);
-}
-
-.zenith-syncq__heroIcon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--zenith-syncq-tone) 18%, transparent);
-    color: var(--zenith-syncq-tone);
-}
-
-.zenith-syncq__heroText {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-    min-width: 0;
-}
-
-.zenith-syncq__heroTitle {
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-2xl);
-    font-weight: 600;
-}
-
-.zenith-syncq__heroSub {
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-md);
-    overflow-wrap: anywhere;
-}
-
-/* ── What the last run did, and what the server holds ── */
-.zenith-syncq__facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-4);
-}
-
-.zenith-syncq__facts:empty {
-    display: none;
-}
-
-.zenith-syncq__fact {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-4) var(--zenith-space-8);
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-bg-secondary);
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-syncq__fact b {
-    color: var(--zenith-text-normal);
-    font-weight: 600;
-}
-
-/* The server's size ends the row: it is a standing fact, not part of the run. */
-.zenith-syncq__fact.is-end {
-    margin-left: auto;
-}
-
-.zenith-syncq__fact.is-danger,
-.zenith-syncq__fact.is-danger b {
-    background: var(--zenith-danger-bg);
-    color: var(--zenith-danger);
-}
-
-/* ── The one button ─────────────────────────────── */
-.zenith-syncq button.zenith-syncq__go {
-    width: 100%;
-}
-
-@media (hover: hover) {
-    .zenith-syncq button.zenith-syncq__go:hover:not(:disabled) {
-        background: var(--zenith-accent-hover);
-    }
-}
-
-.zenith-syncq button.zenith-syncq__go:disabled {
-    opacity: var(--zenith-disabled);
-}
-
-.zenith-syncq__progress {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-}
-
-.zenith-syncq__bar {
-    height: 6px;
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-bg-tertiary);
-    overflow: hidden;
-}
-
-.zenith-syncq__barFill {
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--zenith-accent);
-    transition: width var(--zenith-dur-base) var(--zenith-ease-standard);
-}
-
-.zenith-syncq__stop {
-    align-self: flex-end;
-}
-
-.zenith-syncq__meta {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--zenith-space-16);
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-    font-variant-numeric: tabular-nums;
-}
-
-/* ── Automatic, and the devices ─────────────────── */
-.zenith-syncq__rows {
-    --zs-row-y: 10px;
-    padding: 0 var(--zenith-space-16);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
-}
-
-.zenith-syncq__rows > .zenith-settings__item:last-child {
-    border-bottom: none;
-}
-
-.zenith-syncq__count {
-    min-width: 1.6rem;
-    padding: var(--zenith-space-2) var(--zenith-space-8);
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-bg-secondary);
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-md);
-    font-weight: 600;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-}
-
-/* ── More ───────────────────────────────────────── */
-.zenith-syncq__more > summary {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    width: fit-content;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-}
-
-.zenith-syncq__more > summary::-webkit-details-marker {
-    display: none;
-}
-
-@media (hover: hover) {
-    .zenith-syncq__more > summary:hover {
-        color: var(--zenith-text-normal);
-    }
-}
-
-.zenith-syncq__more > summary svg {
-    transition: transform var(--zenith-dur-fast) var(--zenith-ease-standard);
-}
-
-.zenith-syncq__more[open] > summary svg {
-    transform: rotate(90deg);
-}
-
-.zenith-syncq__moreBody {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-    margin-top: var(--zenith-space-4);
-}
-
-.zenith-syncq button.zenith-syncq__item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    gap: var(--zenith-space-8);
-    width: 100%;
-    height: auto;
-    padding: var(--zenith-space-8);
-    border: none;
-    border-radius: var(--zenith-radius-md);
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-normal);
-    text-align: left;
-    white-space: normal;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-syncq button.zenith-syncq__item:hover:not(:disabled) {
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
-}
-
-.zenith-syncq button.zenith-syncq__item:disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
-.zenith-syncq__item > svg {
-    flex: none;
-    margin-top: var(--zenith-space-2);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-syncq__item > span {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-}
-
-.zenith-syncq__item b {
-    font-size: var(--zenith-fs-lg);
-    font-weight: 500;
-}
-
-.zenith-syncq__item small {
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-sm);
-}
-
-/* The two overwrites: red in their words, not in a plate — they are two items
-   of a list, and the list is not an alarm. */
-.zenith-syncq__item.is-danger b,
-.zenith-syncq__item.is-danger > svg {
-    color: var(--zenith-danger);
-}
-
-/* ── The review screen ───────────────────────────── */
-
-/* Back is the heading. One element rather than a chevron beside a title,
-   because the title here always names the thing you would be going back from,
-   and two controls for one idea is one too many. */
-.zenith-syncq button.zenith-syncq__back {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--zenith-space-4);
-    width: 100%;
-    height: auto;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-xl);
-    font-weight: 600;
-    text-align: left;
-    white-space: normal;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-syncq button.zenith-syncq__back:hover {
-        background: none;
-        box-shadow: none;
-        color: var(--zenith-accent);
-    }
-}
-
-.zenith-syncq__hint {
-    margin: 0;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-md);
-}
-
-/* Every deletion by name. This list is the reason the screen exists, so it is
-   the one thing here allowed to scroll. */
-.zenith-syncq__deletions {
-    list-style: none;
-    margin: 0;
-    padding: var(--zenith-space-8);
-    max-height: 13rem;
-    overflow-y: auto;
-    border: 1px solid color-mix(in srgb, var(--zenith-danger) 30%, transparent);
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-danger-bg);
-}
-
-.zenith-syncq__deletions li {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    min-width: 0;
-    padding: var(--zenith-space-2) 0;
-    font-size: var(--zenith-fs-sm);
-}
-
-.zenith-syncq__deletions li svg {
-    flex: none;
-    color: var(--zenith-danger);
-}
-
-/* Wrapped, not truncated. Everywhere else a path is a passing detail and
-   losing its middle costs nothing; here the list IS the safeguard, and a
-   deletion the user could not read is a deletion they did not consent to. */
-.zenith-syncq__deletions li span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.zenith-syncq__deletions li.is-more {
-    color: var(--zenith-text-muted);
-    font-style: italic;
-}
-
-.zenith-syncq__all {
-    font-size: var(--zenith-fs-md);
-}
-
-.zenith-syncq__all > summary {
-    width: fit-content;
-    color: var(--zenith-text-muted);
-    cursor: pointer;
-    list-style: none;
-}
-
-.zenith-syncq__all > summary::-webkit-details-marker {
-    display: none;
-}
-
-@media (hover: hover) {
-    .zenith-syncq__all > summary:hover {
-        color: var(--zenith-text-normal);
-    }
-}
-
 .zenith-syncq__list {
-    list-style: none;
-    margin: var(--zenith-space-4) 0 0;
+    margin: var(--zenith-space-16) 0 0;
     padding: 0;
-    max-height: 11rem;
-    overflow-y: auto;
+    list-style: none;
 }
-
-.zenith-syncq__list li {
+.zenith-syncq__list > li {
     display: flex;
-    gap: var(--zenith-space-8);
-    min-width: 0;
-    padding: var(--zenith-space-2) 0;
-    font-size: var(--zenith-fs-sm);
+    align-items: center;
+    gap: var(--zenith-space-12);
+    min-height: 40px;
+    border-bottom: 1px solid var(--zenith-line);
 }
-
-.zenith-syncq__rowAct {
+.zenith-syncq__list > li > svg {
     flex: none;
-    width: 7.5rem;
+    color: var(--zenith-text-muted);
+}
+.zenith-syncq__list > li.is-warn > svg {
+    color: var(--zenith-warning);
+}
+/* Wrapped rather than cut: a deletion nobody could read is one nobody agreed to. */
+.zenith-syncq__list > li > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.zenith-syncq__list small {
+    display: block;
+    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
-
-.zenith-syncq__rowKey {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--zenith-text-muted);
+.zenith-syncq__list em {
+    flex: none;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    color: var(--zenith-text-faint);
 }
-
-/* Cancel first and Confirm last. Where the run would remove anything, Cancel
-   is the one that looks pressable at rest: the user arrived here by pressing
-   something already, and this row's job is to offer them somewhere to stop. */
-.zenith-syncq__decide {
+.zenith-dialog .zenith-syncq__list + .zenith-btn {
+    margin-top: var(--zenith-space-8);
+}
+.zenith-syncq .zenith-dialog__aside {
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    gap: var(--zenith-space-4);
+}
+
+.zenith-versions__sheet {
+    margin-top: var(--zenith-space-16);
+}
+.zenith-versions__sheet code {
+    display: block;
+    padding: 0;
+    background: none;
+    font-family: var(--font-monospace);
+    font-size: var(--zenith-fs-md);
+    line-height: var(--zenith-lh-relaxed);
+    color: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.zenith-versions__heads,
+.zenith-versions__place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 72px;
+    align-items: center;
     gap: var(--zenith-space-8);
-    margin-top: var(--zenith-space-4);
 }
-
-.zenith-syncq button.zenith-syncq__confirm.is-danger {
-    background: var(--zenith-danger);
-    color: var(--zenith-on-fill);
+.zenith-versions__heads > div {
+    display: grid;
+    justify-items: start;
+    padding-inline-start: var(--zenith-space-12);
 }
-
+.zenith-versions__heads b {
+    font-weight: 400;
+}
+.zenith-versions__same {
+    padding: var(--zenith-space-8) var(--zenith-space-12);
+    color: var(--zenith-text-faint);
+}
+.zenith-versions__same > span {
+    display: block;
+    padding-block: var(--zenith-space-4);
+    font-size: var(--zenith-fs-md);
+    font-style: italic;
+}
+.zenith-dialog button.zenith-versions__side {
+    display: block;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding: var(--zenith-space-8) var(--zenith-space-12);
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-md);
+    background: transparent;
+    box-shadow: none;
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+    color: var(--zenith-text-normal);
+    cursor: pointer;
+    transition:
+        border-color var(--zenith-transition-fast),
+        background-color var(--zenith-transition-fast),
+        opacity var(--zenith-transition-fast);
+}
+.zenith-dialog button.zenith-versions__side.is-on {
+    border-color: var(--zenith-accent);
+    background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
+}
+.zenith-dialog button.zenith-versions__side.is-off {
+    opacity: 0.5;
+}
 @media (hover: hover) {
-    .zenith-syncq button.zenith-syncq__confirm.is-danger:hover {
-        background: color-mix(in srgb, var(--zenith-danger) 85%, var(--zenith-shade));
+    .zenith-dialog button.zenith-versions__side:not(.is-on):hover {
+        background: var(--zenith-bg-hover);
+        opacity: 1;
+    }
+}
+.zenith-versions__side small {
+    display: none;
+    color: var(--zenith-text-faint);
+}
+.zenith-versions__side i {
+    color: var(--zenith-text-faint);
+}
+.zenith-versions__place > .zenith-chip {
+    justify-self: center;
+}
+@media (max-width: 640px) {
+    .zenith-versions__place {
+        grid-template-columns: minmax(0, 1fr);
+        padding-block: var(--zenith-space-4);
+    }
+    .zenith-versions__heads {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .zenith-versions__side small {
+        display: block;
+    }
+    .zenith-versions__place > .zenith-chip {
+        justify-self: start;
     }
 }
 
@@ -1111,4 +801,8 @@ body.zenith-no-motion .zenith-syncnotice__fill {
 /* The motion switch reaches `.zenith-root` only; this is outside it. */
 body.zenith-no-motion .zenith-syncbar .is-spinning {
     animation: none;
+}
+
+.zenith-dialog .zenith-syncq button.zenith-btn--danger {
+    color: var(--zenith-danger);
 }

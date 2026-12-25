@@ -18,7 +18,6 @@ export const navigatorTranslations: TranslationTable = {
 
         'navigator.panel.edit': 'Arrange the panel',
         'navigator.panel.done': 'Done',
-        'navigator.panel.editing': 'Arranging',
         'navigator.panel.buttons': 'Buttons',
         'navigator.panel.views': 'Views',
         'navigator.panel.add': 'Add a command',
@@ -27,8 +26,6 @@ export const navigatorTranslations: TranslationTable = {
         'navigator.panel.icon': 'Change the icon',
         'navigator.panel.label': 'Name on the button',
         'navigator.panel.remove': 'Remove',
-        'navigator.panel.hide': 'Hide',
-        'navigator.panel.show': 'Show',
         'navigator.panel.moduleOff': 'Its module is off, so the button is hidden.',
         'navigator.panel.missing': 'Obsidian has no such command now. Its plugin may be off.',
         'navigator.panel.shared':
@@ -36,7 +33,7 @@ export const navigatorTranslations: TranslationTable = {
         'navigator.panel.unavailable': "That command can't run here.",
         'navigator.panel.off':
             "Navigation is off. Switch it on in Zenith's settings, in the list of modules.",
-        'navigator.panel.empty': 'Nothing here yet. The pencil above adds buttons.',
+        'navigator.panel.empty': 'Nothing here yet. Buttons are added in the panel’s settings, below.',
 
         // A button's own name, for Zenith's commands: a word or two where the
         // palette's full sentence would wrap onto three lines.
@@ -74,7 +71,6 @@ export const navigatorTranslations: TranslationTable = {
 
         'navigator.panel.edit': 'Настроить панель',
         'navigator.panel.done': 'Готово',
-        'navigator.panel.editing': 'Настройка',
         'navigator.panel.buttons': 'Кнопки',
         'navigator.panel.views': 'Разделы',
         'navigator.panel.add': 'Добавить команду',
@@ -83,8 +79,6 @@ export const navigatorTranslations: TranslationTable = {
         'navigator.panel.icon': 'Сменить иконку',
         'navigator.panel.label': 'Название на кнопке',
         'navigator.panel.remove': 'Убрать',
-        'navigator.panel.hide': 'Скрыть',
-        'navigator.panel.show': 'Показать',
         'navigator.panel.moduleOff': 'Её модуль выключен, поэтому кнопка скрыта.',
         'navigator.panel.missing': 'Такой команды сейчас нет. Возможно, её плагин выключен.',
         'navigator.panel.shared':
@@ -92,7 +86,7 @@ export const navigatorTranslations: TranslationTable = {
         'navigator.panel.unavailable': 'Эту команду здесь нельзя выполнить.',
         'navigator.panel.off':
             'Навигация выключена. Включите её в настройках Zenith, в списке модулей.',
-        'navigator.panel.empty': 'Пока пусто. Карандаш сверху добавляет кнопки.',
+        'navigator.panel.empty': 'Пока пусто. Кнопки добавляются в настройке панели, внизу.',
 
         'navigator.short.quick-add-task': 'Новая задача',
         'navigator.short.search': 'Поиск',
@@ -126,7 +120,6 @@ export const navigatorTranslations: TranslationTable = {
         'module.navigator.command.open-side-panel': '打开侧边面板',
         'navigator.panel.edit': '调整面板',
         'navigator.panel.done': '完成',
-        'navigator.panel.editing': '正在调整',
         'navigator.panel.buttons': '按钮',
         'navigator.panel.views': '视图',
         'navigator.panel.add': '添加命令',
@@ -135,14 +128,12 @@ export const navigatorTranslations: TranslationTable = {
         'navigator.panel.icon': '更换图标',
         'navigator.panel.label': '按钮上的名称',
         'navigator.panel.remove': '移除',
-        'navigator.panel.hide': '隐藏',
-        'navigator.panel.show': '显示',
         'navigator.panel.moduleOff': '它所属的模块已关闭，因此按钮被隐藏。',
         'navigator.panel.missing': 'Obsidian 目前没有这个命令。它的插件可能已关闭。',
         'navigator.panel.shared': '顺序和隐藏的视图与仪表盘的导航卡片相同。',
         'navigator.panel.unavailable': '这个命令无法在这里运行。',
         'navigator.panel.off': '导航已关闭。请在 Zenith 设置的模块列表中开启。',
-        'navigator.panel.empty': '这里还什么都没有。上方的铅笔可以添加按钮。',
+        'navigator.panel.empty': '这里还没有内容。可在下方的面板设置中添加按钮。',
         'navigator.short.quick-add-task': '新任务',
         'navigator.short.search': '搜索',
         'navigator.short.mark-current-prayer': '标记礼拜',

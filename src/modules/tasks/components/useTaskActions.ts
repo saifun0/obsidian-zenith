@@ -11,6 +11,7 @@ import { TaskWriter } from '../services/taskWriter';
 import { countSubtasks } from '../services/taskStats';
 import { addDays, bucketOf } from '../services/taskBuckets';
 import { attachUndo, closesTask, dropClosing, holdClosing } from '../services/closingTasks';
+import { clearFailed, markFailed } from '../services/failedWrites';
 import type { ScheduleTarget } from './taskMenu';
 
 /**
@@ -31,6 +32,7 @@ export function useTaskActions(task: Task) {
     const changeStatus = async (status: TaskStatus) => {
         const prev = task.status;
         if (prev === status) return;
+        clearFailed(task.id);
         const today = getTodayString();
         const closing = closesTask(prev, status);
         if (closing) {
@@ -58,7 +60,7 @@ export function useTaskActions(task: Task) {
             if (!ok) {
                 dropClosing(task.id);
                 setTaskStatus(task.id, prev);
-                new Notice(t('tasks.error.update'));
+                markFailed(task, 'changed', status);
                 return;
             }
             if (closing && undo) attachUndo(task.id, undo);
@@ -68,7 +70,7 @@ export function useTaskActions(task: Task) {
             console.error('Zenith: failed to set status:', err);
             dropClosing(task.id);
             setTaskStatus(task.id, prev);
-            new Notice(t('tasks.error.save'));
+            markFailed(task, 'unsaved', status);
         }
     };
 

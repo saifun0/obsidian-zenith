@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
+    byDayPart,
     coerceTrackerValue,
+    partAt,
     uniqueTrackerId,
     trackerIdProblem,
     slugifyTracker,
@@ -8,6 +10,7 @@ import {
     migrateHabits,
     SCALE_COLORS,
     DEFAULT_TRACKERS,
+    type DayPart,
     type JournalTracker,
 } from '../src/core/journalConfig';
 import { readTrackerValues } from '../src/modules/journal/services/journalParser';
@@ -161,5 +164,32 @@ describe('DEFAULT_TRACKERS', () => {
         for (const t of DEFAULT_TRACKERS) {
             expect(trackerIdProblem(t.id, t, DEFAULT_TRACKERS)).toBeNull();
         }
+    });
+});
+
+describe('habits by the time of day', () => {
+    const habit = (id: string, part?: DayPart) => ({ id, part }) as JournalTracker;
+
+    it('lists them morning to evening, and those without a time last, as they were', () => {
+        const list = byDayPart([
+            habit('c', 'evening'),
+            habit('x'),
+            habit('a', 'morning'),
+            habit('b', 'morning'),
+            habit('y'),
+        ]);
+        expect(list.map((x) => x.id).join('')).toBe('abcxy');
+        expect(list.map((_, i) => partAt(list, i))).toEqual([
+            'morning',
+            undefined,
+            'evening',
+            null,
+            undefined,
+        ]);
+    });
+
+    it('gives a list that names no time no headings', () => {
+        const list = [habit('x'), habit('y')];
+        expect(list.map((_, i) => partAt(list, i))).toEqual([undefined, undefined]);
     });
 });

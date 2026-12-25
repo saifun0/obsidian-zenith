@@ -21,7 +21,7 @@ import { TaskWriter } from '../services/taskWriter';
 import { resolveTaskTarget } from '../services/taskTarget';
 import { quickParse, type QuickParse, type QuickPieceKind } from '../services/quickParse';
 import { StatusBox } from './taskStatusUi';
-import { chipText, stillTyped } from './QuickAddForm';
+import { chipText, stillTyped } from './QuickAddWindow';
 
 import { ICON } from '../../../components/shared/iconSize';
 /** What the line hands the full editor when asked for more than a line. */
@@ -34,6 +34,8 @@ export interface TaskDraft {
     recurrence?: string;
     /** An estimate with no hour to end: written as `⏲`. */
     timerMinutes?: number;
+    notes?: string;
+    projectPath?: string;
 }
 
 export function draftOf(text: string, parsed: QuickParse | null): TaskDraft {

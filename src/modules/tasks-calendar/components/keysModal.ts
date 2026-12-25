@@ -24,6 +24,7 @@ export class CalendarKeysModal extends Modal {
     }
 
     onOpen(): void {
+        this.modalEl.addClass('zenith-window');
         this.titleEl.setText(this.t('calendar.keys.title'));
         const list = this.contentEl.createEl('dl', { cls: 'zenith-tcal-keys' });
         for (const [keys, label] of KEYS) {

@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from 'obsidian';
 import { createRoot, Root } from 'react-dom/client';
 import { createElement } from 'react';
 import { VIEW_TYPE_PRAYER } from '../../core/constants';
+import { SectionBoundary } from '../../components/shared/SectionBoundary';
 import { AppContext } from '../../context/AppContext';
 import { PrayerApp } from './components/PrayerApp';
 import type ZenithPlugin from '../../main';
@@ -52,7 +53,11 @@ export class PrayerView extends ZenithItemView {
             createElement(
                 AppContext.Provider,
                 { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
-                createElement(PrayerApp)
+                createElement(
+                    SectionBoundary,
+                    { name: this.getDisplayText() },
+                    createElement(PrayerApp)
+                )
             )
         );
         return Promise.resolve();

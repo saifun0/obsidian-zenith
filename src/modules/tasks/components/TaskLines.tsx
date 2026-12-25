@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
+import { TaskFailed } from './TaskFailed';
 import { ChevronRight } from 'lucide-react';
 import { Notice } from 'obsidian';
 import { useZenithStore } from '../../../store';
@@ -188,6 +189,11 @@ const TaskLine: FC<{
                     <TaskTitle title={task.title} sourcePath={task.filePath} />
                 </span>
             </button>
+            <TaskFailed
+                task={task}
+                onAgain={(status) => void changeStatus(status)}
+                onReload={() => void reload()}
+            />
             {tagged && !closed && hours ? (
                 <QuotaTally item={task} />
             ) : (

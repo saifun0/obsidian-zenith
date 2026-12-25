@@ -1,5 +1,5 @@
 import React, { useMemo, type FC } from 'react';
-import { ChevronLeft, ChevronRight, CalendarCheck, Flame } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
@@ -7,10 +7,12 @@ import { getTodayString } from '../../../core/dateUtils';
 import type { JournalTracker } from '../../../core/journalConfig';
 import { usableTrackers } from '../services/usableTrackers';
 import type { TrackerValue } from '../../../store/journalSlice';
-import { entriesByDate, currentStreak } from '../services/journalStats';
+import { Rolling } from '../../../components/shared/Rolling';
+import { entriesByDate } from '../services/journalStats';
+import { keptOn } from '../services/habitMonth';
 import { setTrackerValue, openDailyNote } from '../services/journalActions';
 import { addDays, buildDateMatcher, relativeNotePath, dayTitle } from '../services/journalDates';
-import { TrackerRail } from './TrackerRail';
+import { TrackerMarks } from './TrackerMarks';
 import { DailyPrompt } from './DailyPrompt';
 import { useFeature } from '../../../core/useFeature';
 
@@ -68,7 +70,8 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
     }, [entries, sourcePath, settings.journalFolderPath, settings.journalDateFormat, today]);
 
     const entry = byDate.get(date);
-    const streak = useMemo(() => currentStreak(byDate, today), [byDate, today]);
+    const trackers = usableTrackers(settings);
+    const { kept, total } = keptOn(entry, trackers);
 
     const change = (tracker: JournalTracker, next: TrackerValue | null) =>
         void setTrackerValue(app, settings, date, tracker.id, next);
@@ -88,37 +91,7 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                     <ChevronLeft size={ICON.md} />
                 </button>
 
-                <div className="zenith-dblock__title">
-                    <span className="zenith-dblock__date">{dayTitle(date, locale)}</span>
-                    <span className="zenith-dblock__meta">
-                        {date === today && (
-                            <span className="zenith-dblock__badge">{t('journal.today')}</span>
-                        )}
-                        {entry && wordsOn && entry.words > 0 && (
-                            <span>{t.plural('journal.words', entry.words)}</span>
-                        )}
-                        {streak > 0 && (
-                            <span
-                                className="zenith-dblock__streak"
-                                title={t('journal.stats.streak')}
-                            >
-                                <Flame size={ICON.xs} />
-                                {streak}
-                            </span>
-                        )}
-                    </span>
-                </div>
-
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dblock__nav"
-                    aria-label={t('journal.goToday')}
-                    title={t('journal.goToday')}
-                    disabled={date === today}
-                    onClick={() => go(today)}
-                >
-                    <CalendarCheck size={ICON.md} />
-                </button>
+                <span className="zenith-dblock__date">{dayTitle(date, locale)}</span>
                 <button
                     type="button"
                     className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md zenith-dblock__nav"
@@ -128,14 +101,32 @@ const DailyNoteBody: FC<DailyNoteBlockProps> = ({ sourcePath }) => {
                 >
                     <ChevronRight size={ICON.md} />
                 </button>
+                {date !== today && (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word"
+                        onClick={() => go(today)}
+                    >
+                        {t('journal.today')}
+                    </button>
+                )}
+                <span className="zenith-dblock__meta">
+                    {entry && wordsOn && entry.words > 0 && (
+                        <span>{t.plural('journal.words', entry.words)}</span>
+                    )}
+                    {total > 0 && (
+                        <span>
+                            <Rolling value={kept} /> {t('journal.marks.of', { total })}
+                        </span>
+                    )}
+                </span>
             </div>
 
-            <TrackerRail
-                trackers={usableTrackers(settings)}
-                values={entry?.values ?? {}}
-                onChange={change}
-                layout="rail"
-            />
+            {total > 0 ? (
+                <TrackerMarks trackers={trackers} values={entry?.values ?? {}} onChange={change} />
+            ) : (
+                <p className="zenith-wempty">{t('journal.noTrackers')}</p>
+            )}
 
             {promptOn && <DailyPrompt date={date} />}
         </div>

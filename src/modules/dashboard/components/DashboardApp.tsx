@@ -12,7 +12,7 @@ import { useElementWidth } from '../grid/useElementWidth';
 import { DashboardHead } from './DashboardHead';
 import { RitualEvening } from '../../journal/components/RitualEvening';
 import { useEveningLeft } from '../../journal/components/useEveningLeft';
-import { QuickAddTaskModal } from '../../tasks/QuickAddTaskModal';
+import { openQuickAdd } from '../../tasks/components/QuickAddWindow';
 import { PageHead, type PageTool } from '../../../components/shared/PageHead';
 import { useNow } from '../../../core/useNow';
 import { toLocalIsoDate } from '../../../core/dateUtils';
@@ -223,7 +223,7 @@ export const DashboardApp: React.FC = () => {
                                 <button
                                     type="button"
                                     className="zenith-btn zenith-btn--cta"
-                                    onClick={() => new QuickAddTaskModal(app, plugin).open()}
+                                    onClick={() => openQuickAdd(plugin)}
                                 >
                                     <Plus size={ICON.md} />
                                     {t('dashboard.addTask')}

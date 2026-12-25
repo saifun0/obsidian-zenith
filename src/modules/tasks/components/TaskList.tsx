@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useRef, type FC } from 'react';
+import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
 import { useRowMotion } from '../../../components/shared/useRowMotion';
-import { closedGroups } from '../services/taskViewState';
+import { closedGroups, detailKey } from '../services/taskViewState';
+import { rowsShown } from '../services/taskProjects';
 import { Notice } from 'obsidian';
 import type { Task } from '../../../store/taskSlice';
 import { useApp } from '../../../context/AppContext';
@@ -40,6 +41,8 @@ interface TaskListProps {
     sort?: TaskQuery['sort'];
     /** Which page of tasks this is: rows move within one, not from one to the next. */
     page?: string;
+    /** Long enough that a group shows its first rows and "N more". */
+    long?: boolean;
     /** Shown when the list is empty — what to do about it, not a mood. */
     empty?: React.ReactNode;
 }
@@ -62,6 +65,8 @@ interface Group {
     filePath?: string;
     /** Shown in an empty bucket while dragging. */
     hint?: string;
+    /** Of `items`, how many are shown; the rest are behind "N more". */
+    shown?: number;
     /** Closed today: under today's open ones, behind a fold of their own. */
     closed?: ListItem[];
 }
@@ -209,6 +214,7 @@ export const TaskList: FC<TaskListProps> = ({
     subtasksReorderable = reorderable,
     sort = 'manual',
     page,
+    long = false,
     empty,
 }) => {
     const { app, plugin } = useApp();
@@ -216,9 +222,19 @@ export const TaskList: FC<TaskListProps> = ({
     const closings = useClosingTasks((s) => s.items);
     const today = getTodayString();
     const items = useMemo(() => withClosing(tasks, closings, sort), [tasks, closings, sort]);
+    // Groups of a long list asked to show all their rows; forgotten with the page.
+    const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+    const asked = useZenithStore((s) => s.taskFocus);
     const groups = useMemo(
-        () => buildGroups(items, groupMode, t, today),
-        [items, groupMode, t, today]
+        () =>
+            buildGroups(items, groupMode, t, today).map((group) => {
+                // A task asked for is shown, whichever row it is on.
+                const all =
+                    opened.has(group.id) ||
+                    (!!asked && group.items.some((it) => detailKey(it.task) === asked));
+                return { ...group, shown: rowsShown(group.items.length, long, all) };
+            }),
+        [items, groupMode, t, today, long, opened, asked]
     );
 
     // What is seen, group by group, and where what a fold has taken went.
@@ -231,9 +247,11 @@ export const TaskList: FC<TaskListProps> = ({
             const folded = !!group.title && shut.has(group.id);
             const closedFolded = folded || shut.has(CLOSED_TODAY);
             if (group.items.length + (group.closed?.length ?? 0) > 0) seen.push(`#${group.id}`);
-            for (const { key } of group.items)
+            group.items.forEach(({ key }, i) => {
                 if (folded) behind.set(key, `head:${group.id}`);
+                else if (i >= group.shown) behind.set(key, `more:${group.id}`);
                 else seen.push(key);
+            });
             for (const { key } of group.closed ?? [])
                 if (closedFolded) behind.set(key, folded ? `head:${group.id}` : `fold:${group.id}`);
                 else seen.push(`${key}-`);
@@ -416,6 +434,7 @@ export const TaskList: FC<TaskListProps> = ({
                 <TaskGroup
                     key={group.id}
                     group={group}
+                    onShowAll={() => setOpened((was) => new Set(was).add(group.id))}
                     sortable={sortable}
                     reorderable={reorderable}
                     subtasksReorderable={subtasksReorderable}

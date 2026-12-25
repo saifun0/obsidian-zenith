@@ -3,7 +3,7 @@ import { Notice, Platform } from 'obsidian';
 import { Compass } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
-import { useTranslation } from '../../../core/i18n';
+import { intlLocale, useTranslation } from '../../../core/i18n';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { ObsidianIcon } from '../../../components/shared/ObsidianIcon';
 import { pickIcon } from '../../../core/pickIcon';
@@ -24,16 +24,24 @@ import {
 } from '../navigation';
 import { applyOrder, FALLBACK_BUTTON_ICON, type PanelButton } from '../panel';
 import { CommandPickerModal } from '../CommandPickerModal';
+import { PanelDay, usePanelFigures } from './PanelDay';
 import { useReorder } from './useReorder';
+import { Rolling } from '../../../components/shared/Rolling';
+import { Switch } from '../../../components/shared/Switch';
+import { NotificationCenterModal } from '../../../core/notifications/NotificationCenterModal';
+import { unreadCount } from '../../../core/notifications/notificationState';
+import { useFeature } from '../../../core/useFeature';
+import { useNow } from '../../../core/useNow';
 
 import { ICON } from '../../../components/shared/iconSize';
 /**
- * The side panel: command buttons on top, Zenith's views below.
+ * The side panel: the day at the top, Zenith's views, and under them the
+ * commands kept as buttons.
  *
  * The views are the navigation registry the dashboard launcher reads, in the
  * same order and with the same ones hidden — one list, shown in two places.
  * The buttons are the panel's own: any command Obsidian has, named and drawn
- * as the user likes. The pencil turns both into lists to arrange.
+ * as the user likes. The sliders at its foot turn both into lists to arrange.
  */
 
 type ButtonState = 'ready' | 'off' | 'missing';
@@ -149,6 +157,11 @@ export const NavPanel: React.FC = () => {
     const ordered = useMemo(() => applyOrder(actions, order), [actions, order]);
     const resolved = useResolvedButtons(buttons);
     const mainView = useMainViewType();
+    const figures = usePanelFigures();
+    const clock = useNow();
+    const centerOn = useFeature('notify.center');
+    const notifications = useZenithStore((x) => x.notifications);
+    const unread = unreadCount(notifications, clock.getTime());
 
     // On a phone the panel is a drawer over the screen; what was tapped opens
     // under it, so it gets out of the way.
@@ -179,19 +192,20 @@ export const NavPanel: React.FC = () => {
 
     return (
         <div className={`zenith-panel ${editing ? 'is-editing' : ''}`}>
-            <div className="zenith-panel__head">
-                <span className="zenith-panel__title">
-                    {editing ? t('navigator.panel.editing') : 'Zenith'}
-                </span>
-                <button
-                    type="button"
-                    className={`clickable-icon zenith-panel__toggle ${editing ? 'is-active' : ''}`}
-                    aria-label={editing ? t('navigator.panel.done') : t('navigator.panel.edit')}
-                    onClick={() => setEditing((e) => !e)}
-                >
-                    <ObsidianIcon name={editing ? 'check' : 'pencil'} />
-                </button>
-            </div>
+            {editing ? (
+                <div className="zenith-panel__head">
+                    <span className="zenith-panel__title">{t('navigator.panel.edit')}</span>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word"
+                        onClick={() => setEditing(false)}
+                    >
+                        {t('navigator.panel.done')}
+                    </button>
+                </div>
+            ) : (
+                <PanelDay />
+            )}
 
             {editing ? (
                 <PanelEditor
@@ -205,25 +219,6 @@ export const NavPanel: React.FC = () => {
                 />
             ) : (
                 <>
-                    {readyButtons.length > 0 && (
-                        <div className="zenith-panel__buttons">
-                            {readyButtons.map((item) => (
-                                <button
-                                    key={item.button.command}
-                                    type="button"
-                                    className="zenith-panel__tile"
-                                    onClick={() => runButton(item)}
-                                    title={
-                                        item.hotkey ? `${item.label} (${item.hotkey})` : item.label
-                                    }
-                                >
-                                    <ObsidianIcon name={item.icon} size={ICON.md} />
-                                    <span className="zenith-panel__tile-label">{item.label}</span>
-                                </button>
-                            ))}
-                        </div>
-                    )}
-
                     <nav className="zenith-panel__nav" aria-label={t('navigator.panel.views')}>
                         {visibleViews.map((def) => {
                             const label = navActionLabel(def, t);
@@ -245,14 +240,67 @@ export const NavPanel: React.FC = () => {
                                 >
                                     <DynamicIcon name={def.icon} size={ICON.md} fallback={Compass} />
                                     <span className="zenith-panel__row-label">{label}</span>
+                                    <span className="zenith-panel__figure">
+                                        <Rolling value={figures[def.id] ?? ''} />
+                                    </span>
                                 </button>
                             );
                         })}
                     </nav>
 
+                    {readyButtons.length > 0 && (
+                        <div className="zenith-panel__nav is-commands">
+                            {readyButtons.map((item) => (
+                                <button
+                                    key={item.button.command}
+                                    type="button"
+                                    className="zenith-panel__row"
+                                    onClick={() => runButton(item)}
+                                >
+                                    <ObsidianIcon name={item.icon} size={ICON.md} />
+                                    <span className="zenith-panel__row-label">{item.label}</span>
+                                    {item.hotkey && (
+                                        <span className="zenith-panel__figure">{item.hotkey}</span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
                     {readyButtons.length === 0 && visibleViews.length === 0 && (
                         <p className="zenith-panel__empty">{t('navigator.panel.empty')}</p>
                     )}
+
+                    <div className="zenith-panel__foot">
+                        <span>
+                            {clock.toLocaleDateString(intlLocale(t.locale), {
+                                day: 'numeric',
+                                month: 'long',
+                            })}
+                        </span>
+                        {centerOn && notifications.records.length > 0 && (
+                            <button
+                                type="button"
+                                className={`clickable-icon zenith-panel__bell ${unread > 0 ? 'has-unread' : ''}`}
+                                aria-label={
+                                    unread > 0
+                                        ? `${t('notify.title')} · ${unread}`
+                                        : t('notify.title')
+                                }
+                                onClick={() => new NotificationCenterModal(plugin).open()}
+                            >
+                                <ObsidianIcon name="bell" size={ICON.md} />
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            className="clickable-icon"
+                            aria-label={t('navigator.panel.edit')}
+                            onClick={() => setEditing(true)}
+                        >
+                            <ObsidianIcon name="sliders-horizontal" size={ICON.md} />
+                        </button>
+                    </div>
                 </>
             )}
         </div>
@@ -407,17 +455,11 @@ const PanelEditor: React.FC<EditorProps> = ({
                                     {navActionLabel(def, t)}
                                 </span>
                             </span>
-                            <button
-                                type="button"
-                                className="clickable-icon"
-                                aria-label={
-                                    isHidden ? t('navigator.panel.show') : t('navigator.panel.hide')
-                                }
-                                aria-pressed={!isHidden}
-                                onClick={() => toggleHidden(id)}
-                            >
-                                <ObsidianIcon name={isHidden ? 'eye-off' : 'eye'} size={ICON.sm} />
-                            </button>
+                            <Switch
+                                checked={!isHidden}
+                                label={navActionLabel(def, t)}
+                                onChange={() => toggleHidden(id)}
+                            />
                         </div>
                     );
                 })}

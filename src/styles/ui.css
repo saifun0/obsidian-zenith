@@ -1450,3 +1450,35 @@ body.zenith-rtl .zenith-dayline.is-thread .zenith-dayline__hours > span:first-ch
     flex: none;
     color: var(--zenith-danger);
 }
+
+/* ── A key and what it does ─────────────────────────
+   At the foot of a window: the key in a small frame, its action beside it. */
+.zenith-keyhints {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
+    margin-inline-end: auto;
+}
+.zenith-keyhint {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
+}
+.zenith-keyhint > kbd {
+    min-width: 22px;
+    padding: 1px var(--zenith-space-6);
+    border: 1px solid var(--zenith-frame);
+    border-radius: var(--zenith-radius-xs);
+    background: none;
+    font-family: inherit;
+    font-size: var(--zenith-fs-sm);
+    text-align: center;
+    color: var(--zenith-text-muted);
+}
+@media (pointer: coarse) {
+    .zenith-keyhints {
+        display: none;
+    }
+}

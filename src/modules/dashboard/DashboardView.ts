@@ -2,6 +2,7 @@ import type { WorkspaceLeaf } from 'obsidian';
 import { Root, createRoot } from 'react-dom/client';
 import { StrictMode, createElement } from 'react';
 import { VIEW_TYPE_DASHBOARD } from '../../core/constants';
+import { SectionBoundary } from '../../components/shared/SectionBoundary';
 import { AppContext } from '../../context/AppContext';
 import { DashboardApp } from './components/DashboardApp';
 import type ZenithPlugin from '../../main';
@@ -71,7 +72,11 @@ export class DashboardView extends ZenithItemView {
             createElement(StrictMode, null,
                 createElement(AppContext.Provider,
                     { value: { app: this.app, plugin: this.plugin, menu: this.zenithMenu } },
-                    createElement(DashboardApp)
+                    createElement(
+                        SectionBoundary,
+                        { name: this.getDisplayText() },
+                        createElement(DashboardApp)
+                    )
                 )
             )
         );

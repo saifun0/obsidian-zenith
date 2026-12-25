@@ -1,4 +1,4 @@
-import { QuickAddTaskModal } from './QuickAddTaskModal';
+import { openQuickAdd } from './components/QuickAddWindow';
 import type ZenithPlugin from '../../main';
 import { translateNow } from '../../core/i18n';
 import { useZenithStore } from '../../store';
@@ -20,7 +20,7 @@ export function registerQuickAddTaskCommand(plugin: ZenithPlugin): void {
         // module off.
         checkCallback: (checking) => {
             if (!useZenithStore.getState().loadedModuleIds.includes('tasks')) return false;
-            if (!checking) new QuickAddTaskModal(plugin.app, plugin).open();
+            if (!checking) openQuickAdd(plugin);
             return true;
         },
     });

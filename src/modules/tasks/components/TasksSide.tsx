@@ -1,4 +1,4 @@
-import React, { useMemo, type FC } from 'react';
+import React, { useMemo, type FC, type ReactNode } from 'react';
 import type { Task } from '../../../store/taskSlice';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
@@ -23,12 +23,15 @@ export const TasksSide: FC<{
     tasks: Task[];
     /** The tasks the list is of. */
     listed: Task[];
+    /** The projects to keep the list to, in place of the goals, when it is long. */
+    projects?: ReactNode;
     /** Turn the page to the goals; left out when it is turned to them. */
     onGoals?: () => void;
-}> = ({ tasks, listed, onGoals }) => (
+}> = ({ tasks, listed, projects, onGoals }) => (
     <aside className="zenith-tside">
         <TimerCard />
-        {onGoals && <SideGoals tasks={tasks} onGoals={onGoals} />}
+        {projects}
+        {!projects && onGoals && <SideGoals tasks={tasks} onGoals={onGoals} />}
         <SideWeek tasks={listed} />
     </aside>
 );

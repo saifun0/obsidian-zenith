@@ -12,7 +12,7 @@ import { TaskWriter } from './services/taskWriter';
 import { resolveTaskTarget } from './services/taskTarget';
 import { quickParse } from './services/quickParse';
 import { TaskEditorModal } from './components/TaskEditorModal';
-import { chipLabel } from './components/QuickAddForm';
+import { chipLabel } from './components/QuickAddWindow';
 import { formatDueDate } from './components/TaskItem';
 import type ZenithPlugin from '../../main';
 import { plainTitle } from './services/titleLinks';

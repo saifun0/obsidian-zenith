@@ -10,8 +10,7 @@ export const FEEDBACK_STRINGS: {
     en: {
         'common.done': 'Done',
         'command.send-feedback': 'Send feedback',
-        'debug.modals.desc.feedback':
-            'Rate Zenith, share an idea or report a bug directly from Obsidian.',
+        'debug.modals.desc.feedback': 'A message to the author.',
 
         // About panel additions
         'settings.about.tagline': 'Tasks, calendar, journal and library in your vault. Everything is kept in Markdown notes.',
@@ -45,54 +44,37 @@ export const FEEDBACK_STRINGS: {
         'settings.about.copiedDiag': 'Copied',
 
         // Feedback modal
-        'feedback.title': 'Share your thoughts on Zenith',
-        'feedback.lead':
-            'What works well in your setup, what feels rough, or what you wish Zenith had? Every note goes straight to the author.',
-        'feedback.send': 'Send feedback',
+        'feedback.title': 'Feedback',
+        'feedback.send': 'Send',
         'feedback.sending': 'Sending…',
-        'feedback.rating.label': 'How do you like Zenith overall?',
-        'feedback.rating.optional': 'Optional',
-        'feedback.rating.1': 'Rough right now',
-        'feedback.rating.2': 'Needs work',
-        'feedback.rating.3': 'Pretty good',
-        'feedback.rating.4': 'Really useful',
-        'feedback.rating.5': 'Love it',
         'feedback.category.label': 'Topic',
-        'feedback.category.general': 'General thoughts',
-        'feedback.category.praise': 'What I like',
-        'feedback.category.idea': 'Feature idea',
-        'feedback.category.bug': 'Something broken',
-        'feedback.message.label': 'Your message',
-        'feedback.placeholder.general':
-            'Which modules do you actually use, and how does Zenith feel day to day?',
-        'feedback.placeholder.praise':
-            'Which part of Zenith clicked for you or replaced another tool?',
-        'feedback.placeholder.idea':
-            'Describe the workflow or small detail you wish existed…',
-        'feedback.placeholder.bug':
-            'What happened, what did you expect, and where were you when it broke?',
-        'feedback.contact.label': 'Where to reply (optional)',
-        'feedback.contact.placeholder': 'Telegram @handle, email, or GitHub username',
-        'feedback.diagnostics.label': 'Include version & active modules (no vault data)',
-        'feedback.fallback.body':
-            'Couldn’t reach saifun.space right now. Your text is safe — you can send it via GitHub Issues or copy it below.',
-        'feedback.fallback.rateLimited':
-            'Too many submissions in a row. Please wait a minute, or send via GitHub Issues / copy below.',
-        'feedback.fallback.github': 'Open pre-filled GitHub Issue',
+        'feedback.category.general': 'Other',
+        'feedback.category.praise': 'Liked',
+        'feedback.category.idea': 'Idea',
+        'feedback.category.bug': 'Bug',
+        'feedback.diagnostics.desc': 'Zenith and Obsidian versions, list of modules',
+        'feedback.outgoing': 'What will be sent',
+        'feedback.message.label': 'Message',
+        'feedback.placeholder.general': 'Message',
+        'feedback.placeholder.praise': 'What works well',
+        'feedback.placeholder.idea': 'What is missing',
+        'feedback.placeholder.bug': 'What happened, and in which section',
+        'feedback.contact.placeholder': 'Email or Telegram for a reply, optional',
+        'feedback.diagnostics.label': 'Attach system details',
+        'feedback.fallback.body': 'The server does not answer. The text is kept here.',
+        'feedback.fallback.rateLimited': 'Too many messages in a row. Try again in a minute.',
+        'feedback.fallback.github': 'Send via GitHub',
         'feedback.fallback.githubCopied':
-            'Message was too long for a link — full text copied to clipboard so you can paste it into the issue.',
+            'The text is too long for a link, so it is in the clipboard. Paste it into the issue.',
         'feedback.fallback.copy': 'Copy text',
         'feedback.fallback.copied': 'Feedback copied to clipboard',
         'feedback.fallback.copyFailed': 'Could not copy to clipboard',
-        'feedback.githubHint': 'Prefer tracking a bug publicly?',
-        'feedback.thanks.title': 'Thank you!',
-        'feedback.thanks.body':
-            'Your note has been sent. Feedback like yours directly shapes what gets refined and built next in Zenith.',
+        'feedback.thanks.title': 'Sent',
+        'feedback.thanks.body': 'Thank you. The author reads every message.',
 
         // 5-day prompt notice
-        'feedback.prompt.title': 'How is Zenith working out for you?',
-        'feedback.prompt.body':
-            'You’ve had Zenith around for a few days — tell what you like or what feels rough.',
+        'feedback.prompt.title': 'Feedback on Zenith',
+        'feedback.prompt.body': 'What works well, and what is missing?',
         'feedback.prompt.open': 'Share feedback',
         'feedback.prompt.later': 'Later',
         'feedback.prompt.dismiss': 'Don’t ask',
@@ -101,8 +83,7 @@ export const FEEDBACK_STRINGS: {
     ru: {
         'common.done': 'Готово',
         'command.send-feedback': 'Оставить отзыв о Zenith',
-        'debug.modals.desc.feedback':
-            'Оценка Zenith, идея или сообщение об ошибке прямо из Obsidian.',
+        'debug.modals.desc.feedback': 'Сообщение автору.',
 
         // Панель «О плагине»
         'settings.about.tagline': 'Задачи, календарь, дневник и библиотека в вашем хранилище. Данные хранятся в заметках Markdown.',
@@ -136,54 +117,37 @@ export const FEEDBACK_STRINGS: {
         'settings.about.copiedDiag': 'Скопировано',
 
         // Окно обратной связи
-        'feedback.title': 'Что вы думаете о Zenith?',
-        'feedback.lead':
-            'Расскажите, чем пользуетесь каждый день, что радует, а что мешает или чего не хватает. Сообщение уйдёт напрямую автору.',
-        'feedback.send': 'Отправить отзыв',
+        'feedback.title': 'Отзыв автору',
+        'feedback.send': 'Отправить',
         'feedback.sending': 'Отправка…',
-        'feedback.rating.label': 'Как вам Zenith в целом?',
-        'feedback.rating.optional': 'Необязательно',
-        'feedback.rating.1': 'Пока тяжело пользоваться',
-        'feedback.rating.2': 'Нужна доработка',
-        'feedback.rating.3': 'Неплохо',
-        'feedback.rating.4': 'Очень удобно',
-        'feedback.rating.5': 'Отличный плагин!',
         'feedback.category.label': 'Тема',
-        'feedback.category.general': 'Общее впечатление',
-        'feedback.category.praise': 'Что нравится',
-        'feedback.category.idea': 'Идея / доработка',
-        'feedback.category.bug': 'Нашёл ошибку',
-        'feedback.message.label': 'Ваше сообщение',
-        'feedback.placeholder.general':
-            'Какими модулями пользуетесь и как ощущается плагин в повседневной работе?',
-        'feedback.placeholder.praise':
-            'Что в Zenith оказалось самым удобным или заменило другие плагины?',
-        'feedback.placeholder.idea':
-            'Опишите сценарий или деталь, которой вам сейчас не хватает…',
-        'feedback.placeholder.bug':
-            'Что произошло, чего вы ожидали и в каком разделе это случилось?',
-        'feedback.contact.label': 'Куда ответить (необязательно)',
-        'feedback.contact.placeholder': 'Telegram @username, почта или ник на GitHub',
-        'feedback.diagnostics.label': 'Приложить версию и список активных модулей (без личных данных)',
-        'feedback.fallback.body':
-            'Сейчас не удалось достучаться до saifun.space. Ваш текст сохранён — можно отправить его через GitHub Issues или скопировать.',
-        'feedback.fallback.rateLimited':
-            'Слишком много отправок подряд. Подождите минуту или отправьте через GitHub Issues / копирование ниже.',
-        'feedback.fallback.github': 'Открыть готовый GitHub Issue',
+        'feedback.category.general': 'Другое',
+        'feedback.category.praise': 'Понравилось',
+        'feedback.category.idea': 'Идея',
+        'feedback.category.bug': 'Ошибка',
+        'feedback.diagnostics.desc': 'Версии Zenith и Obsidian, список модулей',
+        'feedback.outgoing': 'Что будет отправлено',
+        'feedback.message.label': 'Сообщение',
+        'feedback.placeholder.general': 'Сообщение',
+        'feedback.placeholder.praise': 'Что удобно',
+        'feedback.placeholder.idea': 'Чего не хватает',
+        'feedback.placeholder.bug': 'Что произошло и в каком разделе',
+        'feedback.contact.placeholder': 'Почта или Telegram для ответа, необязательно',
+        'feedback.diagnostics.label': 'Приложить сведения о системе',
+        'feedback.fallback.body': 'Сервер не отвечает. Текст сохранён здесь.',
+        'feedback.fallback.rateLimited': 'Слишком много сообщений подряд. Повторите через минуту.',
+        'feedback.fallback.github': 'Отправить через GitHub',
         'feedback.fallback.githubCopied':
-            'Сообщение слишком длинное для ссылки — полный текст скопирован в буфер, можно сразу вставить в Issue.',
+            'Текст не поместился в ссылку, он в буфере обмена. Вставьте его в обращение.',
         'feedback.fallback.copy': 'Скопировать текст',
         'feedback.fallback.copied': 'Текст отзыва скопирован',
         'feedback.fallback.copyFailed': 'Не удалось скопировать в буфер обмена',
-        'feedback.githubHint': 'Удобнее вести обсуждение публично?',
-        'feedback.thanks.title': 'Спасибо за отзыв!',
-        'feedback.thanks.body':
-            'Сообщение отправлено. Такие отзывы напрямую помогают решать, что полировать и добавлять в следующих обновлениях Zenith.',
+        'feedback.thanks.title': 'Отправлено',
+        'feedback.thanks.body': 'Спасибо. Автор читает каждое сообщение.',
 
         // Мягкое приглашение спустя 5 дней
-        'feedback.prompt.title': 'Как вам Zenith в деле?',
-        'feedback.prompt.body':
-            'Вы пользуетесь плагином уже несколько дней — поделитесь, что нравится или чего не хватает.',
+        'feedback.prompt.title': 'Отзыв о Zenith',
+        'feedback.prompt.body': 'Что удобно, а чего не хватает?',
         'feedback.prompt.open': 'Оставить отзыв',
         'feedback.prompt.later': 'Позже',
         'feedback.prompt.dismiss': 'Не спрашивать',
@@ -192,7 +156,7 @@ export const FEEDBACK_STRINGS: {
     zh: {
         'common.done': '完成',
         'command.send-feedback': '发送反馈',
-        'debug.modals.desc.feedback': '直接在 Obsidian 中为 Zenith 评分、提出建议或反馈问题。',
+        'debug.modals.desc.feedback': '给作者的消息。',
 
         // 关于页面
         'settings.about.tagline': '仓库中的任务、日历、日记和书影库。数据保存在 Markdown 笔记中。',
@@ -226,48 +190,36 @@ export const FEEDBACK_STRINGS: {
         'settings.about.copiedDiag': '已复制',
 
         // 反馈弹窗
-        'feedback.title': '分享你对 Zenith 的看法',
-        'feedback.lead':
-            '哪些模块顺手、哪些地方别扭，或者希望增加什么功能？每条反馈都会直接发送给作者。',
-        'feedback.send': '发送反馈',
+        'feedback.title': '给作者的反馈',
+        'feedback.send': '发送',
         'feedback.sending': '发送中…',
-        'feedback.rating.label': '你对 Zenith 的整体评价如何？',
-        'feedback.rating.optional': '可选',
-        'feedback.rating.1': '体验欠佳',
-        'feedback.rating.2': '有待改进',
-        'feedback.rating.3': '还不错',
-        'feedback.rating.4': '非常实用',
-        'feedback.rating.5': '非常喜欢！',
         'feedback.category.label': '类别',
-        'feedback.category.general': '整体感受',
-        'feedback.category.praise': '喜欢的地方',
-        'feedback.category.idea': '功能建议',
-        'feedback.category.bug': '问题反馈',
-        'feedback.message.label': '反馈内容',
-        'feedback.placeholder.general': '你平时主要使用哪些模块？日常体验如何？',
-        'feedback.placeholder.praise': 'Zenith 的哪个部分最合你心意，或替代了其他工具？',
-        'feedback.placeholder.idea': '描述你希望拥有的工作流或细节改进…',
-        'feedback.placeholder.bug': '发生了什么、预期行为是什么，以及在哪里触发？',
-        'feedback.contact.label': '联系方式（可选，便于回复）',
-        'feedback.contact.placeholder': 'Telegram @用户名、邮箱或 GitHub 用户名',
-        'feedback.diagnostics.label': '附带版本号与已启用模块列表（不含任何仓库数据）',
-        'feedback.fallback.body':
-            '暂时无法连接 saifun.space。你填写的内容已保留——可以通过 GitHub Issues 提交或复制文本。',
-        'feedback.fallback.rateLimited':
-            '当前提交过于频繁，请稍后再试，或通过下方 GitHub Issues / 复制文本发送。',
-        'feedback.fallback.github': '打开预填的 GitHub Issue',
-        'feedback.fallback.githubCopied':
-            '内容过长无法全部放入链接——完整文本已复制到剪贴板，可直接粘贴到 Issue 中。',
+        'feedback.category.general': '其他',
+        'feedback.category.praise': '喜欢',
+        'feedback.category.idea': '想法',
+        'feedback.category.bug': '错误',
+        'feedback.diagnostics.desc': 'Zenith 和 Obsidian 的版本、模块列表',
+        'feedback.outgoing': '将发送的内容',
+        'feedback.message.label': '内容',
+        'feedback.placeholder.general': '内容',
+        'feedback.placeholder.praise': '哪里好用',
+        'feedback.placeholder.idea': '缺少什么',
+        'feedback.placeholder.bug': '发生了什么，在哪个板块',
+        'feedback.contact.placeholder': '用于回复的邮箱或 Telegram，可不填',
+        'feedback.diagnostics.label': '附上系统信息',
+        'feedback.fallback.body': '服务器没有响应。内容保留在此。',
+        'feedback.fallback.rateLimited': '发送过于频繁。请一分钟后重试。',
+        'feedback.fallback.github': '通过 GitHub 发送',
+        'feedback.fallback.githubCopied': '文本过长，无法放入链接，已复制到剪贴板。请粘贴到 Issue 中。',
         'feedback.fallback.copy': '复制文本',
         'feedback.fallback.copied': '反馈内容已复制到剪贴板',
         'feedback.fallback.copyFailed': '无法复制到剪贴板',
-        'feedback.githubHint': '希望公开追踪问题？',
-        'feedback.thanks.title': '感谢你的反馈！',
-        'feedback.thanks.body': '你的留言已送达，这将直接帮助决定 Zenith 接下来的改进方向。',
+        'feedback.thanks.title': '已发送',
+        'feedback.thanks.body': '谢谢。作者会阅读每条消息。',
 
         // 5 天后温和提示
-        'feedback.prompt.title': 'Zenith 用起来怎么样？',
-        'feedback.prompt.body': '你已经使用 Zenith 几天了——欢迎分享喜欢的地方或改进建议。',
+        'feedback.prompt.title': '对 Zenith 的反馈',
+        'feedback.prompt.body': '哪里好用，还缺少什么？',
         'feedback.prompt.open': '写点反馈',
         'feedback.prompt.later': '稍后',
         'feedback.prompt.dismiss': '不再询问',

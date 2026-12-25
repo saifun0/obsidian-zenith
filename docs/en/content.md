@@ -126,6 +126,11 @@ remembered on this device, and so is the view.
 favourite, open the card or the note, delete. **"…" → Select several** picks items to set one
 status across them, put them in a series or delete them together.
 
+**Notes that cannot be read.** With a mistake in a note's properties Obsidian sees none of them,
+and the item leaves the shelf. The library says how many there are and keeps them in a group of
+their own. Press one: the window shows the line at fault, and mends an unclosed quote, a colon in
+a title or an unclosed block of properties. Anything else is put right in the note.
+
 Pressing a cover opens the item's window. The status is chosen at the top, the figures of the
 progress are edited in place, the score is set on ten stars. *On hold* and *Dropped* are in the
 window's own "…". **Pressing a genre** narrows the library to it.

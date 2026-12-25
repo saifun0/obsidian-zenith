@@ -365,3 +365,43 @@
 .zenith-switch.is-on .zenith-switch__knob {
     transform: translateX(16px);
 }
+
+/* ── A section that could not be drawn ─────────────── */
+.zenith-section-fail {
+    display: grid;
+    justify-items: start;
+    gap: var(--zenith-space-8);
+    max-width: 480px;
+    margin: 12vh auto 0;
+    padding: var(--zenith-space-24);
+    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+.zenith-section-fail > h1 {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-5xl);
+    font-weight: 400;
+}
+.zenith-section-fail > p {
+    margin: 0;
+    color: var(--zenith-text-muted);
+}
+.zenith-section-fail > details {
+    width: 100%;
+    font-size: var(--zenith-fs-md);
+    color: var(--zenith-text-faint);
+}
+.zenith-section-fail summary {
+    cursor: pointer;
+}
+.zenith-section-fail pre {
+    margin: var(--zenith-space-8) 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.zenith-section-fail > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-12);
+}

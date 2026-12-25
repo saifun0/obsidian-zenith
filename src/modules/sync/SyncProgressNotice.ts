@@ -1,6 +1,7 @@
 import { Notice, setIcon } from 'obsidian';
 import { translatorNow } from '../../core/i18n';
 import { countLine, doneLine, formatBytes, progressRatio, rateLine } from './progressFormat';
+import { quickWindow } from './quickWindow';
 import type { FileSyncService, FileSyncStatus } from './services/fileSync';
 import type { SyncProgress } from './services/SyncEngine';
 
@@ -77,6 +78,15 @@ export class SyncProgressNotice {
     // ── Reacting to the service ──────────────────────
 
     private onStatus(status: FileSyncStatus): void {
+        if (quickWindow.open) {
+            // The window in front is showing this run.
+            this.wasRunning = false;
+            this.clearTimer();
+            this.parts?.notice.hide();
+            this.parts = null;
+            return;
+        }
+
         if (status.running && status.progress) {
             this.last = status.progress;
             this.draw(status.progress);
