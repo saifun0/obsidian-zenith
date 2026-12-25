@@ -1,6 +1,10 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
+import type { Task } from '../src/store/taskSlice';
+import { dueFor, homeworkOf } from '../src/modules/study/homework';
 import {
+    bellPlan,
     conflicts,
+    copyDayToWeek,
     generateBells,
     lessonTimes,
     normalizeSchedule,
@@ -18,7 +22,6 @@ import {
 } from '../src/modules/study/studyImport';
 import {
     anchorFor,
-    dayLine,
     dayState,
     lessonsOn,
     nextOccurrence,
@@ -288,70 +291,66 @@ describe('the day', () => {
         ]);
     });
 
-    it('lays the day out as one line: classes, and the break between them', () => {
-        // Maths 08:30–10:00, a ten-minute break, both subgroups' labs 10:10–11:40.
-        const lessons = lessonsOn(SCHEDULE, TODAY, OPTS);
-        const line = dayLine(lessons, null);
-        expect(line).toMatchObject({ from: 8 * 60 + 30, to: 11 * 60 + 40, now: null });
-        expect(line?.parts.map((p) => p.lessons.map((l) => l.lesson.subject))).toEqual([
-            ['Maths'],
-            [],
-            ['Physics', 'Chemistry'],
-        ]);
-        // End to end, with nothing left over and nothing twice.
-        const parts = line?.parts ?? [];
-        expect(parts[0].left).toBe(0);
-        parts.slice(1).forEach((p, i) => expect(p.left).toBeCloseTo(parts[i].left + parts[i].width));
-        expect(parts.reduce((sum, p) => sum + p.width, 0)).toBeCloseTo(100);
-        // Not drawn against a clock, none of it has gone.
-        expect(parts.map((p) => [p.state, p.done])).toEqual([
-            ['later', 0],
-            ['later', 0],
-            ['later', 0],
-        ]);
-        expect(dayLine([], 9 * 60)).toBeNull();
+    it('reads the plan of evenly laid bells back', () => {
+        const plan = { first: '09:00', length: 90, gap: 10, count: 5, longAfter: 2, longGap: 40 };
+        expect(bellPlan(generateBells(plan))).toEqual(plan);
+        expect(generateBells(bellPlan(generateBells(plan)))).toEqual(generateBells(plan));
+        expect(bellPlan([]).count).toBeGreaterThan(0);
     });
 
-    it('fills the line as the day goes, the breaks with it', () => {
-        const lessons = lessonsOn(SCHEDULE, TODAY, OPTS);
-        const at = (h: number, m: number) => dayLine(lessons, h * 60 + m);
-        const states = (line: ReturnType<typeof dayLine>) => line?.parts.map((p) => p.state);
-
-        // A third of the way into the first class.
-        const first = at(9, 0);
-        expect(states(first)).toEqual(['now', 'later', 'later']);
-        expect(first?.parts[0].done).toBeCloseTo(100 / 3);
-        expect(first?.current?.lessons[0].lesson.subject).toBe('Maths');
-        expect(first?.now).toBeCloseTo((30 / 190) * 100);
-
-        // Half way through the break: behind it a class, ahead of it another, and no class under now.
-        const pause = at(10, 5);
-        expect(states(pause)).toEqual(['past', 'now', 'later']);
-        expect(pause?.parts.map((p) => p.done)).toEqual([100, 50, 0]);
-        expect(pause?.current).toBeUndefined();
-
-        // The minute a class ends it is behind, and the break has begun.
-        expect(states(at(10, 0))).toEqual(['past', 'now', 'later']);
-        expect(at(10, 0)?.parts[1].done).toBe(0);
-
-        // The bead is on the line from the first minute to the last, and nowhere else.
-        expect(at(8, 30)?.now).toBe(0);
-        expect(at(11, 40)?.now).toBe(100);
-        expect(states(at(11, 40))).toEqual(['past', 'past', 'past']);
-        expect(at(8, 29)?.now).toBeNull();
-        expect(at(11, 41)?.now).toBeNull();
+    it('copies a day onto the other week without doubling what is there', () => {
+        const lesson = (id: string, week: 0 | 1 | 2, subject: string) => ({
+            id,
+            day: 4,
+            week,
+            subject,
+            kind: 'lecture' as const,
+            start: '09:00',
+            end: '10:30',
+        });
+        const schedule = {
+            bells: [],
+            lessons: [
+                lesson('a', 1, 'Maths'),
+                lesson('b', 1, 'Physics'),
+                lesson('c', 2, 'Physics'),
+                lesson('d', 0, 'Sport'),
+            ],
+        };
+        const copies = copyDayToWeek(schedule, 4, 1);
+        expect(copies.map((l) => [l.subject, l.week])).toEqual([['Maths', 2]]);
+        expect(copies[0].id).not.toBe('a');
+        expect(copyDayToWeek(schedule, 3, 1)).toEqual([]);
     });
 
-    it('draws two overlapping classes as one stretch, with no break', () => {
-        const overlapping = [
-            { lesson: SCHEDULE.lessons[0], start: 9 * 60, end: 10 * 60 + 30 },
-            { lesson: SCHEDULE.lessons[4], start: 10 * 60, end: 11 * 60 },
-        ];
-        const line = dayLine(overlapping, null);
-        // Drawn as two, the later lay on top of the earlier.
-        expect(line?.parts.map((p) => p.lessons.length)).toEqual([2]);
-        expect(line?.parts[0]).toMatchObject({ start: 9 * 60, end: 11 * 60 });
-        expect(line).toMatchObject({ from: 9 * 60, to: 11 * 60 });
+    it('knows the tasks that are due for a class', () => {
+        const task = (title: string, patch: Partial<Task> = {}): Task =>
+            ({
+                id: title,
+                title,
+                status: 'todo',
+                completed: false,
+                tags: ['study'],
+                dueDate: '2026-09-24',
+                ...patch,
+            }) as Task;
+        const homework = homeworkOf(
+            [
+                task('Maths: chapter 4'),
+                task('Maths: analysis: exercises', { dueDate: '2026-09-23' }),
+                task('Maths: done', { completed: true, status: 'done' }),
+                task('Maths: dropped', { status: 'cancelled' }),
+                task('Maths: untagged', { tags: [] }),
+                task('Buy bread'),
+            ],
+            ['Maths', 'Maths: analysis']
+        );
+        expect(homework.map((h) => [h.subject, h.text, h.date])).toEqual([
+            ['Maths: analysis', 'exercises', '2026-09-23'],
+            ['Maths', 'chapter 4', '2026-09-24'],
+        ]);
+        expect(dueFor(homework, 'Maths', '2026-09-24')).toHaveLength(1);
+        expect(dueFor(homework, 'Maths', '2026-09-25')).toEqual([]);
     });
 
     it('names a class that starts during the current one as next', () => {

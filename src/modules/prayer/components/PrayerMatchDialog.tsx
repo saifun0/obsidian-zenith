@@ -4,10 +4,11 @@ import { Check, Plus, X } from 'lucide-react';
 import { Modal } from '../../../components/shared/Modal';
 import { DateField, TimeField } from '../../../components/ui/fields';
 import { Segmented } from '../../../settings/controls';
+import { commaList } from '../../../core/commaList';
 import { useTranslation, type Translator } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import { useZenithStore } from '../../../store';
-import { TIME_ICONS, type AsrMadhab } from '../prayerConfig';
+import { type AsrMadhab } from '../prayerConfig';
 import { prayerPlaceOf } from '../prayerOptions';
 import {
     MATCH_TIMES,
@@ -20,7 +21,7 @@ import {
     type MatchSetup,
     type MatchTimeId,
 } from '../prayerMatch';
-import { DynamicIcon } from '../../../components/shared/DynamicIcon';
+import { CheckMark } from '../../../components/shared/CheckMark';
 import { isoToDate } from '../../journal/services/journalDates';
 import type { GeoPoint } from '../prayerTimes';
 import type { ApiMidnight } from '../prayerProvider';
@@ -242,9 +243,19 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
     );
 
     return (
-        <Modal title={t('prayer.match.title')} onClose={onClose} size="md" footer={footer}>
+        <Modal
+            title={t('prayer.match.title')}
+            header={
+                <div>
+                    <h2 className="zenith-dialog__title">{t('prayer.match.title')}</h2>
+                    <p className="zenith-prayer-match__lead">{t('prayer.match.lead')}</p>
+                </div>
+            }
+            onClose={onClose}
+            size="lg"
+            footer={footer}
+        >
             <div className="zenith-prayer-match">
-                <p className="zenith-prayer-match__lead">{t('prayer.match.lead')}</p>
                 {!place && <p className="zenith-prayer-match__warn">{t('prayer.match.noPlace')}</p>}
 
                 {days.map((day) => (
@@ -274,10 +285,7 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                         <div className="zenith-prayer-match__times">
                             {MATCH_TIMES.map((id) => (
                                 <label key={id} className="zenith-prayer-match__time">
-                                    <span className="zenith-prayer-match__name">
-                                        <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
-                                        {t(`prayer.${id}`)}
-                                    </span>
+                                    <span>{t(`prayer.${id}`)}</span>
                                     <TimeField
                                         size="sm"
                                         value={day.times[id]}
@@ -315,40 +323,48 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
                     <p className="zenith-prayer-match__hint">{t('prayer.match.needTimes')}</p>
                 )}
 
-                {ranking && shown && (
-                    <MatchOutcome
-                        result={shown}
-                        samples={samples}
-                        hopeless={shown.error >= HOPELESS * typed}
-                        onMadhab={(m) => setMadhab(m)}
-                        check={check}
-                    />
+                {ranking && shown && shown.error >= HOPELESS * typed && (
+                    <p className="zenith-prayer-match__warn">{t('prayer.match.none')}</p>
                 )}
-
-                {ranking && options.length > 1 && (
-                    <div className="zenith-prayer-match__others">
-                        <span className="zenith-prayer-match__kicker">
-                            {t('prayer.match.others')}
-                        </span>
-                        {options.map((o, i) =>
-                            i === picked ? null : (
+                {ranking && shown && shown.error < HOPELESS * typed && (
+                    <section>
+                        <h3>{t('prayer.match.found')}</h3>
+                        <div
+                            className="zenith-prayer-match__options"
+                            role="radiogroup"
+                            aria-label={t('prayer.match.found')}
+                        >
+                            {options.map((o, i) => (
                                 <button
                                     key={i}
                                     type="button"
-                                    className="zenith-prayer-match__other"
+                                    role="radio"
+                                    aria-checked={i === picked}
+                                    className={`zenith-btn zenith-btn--word ${i === picked ? 'is-picked' : ''}`}
                                     onClick={() => {
                                         setPicked(i);
                                         setMadhab(null);
                                     }}
                                 >
+                                    <CheckMark on={i === picked} />
                                     <span>{setupLabel(o.setup, t)}</span>
-                                    <span className="zenith-prayer-match__muted">
-                                        {t('prayer.match.errorOther', { value: String(o.error) })}
-                                    </span>
+                                    <em className={o.error ? undefined : 'is-exact'}>
+                                        {o.error
+                                            ? t('prayer.match.errorOther', {
+                                                  value: String(o.error),
+                                              })
+                                            : t('prayer.match.exact')}
+                                    </em>
                                 </button>
-                            )
-                        )}
-                    </div>
+                            ))}
+                        </div>
+                        <MatchOutcome
+                            result={shown}
+                            samples={samples}
+                            onMadhab={(m) => setMadhab(m)}
+                            check={check}
+                        />
+                    </section>
                 )}
             </div>
         </Modal>
@@ -359,13 +375,11 @@ export const PrayerMatchDialog: FC<{ onClose: () => void }> = ({ onClose }) => {
 const MatchOutcome: FC<{
     result: MatchResult;
     samples: MatchSample[];
-    hopeless: boolean;
     check: 'none' | 'checking' | 'checked' | 'failed';
     onMadhab: (m: AsrMadhab) => void;
-}> = ({ result, samples, hopeless, check, onMadhab }) => {
+}> = ({ result, samples, check, onMadhab }) => {
     const t = useTranslation();
     const s = result.setup;
-    if (hopeless) return <p className="zenith-prayer-match__warn">{t('prayer.match.none')}</p>;
 
     const given = MATCH_TIMES.filter((id) => samples.some((x) => x.times[id] !== undefined));
     const worstAfter = (id: MatchTimeId) =>
@@ -375,16 +389,16 @@ const MatchOutcome: FC<{
 
     return (
         <section className="zenith-prayer-match__result">
-            <span className="zenith-prayer-match__kicker">{t('prayer.match.best')}</span>
-            <strong className="zenith-prayer-match__method">{setupLabel(s, t)}</strong>
             <span className="zenith-prayer-match__muted">
                 {/* The service prints its own minutes: rounding is not ours to name then. */}
-                {check === 'none' && `${t(`prayer.rounding.${s.rounding}`)} · `}
-                {t(`prayer.highLat.${s.highLatRule}`)}
+                {commaList(t, [
+                    check === 'none' && t(`prayer.rounding.${s.rounding}`),
+                    t(`prayer.highLat.${s.highLatRule}`).toLocaleLowerCase(t.locale),
+                ])}
             </span>
 
             <div className="zenith-prayer-match__madhab">
-                <span className="zenith-prayer-match__name">{t('prayer.match.asr')}</span>
+                <span>{t('prayer.match.asr')}</span>
                 <Segmented
                     value={s.asrMadhab}
                     options={[
@@ -396,29 +410,34 @@ const MatchOutcome: FC<{
             </div>
             <p className="zenith-prayer-match__hint">{t('prayer.match.madhabHint')}</p>
 
+            {/* Only what needed a word: a correction, or minutes still off. */}
             <ul className="zenith-prayer-match__rows">
-                {given.map((id) => {
-                    const left = worstAfter(id);
-                    const correction = result.adjustments[id];
-                    return (
-                        <li key={id} className={`zenith-prayer-match__row${left ? ' is-off' : ''}`}>
-                            <span className="zenith-prayer-match__name">
-                                <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
-                                {t(`prayer.${id}`)}
-                            </span>
-                            <span className="zenith-prayer-match__muted">
-                                {correction
-                                    ? t('prayer.match.correction', { value: signed(correction) })
-                                    : ''}
-                            </span>
-                            <span>
-                                {left
-                                    ? t('prayer.match.off', { value: String(left) })
-                                    : t('prayer.match.exact')}
-                            </span>
-                        </li>
-                    );
-                })}
+                {given
+                    .filter((id) => worstAfter(id) || result.adjustments[id])
+                    .map((id) => {
+                        const left = worstAfter(id);
+                        const correction = result.adjustments[id];
+                        return (
+                            <li
+                                key={id}
+                                className={`zenith-prayer-match__row${left ? ' is-off' : ''}`}
+                            >
+                                <span>{t(`prayer.${id}`)}</span>
+                                <span className="zenith-prayer-match__muted">
+                                    {correction
+                                        ? t('prayer.match.correction', {
+                                              value: signed(correction),
+                                          })
+                                        : ''}
+                                </span>
+                                <span>
+                                    {left
+                                        ? t('prayer.match.off', { value: String(left) })
+                                        : t('prayer.match.exact')}
+                                </span>
+                            </li>
+                        );
+                    })}
             </ul>
             <p className="zenith-prayer-match__hint">
                 {check === 'checking'

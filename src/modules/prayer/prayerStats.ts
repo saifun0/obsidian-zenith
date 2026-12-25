@@ -218,3 +218,20 @@ export function recentDays(
     for (let i = count - 1; i >= 0; i--) out.push(dayOf(days, addDays(today, -i)));
     return out;
 }
+
+/** The year of `today` so far: its days, the prayers performed, the days with all five. */
+export function yearCount(
+    days: Map<string, PrayerDay>,
+    today: string
+): { days: number; performed: number; complete: number } {
+    const first = `${today.slice(0, 4)}-01-01`;
+    const out = { days: 0, performed: 0, complete: 0 };
+    for (let date = first; date <= today; date = addDays(date, 1)) {
+        out.days++;
+        const day = days.get(date);
+        if (!day) continue;
+        out.performed += performedCount(day);
+        if (isComplete(day)) out.complete++;
+    }
+    return out;
+}

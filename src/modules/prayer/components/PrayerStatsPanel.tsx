@@ -1,158 +1,214 @@
-import React, { useMemo, type CSSProperties } from 'react';
-import { intlLocale } from '../../../core/i18n';
+import React, { useMemo, useState, type CSSProperties, type FC } from 'react';
+import { X } from 'lucide-react';
+import { intlLocale, useTranslation } from '../../../core/i18n';
+import { ICON } from '../../../components/shared/iconSize';
+import { Rolling } from '../../../components/shared/Rolling';
 import { isoToDate } from '../../journal/services/journalDates';
-import { PrayerMark, type MarkState } from './PrayerMark';
-import { useTranslation } from '../../../core/i18n';
+import { yearMonths } from '../../journal/components/YearPixels';
 import { PRAYERS, isPerformed } from '../prayerConfig';
-import { recentDays, type PrayerDay, type PrayerStatsResult } from '../prayerStats';
+import { recentDays, yearCount, type PrayerDay, type PrayerStatsResult } from '../prayerStats';
+import { PrayerMark, type MarkState } from './PrayerMark';
 
 interface PrayerStatsPanelProps {
     stats: PrayerStatsResult;
     days: Map<string, PrayerDay>;
     today: string;
-    /** The day loaded into the list above, so the strip can show where you are. */
+    /** The day loaded into the list, so the strip can show where you are. */
     selected: string;
     onSelect: (iso: string) => void;
 }
 
 /**
- * A mark in the prayer-by-day grid, in px. Not an icon: a status shape, as the
- * calendar cell it was drawn for — thirty of them across a column of 400px
- * leave 13px a day.
+ * A mark in the prayer-by-day grid, in px. Not an icon: a status shape, thirty
+ * of them across a column.
  */
 const GRID_MARK = 9;
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
 /**
- * The month, as one figure and a shape you can reach into.
- *
- * A grid of six equal boxes gave every number the same weight and read as a
- * form to fill in. One figure carries the answer; the prayer-by-day grid under
- * it carries the shape of the month, which no percentage can; the rest are a
- * quiet line underneath.
- *
- * The grid's columns are buttons: this is where a day two weeks back is reached
- * in one go, and the better place for it, because a gap in the grid is exactly
- * the day you came looking for. Beyond the window the arrows in the head are
- * the way back. (A bar per day stood here while the tracker was a narrow
- * modal; the page's second column has the room to say which prayers.)
- *
- * Counts sit next to rates deliberately. "82%" is a score, and a score invites
- * gaming; "126 of 150, 9 missed" is a description of a month.
+ * How it has been going: the last thirty days prayer by prayer, or the year a
+ * dot a day. One figure carries the answer, the marks carry the shape. Every
+ * day in either is a button that loads it into the list, because a gap is
+ * exactly the day you came looking for.
  */
-export const PrayerStatsPanel: React.FC<PrayerStatsPanelProps> = ({
-    stats,
-    days,
-    today,
-    selected,
-    onSelect,
-}) => {
+export const PrayerStatsPanel: FC<PrayerStatsPanelProps> = (props) => {
+    const { stats, days, today } = props;
     const t = useTranslation();
+    const [year, setYear] = useState(false);
+    const inYear = useMemo(() => yearCount(days, today), [days, today]);
 
-    const series = useMemo(
-        () =>
-            recentDays(days, today, stats.windowDays).map((day) => ({
-                date: day.date,
-                statuses: day.statuses,
-                performed: PRAYERS.filter((id) => isPerformed(day.statuses[id])).length,
-            })),
-        [days, today, stats.windowDays]
-    );
-
-    const slots = stats.windowDays * PRAYERS.length;
-    const shortDate = (iso: string | undefined) =>
-        iso
-            ? isoToDate(iso).toLocaleDateString(intlLocale(t.locale), {
-                  day: 'numeric',
-                  month: 'short',
-              })
-            : '';
-
-    const line = [
-        { key: 'punctuality', value: percent(stats.punctuality) },
-        { key: 'late', value: String(stats.counts.late) },
-        { key: 'missed', value: String(stats.counts.missed) },
-        { key: 'complete', value: String(stats.completeDays) },
-        { key: 'best', value: String(stats.longestStreak) },
-    ];
+    const performed = year ? inYear.performed : stats.counts.performed;
+    const total = (year ? inYear.days : stats.windowDays) * PRAYERS.length;
 
     return (
         <section className="zenith-prayer__stats">
-            <h2 className="zenith-prayer__section-title">
-                {t('prayer.stats.window', { count: stats.windowDays })}
-            </h2>
-            <div className="zenith-prayer__stats-head">
-                <span className="zenith-prayer__stats-value">{stats.counts.performed}</span>
-                <span className="zenith-prayer__stats-caption">
-                    {t('prayer.performedOf', { total: slots })}
-                </span>
-            </div>
+            <header>
+                <h2 className="zenith-prayer__section-title">
+                    {year
+                        ? today.slice(0, 4)
+                        : t('prayer.stats.window', { count: stats.windowDays })}
+                </h2>
+                <div className="zenith-wordtabs" role="group" aria-label={t('prayer.stats.range')}>
+                    {[false, true].map((on) => (
+                        <button
+                            key={String(on)}
+                            type="button"
+                            className={`zenith-btn zenith-btn--word ${on === year ? 'is-on' : ''}`}
+                            aria-pressed={on === year}
+                            onClick={() => setYear(on)}
+                        >
+                            {t(on ? 'prayer.stats.year' : 'prayer.stats.month')}
+                        </button>
+                    ))}
+                </div>
+            </header>
+            <p className="zenith-prayer__stats-head">
+                <Rolling value={performed} />
+                <span>{t('prayer.performedOf', { total })}</span>
+            </p>
 
-            {/* Prayer by day: the five rows of the list, thirty days across,
-                each answer in the mark the list draws it with. The bars that
-                stood here said how many of a day's five were prayed; the marks
-                say which, and how. A column is a day — pressed, it is loaded
-                into the list, and the day in the list is the lit column. */}
-            <div
-                className="zenith-prayer__grid"
-                style={{ '--zp-days': series.length } as CSSProperties}
-                title={t('prayer.pickDay')}
-            >
-                {series.map((point, i) => (
-                    <button
-                        key={point.date}
-                        type="button"
-                        className={`zenith-prayer__grid-day ${
-                            point.date === selected ? 'is-selected' : ''
-                        } ${point.date === today ? 'is-today' : ''}`}
-                        style={{ gridColumn: i + 2 }}
-                        onClick={() => onSelect(point.date)}
-                        aria-label={`${point.date} — ${t('prayer.done', {
-                            done: point.performed,
-                            total: PRAYERS.length,
-                        })}`}
-                        aria-current={point.date === selected ? 'date' : undefined}
-                        title={`${point.date} — ${point.performed}/${PRAYERS.length}`}
-                    />
-                ))}
-                {PRAYERS.map((id, row) => (
-                    <React.Fragment key={id}>
-                        <span className="zenith-prayer__grid-label" style={{ gridRow: row + 1 }}>
-                            {t(`prayer.${id}`)}
+            {year ? <YearDots {...props} /> : <MonthGrid {...props} />}
+
+            <div className="zenith-prayer__legend">
+                {year ? (
+                    <span>{t.plural('prayer.stats.full', inYear.complete)}</span>
+                ) : (
+                    <>
+                        <span>
+                            <PrayerMark state="ontime" size={GRID_MARK} />
+                            {t('prayer.legend.ontime', { value: percent(stats.punctuality) })}
                         </span>
-                        {series.map((point, i) => {
-                            const status = point.statuses[id];
-                            const state: MarkState = status
-                                ? status
-                                : point.date === today
-                                  ? 'future'
-                                  : 'none';
-                            return (
-                                <span
-                                    key={point.date}
-                                    className="zenith-prayer__grid-cell"
-                                    style={{ gridRow: row + 1, gridColumn: i + 2 }}
-                                >
-                                    <PrayerMark state={state} size={GRID_MARK} />
-                                </span>
-                            );
-                        })}
-                    </React.Fragment>
-                ))}
-                <span className="zenith-prayer__grid-axis" style={{ gridRow: PRAYERS.length + 1 }}>
-                    <span>{shortDate(series[0]?.date)}</span>
-                    <span>{t('prayer.today')}</span>
-                </span>
-            </div>
-
-            <div className="zenith-prayer__stats-line">
-                {line.map((item) => (
-                    <span key={item.key} className="zenith-prayer__stat">
-                        <b>{item.value}</b> {t(`prayer.stats.${item.key}`)}
-                    </span>
-                ))}
+                        <span>
+                            <PrayerMark state="late" size={GRID_MARK} />
+                            {t('prayer.legend.late', { value: stats.counts.late })}
+                        </span>
+                        <span>
+                            <X size={ICON.xs} />
+                            {t('prayer.legend.missed', { value: stats.counts.missed })}
+                        </span>
+                        <span className="is-faint">{t('prayer.legend.none')}</span>
+                        <span className="is-faint">
+                            {t.plural('prayer.stats.full', stats.completeDays)},{' '}
+                            {t('prayer.stats.best', { count: stats.longestStreak })}
+                        </span>
+                    </>
+                )}
             </div>
         </section>
     );
 };
+
+/** Prayer by day: a row per prayer, a column per day, the list's own marks. */
+const MonthGrid: FC<PrayerStatsPanelProps> = ({ stats, days, today, selected, onSelect }) => {
+    const t = useTranslation();
+    const series = useMemo(
+        () => recentDays(days, today, stats.windowDays),
+        [days, today, stats.windowDays]
+    );
+    return (
+        <div
+            className="zenith-prayer__grid"
+            style={{ '--zp-days': series.length } as CSSProperties}
+        >
+            {series.map((day, i) => (
+                <button
+                    key={day.date}
+                    type="button"
+                    className={`zenith-prayer__grid-day ${day.date === selected ? 'is-selected' : ''}`}
+                    style={{ gridColumn: i + 2 }}
+                    onClick={() => onSelect(day.date)}
+                    aria-current={day.date === selected ? 'date' : undefined}
+                    title={dayTitle(t, day)}
+                    aria-label={dayTitle(t, day)}
+                />
+            ))}
+            {PRAYERS.map((id, row) => (
+                <React.Fragment key={id}>
+                    <span className="zenith-prayer__grid-label" style={{ gridRow: row + 1 }}>
+                        {t(`prayer.${id}`)}
+                    </span>
+                    {series.map((day, i) => {
+                        // Not answered is a dot here: a grid of dashed rings
+                        // would be louder than the answers.
+                        const state: MarkState = day.statuses[id] ?? 'future';
+                        return (
+                            <span
+                                key={day.date}
+                                className="zenith-prayer__grid-cell"
+                                style={{ gridRow: row + 1, gridColumn: i + 2 }}
+                            >
+                                <PrayerMark state={state} size={GRID_MARK} />
+                            </span>
+                        );
+                    })}
+                </React.Fragment>
+            ))}
+        </div>
+    );
+};
+
+/** The year, a dot a day: the more of the five, the larger. */
+const YearDots: FC<PrayerStatsPanelProps> = ({ days, today, selected, onSelect }) => {
+    const t = useTranslation();
+    const year = Number(today.slice(0, 4));
+    const monthName = new Intl.DateTimeFormat(intlLocale(t.locale), { month: 'short' });
+    return (
+        <div className="zenith-jyear__grid" role="grid" aria-label={String(year)}>
+            {yearMonths(year).map((dates, m) => (
+                <div className="zenith-jyear__row" role="row" key={m}>
+                    <span className="zenith-jyear__month" aria-hidden="true">
+                        {monthName
+                            .format(new Date(year, m, 1))
+                            .replace(/\.$/, '')
+                            .slice(0, 6)}
+                    </span>
+                    {dates.map((date) => {
+                        const day = days.get(date);
+                        const done = day
+                            ? PRAYERS.filter((id) => isPerformed(day.statuses[id])).length
+                            : 0;
+                        const label = day ? dayTitle(t, day) : date;
+                        return (
+                            <button
+                                key={date}
+                                type="button"
+                                role="gridcell"
+                                className={[
+                                    'zenith-jyear__px',
+                                    done ? 'is-filled' : '',
+                                    date > today ? 'is-future' : '',
+                                    date === selected ? 'is-selected' : '',
+                                    date === today ? 'is-today' : '',
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')}
+                                style={
+                                    done
+                                        ? ({
+                                              '--jyear-color': 'var(--zp-done)',
+                                              '--jyear-strength': done / PRAYERS.length,
+                                          } as CSSProperties)
+                                        : undefined
+                                }
+                                title={label}
+                                aria-label={label}
+                                aria-selected={date === selected}
+                                onClick={() => onSelect(date)}
+                            />
+                        );
+                    })}
+                </div>
+            ))}
+        </div>
+    );
+};
+
+function dayTitle(t: ReturnType<typeof useTranslation>, day: PrayerDay): string {
+    const date = isoToDate(day.date).toLocaleDateString(intlLocale(t.locale), {
+        day: 'numeric',
+        month: 'long',
+    });
+    const done = PRAYERS.filter((id) => isPerformed(day.statuses[id])).length;
+    return `${date}, ${t('prayer.done', { done, total: PRAYERS.length })}`;
+}

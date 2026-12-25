@@ -14,7 +14,7 @@ There are three ways, from the quickest:
    understood: how many bells and classes, per day, and every line it had to skip, and
    why. Nothing is saved until **Replace the timetable**. Replacing an existing timetable
    asks first.
-2. **Let an AI chat write it.** **Copy the AI prompt** puts on the clipboard an
+2. **Let an AI chat write it.** **Copy the prompt** puts on the clipboard an
    explanation of the format, in your language. Send it to any chat model together with a
    photo or the text of your timetable and your bell times, then paste its answer into the
    box. The prompt covers what real timetables look like: numerator/denominator rows,
@@ -22,17 +22,17 @@ There are three ways, from the quickest:
    model not to invent a room or a teacher it cannot read. The box is forgiving about how
    models answer: a code fence around the JSON, a sentence before it, `"day": "Tuesday"`,
    `"week": "числитель"`, `"time": "08:30-10:00"`, a trailing comma.
-3. **By hand** (*Edit the timetable*). A day at a time, a class at a time: subject, kind,
-   day, bell or its own time, week, subgroup, room, teacher, note. Subjects and teachers
-   already in the timetable are offered as you type. The **Bells** tab lays out a whole day
-   in one go: the first start, the length, the break, and a longer break after a given
-   class. Everything is edited on a copy — Cancel really cancels. Before saving, the
-   editor counts two classes in one slot and classes with no time.
+3. **By hand** (the **Edit** button). The Timetable window shows one day: its classes as
+   lines, and a line opens into fields where it stands: subject, kind, day, bell or its own
+   time, week, subgroup, room, teacher, note. Subjects and teachers already in the timetable
+   are offered as you type. **Copy the day** puts the day's classes on the other week of the
+   cycle. The **Bells** tab lays out a whole day in one go: the first start, the length, the
+   break, how many, and a longer break. Everything is edited on a copy: Cancel puts it back.
+   Clashes and classes with no time are named under the list.
 
-**Edit as JSON** (in settings or as a command) opens the same box already holding the
-current timetable, to change it as text. It saves without asking, but not while any line
-would be skipped — a typo must not quietly drop a class. **Copy the current one** in the
-paste box gives the timetable back in the same format, to keep, share or edit elsewhere.
+The **As text** tab (or *Edit as JSON* in settings and commands) shows the same timetable as
+JSON. While any line cannot be read it is not saved — a typo must not quietly drop a class.
+**Copy the current one** in the paste window gives the timetable back in the same format.
 
 ### The format
 
@@ -60,8 +60,7 @@ paste box gives the timetable back in the same format, to keep, share or edit el
 *Two-week timetable* (in the editor and in settings) turns on the cycle. Classes then
 belong to every week or to the first or second. How the weeks are called is up to you:
 *1st / 2nd*, *numerator / denominator* or *odd / even*. Which week is current is set
-with *This week is*: in the editor, in settings, or with *Not this week? Swap* in the
-view. Every other week follows from there. Until it is set, odd ISO weeks are counted as
+with *This week is* in settings, or with *Wrong week? Swap* on the page. Every other week follows from there. Until it is set, odd ISO weeks are counted as
 the first.
 
 ## Subgroups and the term
@@ -72,37 +71,30 @@ optional: outside the term the card shows holidays instead of classes.
 
 ## The card
 
-The first lines answer what matters between two doors: what is on now or next, **where**,
-and how long until it ends or starts. The room is drawn larger than anything else after
-the subject. The card changes with the day:
+The day's classes, a line each: time, subject, kind and room. The card's heading says how soon
+the first or the next one is, and during a class how much of it is left. Finished classes
+fade. Once classes are over, or on a day without any, the card shows the next day that has
+them.
 
-| When | What it says |
-| --- | --- |
-| In a class | the subject, room, how much is left, and what comes next |
-| Between classes | the break's length, the next subject and room, how soon |
-| Before the first | the first class and how soon |
-| After the last | "classes are over", and when they start again |
-| No classes today | the next day with classes and how many |
-| Outside the term | holidays, and when the term starts |
+## The page
 
-Under it, the whole day is drawn as one strip, with a needle at now. A bigger card adds
-the day's list: finished classes fade, and the list scrolls itself to the current one. The
-largest card adds the week as small columns, one bar per class. The layout follows the
-card's real width, not only its size, so the same card works in a sidebar and on a phone.
+At the top are the day, the week of the cycle, how many classes there are and how many tasks
+lie ahead. Then the main thing: what is on now or next, how soon, where and with whom, and what
+is due for it. Under it is the line of the day with the classes and a needle at now.
 
-## The view
+Below is the week. In a wide pane it is a column per day and a card per class, with today
+picked out. In a narrow pane or on a phone it is a list from today on, the past days folded.
+With a two-week cycle either week can be shown.
 
-*Open the timetable* shows today at the top and then the week. In a wide pane it is the
-paper grid: a row per bell with its times, a column per day, today's date in the accent
-colour and the current class outlined. Every class in a row is the row's height, with the
-room at its foot, so rooms line up; a subject longer than two lines is whole in the
-tooltip. A bell no one has class at that week shrinks to its times. In a narrow pane or on
-a phone it is a list of days, with the bell times under it. With a two-week cycle either
-week can be shown. Tapping a class opens its card:
-- when it is next;
-- **Task for the next class**, which adds a task due on that day, tagged `#study`;
-- edit;
-- delete.
+Tapping a class opens its window: when it is next, what is due for it, **Write down a task**,
+edit, delete.
+
+### Tasks for classes
+
+**Write down a task** makes an ordinary task, "Subject: what to do", due on the day of the next
+class and tagged `#study`. While it is open it is shown with that class on the page, and a tap
+opens the task itself. Tasks written by hand are picked up too: they need the `#study` tag, a
+due date and the subject's name with a colon in front.
 
 ## In the calendar
 

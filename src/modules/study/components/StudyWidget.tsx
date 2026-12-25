@@ -39,7 +39,9 @@ export const StudyWidget: FC<DashboardWidgetProps> = () => {
             : state.kind === 'before'
               ? narrow
                   ? inTime(state.minutesUntil)
-                  : `${t('study.first').toLocaleLowerCase(t.locale)} ${inTime(state.minutesUntil)}`
+                  : t('study.nowFirst', { time: duration(state.minutesUntil, t) }).toLocaleLowerCase(
+                        t.locale
+                    )
               : state.kind === 'break'
                 ? inTime(state.minutesUntil)
                 : state.kind === 'during'
@@ -98,7 +100,7 @@ export const StudyWidget: FC<DashboardWidgetProps> = () => {
                     <span className="zenith-wline__ink">{when}</span>
                     <span className="zenith-wline__name">
                         {lesson.subject}
-                        <small> · {lessonMeta(lesson, t).toLocaleLowerCase(t.locale)}</small>
+                        <small> · {lessonMeta(lesson, t)}</small>
                     </span>
                     {lesson.room && <span className="zenith-lesson__room">{lesson.room}</span>}
                 </button>

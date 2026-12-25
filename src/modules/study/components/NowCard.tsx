@@ -1,7 +1,11 @@
 import React, { type FC } from 'react';
-import { Coffee, Moon, Palmtree } from 'lucide-react';
+import { NotebookPen } from 'lucide-react';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
+import { commaList } from '../../../core/commaList';
 import { addDays, isoToDate } from '../../../core/calendarDates';
+import { useFeature } from '../../../core/useFeature';
+import { ICON } from '../../../components/shared/iconSize';
+import type { Task } from '../../../store/taskSlice';
 import { timeOf, type StudySchedule } from '../studyModel';
 import {
     dayState,
@@ -12,11 +16,12 @@ import {
     type DayLesson,
     type StudyOptions,
 } from '../studyTime';
+import { dueFor, type Homework } from '../homework';
 import { duration } from '../useStudy';
-import { RoomPill, kindLabel, lessonMeta } from './parts';
+import { kindLabel, lessonMeta } from './parts';
+import { useAddHomework } from './useAddHomework';
 
-import { ICON } from '../../../components/shared/iconSize';
-/** "Tomorrow from 08:30 · 3 classes", "Monday from 10:10 · 2 classes". */
+/** "Tomorrow from 08:30, 3 classes", "Monday from 10:10, 2 classes". */
 export function nextDayLine(
     next: { date: string; lessons: DayLesson[] } | null,
     today: string,
@@ -24,188 +29,153 @@ export function nextDayLine(
 ): string {
     if (!next) return t('study.noneAhead');
     const time = timeOf(next.lessons[0].start);
-    const when =
+    const day = isoToDate(next.date).toLocaleDateString(intlLocale(t.locale), { weekday: 'long' });
+    return commaList(t, [
         next.date === addDays(today, 1)
             ? t('study.tomorrow', { time })
-            : t('study.nextDay', {
-                  day: capital(
-                      isoToDate(next.date).toLocaleDateString(intlLocale(t.locale), {
-                          weekday: 'long',
-                      })
-                  ),
-                  time,
-              });
-    return `${when} · ${t.plural('study.dayCount', slotsOf(next.lessons).length)}`;
+            : t('study.nextDay', { day: day.charAt(0).toUpperCase() + day.slice(1), time }),
+        t.plural('study.dayCount', slotsOf(next.lessons).length),
+    ]);
 }
-
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const sameSlot = (item: DayLesson, lessons: readonly DayLesson[]) =>
     lessons.filter((l) => l.start === item.start && l.end === item.end);
 
 /** Subjects sharing the slot — both subgroups' labs at once — as one title. */
-function slotTitle(item: DayLesson, lessons: readonly DayLesson[]): string {
-    return [...new Set(sameSlot(item, lessons).map((l) => l.lesson.subject))].join(' / ');
-}
+export const slotTitle = (item: DayLesson, lessons: readonly DayLesson[]): string =>
+    [...new Set(sameSlot(item, lessons).map((l) => l.lesson.subject))].join(' / ');
 
 /**
- * Where to go, and what it is. One class: its room, loud, then kind and
- * teacher. A slot two subgroups share: each subgroup's room, so neither has to
- * work out which of the two numbers is theirs.
+ * Where to go, and what it is. A slot two subgroups share names each one's
+ * room, so neither has to work out which of the two numbers is theirs.
  */
-const Places: FC<{ item: DayLesson; lessons: readonly DayLesson[]; roomy: boolean }> = ({
-    item,
-    lessons,
-    roomy,
-}) => {
-    const t = useTranslation();
+function placeLine(item: DayLesson, lessons: readonly DayLesson[], t: Translator): string {
     const slot = sameSlot(item, lessons);
+    const { n } = item.lesson;
+    const when = [
+        n !== undefined && t('study.pair', { n }),
+        `${timeOf(item.start)}–${timeOf(item.end)}`,
+    ];
     if (slot.length === 1) {
-        return (
-            <span className="zenith-study-now__meta">
-                <RoomPill room={item.lesson.room} strong />
-                <span>{lessonMeta(item.lesson, t, { teacher: roomy })}</span>
-            </span>
-        );
+        return commaList(t, [...when, lessonMeta(item.lesson, t, { room: true, teacher: true })]);
     }
     const kinds = [...new Set(slot.map((l) => l.lesson.kind))];
-    return (
-        <span className="zenith-study-now__meta">
-            {slot.map((l) => (
-                <span key={l.lesson.id} className="zenith-study-now__place">
-                    <span>
-                        {l.lesson.subgroup
-                            ? t('study.subgroup', { n: l.lesson.subgroup })
-                            : l.lesson.subject}
-                    </span>
-                    <RoomPill room={l.lesson.room ?? '—'} strong />
-                </span>
-            ))}
-            {kinds.length === 1 && <span>{kindLabel(t, kinds[0])}</span>}
-        </span>
-    );
-};
-
-function slotLabel(item: DayLesson, t: Translator): string {
-    return item.lesson.n !== undefined
-        ? t('study.pair', { n: item.lesson.n })
-        : `${timeOf(item.start)}–${timeOf(item.end)}`;
+    return commaList(t, [
+        ...when,
+        kinds.length === 1 && kindLabel(t, kinds[0]).toLocaleLowerCase(t.locale),
+        ...slot.map(({ lesson }) =>
+            [
+                lesson.subgroup ? t('study.subgroup', { n: lesson.subgroup }) : lesson.subject,
+                lesson.room,
+            ]
+                .filter(Boolean)
+                .join(' ')
+        ),
+    ]);
 }
 
 /**
- * What the day is doing, said the way a student asks it: what is on now
- * and where, how long is left; or what is next, where, and in how long;
- * or when classes start again.
- *
- * The room is the loudest thing after the subject. Between classes it is
- * the only thing that matters — which building, which floor — and a
- * timetable that hides it in the fine print makes you open it twice.
+ * What the day is doing, said the way a student asks it: what is on now and
+ * where, how long is left; or what is next, where, and in how long; or when
+ * classes start again. With it, what is due for that class and the way to
+ * write down the next thing.
  */
 export const NowCard: FC<{
     schedule: StudySchedule;
     opts: StudyOptions;
     today: string;
     now: number;
-    /** Teacher and the "then" line — where there is room for them. */
-    roomy?: boolean;
-}> = ({ schedule, opts, today, now, roomy = false }) => {
+    homework: readonly Homework[];
+    onOpenTask: (task: Task) => void;
+}> = ({ schedule, opts, today, now, homework, onOpenTask }) => {
     const t = useTranslation();
+    const homeworkOn = useFeature('study.homework');
+    const addHomework = useAddHomework();
     const term = termState(today, opts);
     const lessons = lessonsOn(schedule, today, opts);
     const state = dayState(lessons, now);
 
     if (term === 'before' || term === 'after') {
         return (
-            <div className="zenith-study-now is-quiet">
-                <span className="zenith-study-now__kicker">{t('study.holiday')}</span>
-                <span className="zenith-study-now__title">
-                    <Palmtree size={ICON.lg} />
+            <section className="zenith-study-now is-quiet">
+                <p className="zenith-study-now__when">{t('study.holiday')}</p>
+                <h2>
                     {term === 'before'
                         ? t('study.termBefore', {
                               date: isoToDate(opts.termStart).toLocaleDateString(
                                   intlLocale(t.locale),
-                                  {
-                                      day: 'numeric',
-                                      month: 'long',
-                                  }
+                                  { day: 'numeric', month: 'long' }
                               ),
                           })
                         : t('study.termAfter')}
-                </span>
-            </div>
+                </h2>
+            </section>
         );
     }
 
     if (state.kind === 'free' || state.kind === 'after') {
-        const upcoming = nextStudyDay(schedule, today, opts);
         return (
-            <div className="zenith-study-now is-quiet">
-                <span className="zenith-study-now__kicker">{t('study.today')}</span>
-                <span className="zenith-study-now__title">
-                    {state.kind === 'free' ? <Coffee size={ICON.lg} /> : <Moon size={ICON.lg} />}
-                    {t(state.kind === 'free' ? 'study.free' : 'study.dayDone')}
-                </span>
-                <span className="zenith-study-now__sub">{nextDayLine(upcoming, today, t)}</span>
-            </div>
+            <section className="zenith-study-now is-quiet">
+                <h2>{t(state.kind === 'free' ? 'study.free' : 'study.dayDone')}</h2>
+                <p>{nextDayLine(nextStudyDay(schedule, today, opts), today, t)}</p>
+            </section>
         );
     }
 
-    if (state.kind === 'during') {
-        const { current, next } = state;
-        return (
-            <div className={`zenith-study-now is-during is-kind-${current.lesson.kind}`}>
-                <span className="zenith-study-now__kicker">
-                    {t('study.now')} · {slotLabel(current, t)}
-                </span>
-                <span className="zenith-study-now__title">{slotTitle(current, lessons)}</span>
-                <Places item={current} lessons={lessons} roomy={roomy} />
-                {/* In words only. How far into the class it is, the day's line
-                    under the card draws: the class is a stretch of it, filling. */}
-                <span className="zenith-study-now__left">
-                    <b>{t('study.left', { time: duration(state.minutesLeft, t) })}</b>
-                    <span>{t('study.until', { time: timeOf(current.end) })}</span>
-                </span>
-                {roomy && next && (
-                    <span className="zenith-study-now__then">
-                        <span>{t('study.then')}</span>
-                        <b>{timeOf(next.start)}</b>
-                        {/* The whole next slot: both subgroups' rooms, not the first one's. */}
-                        <span className="zenith-study-now__then-subject">
-                            {slotTitle(next, lessons)}
-                        </span>
-                        <RoomPill
-                            room={
-                                sameSlot(next, lessons)
-                                    .map((l) => l.lesson.room)
-                                    .filter(Boolean)
-                                    .join(' / ') || undefined
-                            }
-                        />
-                    </span>
-                )}
-            </div>
-        );
-    }
+    const item = state.kind === 'during' ? state.current : state.next;
+    const { subject } = item.lesson;
+    const due = dueFor(homework, subject, today);
+    const when =
+        state.kind === 'during'
+            ? commaList(t, [
+                  t('study.now'),
+                  t('study.left', { time: duration(state.minutesLeft, t) }),
+              ])
+            : t(state.kind === 'break' ? 'study.nowBreak' : 'study.nowFirst', {
+                  time: duration(state.minutesUntil, t),
+              });
+    const then = state.kind === 'during' ? state.next : undefined;
 
-    // Before the first class, or between two.
-    const { next, minutesUntil } = state;
     return (
-        <div className={`zenith-study-now is-waiting is-kind-${next.lesson.kind}`}>
-            <span className="zenith-study-now__kicker">
-                {state.kind === 'break'
-                    ? `${t('study.break', { time: duration(minutesUntil, t) })} · ${slotLabel(next, t)}`
-                    : // "First class · class 1" says one thing twice; the number
-                      // is news only when the day starts later.
-                      next.lesson.n !== undefined && next.lesson.n > 1
-                      ? `${t('study.first')} · ${slotLabel(next, t)}`
-                      : t('study.first')}
-            </span>
-            <span className="zenith-study-now__title">{slotTitle(next, lessons)}</span>
-            <Places item={next} lessons={lessons} roomy={roomy} />
-            <span className="zenith-study-now__countdown">
-                <b>{t('study.in', { time: duration(minutesUntil, t) })}</b>
-                <span>{timeOf(next.start)}</span>
-            </span>
-        </div>
+        <section className="zenith-study-now">
+            <div>
+                <p className="zenith-study-now__when">{when}</p>
+                <h2>{slotTitle(item, lessons)}</h2>
+                <p>{placeLine(item, lessons, t)}</p>
+                {then && (
+                    <p>
+                        {t('study.nowThen', { time: timeOf(then.start) })}{' '}
+                        {commaList(t, [
+                            slotTitle(then, lessons),
+                            sameSlot(then, lessons)
+                                .map((l) => l.lesson.room)
+                                .filter(Boolean)
+                                .join(' / '),
+                        ])}
+                    </p>
+                )}
+                {due.map((h) => (
+                    <button
+                        key={h.task.id}
+                        type="button"
+                        className="zenith-btn zenith-btn--word zenith-study-now__due"
+                        onClick={() => onOpenTask(h.task)}
+                    >
+                        <NotebookPen size={ICON.sm} aria-hidden="true" />
+                        {t('study.nowDue', { text: h.text })}
+                    </button>
+                ))}
+            </div>
+            {homeworkOn && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--outline"
+                    onClick={() => void addHomework(subject, today)}
+                >
+                    <NotebookPen size={ICON.sm} />
+                    {t('study.writeHomework')}
+                </button>
+            )}
+        </section>
     );
 };

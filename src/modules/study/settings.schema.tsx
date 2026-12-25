@@ -9,7 +9,7 @@ import { weekName } from './useStudy';
 import { openStudyDialog } from './openStudyDialog';
 import { ImportDialog } from './components/ImportDialog';
 import { EditorDialog } from './components/EditorDialog';
-import { Segmented } from './components/LessonForm';
+import { Segmented } from '../../components/shared/Segmented';
 import { copyPrompt } from './components/parts';
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -34,7 +34,7 @@ const ThisWeekField: FC<CustomFieldProps> = ({ t }) => {
                 value={String(current)}
                 label={t('settings.studyThisWeek')}
                 options={[1, 2].map((w) => ({
-                    value: String(w),
+                    id: String(w),
                     label: weekName(t, w as 1 | 2, settings.studyWeekNames),
                 }))}
                 onChange={(v) => update({ studyWeekAnchor: anchorFor(today, v === '2' ? 2 : 1) })}
@@ -86,7 +86,7 @@ export const studySettingsSchema = coreSchema({
                     buttonKey: 'settings.studyJson.button',
                     run: ({ plugin }) =>
                         openStudyDialog(plugin, (close) =>
-                            createElement(ImportDialog, { onClose: close, json: true })
+                            createElement(EditorDialog, { onClose: close, startTab: 'text' })
                         ),
                 },
                 {

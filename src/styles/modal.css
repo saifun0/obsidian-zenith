@@ -104,14 +104,15 @@
     justify-content: space-between;
     gap: var(--zenith-space-16);
     flex-shrink: 0;
-    padding: var(--zenith-space-16) var(--zenith-space-16) var(--zenith-space-12);
-    border-bottom: 1px solid var(--zenith-line);
+    padding: var(--zenith-space-20) var(--zenith-space-20) var(--zenith-space-8);
 }
 
 .zenith-dialog__title {
     margin: 0;
-    font-size: var(--zenith-fs-3xl);
-    font-weight: 700;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-5xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-tight);
     color: var(--zenith-text-normal);
 }
 
@@ -130,7 +131,7 @@
 .zenith-dialog__body {
     flex: 1;
     min-height: 0;
-    padding: var(--zenith-space-16);
+    padding: var(--zenith-space-12) var(--zenith-space-20) var(--zenith-space-20);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -147,9 +148,9 @@
     justify-content: flex-end;
     gap: var(--zenith-space-8);
     flex-shrink: 0;
-    padding: var(--zenith-space-12) var(--zenith-space-16);
+    margin-inline: var(--zenith-space-20);
+    padding: var(--zenith-space-12) 0 var(--zenith-space-16);
     border-top: 1px solid var(--zenith-line);
-    background: var(--zenith-bg-secondary);
 }
 
 /* ── Buttons ─────────────────────────────────────
@@ -329,18 +330,21 @@
         }
     }
 
+    .zenith-dialog__header {
+        padding: var(--zenith-space-20) var(--zenith-space-16) var(--zenith-space-4);
+    }
+
     .zenith-dialog__body {
-        padding: var(--zenith-space-16) var(--zenith-space-12)
+        padding: var(--zenith-space-12) var(--zenith-space-16)
             calc(16px + var(--zenith-sheet-foot) + var(--zenith-sheet-key));
     }
 
     .zenith-dialog__footer {
-        /* The footer is a shade of its own, so it is the part that goes on
-           under the keyboard. */
+        margin-inline: var(--zenith-space-16);
         margin-bottom: calc(-1 * var(--keyboard-height, 0px));
-        padding: var(--zenith-space-8) var(--zenith-space-12)
+        padding: var(--zenith-space-8) 0
             calc(10px + var(--zenith-sheet-foot) + var(--keyboard-height, 0px));
-        padding-right: calc(var(--zenith-space-12) + var(--zenith-sheet-key));
+        padding-right: var(--zenith-sheet-key);
     }
 
     body.has-native-chrome .zenith-dialog {

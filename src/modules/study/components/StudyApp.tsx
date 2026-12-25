@@ -1,20 +1,20 @@
-import React, {
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useState,
-    type CSSProperties,
-    type FC,
-} from 'react';
-import { ClipboardPaste, Pencil, Sparkles } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState, type FC } from 'react';
+import { Platform } from 'obsidian';
+import { ChevronDown, MapPin, NotebookPen, Pencil } from 'lucide-react';
+import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
+import { commaList } from '../../../core/commaList';
+import { openDialog } from '../../../core/openDialog';
 import { addDays, dayTitle, isoToDate, startOfWeek } from '../../../core/calendarDates';
 import { PageHead } from '../../../components/shared';
+import { DayLine, type DayLinePart } from '../../../components/shared/DayLine';
+import { ICON } from '../../../components/shared/iconSize';
 import { useZenithStore } from '../../../store';
-import { slotOf, timeOf } from '../studyModel';
+import type { Task } from '../../../store/taskSlice';
+import { TaskEditorModal } from '../../tasks/components/TaskEditorModal';
+import { timeOf } from '../studyModel';
 import {
     anchorFor,
-    dayState,
     lessonsOn,
     shownDays,
     slotsOf,
@@ -22,24 +22,16 @@ import {
     weekOfCycle,
     type DayLesson,
 } from '../studyTime';
+import { dueFor, homeworkOf, type Homework } from '../homework';
 import { dayName, useStudyNow, useStudyOptions, useStudySchedule, weekName } from '../useStudy';
-import {
-    DayBand,
-    LessonRow,
-    PreviewBadge,
-    RoomPill,
-    StudySetup,
-    copyPrompt,
-    lessonMeta,
-    rowState,
-} from './parts';
-import { NowCard } from './NowCard';
+import { PreviewBadge, StudySetup, copyPrompt, lessonMeta, rowState } from './parts';
+import { NowCard, slotTitle } from './NowCard';
 import { ImportDialog } from './ImportDialog';
 import { EditorDialog } from './EditorDialog';
 import { LessonDialog } from './LessonDialog';
 
-/** Below this the week grid's columns get too narrow to read; the days stack instead. */
-const GRID_MIN = 760;
+/** Below this the week's columns get too narrow to read; the days stack instead. */
+const COLUMNS_MIN = 720;
 
 type Dialog =
     | { kind: 'import' }
@@ -47,67 +39,17 @@ type Dialog =
     | { kind: 'lesson'; id: string; date: string }
     | null;
 
-/** A bell's column is this wide at least, and this far from the next (study.css). */
-const BELL_COLUMN_PX = 128;
-const BELL_GAP_PX = 24;
+/** A day of the week shown: its classes, and the first of each subject, which carries what is due. */
+interface WeekDay {
+    day: number;
+    date: string;
+    items: DayLesson[];
+}
 
 /**
- * The bell timetable, the way a school prints it: numbered, in columns, read
- * down. As many columns as fit the width, and the rows that divides the bells
- * into — counted here, because a grid filled downwards has to be told its
- * rows, and how many columns fit is not something a stylesheet can pass on.
- */
-const BellsList: FC<{ bells: ReadonlyArray<{ n: number; start: string; end: string }> }> = ({
-    bells,
-}) => {
-    const list = useRef<HTMLOListElement>(null);
-    const [columns, setColumns] = useState(1);
-    useLayoutEffect(() => {
-        const el = list.current;
-        if (!el) return;
-        const read = () => {
-            const cs = getComputedStyle(el);
-            const width =
-                el.clientWidth -
-                (parseFloat(cs.paddingLeft) || 0) -
-                (parseFloat(cs.paddingRight) || 0);
-            const fit = Math.max(
-                1,
-                Math.floor((width + BELL_GAP_PX) / (BELL_COLUMN_PX + BELL_GAP_PX))
-            );
-            setColumns((prev) => (prev === fit ? prev : fit));
-        };
-        read();
-        if (typeof ResizeObserver === 'undefined') return;
-        const ro = new ResizeObserver(read);
-        ro.observe(el);
-        return () => ro.disconnect();
-    }, []);
-
-    return (
-        <ol
-            ref={list}
-            style={
-                {
-                    '--zenith-bells-cols': columns,
-                    '--zenith-bells-rows': Math.ceil(bells.length / columns),
-                } as CSSProperties
-            }
-        >
-            {bells.map((b) => (
-                <li key={b.n}>
-                    <b>{b.n}</b>
-                    {b.start}–{b.end}
-                </li>
-            ))}
-        </ol>
-    );
-};
-
-/**
- * The timetable, whole: today at the top, then the week — as the paper grid
- * it was copied from on a wide pane, as a list of days on a phone, where a
- * grid of seven narrow columns is unreadable.
+ * The timetable, whole: what is on now or next, the line of the day, then the
+ * week: a column a day where there is room, a list from today on where there
+ * is not.
  *
  * With a two-week cycle the week shown can be switched, and the week that is
  * current says so; if Zenith has the cycle the wrong way round, one click
@@ -115,8 +57,10 @@ const BellsList: FC<{ bells: ReadonlyArray<{ n: number; start: string; end: stri
  */
 export const StudyApp: FC = () => {
     const t = useTranslation();
+    const { plugin } = useApp();
     const schedule = useStudySchedule();
     const opts = useStudyOptions();
+    const tasks = useZenithStore((s) => s.tasks);
     const weekStyle = useZenithStore((s) => s.settings.studyWeekNames);
     const updateSettings = useZenithStore((s) => s.updateSettings);
     const { today, now, preview } = useStudyNow();
@@ -135,182 +79,200 @@ export const StudyApp: FC = () => {
     }, []);
     useEffect(() => setShown(current), [current]);
 
+    const homework = useMemo(
+        () =>
+            homeworkOf(
+                tasks,
+                schedule.lessons.map((l) => l.subject)
+            ),
+        [tasks, schedule]
+    );
+
     const week = opts.twoWeeks ? shown : 1;
     // The other week of a cycle is next week — that is when its dates fall.
     const monday = addDays(startOfWeek(today, 'mon'), opts.twoWeeks && week !== current ? 7 : 0);
     const byDay = weekLessons(schedule, week, opts);
-    const days = shownDays(schedule);
-    const total = [...byDay.values()].reduce((sum, list) => sum + slotsOf(list).length, 0);
-    const todayLessons = lessonsOn(schedule, today, opts);
-    const grid = width >= GRID_MIN && schedule.bells.length > 0;
+    const days: WeekDay[] = shownDays(schedule).map((day) => ({
+        day,
+        date: addDays(monday, day - 1),
+        items: byDay.get(day) ?? [],
+    }));
+    const thisWeek = weekLessons(schedule, current, opts);
+    const total = [...thisWeek.values()].reduce((sum, list) => sum + slotsOf(list).length, 0);
+    const todays = lessonsOn(schedule, today, opts);
+    const todaySlots = slotsOf(todays);
+    const columns = width >= COLUMNS_MIN;
+    const ahead = homework.filter((h) => h.date >= today).length;
 
-    const open = (item: DayLesson, date: string) =>
+    const openLesson = (item: DayLesson, date: string) =>
         setDialog({ kind: 'lesson', id: item.lesson.id, date });
+    const openTask = (task: Task) =>
+        openDialog(plugin, (close) => (
+            <TaskEditorModal
+                editTask={task}
+                onClose={close}
+                onSaved={() => plugin.dataService.reloadTasks()}
+            />
+        ));
+    const edit = () => setDialog({ kind: 'edit' });
 
-    // The line under the day: which week of the cycle it is, and how full.
-    const tally = schedule.lessons.length
-        ? [
-              opts.twoWeeks && weekName(t, current, weekStyle),
-              t.plural('study.weekLessons', total),
-              preview && <PreviewBadge now={now} />,
-          ]
-        : undefined;
+    const parts: DayLinePart[] = todaySlots.map((slot) => ({
+        key: `${slot[0].start}-${slot[0].end}`,
+        start: slot[0].start,
+        end: slot[0].end,
+        tone: slot[0].start <= now && now < slot[0].end ? 'now' : 'class',
+        label: slotTitle(slot[0], todays),
+        title: `${timeOf(slot[0].start)}–${timeOf(slot[0].end)}, ${slotTitle(slot[0], todays)}`,
+    }));
 
     return (
         <div className="zenith-study zenith-study-view" ref={rootRef}>
             {/* Headed by the day, as the Tasks page is: the timetable is read
                 from today, and the tab above already says "Study". */}
             <PageHead
-                title={dayTitle(today, intlLocale(t.locale))}
-                tally={tally}
-                tools={[
+                title={
+                    Platform.isPhone
+                        ? isoToDate(today).toLocaleDateString(intlLocale(t.locale), {
+                              day: 'numeric',
+                              month: 'long',
+                          })
+                        : dayTitle(today, intlLocale(t.locale))
+                }
+                lead={
+                    schedule.lessons.length
+                        ? commaList(t, [
+                              opts.twoWeeks && weekName(t, current, weekStyle),
+                              t.plural('study.dayCount', total),
+                              todaySlots.length
+                                  ? t('study.lead.today', { count: todaySlots.length })
+                                  : t('study.lead.free'),
+                              ahead > 0 && t.plural('study.lead.homework', ahead),
+                          ])
+                        : undefined
+                }
+                tally={preview ? [<PreviewBadge key="preview" now={now} />] : undefined}
+                main={
+                    schedule.lessons.length ? (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--outline"
+                            onClick={edit}
+                        >
+                            <Pencil size={ICON.sm} />
+                            {t('study.lesson.edit')}
+                        </button>
+                    ) : undefined
+                }
+                more={t('study.menu')}
+                menu={[
                     {
-                        id: 'prompt',
-                        icon: Sparkles,
-                        glyph: 'sparkles',
-                        label: t('study.copyPrompt'),
-                        onClick: () => void copyPrompt(t),
-                    },
-                    {
-                        id: 'import',
-                        icon: ClipboardPaste,
-                        glyph: 'clipboard-paste',
-                        label: t('study.import'),
-                        onClick: () => setDialog({ kind: 'import' }),
-                    },
-                    {
-                        id: 'edit',
-                        icon: Pencil,
-                        glyph: 'pencil',
-                        label: t('study.edit'),
-                        onClick: () => setDialog({ kind: 'edit' }),
+                        id: 'timetable',
+                        actions: [
+                            Platform.isPhone && {
+                                id: 'edit',
+                                title: t('study.edit'),
+                                icon: 'pencil',
+                                run: edit,
+                            },
+                            {
+                                id: 'import',
+                                title: t('study.import'),
+                                icon: 'clipboard-paste',
+                                run: () => setDialog({ kind: 'import' }),
+                            },
+                            {
+                                id: 'prompt',
+                                title: t('study.copyPrompt'),
+                                icon: 'copy',
+                                run: () => void copyPrompt(t),
+                            },
+                        ].filter((x) => !!x),
                     },
                 ]}
             />
 
             {!schedule.lessons.length ? (
-                <StudySetup
-                    onImport={() => setDialog({ kind: 'import' })}
-                    onEdit={() => setDialog({ kind: 'edit' })}
-                />
+                <StudySetup onImport={() => setDialog({ kind: 'import' })} onEdit={edit} />
             ) : (
                 <>
-                    <section className="zenith-study-view__today">
-                        <NowCard schedule={schedule} opts={opts} today={today} now={now} roomy />
-                        {['before', 'during', 'break'].includes(
-                            dayState(todayLessons, now).kind
-                        ) && <DayBand lessons={todayLessons} now={now} />}
-                    </section>
-
-                    {opts.twoWeeks && (
-                        <div className="zenith-study-view__weekbar">
-                            {/* The two weeks as words, the one shown underlined —
-                                the way the Tasks page turns between its lists.
-                                It was a filled segment in the accent, the
-                                loudest thing on the page. */}
-                            <div
-                                className="zenith-study-view__weeks"
-                                role="group"
-                                aria-label={t('study.field.week')}
-                            >
-                                {([1, 2] as const).map((w) => (
-                                    <button
-                                        key={w}
-                                        type="button"
-                                        className={`zenith-btn zenith-btn--word zenith-study-view__week${shown === w ? ' is-on' : ''}`}
-                                        aria-pressed={shown === w}
-                                        onClick={() => setShown(w)}
-                                    >
-                                        {weekName(t, w, weekStyle)}
-                                        {w === current && ` · ${t('study.week.current')}`}
-                                    </button>
-                                ))}
-                            </div>
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--link zenith-btn--inline zenith-study-view__swap"
-                                onClick={() =>
-                                    updateSettings({
-                                        studyWeekAnchor: anchorFor(today, current === 1 ? 2 : 1),
-                                    })
-                                }
-                            >
-                                {t('study.week.swap')}
-                            </button>
-                        </div>
-                    )}
-
-                    {grid ? (
-                        <WeekGrid
-                            days={days}
-                            monday={monday}
+                    <div className="zenith-study-view__today">
+                        <NowCard
+                            schedule={schedule}
+                            opts={opts}
                             today={today}
-                            now={week === current ? now : null}
-                            byDay={byDay}
-                            onOpen={open}
+                            now={now}
+                            homework={homework}
+                            onOpenTask={openTask}
                         />
-                    ) : (
-                        <div className="zenith-study-view__days">
-                            {days.map((day) => {
-                                const date = addDays(monday, day - 1);
-                                const items = byDay.get(day) ?? [];
-                                const isToday = date === today;
-                                const state = isToday ? dayState(items, now) : null;
-                                const nextStart =
-                                    state && (state.kind === 'before' || state.kind === 'break')
-                                        ? state.next.start
-                                        : state?.kind === 'during'
-                                          ? (state.next?.start ?? null)
-                                          : null;
-                                return (
-                                    <section
-                                        key={day}
-                                        className={`zenith-study-view__day${isToday ? ' is-today' : ''}`}
-                                    >
-                                        <h3>
-                                            {dayName(day, t.locale)}
-                                            <span>
-                                                {isoToDate(date).toLocaleDateString(
-                                                    intlLocale(t.locale),
-                                                    {
-                                                        day: 'numeric',
-                                                        month: 'long',
-                                                    }
-                                                )}
-                                            </span>
-                                            {isToday && <em>{t('study.today')}</em>}
-                                        </h3>
-                                        {items.length ? (
-                                            items.map((item) => (
-                                                <LessonRow
-                                                    key={item.lesson.id}
-                                                    item={item}
-                                                    state={
-                                                        isToday
-                                                            ? rowState(item, now, nextStart)
-                                                            : 'later'
-                                                    }
-                                                    showTeacher
-                                                    onClick={() => open(item, date)}
-                                                />
-                                            ))
-                                        ) : (
-                                            <p className="zenith-study-view__none">
-                                                {t('study.noClasses')}
-                                            </p>
-                                        )}
-                                    </section>
-                                );
-                            })}
-                        </div>
-                    )}
+                        {parts.length > 0 && (
+                            <DayLine
+                                parts={parts}
+                                now={now}
+                                size={columns ? 'full' : 'small'}
+                                label={t('study.line')}
+                            />
+                        )}
+                    </div>
 
-                    {!grid && schedule.bells.length > 0 && (
-                        <section className="zenith-study-view__bells">
-                            <h3>{t('study.bells')}</h3>
-                            <BellsList bells={schedule.bells} />
-                        </section>
-                    )}
+                    <section className="zenith-study-view__week">
+                        {opts.twoWeeks && (
+                            <header>
+                                <div
+                                    className="zenith-wordtabs"
+                                    role="group"
+                                    aria-label={t('study.field.week')}
+                                >
+                                    {([1, 2] as const).map((w) => (
+                                        <button
+                                            key={w}
+                                            type="button"
+                                            className={`zenith-wordtabs__tab ${shown === w ? 'is-on' : ''}`}
+                                            aria-pressed={shown === w}
+                                            onClick={() => setShown(w)}
+                                        >
+                                            {commaList(t, [
+                                                weekName(t, w, weekStyle),
+                                                w === current && t('study.week.current'),
+                                            ])}
+                                        </button>
+                                    ))}
+                                </div>
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--word zenith-study-view__swap"
+                                    onClick={() =>
+                                        updateSettings({
+                                            studyWeekAnchor: anchorFor(
+                                                today,
+                                                current === 1 ? 2 : 1
+                                            ),
+                                        })
+                                    }
+                                >
+                                    {t('study.week.swap')}
+                                </button>
+                            </header>
+                        )}
+                        {columns ? (
+                            <WeekColumns
+                                key={week}
+                                days={days}
+                                today={today}
+                                now={now}
+                                homework={homework}
+                                onOpen={openLesson}
+                            />
+                        ) : (
+                            <WeekList
+                                key={week}
+                                days={days}
+                                today={today}
+                                now={now}
+                                homework={homework}
+                                onOpen={openLesson}
+                            />
+                        )}
+                    </section>
                 </>
             )}
 
@@ -322,6 +284,8 @@ export const StudyApp: FC = () => {
                 <LessonDialog
                     lessonId={dialog.id}
                     date={dialog.date}
+                    homework={homework}
+                    onOpenTask={openTask}
                     onClose={() => setDialog(null)}
                     onEdit={(lessonId) => setDialog({ kind: 'edit', lessonId })}
                 />
@@ -330,120 +294,136 @@ export const StudyApp: FC = () => {
     );
 };
 
-/**
- * The paper timetable: a row per bell, a column per day. A class whose own
- * time falls in no bell goes in a last row of its own rather than being
- * squeezed into the nearest one.
- *
- * Calm before complete: every tile in a row is the row's height, a subject
- * gets two lines (the whole of it is in the tooltip) and the room sits at the
- * tile's foot, so rooms line up across the week. A bell nobody has class at
- * this week shrinks to its times.
- */
-const WeekGrid: FC<{
-    days: number[];
-    monday: string;
+interface WeekProps {
+    days: WeekDay[];
     today: string;
-    now: number | null;
-    byDay: Map<number, DayLesson[]>;
+    now: number;
+    homework: readonly Homework[];
     onOpen: (item: DayLesson, date: string) => void;
-}> = ({ days, monday, today, now, byDay, onOpen }) => {
-    const t = useTranslation();
-    const schedule = useStudySchedule();
-    const { bells } = schedule;
-    const offGrid = days.some((d) =>
-        (byDay.get(d) ?? []).some((i) => slotOf(i.lesson, bells) === undefined)
-    );
-    const rows: Array<{ key: string; label: React.ReactNode; slot?: number }> = [
-        ...bells.map((b) => ({
-            key: `b${b.n}`,
-            slot: b.n,
-            label: (
-                <>
-                    <b>{b.n}</b>
-                    <span>{b.start}</span>
-                    <span>{b.end}</span>
-                </>
-            ),
-        })),
-        ...(offGrid ? [{ key: 'other', label: <span>{t('study.otherTime')}</span> }] : []),
-    ];
+}
 
+/** What is due for a class, told once a day: on the subject's first class of it. */
+function dueOn(day: WeekDay, item: DayLesson, homework: readonly Homework[]): Homework[] {
+    const first = day.items.find((i) => i.lesson.subject === item.lesson.subject);
+    return first === item ? dueFor(homework, item.lesson.subject, day.date) : [];
+}
+
+const dayNumber = (date: string): number => isoToDate(date).getDate();
+
+const Due: FC<{ due: readonly Homework[] }> = ({ due }) => (
+    <>
+        {due.map((h) => (
+            <span key={h.task.id} className="zenith-study-due">
+                <NotebookPen size={ICON.sm} aria-hidden="true" />
+                {h.text.charAt(0).toUpperCase() + h.text.slice(1)}
+            </span>
+        ))}
+    </>
+);
+
+/** The week as columns: a day each, its classes as cards under it. */
+const WeekColumns: FC<WeekProps> = ({ days, today, now, homework, onOpen }) => {
+    const t = useTranslation();
     return (
         <div
-            className="zenith-study-grid"
+            className="zenith-study-week"
             lang={t.locale}
-            style={{ ['--study-days' as string]: days.length }}
+            style={{ '--study-days': days.length } as React.CSSProperties}
         >
-            <span className="zenith-study-grid__corner" />
             {days.map((day) => {
-                const date = addDays(monday, day - 1);
+                const isToday = day.date === today;
                 return (
-                    <span
-                        key={day}
-                        className={`zenith-study-grid__head${date === today ? ' is-today' : ''}`}
-                    >
-                        {dayName(day, t.locale, 'short')}
-                        <b>{isoToDate(date).getDate()}</b>
+                    <section key={day.day} className={isToday ? 'is-today' : undefined}>
+                        <h3>
+                            {dayNumber(day.date)}{' '}
+                            <small>{dayName(day.day, t.locale, 'short')}</small>
+                        </h3>
+                        {day.items.map((item) => (
+                            <button
+                                key={item.lesson.id}
+                                type="button"
+                                className={`zenith-study-card ${isToday ? `is-${rowState(item, now, null)}` : ''}`}
+                                onClick={() => onOpen(item, day.date)}
+                                title={commaList(t, [item.lesson.subject, item.lesson.teacher])}
+                            >
+                                <i>
+                                    {timeOf(item.start)}–{timeOf(item.end)}
+                                </i>
+                                <b>{item.lesson.subject}</b>
+                                <span>{lessonMeta(item.lesson, t)}</span>
+                                {item.lesson.room && (
+                                    <span className="zenith-study-card__room">
+                                        <MapPin size={ICON.xs} aria-hidden="true" />
+                                        {item.lesson.room}
+                                    </span>
+                                )}
+                                <Due due={dueOn(day, item, homework)} />
+                            </button>
+                        ))}
+                        {day.items.length === 0 && (
+                            <p className="zenith-study-week__none">{t('study.noClasses')}</p>
+                        )}
+                    </section>
+                );
+            })}
+        </div>
+    );
+};
+
+/** The week as lines, from today on: the days gone by are folded above. */
+const WeekList: FC<WeekProps> = ({ days, today, now, homework, onOpen }) => {
+    const t = useTranslation();
+    const [pastOpen, setPastOpen] = useState(false);
+    const busy = days.filter((d) => d.items.length > 0);
+    const past = busy.filter((d) => d.date < today);
+    const ahead = busy.filter((d) => d.date >= today);
+
+    const row = (day: WeekDay) => (
+        <section key={day.day} className={day.date === today ? 'is-today' : undefined}>
+            <h3>
+                {dayNumber(day.date)}{' '}
+                <small>
+                    {(day.date === today
+                        ? t('study.today')
+                        : dayName(day.day, t.locale)
+                    ).toLocaleLowerCase(t.locale)}
+                </small>
+            </h3>
+            {day.items.map((item) => (
+                <button
+                    key={item.lesson.id}
+                    type="button"
+                    className={`zenith-study-line ${day.date === today ? `is-${rowState(item, now, null)}` : ''}`}
+                    onClick={() => onOpen(item, day.date)}
+                >
+                    <i>{timeOf(item.start)}</i>
+                    <span className="zenith-study-line__main">
+                        <b>{item.lesson.subject}</b>
+                        <span>{lessonMeta(item.lesson, t)}</span>
+                        <Due due={dueOn(day, item, homework)} />
                     </span>
-                );
-            })}
-            {rows.map((row) => {
-                const inRow = (day: number) =>
-                    (byDay.get(day) ?? []).filter((i) => slotOf(i.lesson, bells) === row.slot);
-                const empty = days.every((day) => !inRow(day).length);
-                return (
-                    <React.Fragment key={row.key}>
-                        <span className={`zenith-study-grid__slot${empty ? ' is-empty' : ''}`}>
-                            {row.label}
-                        </span>
-                        {days.map((day) => {
-                            const date = addDays(monday, day - 1);
-                            const isToday = date === today;
-                            const items = inRow(day);
-                            return (
-                                <div
-                                    key={day}
-                                    className={`zenith-study-grid__cell${isToday ? ' is-today' : ''}${empty ? ' is-empty' : ''}`}
-                                >
-                                    {items.map((item) => {
-                                        const live =
-                                            isToday &&
-                                            now !== null &&
-                                            item.start <= now &&
-                                            now < item.end;
-                                        const past = isToday && now !== null && item.end <= now;
-                                        return (
-                                            <button
-                                                key={item.lesson.id}
-                                                type="button"
-                                                className={`zenith-study-cell is-kind-${item.lesson.kind}${live ? ' is-now' : ''}${past ? ' is-past' : ''}`}
-                                                onClick={() => onOpen(item, date)}
-                                                title={[item.lesson.subject, item.lesson.teacher]
-                                                    .filter(Boolean)
-                                                    .join(' · ')}
-                                            >
-                                                <span className="zenith-study-cell__subject">
-                                                    {item.lesson.subject}
-                                                </span>
-                                                <span className="zenith-study-cell__meta">
-                                                    {lessonMeta(item.lesson, t)}
-                                                </span>
-                                                {row.slot === undefined && (
-                                                    <span className="zenith-study-cell__meta">
-                                                        {timeOf(item.start)}–{timeOf(item.end)}
-                                                    </span>
-                                                )}
-                                                <RoomPill room={item.lesson.room} />
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            );
-                        })}
-                    </React.Fragment>
-                );
-            })}
+                    <span>{item.lesson.room}</span>
+                </button>
+            ))}
+        </section>
+    );
+
+    return (
+        <div className="zenith-study-list">
+            {past.length > 0 && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--word"
+                    aria-expanded={pastOpen}
+                    onClick={() => setPastOpen(!pastOpen)}
+                >
+                    <ChevronDown size={ICON.sm} className={pastOpen ? 'is-open' : undefined} />
+                    {t.plural('study.pastDays', past.length)}
+                </button>
+            )}
+            {pastOpen && past.map(row)}
+            {ahead.map(row)}
+            {ahead.length === 0 && <p className="zenith-study-week__none">{t('study.weekOver')}</p>}
         </div>
     );
 };

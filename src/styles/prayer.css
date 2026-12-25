@@ -723,17 +723,7 @@
     gap: var(--zenith-space-8);
 }
 
-@media (hover: hover) {
-    .zenith-prayer button.zenith-prayer__cta:hover:not(:disabled) {
-        background: var(--zenith-bg-hover);
-    }
-}
-
 /* ━━━ The full view ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-
-/* The rhythm runs on the spacing tokens rather than on constants. The version
-   this replaces hard-coded every gap, which meant the density setting — whose
-   whole job is rescaling those tokens — did nothing at all to this module. */
 .zenith-prayer-view {
     container: zenith-prayer-page / inline-size;
     max-width: var(--zenith-page-width);
@@ -741,69 +731,52 @@
     margin: 0 auto;
     padding: calc(var(--zenith-space-24) + var(--zenith-inset-top, 0px)) var(--zenith-space-24)
         calc(var(--zenith-space-32) + var(--zenith-inset-bottom, 0px));
-    gap: var(--zenith-space-32);
+    gap: var(--zenith-space-24);
     animation: zenith-fade-in var(--zenith-transition-slow);
 }
 body.is-phone .zenith-prayer-view {
-    gap: var(--zenith-space-24);
     padding: calc(var(--zenith-space-16) + var(--zenith-inset-top, 0px)) var(--zenith-space-16)
         calc(var(--zenith-space-32) + var(--zenith-inset-bottom, 0px));
 }
-
-/* The head and the day's shape under it are one block, as the journal's head
-   and its thirty days are: the rail stands where a rule under a title would. */
 .zenith-prayer-view__top .zenith-phead {
     margin-bottom: var(--zenith-space-12);
 }
 
-/* Off the card it was drawn on, the rail's track is the page's own colour on a
-   light theme; it takes the colour of the page's rules instead, as the
-   journal's strip does. */
-.zenith-prayer-view__top .zenith-prayer__rail-track {
-    background: var(--background-modifier-border);
-}
-
 /* One column on a narrow pane; the day and the month side by side when there
-   is room, the day the wider of the two. */
+   is room. */
 .zenith-prayer-view__body,
 .zenith-prayer-view__day,
 .zenith-prayer-view__month {
     display: flex;
     flex-direction: column;
-    gap: var(--zenith-space-32);
+    gap: var(--zenith-space-24);
     min-width: 0;
 }
 @container zenith-prayer-page (min-width: 760px) {
     .zenith-prayer-view__body {
         display: grid;
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
         gap: var(--zenith-space-48);
     }
 }
 
-/* A part of the page named as the journal's day names its parts: in the
-   planner's hand, the count after it. */
 .zenith-prayer__section-title {
     margin: 0;
+    color: var(--zenith-text-normal);
     font-family: var(--zenith-font-ink);
-    font-size: var(--zenith-fs-3xl);
+    font-size: var(--zenith-fs-4xl);
     font-weight: 400;
     line-height: var(--zenith-lh-tight);
-    color: var(--zenith-text-normal);
+}
+.zenith-prayer__section-title > small {
+    margin-inline-start: var(--zenith-space-2);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-lg);
+    font-style: italic;
 }
 
-.zenith-prayer__place {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    flex-wrap: wrap;
-}
-
-/* The service was asked for and did not answer, so these are calculated times.
-   The only mark in the head, because it is the only live failure here — and it
-   stays a glyph with a tooltip rather than a banner, since nothing about the
-   day is wrong, only its provenance. */
+/* The service was asked for and did not answer, so these are calculated times. */
 .zenith-prayer__offline {
     display: inline-flex;
     align-items: center;
@@ -812,320 +785,168 @@ body.is-phone .zenith-prayer-view {
     cursor: help;
 }
 
-/* ── What's next ──────────────────────────────────
-   The first thing on the day's side, at the size of a figure: the time is
-   what the page is opened for, most days. */
-.zenith-prayer__next {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-    min-width: 0;
-}
-
-.zenith-prayer__next-label {
-    display: flex;
-    align-items: baseline;
-    gap: var(--zenith-space-8);
-    font-size: var(--zenith-fs-md);
+/* ── What's next ─────────────────────────────────── */
+.zenith-prayer__next > p {
+    margin: 0;
     color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
 }
-
-.zenith-prayer__next-name {
-    font-size: var(--zenith-fs-xl);
-    font-weight: 600;
+.zenith-prayer__next > p > b {
     color: var(--zenith-text-normal);
-    white-space: nowrap;
+    font-weight: 400;
 }
-
-.zenith-prayer__next-figure {
+.zenith-prayer__next > div {
     display: flex;
-    align-items: baseline;
     flex-wrap: wrap;
-    gap: var(--zenith-space-4) var(--zenith-space-12);
+    align-items: baseline;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
 }
-
 .zenith-prayer__next-time {
     font-family: var(--zenith-font-ink);
-    font-weight: 400;
     font-size: var(--zenith-fs-8xl);
-    line-height: var(--zenith-lh-none);
+    line-height: var(--zenith-lh-tight);
     letter-spacing: var(--zenith-track-tight);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
 }
-
 .zenith-prayer__next .zenith-prayer__countdown {
-    margin-top: 0;
-    font-size: var(--zenith-fs-lg);
+    margin: 0;
+    font-size: var(--zenith-fs-xl);
     white-space: nowrap;
 }
 
-/* ── Day rail ────────────────────────────────────
-   What the labelled 56px band was for, minus the labels: the list two lines
-   below already names every one of these, and the shape is what only this can
-   show. Names live in the tooltips. */
-.zenith-prayer__rail {
-    position: relative;
-    height: 13px;
-}
-
-.zenith-prayer__rail-track,
-.zenith-prayer__rail-elapsed {
-    position: absolute;
-    left: 0;
-    top: 5px;
-    height: 3px;
-    border-radius: var(--zenith-radius-pill);
-}
-
-.zenith-prayer__rail-track {
-    right: 0;
-    background: var(--zenith-bg-tertiary);
-}
-
-.zenith-prayer__rail-elapsed {
-    background: var(--zenith-text-faint);
-    opacity: 0.5;
-}
-
-.zenith-prayer__rail-tick {
-    position: absolute;
-    top: 1px;
-    width: 2px;
-    height: 11px;
-    border-radius: var(--zenith-radius-2xs);
-    background: var(--zenith-text-faint);
-    transform: translateX(-50%);
-}
-
-.zenith-prayer__rail-tick.is-done {
-    background: var(--zp-done);
-}
-
-.zenith-prayer__rail-now {
-    position: absolute;
-    top: 0;
-    width: 1px;
-    height: 13px;
-    background: var(--zenith-accent);
-    transform: translateX(-50%);
-}
-
-/* ── Times list ──────────────────────────────────── */
-.zenith-prayer__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-}
-
+/* ── The day's five ──────────────────────────────── */
 .zenith-prayer__list-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--zenith-space-8);
+    gap: var(--zenith-space-8) var(--zenith-space-12);
     margin-bottom: var(--zenith-space-4);
 }
-
 .zenith-prayer__row {
     display: flex;
     align-items: center;
-    gap: var(--zenith-space-8);
-    height: 34px;
-    padding: 0 var(--zenith-space-8);
-    border: 1px solid transparent;
-    border-radius: var(--zenith-radius-sm);
+    gap: var(--zenith-space-16);
+    min-height: 48px;
+    padding: 0 var(--zenith-space-12);
+    border-bottom: 1px solid var(--zenith-line);
+    transition: background-color var(--zenith-dur-slow) var(--zenith-ease-standard);
 }
-
-/* The prayer you're waiting for is the only framed row. */
+/* The prayer that is waited for is the only filled row. */
 .zenith-prayer__row.is-next {
-    background: var(--zenith-bg-secondary);
-    border-color: var(--zenith-line);
+    border-bottom-color: transparent;
+    border-radius: var(--zenith-radius-md);
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
 }
-
 .zenith-prayer__row.is-marker {
-    height: 22px;
-    opacity: 0.75;
-}
-
-.zenith-prayer__row-mark {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    height: 16px;
-    flex: 0 0 auto;
+    min-height: 32px;
     color: var(--zenith-text-faint);
 }
-
 .zenith-prayer__row-name {
-    font-size: var(--zenith-fs-lg);
-    font-weight: 500;
-    min-width: 88px;
-}
-
-.zenith-prayer__row.is-next .zenith-prayer__row-name {
-    font-weight: 600;
-}
-
-.zenith-prayer__row.is-marker .zenith-prayer__row-name {
-    font-size: var(--zenith-fs-sm);
-    font-weight: 400;
-    color: var(--zenith-text-muted);
-}
-
-/* A row whose time hasn't come recedes instead of saying so in words. */
-.zenith-prayer__row.is-future .zenith-prayer__row-name,
-.zenith-prayer__row.is-future .zenith-prayer__row-time {
-    color: var(--zenith-text-muted);
-}
-
-.zenith-prayer__row.is-future .zenith-prayer__row-name {
-    font-weight: 400;
-}
-
-.zenith-prayer__row-time {
-    margin-left: auto;
-    font-family: var(--zenith-font-ink);
-    font-weight: 400;
-    font-size: 16px;
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-prayer__row.is-marker .zenith-prayer__row-time {
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-faint);
-}
-
-.zenith-prayer__row-passive {
-    margin-left: var(--zenith-space-12);
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-faint);
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--zenith-fs-xl);
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
-
+.zenith-prayer__row.is-marker .zenith-prayer__row-name {
+    font-size: var(--zenith-fs-md);
+}
+.zenith-prayer__row-time {
+    min-width: 56px;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-4xl);
+    font-variant-numeric: lining-nums tabular-nums;
+    text-align: end;
+}
+.zenith-prayer__row.is-marker .zenith-prayer__row-time {
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-prayer__row.is-absent .zenith-prayer__row-time {
+    color: var(--zenith-text-faint);
+    font-family: inherit;
+    font-size: var(--zenith-fs-sm);
+}
 .zenith-prayer__row-actions {
     display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    margin-left: var(--zenith-space-12);
+    flex: none;
+    gap: var(--zenith-space-4);
 }
-
-/* The three answers: round marks, the chosen one filled in its colour. The
-   one a tap would most likely be is ringed in that colour while nothing is
-   chosen, so the usual answer is still the first one found. */
-.zenith-prayer .zenith-prayer__answer {
-    --zp-answer: var(--zenith-text-muted);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    min-height: 0;
-    padding: 0;
-    border: 1.5px solid var(--zenith-line);
-    border-radius: 50%;
-    background: transparent;
-    box-shadow: none;
+.zenith-root .zenith-btn.zenith-prayer__answer {
     color: var(--zenith-text-faint);
-    cursor: pointer;
-    transition:
-        background var(--zenith-transition-fast),
-        border-color var(--zenith-transition-fast),
-        color var(--zenith-transition-fast),
-        transform var(--zenith-transition-fast);
 }
-.zenith-prayer .zenith-prayer__answer.is-ontime {
-    --zp-answer: var(--zp-done);
+.zenith-root .zenith-btn.zenith-prayer__answer.is-likely {
+    color: var(--zenith-text-normal);
 }
-.zenith-prayer .zenith-prayer__answer.is-late {
-    --zp-answer: var(--zp-late);
+/* Chosen: its square is filled and the mark on it arrives. */
+.zenith-root .zenith-btn.zenith-prayer__answer.is-on {
+    --answer: var(--zp-done);
+    background: color-mix(in srgb, var(--answer) 20%, transparent);
+    color: var(--answer);
 }
-.zenith-prayer .zenith-prayer__answer.is-missed {
-    --zp-answer: var(--zp-missed);
+.zenith-root .zenith-btn.zenith-prayer__answer.is-on.is-late {
+    --answer: var(--zp-late);
 }
-
-@media (hover: hover) {
-    .zenith-prayer .zenith-prayer__answer:hover {
-        border-color: var(--zp-answer);
-        background: transparent;
-        box-shadow: none;
-        color: var(--zp-answer);
-        transform: scale(var(--zenith-hover-grow));
+.zenith-root .zenith-btn.zenith-prayer__answer.is-on.is-missed {
+    --answer: var(--zp-missed);
+}
+.zenith-prayer__answer.is-on svg {
+    animation: zenith-prayer-answer var(--zenith-dur-slow) var(--zenith-ease-spring);
+}
+@keyframes zenith-prayer-answer {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
     }
-}
-
-.zenith-prayer .zenith-prayer__answer.is-likely {
-    border-color: color-mix(in srgb, var(--zp-answer) 60%, transparent);
-    color: var(--zp-answer);
-}
-
-.zenith-prayer .zenith-prayer__answer.is-active,
-.zenith-prayer .zenith-prayer__answer.is-active:hover {
-    border-color: transparent;
-    background: var(--zp-answer);
-    color: var(--zenith-on-fill);
-}
-.zenith-prayer .zenith-prayer__answer.is-late.is-active {
-    color: var(--zp-on-warning);
 }
 
 .zenith-prayer__note {
     margin: var(--zenith-space-4) 0 0;
-    font-size: var(--zenith-fs-sm);
-    line-height: var(--zenith-lh-text);
     color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+    line-height: var(--zenith-lh-text);
 }
 
-/* ── Statistics ──────────────────────────────────
-   Also the day picker, now that the month grid is gone: every bar is a button,
-   and a low bar is exactly the day you came back for. */
+/* ── The month and the year ──────────────────────── */
 .zenith-prayer__stats {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-8);
+    container: zenith-jyear / inline-size;
 }
-
+.zenith-prayer__stats > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-4) var(--zenith-space-16);
+}
 .zenith-prayer__stats-head {
     display: flex;
     align-items: baseline;
-    gap: var(--zenith-space-8);
-}
-
-.zenith-prayer__stats-value {
-    font-family: var(--zenith-font-ink);
-    font-weight: 400;
-    font-size: var(--zenith-fs-5xl);
-    line-height: var(--zenith-lh-none);
-    letter-spacing: var(--zenith-track-tight);
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-prayer__stats-caption {
-    font-size: var(--zenith-fs-sm);
+    gap: var(--zenith-space-12);
+    margin: var(--zenith-space-6) 0 var(--zenith-space-12);
     color: var(--zenith-text-muted);
 }
-
-.zenith-prayer__stats-head .zenith-prayer__kicker {
-    margin-left: auto;
+.zenith-prayer__stats-head > .zenith-roll {
+    color: var(--zenith-text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    font-variant-numeric: lining-nums;
+    line-height: var(--zenith-lh-none);
 }
-
-/* Prayer by day: a row per prayer, a column per day, the list's own marks in
-   the cells. The columns are the buttons — the full height of the five rows,
-   so an empty day, the one most often looked for, is as easy to hit as a full
-   one — and the marks sit on them without taking the pointer. */
+/* A row per prayer, a column per day. The columns are the buttons, the height
+   of all five rows; the marks sit on them without taking the pointer. */
 .zenith-prayer__grid {
     display: grid;
     grid-template-columns: auto repeat(var(--zp-days, 30), minmax(0, 1fr));
-    grid-auto-rows: 18px;
+    grid-auto-rows: 22px;
     align-items: center;
 }
-
 .zenith-prayer__grid-label {
     grid-column: 1;
-    padding-right: var(--zenith-space-8);
+    padding-inline-end: var(--zenith-space-16);
     color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-xs);
+    font-size: var(--zenith-fs-md);
     white-space: nowrap;
 }
-
 .zenith-prayer__grid-cell {
     z-index: 1;
     display: flex;
@@ -1133,7 +954,6 @@ body.is-phone .zenith-prayer-view {
     justify-content: center;
     pointer-events: none;
 }
-
 .zenith-prayer .zenith-prayer__grid-day {
     grid-row: 1 / span 5;
     align-self: stretch;
@@ -1154,41 +974,45 @@ body.is-phone .zenith-prayer-view {
         box-shadow: none;
     }
 }
-/* The day loaded into the list, lit as the journal lights the open day. */
 .zenith-prayer .zenith-prayer__grid-day.is-selected,
 .zenith-prayer .zenith-prayer__grid-day.is-selected:hover {
-    background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
 }
-
-.zenith-prayer__grid-axis {
-    grid-column: 2 / -1;
-    display: flex;
-    justify-content: space-between;
-    align-self: start;
-    padding-top: var(--zenith-space-4);
-    color: var(--zenith-text-faint);
-    font-size: var(--zenith-fs-2xs);
-}
-
-.zenith-prayer__stats-line {
+.zenith-prayer__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--zenith-space-4) var(--zenith-space-16);
-    padding-top: var(--zenith-space-8);
-    border-top: 1px solid var(--zenith-line);
-    font-size: var(--zenith-fs-sm);
+    gap: var(--zenith-space-6) var(--zenith-space-16);
+    margin-top: var(--zenith-space-12);
     color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-prayer__legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+}
+.zenith-prayer__legend > .is-faint {
+    color: var(--zenith-text-faint);
+}
+.zenith-prayer__legend svg {
+    width: 12px;
+    height: 12px;
+    color: var(--zp-missed);
 }
 
-.zenith-prayer__stat {
-    white-space: nowrap;
-    text-transform: lowercase;
+/* ── The day's fast ──────────────────────────────── */
+.zenith-prayer__stats + .zenith-prayer__fast {
+    padding-top: var(--zenith-space-24);
+    border-top: 1px solid var(--zenith-line);
 }
-
-.zenith-prayer__stat b {
-    font-weight: 600;
-    color: var(--zenith-text-normal);
-    font-variant-numeric: tabular-nums;
+.zenith-prayer__fast-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-8);
+    margin-top: var(--zenith-space-12);
+}
+.zenith-prayer__note.is-hint {
+    color: var(--text-accent);
 }
 
 /* ── Code block in a note ────────────────────────── */
@@ -1270,46 +1094,26 @@ body.is-phone .zenith-prayer-view {
     font-weight: 600;
 }
 
-/* ── Narrow view ────────────────────────────────
-   The row no longer wraps: at 34px with the buttons trimmed it fits a 320px
-   pane on one line, and a wrapped row was three lines per prayer. */
-@media (max-width: 560px) {
-    .zenith-prayer__row {
-        gap: var(--zenith-space-6);
-        padding: 0 var(--zenith-space-8);
-    }
-    .zenith-prayer__row-actions {
-        margin-left: var(--zenith-space-6);
-    }
-    .zenith-prayer__row-name {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-}
-
-/* ── Touch ──────────────────────────────────────
-   A modest bump, not a separate finger-sized layout: 26 → 32px matches what
-   the status buttons have always been, so nothing gets harder to hit while
-   the density this view was rebuilt for survives. */
 @media (pointer: coarse) {
     .zenith-prayer__row {
-        height: 38px;
+        min-height: 56px;
     }
     .zenith-prayer__row.is-marker {
-        height: 26px;
+        min-height: 32px;
     }
-    .zenith-prayer .zenith-prayer__answer {
-        width: 34px;
-        height: 34px;
+    .zenith-prayer__row-actions > .zenith-btn {
+        width: 44px;
+        height: 44px;
     }
     .zenith-prayer button.zenith-prayer__extra.is-compact {
-        height: 26px;
+        height: 32px;
         border-radius: var(--zenith-radius-pill);
     }
-    .zenith-prayer__grid {
-        grid-auto-rows: 22px;
+}
+@container zenith-jyear (max-width: 400px) {
+    .zenith-prayer__grid-label {
+        padding-inline-end: var(--zenith-space-8);
+        font-size: var(--zenith-fs-sm);
     }
 }
 
@@ -1358,112 +1162,92 @@ body.is-phone .zenith-prayer-view {
 
 .zenith-prayer-match__times {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: var(--zenith-space-4) var(--zenith-space-8);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--zenith-space-8);
 }
-
+@media (max-width: 640px) {
+    .zenith-prayer-match__times {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
 .zenith-prayer-match__time {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--zenith-space-8);
+    flex-direction: column;
+    gap: var(--zenith-space-4);
     min-width: 0;
-}
-
-.zenith-prayer-match__name {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    font-size: var(--zenith-fs-md);
     color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
 }
-
 .zenith-prayer-match button.zenith-prayer-match__add {
     align-self: flex-start;
 }
-
+.zenith-prayer-match h3 {
+    margin: 0 0 var(--zenith-space-8);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+}
+.zenith-dialog .zenith-prayer-match__options > .zenith-btn {
+    display: flex;
+    gap: var(--zenith-space-12);
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--zenith-space-12);
+    border-radius: var(--zenith-radius-md);
+    color: var(--zenith-text-normal);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-dialog .zenith-prayer-match__options > .zenith-btn.is-picked {
+    background: color-mix(in srgb, var(--zenith-accent) 16%, transparent);
+}
+.zenith-prayer-match__options span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+    text-align: start;
+    white-space: normal;
+}
+.zenith-prayer-match__options em {
+    flex: none;
+    color: var(--zenith-text-muted);
+    font-family: var(--zenith-font-ink);
+}
+.zenith-prayer-match__options em.is-exact {
+    color: var(--zenith-success-ink);
+}
 .zenith-prayer-match__result {
     display: flex;
     flex-direction: column;
     gap: var(--zenith-space-4);
-    padding-top: var(--zenith-space-16);
+    margin-top: var(--zenith-space-12);
+    padding-top: var(--zenith-space-12);
     border-top: 1px solid var(--zenith-line);
 }
-
-.zenith-prayer-match__kicker {
-    font-size: var(--zenith-fs-xs);
-    font-weight: 500;
-    letter-spacing: var(--zenith-track-wide);
-    text-transform: uppercase;
-    color: var(--zenith-text-muted);
-}
-
-.zenith-prayer-match__method {
-    font-size: var(--zenith-fs-xl);
-    font-weight: 600;
-    color: var(--zenith-text-normal);
-}
-
 .zenith-prayer-match__muted {
-    font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
 }
-
 .zenith-prayer-match__madhab {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: var(--zenith-space-8);
-    margin-top: var(--zenith-space-4);
 }
-
 .zenith-prayer-match__rows {
-    display: flex;
-    flex-direction: column;
     margin: var(--zenith-space-4) 0 0;
     padding: 0;
     list-style: none;
 }
-
 .zenith-prayer-match__row {
     display: grid;
     grid-template-columns: 1fr auto auto;
     align-items: center;
     gap: var(--zenith-space-16);
-    padding: var(--zenith-space-4) 0;
+    min-height: 28px;
     font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-normal);
 }
-
 .zenith-prayer-match__row.is-off > :last-child {
     color: var(--zenith-warning-ink);
-}
-
-.zenith-prayer-match__others {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-}
-
-.zenith-prayer-match button.zenith-prayer-match__other {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--zenith-space-16);
-    padding: var(--zenith-space-6) var(--zenith-space-8);
-    border: 0;
-    border-radius: var(--zenith-radius-sm);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-md);
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-prayer-match button.zenith-prayer-match__other:hover {
-        background: var(--zenith-bg-hover);
-    }
 }
 
 /* ── The method question, atop the prayer view until answered ── */
@@ -1472,15 +1256,15 @@ body.is-phone .zenith-prayer-view {
     flex-direction: column;
     gap: var(--zenith-space-8);
     padding: var(--zenith-space-16);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
+    border-radius: var(--zenith-radius-lg);
     background: var(--zenith-bg-secondary);
 }
 
 .zenith-prayer-choose__title {
     margin: 0;
-    font-size: var(--zenith-fs-xl);
-    font-weight: 600;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
     color: var(--zenith-text-normal);
 }
 
@@ -1528,21 +1312,4 @@ body.is-phone .zenith-prayer-view {
     height: 6px;
     border-radius: 50%;
     background: var(--zenith-accent);
-}
-
-/* ── The day's fast, under the prayers ── */
-.zenith-prayer__fast {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-}
-
-.zenith-prayer__fast-choices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-6);
-}
-
-.zenith-prayer__note.is-hint {
-    color: var(--zenith-accent);
 }

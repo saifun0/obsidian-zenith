@@ -1,23 +1,20 @@
 import React, { type FC } from 'react';
-import {
-    CalendarCheck,
-    ChevronLeft,
-    ChevronRight,
-    CloudDownload,
-    CloudOff,
-    MapPin,
-    PenLine,
-} from 'lucide-react';
+import { Platform } from 'obsidian';
+import { ChevronLeft, ChevronRight, CloudDownload, CloudOff } from 'lucide-react';
 import { PageHead, PageHeadButton } from '../../../components/shared';
 import { useTranslation } from '../../../core/i18n';
+import { commaList } from '../../../core/commaList';
 import { getTodayString } from '../../../core/dateUtils';
+import { useApp } from '../../../context/AppContext';
+import { openZenithSettings } from '../../../settings/openSettings';
 import type { PrayerDay } from '../prayerStats';
 import { formatClock, type NextPrayer, type PrayerTimeId } from '../prayerTimes';
 import { useCountdownText } from './useCountdownText';
 import { PrayerTimeline } from './PrayerTimeline';
 import type { TimesSource } from '../usePrayer';
-
+import { Rolling } from '../../../components/shared/Rolling';
 import { ICON } from '../../../components/shared/iconSize';
+
 interface PrayerDayHeadProps {
     dateLabel: string;
     /** Hijri date, already rendered — null where the conversion has no answer. */
@@ -41,15 +38,8 @@ interface PrayerDayHeadProps {
 }
 
 /**
- * The top of the page: the day as the page's title, with its arrows after it,
- * and what the day is — its Hijri date, the place and the method — as the
- * quiet line under it, the way every other page carries its figures. The
- * day's shape runs under the two as the rule the head stands on.
- *
- * It was a card with an accent rail and the next prayer inside it, from the
- * time the tracker was a modal; on a page among pages it was the one head
- * drawn differently. The next prayer is the day's own block now
- * ({@link PrayerNext}).
+ * The top of the page: the day with its arrows, what the day is — its Hijri
+ * date, the place and the method — and the line of the day under them.
  */
 export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
     dateLabel,
@@ -66,6 +56,7 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
     onOpenNote,
 }) => {
     const t = useTranslation();
+    const { plugin } = useApp();
 
     return (
         <div className="zenith-prayer-view__top">
@@ -85,52 +76,77 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
                         />
                     </>
                 }
-                tally={[
+                lead={commaList(t, [
                     hijriLabel,
-                    <span key="place" className="zenith-prayer__place">
-                        <MapPin size={ICON.xs} />
-                        {placeLabel}
-                    </span>,
-                    methodLabel,
-                    source && (
-                        <span
-                            key="source"
-                            className="zenith-prayer__offline"
-                            title={t(
-                                source.pending ? 'prayer.table.pendingHint' : 'prayer.api.fallback'
-                            )}
+                    placeLabel,
+                    t('prayer.lead.method', { method: methodLabel }),
+                ])}
+                tally={
+                    source
+                        ? [
+                              <span
+                                  key="source"
+                                  className="zenith-prayer__offline"
+                                  title={t(
+                                      source.pending
+                                          ? 'prayer.table.pendingHint'
+                                          : 'prayer.api.fallback'
+                                  )}
+                              >
+                                  {source.pending ? (
+                                      <CloudDownload size={ICON.xs} />
+                                  ) : (
+                                      <CloudOff size={ICON.xs} />
+                                  )}
+                                  {t(
+                                      source.origin === 'missing'
+                                          ? source.pending
+                                              ? 'prayer.table.pending'
+                                              : 'prayer.table.unavailable'
+                                          : source.pending
+                                            ? 'prayer.table.calcPending'
+                                            : 'prayer.table.calcFailed'
+                                  )}
+                              </span>,
+                          ]
+                        : undefined
+                }
+                main={
+                    isToday ? undefined : (
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--outline"
+                            onClick={onToday}
                         >
-                            {source.pending ? (
-                                <CloudDownload size={ICON.xs} />
-                            ) : (
-                                <CloudOff size={ICON.xs} />
-                            )}
-                            {t(
-                                source.origin === 'missing'
-                                    ? source.pending
-                                        ? 'prayer.table.pending'
-                                        : 'prayer.table.unavailable'
-                                    : source.pending
-                                      ? 'prayer.table.calcPending'
-                                      : 'prayer.table.calcFailed'
-                            )}
-                        </span>
-                    ),
-                ]}
-                tools={[
+                            {t('prayer.today')}
+                        </button>
+                    )
+                }
+                more={t('prayer.menu')}
+                menu={[
                     {
-                        id: 'today',
-                        icon: CalendarCheck,
-                        glyph: 'calendar-check',
-                        label: t('prayer.today'),
-                        onClick: onToday,
-                    },
-                    {
-                        id: 'note',
-                        icon: PenLine,
-                        glyph: 'pen-line',
-                        label: isToday ? t('prayer.openNote') : t('prayer.openDayNote'),
-                        onClick: onOpenNote,
+                        id: 'day',
+                        actions: [
+                            Platform.isPhone &&
+                                !isToday && {
+                                    id: 'today',
+                                    title: t('prayer.today'),
+                                    icon: 'calendar-check',
+                                    run: onToday,
+                                },
+                            {
+                                id: 'note',
+                                title: isToday ? t('prayer.openNote') : t('prayer.openDayNote'),
+                                icon: 'pen-line',
+                                run: onOpenNote,
+                            },
+                            {
+                                id: 'settings',
+                                title: t('prayer.settings'),
+                                icon: 'settings-2',
+                                run: () => openZenithSettings(plugin, 'prayer'),
+                            },
+                        ].filter((x) => !!x),
                     },
                 ]}
             />
@@ -139,25 +155,24 @@ export const PrayerDayHead: FC<PrayerDayHeadProps> = ({
     );
 };
 
-/**
- * What comes next, as the first thing on the day's side: the time in the
- * page's hand at the size of a figure, its name over it, and how long until it
- * beside it. Only today has one.
- */
+/** What comes next: its name, the time at the size of a figure, how long until it. */
 export const PrayerNext: FC<{ next: NextPrayer }> = ({ next }) => {
     const t = useTranslation();
     const countdownText = useCountdownText(getTodayString());
     return (
         <div className="zenith-prayer__next">
-            <span className="zenith-prayer__next-label">
+            <p>
                 {t('prayer.next')}
-                {next.tomorrow && ` · ${t('prayer.tomorrow')}`}
-                <b className="zenith-prayer__next-name">{t(`prayer.${next.id}`)}</b>
-            </span>
-            <span className="zenith-prayer__next-figure">
-                <span className="zenith-prayer__next-time">{formatClock(next.at, t.locale)}</span>
-                <span className="zenith-prayer__countdown">{countdownText(next)}</span>
-            </span>
+                {next.tomorrow && ` ${t('prayer.tomorrow').toLocaleLowerCase()}`},{' '}
+                <b>{t(`prayer.${next.id}`)}</b>
+            </p>
+            <div>
+                <Rolling
+                    className="zenith-prayer__next-time"
+                    value={formatClock(next.at, t.locale)}
+                />
+                <Rolling className="zenith-prayer__countdown" value={countdownText(next)} />
+            </div>
         </div>
     );
 };

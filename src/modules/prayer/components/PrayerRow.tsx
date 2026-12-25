@@ -1,18 +1,11 @@
 import React, { type FC } from 'react';
 import { useTranslation } from '../../../core/i18n';
-import { TIME_ICONS, type PrayerId, type PrayerStatus } from '../prayerConfig';
+import { type PrayerId, type PrayerStatus } from '../prayerConfig';
 import { formatClock, type PrayerTimeId } from '../prayerTimes';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
-import { PrayerMark, isActionable, markState } from './PrayerMark';
+import { isActionable, markState } from './PrayerMark';
 
 import { ICON } from '../../../components/shared/iconSize';
-/**
- * A row in the day's list.
- *
- * The three answers are three round marks at the end of the row; the one a
- * tap would most likely be (on time while the prayer's time is open, late
- * after) is ringed in its colour, so the usual answer is still found first.
- */
 
 interface PrayerRowProps {
     prayer: PrayerId;
@@ -27,6 +20,7 @@ interface PrayerRowProps {
     tapStatus: PrayerStatus;
 }
 
+/** A prayer of the day: its name, the three answers once its time has come, the time. */
 export const PrayerRow: FC<PrayerRowProps> = ({
     prayer,
     at,
@@ -41,12 +35,8 @@ export const PrayerRow: FC<PrayerRowProps> = ({
     const state = markState(status, entered, Number.isFinite(at));
     const editable = isActionable(state) && !locked;
 
-    // The three answers as three round marks, in the order they are given —
-    // on time, late, missed — the chosen one filled in its colour. There used
-    // to be a wide labelled button for the likely answer and two icons for the
-    // others, and once answered the label and its icon both lit up: one answer
-    // said twice, in a row that was half buttons. The mark a tap would record
-    // anyway (`tapStatus`) is the one that leads.
+    // On time, late, missed; the one a tap would record anyway (`tapStatus`)
+    // stands out until one is chosen.
     const options: Array<{ value: PrayerStatus; icon: string }> = [
         { value: 'ontime', icon: 'check' },
         { value: 'late', icon: 'clock' },
@@ -62,50 +52,41 @@ export const PrayerRow: FC<PrayerRowProps> = ({
             // and made the rows that *do* want an answer harder to find.
             title={editable || state === 'absent' ? undefined : t('prayer.notEntered')}
         >
-            <span className="zenith-prayer__row-mark">
-                <PrayerMark state={state} size={ICON.sm} />
-            </span>
             <span className="zenith-prayer__row-name">{t(`prayer.${prayer}`)}</span>
-            <span className="zenith-prayer__row-time">
-                {state === 'absent' ? '—' : formatClock(at, t.locale)}
-            </span>
-
-            {editable ? (
+            {editable && (
                 <span className="zenith-prayer__row-actions" role="group">
                     {options.map((option) => (
                         <button
                             key={option.value}
                             type="button"
-                            className={`zenith-prayer__answer is-${option.value} ${
-                                status === option.value ? 'is-active' : ''
+                            className={`zenith-btn zenith-btn--ghost zenith-btn--icon zenith-prayer__answer ${
+                                status === option.value ? `is-on is-${option.value}` : ''
                             } ${!status && tapStatus === option.value ? 'is-likely' : ''}`}
                             onClick={() =>
                                 onSet(prayer, status === option.value ? null : option.value)
                             }
                             title={t(`prayer.status.${option.value}`)}
-                            aria-label={`${t(`prayer.${prayer}`)} — ${t(`prayer.status.${option.value}`)}`}
+                            aria-label={`${t(`prayer.${prayer}`)}, ${t(`prayer.status.${option.value}`)}`}
                             aria-pressed={status === option.value}
                         >
-                            <DynamicIcon name={option.icon} size={ICON.sm} />
+                            <DynamicIcon name={option.icon} size={ICON.md} />
                         </button>
                     ))}
                 </span>
-            ) : (
-                // "No time at all" is news — a polar day where fajr never
-                // arrives. "Not yet" isn't, and the row's own weight says it.
-                state === 'absent' && (
-                    <span className="zenith-prayer__row-passive">{t('prayer.absent')}</span>
-                )
             )}
+            {/* "No time at all" is news — a polar day where fajr never
+                arrives. "Not yet" isn't: the row has nothing to press. */}
+            <span className="zenith-prayer__row-time">
+                {state === 'absent' ? t('prayer.absent') : formatClock(at, t.locale)}
+            </span>
         </div>
     );
 };
 
 /**
  * Sunrise, midnight, the last third: times that mark a boundary but are not
- * prayers. Same line, no controls, and half the height — the icon and the
- * lighter weight are what keep sunrise from reading as a sixth obligation, so
- * the explanation can live in the tooltip instead of a third column.
+ * prayers. A quieter line with nothing to press, and the explanation in the
+ * tooltip.
  */
 export const PrayerMarkerRow: FC<{ id: PrayerTimeId; at: number; noteKey: string }> = ({
     id,
@@ -115,9 +96,6 @@ export const PrayerMarkerRow: FC<{ id: PrayerTimeId; at: number; noteKey: string
     const t = useTranslation();
     return (
         <div className="zenith-prayer__row is-marker" data-prayer={id} title={t(noteKey)}>
-            <span className="zenith-prayer__row-mark">
-                <DynamicIcon name={TIME_ICONS[id]} size={ICON.sm} />
-            </span>
             <span className="zenith-prayer__row-name">{t(`prayer.${id}`)}</span>
             <span className="zenith-prayer__row-time">{formatClock(at, t.locale)}</span>
         </div>

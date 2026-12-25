@@ -1,6 +1,7 @@
 import React, { useId, type FC } from 'react';
 import { useTranslation } from '../../../core/i18n';
 import { Dropdown, TimeField } from '../../../components/ui/fields';
+import { Segmented } from '../../../components/shared/Segmented';
 import { useZenithStore } from '../../../store';
 import {
     LESSON_KINDS,
@@ -11,29 +12,6 @@ import {
 } from '../studyModel';
 import { dayName, weekName } from '../useStudy';
 import { kindLabel } from './parts';
-
-/** A row of choices where every option fits on screen — what a dropdown hides for no reason. */
-export const Segmented: FC<{
-    value: string;
-    options: Array<{ value: string; label: string }>;
-    onChange: (value: string) => void;
-    label?: string;
-}> = ({ value, options, onChange, label }) => (
-    <span className="zenith-study-seg" role="radiogroup" aria-label={label}>
-        {options.map((o) => (
-            <button
-                key={o.value}
-                type="button"
-                role="radio"
-                aria-checked={o.value === value}
-                className={o.value === value ? 'is-active' : ''}
-                onClick={() => onChange(o.value)}
-            >
-                {o.label}
-            </button>
-        ))}
-    </span>
-);
 
 const CUSTOM = 'custom';
 
@@ -64,7 +42,7 @@ export const LessonForm: FC<{
     const timeValue = custom ? CUSTOM : String(lesson.n);
 
     const field = (key: string, label: string, control: React.ReactNode, wide = false) => (
-        <label className={`zenith-study-form__field${wide ? ' is-wide' : ''}`} key={key}>
+        <label className={`zenith-study-form__field is-${key}${wide ? ' is-wide' : ''}`} key={key}>
             <span>{label}</span>
             {control}
         </label>
@@ -120,7 +98,7 @@ export const LessonForm: FC<{
                     options={[
                         ...bells.map((b) => ({
                             value: String(b.n),
-                            label: `${t('study.pair', { n: b.n })} · ${b.start}–${b.end}`,
+                            label: `${t('study.pair', { n: b.n })}, ${b.start}–${b.end}`,
                         })),
                         { value: CUSTOM, label: t('study.field.customTime') },
                     ]}
@@ -174,9 +152,9 @@ export const LessonForm: FC<{
                         value={String(lesson.week)}
                         label={t('study.field.week')}
                         options={[
-                            { value: '0', label: t('study.week.every') },
-                            { value: '1', label: weekName(t, 1, weekStyle) },
-                            { value: '2', label: weekName(t, 2, weekStyle) },
+                            { id: '0', label: t('study.week.every') },
+                            { id: '1', label: weekName(t, 1, weekStyle) },
+                            { id: '2', label: weekName(t, 2, weekStyle) },
                         ]}
                         onChange={(v) => onChange({ week: Number(v) as WeekTag })}
                     />,
@@ -189,9 +167,9 @@ export const LessonForm: FC<{
                     value={String(lesson.subgroup ?? 0)}
                     label={t('study.field.subgroup')}
                     options={[
-                        { value: '0', label: t('study.subgroup.all') },
-                        { value: '1', label: '1' },
-                        { value: '2', label: '2' },
+                        { id: '0', label: t('study.subgroup.all') },
+                        { id: '1', label: '1' },
+                        { id: '2', label: '2' },
                     ]}
                     onChange={(v) => onChange({ subgroup: Number(v) || undefined })}
                 />

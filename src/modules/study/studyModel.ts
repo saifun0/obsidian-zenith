@@ -213,3 +213,48 @@ export function generateBells(opts: {
     }
     return out;
 }
+
+export interface BellPlan {
+    first: string;
+    length: number;
+    gap: number;
+    count: number;
+    longAfter: number;
+    longGap: number;
+}
+
+/** The plan `generateBells` would lay these bells out from — or the usual one, when there are none. */
+export function bellPlan(bells: readonly StudyBell[]): BellPlan {
+    if (!bells.length) {
+        return { first: '08:30', length: 90, gap: 10, count: 6, longAfter: 2, longGap: 40 };
+    }
+    const gaps = bells
+        .slice(1)
+        .map((b, i) => Math.max(0, minutesOf(b.start) - minutesOf(bells[i].end)));
+    const gap = gaps.length ? Math.min(...gaps) : 10;
+    const longGap = Math.max(gap, ...gaps);
+    return {
+        first: bells[0].start,
+        length: Math.max(15, minutesOf(bells[0].end) - minutesOf(bells[0].start)),
+        gap,
+        count: bells.length,
+        longAfter: longGap > gap ? gaps.indexOf(longGap) + 1 : 0,
+        longGap: longGap > gap ? longGap : 0,
+    };
+}
+
+/**
+ * A day of one week copied onto the other week of the cycle. A class held every
+ * week is there already, and so is one the other week has at the same time.
+ */
+export function copyDayToWeek(schedule: StudySchedule, day: number, from: 1 | 2): StudyLesson[] {
+    const to = from === 1 ? 2 : 1;
+    const key = (l: StudyLesson) =>
+        [l.subject, l.kind, l.subgroup ?? 0, lessonTimes(l, schedule.bells)?.start].join('|');
+    const there = new Set(
+        schedule.lessons.filter((l) => l.day === day && l.week !== from).map(key)
+    );
+    return schedule.lessons
+        .filter((l) => l.day === day && l.week === from && !there.has(key(l)))
+        .map((l) => ({ ...l, id: newLessonId(), week: to }));
+}

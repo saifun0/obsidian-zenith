@@ -1,12 +1,18 @@
 import React, { useMemo, useState, type FC } from 'react';
-import { AlertTriangle, ChevronDown, Copy, Plus, Trash2, Wand2 } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Pencil, Plus, X } from 'lucide-react';
 import { Notice } from 'obsidian';
 import { useTranslation } from '../../../core/i18n';
+import { commaList } from '../../../core/commaList';
 import { Modal } from '../../../components/shared/Modal';
+import { Segmented } from '../../../components/shared/Segmented';
+import { Switch } from '../../../components/shared/Switch';
 import { TimeField } from '../../../components/ui/fields';
+import { ICON } from '../../../components/shared/iconSize';
 import { useZenithStore } from '../../../store';
 import {
+    bellPlan,
     conflicts,
+    copyDayToWeek,
     generateBells,
     lessonTimes,
     minutesOf,
@@ -17,31 +23,28 @@ import {
     type StudyLesson,
     type StudySchedule,
 } from '../studyModel';
-import { anchorFor, isoDay, weekOfCycle } from '../studyTime';
+import { exportSchedule, importSchedule } from '../studyImport';
+import { isoDay, weekOfCycle } from '../studyTime';
 import { dayName, useStudyNow, useStudyOptions, useStudySchedule, weekName } from '../useStudy';
-import { Switch } from '../../../components/shared/Switch';
-import { LessonForm, Segmented } from './LessonForm';
-import { RoomPill, lessonMeta } from './parts';
+import { copyPrompt, lessonMeta } from './parts';
+import { LessonForm } from './LessonForm';
+import { ImportDialog, ScheduleText } from './ImportDialog';
 
-import { ICON } from '../../../components/shared/iconSize';
-type Tab = 'lessons' | 'bells';
+export type EditorTab = 'lessons' | 'bells' | 'text';
 
 const sortKey = (l: StudyLesson, bells: readonly StudyBell[]) =>
-    lessonTimes(l, bells)?.start ?? 24 * 60 + (l.n ?? 0);
+    lessonTimes(l, bells)?.start ?? 24 * 60;
 
 /**
- * The timetable by hand: a day at a time, a class at a time.
- *
- * Everything happens on a copy — the timetable in use changes only on Save,
- * so a half-typed class never shows up on the dashboard, and Cancel means
- * cancel. What would make the timetable wrong rather than incomplete — two
- * classes in one slot, a class with no time — is counted at the bottom
- * before saving, not refused.
+ * The timetable by hand: a day at a time, its classes as lines that open into
+ * a form where they stand; the bells; and the whole of it as text. It all
+ * works on a draft, which "Save" keeps and "Cancel" drops.
  */
-export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> = ({
-    onClose,
-    focusLessonId,
-}) => {
+export const EditorDialog: FC<{
+    onClose: () => void;
+    focusLessonId?: string;
+    startTab?: EditorTab;
+}> = ({ onClose, focusLessonId, startTab }) => {
     const t = useTranslation();
     const saved = useStudySchedule();
     const opts = useStudyOptions();
@@ -52,25 +55,26 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
     const focused = saved.lessons.find((l) => l.id === focusLessonId);
     const [draft, setDraft] = useState<StudySchedule>(() => structuredClone(saved));
     const [twoWeeks, setTwoWeeks] = useState(opts.twoWeeks);
-    const [thisWeek, setThisWeek] = useState<1 | 2>(() =>
-        weekOfCycle(today, { ...opts, twoWeeks: true })
+    const [week, setWeek] = useState<1 | 2>(focused?.week || weekOfCycle(today, opts));
+    const [tab, setTab] = useState<EditorTab>(
+        startTab ?? (saved.bells.length || saved.lessons.length ? 'lessons' : 'bells')
     );
-    const [tab, setTab] = useState<Tab>(
-        saved.bells.length || saved.lessons.length ? 'lessons' : 'bells'
-    );
-    const [day, setDay] = useState(focused?.day ?? Math.min(isoDay(today), 7));
-    const [weekFilter, setWeekFilter] = useState<'all' | '1' | '2'>('all');
+    const [day, setDay] = useState(focused?.day ?? isoDay(today));
     const [open, setOpen] = useState<string | null>(focusLessonId ?? null);
+    /** A class just added: leaving its form empty takes it away again. */
+    const [fresh, setFresh] = useState<string | null>(null);
+    const [pasting, setPasting] = useState(false);
+    const [text, setText] = useState(() => exportSchedule(saved, opts.twoWeeks));
+    const read = useMemo(() => (text.trim() ? importSchedule(text) : null), [text]);
+    // A hand edit must not lose a class to a typo: while any line would be
+    // skipped the text is not taken.
+    const textBad = tab === 'text' && (!read || read.problems.length > 0);
 
-    const subjects = useMemo(
-        () => [...new Set(draft.lessons.map((l) => l.subject).filter(Boolean))].sort(),
-        [draft]
-    );
-    const teachers = useMemo(
-        () => [...new Set(draft.lessons.map((l) => l.teacher ?? '').filter(Boolean))].sort(),
-        [draft]
-    );
-    const clashes = useMemo(() => conflicts(normalizeSchedule(draft)), [draft]);
+    const unique = (values: Array<string | undefined>) =>
+        [...new Set(values.filter((v): v is string => !!v))].sort();
+    const subjects = useMemo(() => unique(draft.lessons.map((l) => l.subject)), [draft]);
+    const teachers = useMemo(() => unique(draft.lessons.map((l) => l.teacher)), [draft]);
+    const clashes = useMemo(() => conflicts(normalizeSchedule(draft)).length, [draft]);
     const untimed = draft.lessons.filter(
         (l) => l.subject.trim() && !lessonTimes(l, draft.bells)
     ).length;
@@ -83,16 +87,37 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
     const removeLesson = (id: string) =>
         setDraft((d) => ({ ...d, lessons: d.lessons.filter((l) => l.id !== id) }));
 
+    const openLesson = (id: string | null) => {
+        // Moved on without naming the new class: it was not wanted.
+        if (fresh && fresh !== id && !draft.lessons.find((l) => l.id === fresh)?.subject.trim())
+            removeLesson(fresh);
+        if (fresh !== id) setFresh(null);
+        setOpen(id);
+    };
+
+    const goTo = (next: EditorTab) => {
+        if (next === tab) return;
+        openLesson(null);
+        if (next === 'text') setText(exportSchedule(draft, twoWeeks));
+        setTab(next);
+    };
+
+    const editText = (value: string) => {
+        setText(value);
+        const result = value.trim() ? importSchedule(value) : null;
+        if (!result || result.problems.length > 0) return;
+        setDraft(result.schedule);
+        setTwoWeeks(result.twoWeeks);
+    };
+
     const dayLessons = draft.lessons
-        .filter(
-            (l) =>
-                l.day === day &&
-                (weekFilter === 'all' || !twoWeeks || l.week === 0 || String(l.week) === weekFilter)
-        )
+        .filter((l) => l.day === day && (!twoWeeks || l.week === 0 || l.week === week))
         .sort((a, b) => sortKey(a, draft.bells) - sortKey(b, draft.bells) || a.week - b.week);
+    const copies = twoWeeks ? copyDayToWeek(draft, day, week) : [];
 
     const addLesson = () => {
-        const taken = new Set(draft.lessons.filter((l) => l.day === day).map((l) => l.n));
+        openLesson(null);
+        const taken = new Set(dayLessons.map((l) => l.n));
         const n =
             draft.bells.find((b) => !taken.has(b.n))?.n ?? draft.bells[draft.bells.length - 1]?.n;
         const lesson: StudyLesson = {
@@ -101,248 +126,304 @@ export const EditorDialog: FC<{ onClose: () => void; focusLessonId?: string }> =
             n,
             start: n === undefined ? '09:00' : undefined,
             end: n === undefined ? '10:30' : undefined,
-            week: twoWeeks && weekFilter !== 'all' ? (Number(weekFilter) as 1 | 2) : 0,
+            week: twoWeeks ? week : 0,
             subject: '',
             kind: 'lecture',
         };
         setDraft((d) => ({ ...d, lessons: [...d.lessons, lesson] }));
+        setFresh(lesson.id);
         setOpen(lesson.id);
-    };
-
-    const duplicateToOther = (l: StudyLesson) => {
-        const copy: StudyLesson = { ...l, id: newLessonId(), week: l.week === 1 ? 2 : 1 };
-        setDraft((d) => ({ ...d, lessons: [...d.lessons, copy] }));
-        setOpen(copy.id);
     };
 
     const save = () => {
         const clean = normalizeSchedule(draft);
-        updateSettings({
-            studySchedule: clean,
-            studyTwoWeeks: twoWeeks,
-            ...(twoWeeks ? { studyWeekAnchor: anchorFor(today, thisWeek) } : {}),
-        });
+        updateSettings({ studySchedule: clean, studyTwoWeeks: twoWeeks });
         new Notice(t('study.importDone', { count: clean.lessons.length }));
         onClose();
     };
 
-    const footer = (
-        <>
-            <span className="zenith-study-editor__warnings">
-                {clashes.length > 0 && (
-                    <span>
-                        <AlertTriangle size={ICON.sm} />
-                        {t.plural('study.conflicts', clashes.length)}
-                    </span>
-                )}
-                {untimed > 0 && (
-                    <span>
-                        <AlertTriangle size={ICON.sm} />
-                        {t.plural('study.untimed', untimed)}
-                    </span>
-                )}
-            </span>
-            <button className="zenith-btn zenith-btn--outline" onClick={onClose}>
-                {t('study.cancel')}
-            </button>
-            <button className="zenith-btn zenith-btn--cta" onClick={save}>
-                {t('study.save')}
-            </button>
-        </>
-    );
+    const title = t('study.editorTitle');
+    const first = draft.bells[0];
+    const last = draft.bells[draft.bells.length - 1];
+    const summary =
+        tab === 'bells' && first
+            ? commaList(t, [
+                  t.plural('study.bellCount', draft.bells.length),
+                  `${first.start}–${last.end}`,
+              ])
+            : t.plural(twoWeeks ? 'study.editorCount.two' : 'study.dayCount', draft.lessons.length);
 
     return (
         <Modal
-            title={t('study.editorTitle')}
+            title={title}
             onClose={onClose}
             size="lg"
-            footer={footer}
-            className="zenith-study-editor"
+            className="zenith-ttask-dialog zenith-study-editor"
+            quietStart
+            header={
+                <div className="zenith-tsheet__bar">
+                    <h2 className="zenith-tsheet__bartitle">{title}</h2>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--cta zenith-btn--icon zenith-tsheet__check"
+                        onClick={save}
+                        disabled={textBad}
+                        aria-label={t('study.save')}
+                    >
+                        <Check size={ICON.lg} />
+                    </button>
+                </div>
+            }
+            footer={
+                <>
+                    <button className="zenith-btn zenith-btn--word" onClick={onClose}>
+                        {t('study.cancel')}
+                    </button>
+                    <button
+                        className="zenith-btn zenith-btn--cta"
+                        onClick={save}
+                        disabled={textBad}
+                    >
+                        {t('study.save')}
+                    </button>
+                </>
+            }
         >
-            <div className="zenith-study-editor__weeks">
-                <span className="zenith-study-editor__weeks-label">
-                    <b>{t('study.twoWeeks')}</b>
-                    <span>{t('study.twoWeeks.desc')}</span>
-                </span>
-                <Switch checked={twoWeeks} onChange={setTwoWeeks} label={t('study.twoWeeks')} />
-                {twoWeeks && (
-                    <span className="zenith-study-editor__this-week">
-                        <span>{t('study.thisWeekIs')}</span>
-                        <Segmented
-                            value={String(thisWeek)}
-                            label={t('study.thisWeekIs')}
-                            options={[
-                                { value: '1', label: weekName(t, 1, weekStyle) },
-                                { value: '2', label: weekName(t, 2, weekStyle) },
-                            ]}
-                            onChange={(v) => setThisWeek(v === '2' ? 2 : 1)}
-                        />
-                    </span>
+            <div className="zenith-study-editor__head">
+                <h2 className="zenith-dialog__title">{title}</h2>
+                <p className="zenith-study-hint">{summary}</p>
+            </div>
+            <div className="zenith-study-editor__tabs">
+                <div className="zenith-wordtabs" role="tablist">
+                    {(['lessons', 'bells', 'text'] as const).map((id) => (
+                        <button
+                            key={id}
+                            type="button"
+                            role="tab"
+                            aria-selected={id === tab}
+                            className={`zenith-wordtabs__tab ${id === tab ? 'is-on' : ''}`}
+                            onClick={() => goTo(id)}
+                        >
+                            {t(`study.tab.${id}`)}
+                        </button>
+                    ))}
+                </div>
+                {tab === 'lessons' && twoWeeks && (
+                    <Segmented
+                        value={String(week)}
+                        label={t('study.field.week')}
+                        options={[
+                            { id: '1', label: weekName(t, 1, weekStyle) },
+                            { id: '2', label: weekName(t, 2, weekStyle) },
+                        ]}
+                        onChange={(v) => {
+                            openLesson(null);
+                            setWeek(v === '2' ? 2 : 1);
+                        }}
+                    />
                 )}
             </div>
 
-            <Segmented
-                value={tab}
-                options={[
-                    {
-                        value: 'lessons',
-                        label: `${t('study.tab.lessons')} · ${draft.lessons.length}`,
-                    },
-                    { value: 'bells', label: `${t('study.tab.bells')} · ${draft.bells.length}` },
-                ]}
-                onChange={(v) => setTab(v as Tab)}
-            />
-
-            {tab === 'lessons' ? (
-                <div className="zenith-study-editor__lessons">
-                    <div className="zenith-study-editor__days" role="tablist">
-                        {[1, 2, 3, 4, 5, 6, 7].map((d) => {
-                            const count = draft.lessons.filter((l) => l.day === d).length;
-                            return (
-                                <button
-                                    key={d}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={d === day}
-                                    className={`${d === day ? 'is-active' : ''}${count ? '' : ' is-empty'}`}
-                                    onClick={() => {
-                                        setDay(d);
-                                        setOpen(null);
-                                    }}
-                                >
-                                    <span>{dayName(d, t.locale, 'short')}</span>
-                                    <b>{count || '·'}</b>
-                                </button>
-                            );
-                        })}
+            {tab === 'lessons' && (
+                <>
+                    <div
+                        className="zenith-study-editor__days"
+                        role="group"
+                        aria-label={t('study.field.day')}
+                    >
+                        {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                            <button
+                                key={d}
+                                type="button"
+                                className={`zenith-btn zenith-btn--ghost ${d === day ? 'is-picked' : ''}`}
+                                aria-pressed={d === day}
+                                aria-label={dayName(d, t.locale)}
+                                onClick={() => {
+                                    openLesson(null);
+                                    setDay(d);
+                                }}
+                            >
+                                {dayName(d, t.locale, 'short')}
+                            </button>
+                        ))}
                     </div>
-                    {twoWeeks && (
-                        <Segmented
-                            value={weekFilter}
-                            label={t('study.field.week')}
-                            options={[
-                                { value: 'all', label: t('study.week.every') },
-                                { value: '1', label: weekName(t, 1, weekStyle) },
-                                { value: '2', label: weekName(t, 2, weekStyle) },
-                            ]}
-                            onChange={(v) => setWeekFilter(v as 'all' | '1' | '2')}
-                        />
-                    )}
 
                     {dayLessons.length === 0 && (
-                        <p className="zenith-study-editor__empty">{t('study.noLessonsDay')}</p>
+                        <p className="zenith-study-week__none">{t('study.noLessonsDay')}</p>
                     )}
-                    {dayLessons.map((l) => {
-                        const times = lessonTimes(l, draft.bells);
-                        const expanded = open === l.id;
-                        return (
-                            <div
-                                key={l.id}
-                                className={`zenith-study-editor__lesson is-kind-${l.kind}${expanded ? ' is-open' : ''}`}
+                    {dayLessons.map((l) => (
+                        <EditorLesson
+                            key={l.id}
+                            lesson={l}
+                            bells={draft.bells}
+                            everyWeek={twoWeeks && l.week === 0}
+                            open={open === l.id}
+                            fresh={fresh === l.id}
+                            onOpen={(on) => openLesson(on ? l.id : null)}
+                            onRemove={() => {
+                                removeLesson(l.id);
+                                if (open === l.id) setOpen(null);
+                            }}
+                        >
+                            <LessonForm
+                                lesson={l}
+                                bells={draft.bells}
+                                twoWeeks={twoWeeks}
+                                subjects={subjects}
+                                teachers={teachers}
+                                onChange={(patch) => patchLesson(l.id, patch)}
+                            />
+                        </EditorLesson>
+                    ))}
+                    <div className="zenith-study-actions">
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--outline"
+                            onClick={addLesson}
+                        >
+                            <Plus size={ICON.sm} />
+                            {t('study.addLesson')}
+                        </button>
+                        {copies.length > 0 && (
+                            <button
+                                type="button"
+                                className="zenith-btn zenith-btn--word"
+                                onClick={() => {
+                                    setDraft((d) => ({ ...d, lessons: [...d.lessons, ...copies] }));
+                                    openLesson(null);
+                                    setWeek(week === 1 ? 2 : 1);
+                                }}
                             >
-                                <button
-                                    type="button"
-                                    className="zenith-study-editor__summary"
-                                    aria-expanded={expanded}
-                                    onClick={() => setOpen(expanded ? null : l.id)}
-                                >
-                                    <span className="zenith-study-editor__time">
-                                        {l.n !== undefined && !l.start ? <b>{l.n}</b> : null}
-                                        {times
-                                            ? `${timeOf(times.start)}–${timeOf(times.end)}`
-                                            : '—'}
-                                    </span>
-                                    <span className="zenith-study-editor__what">
-                                        <span className="zenith-study-editor__subject">
-                                            {l.subject || '…'}
-                                        </span>
-                                        <span className="zenith-study-editor__meta">
-                                            {lessonMeta(l, t)}
-                                        </span>
-                                    </span>
-                                    <RoomPill room={l.room} />
-                                    {twoWeeks && l.week !== 0 && (
-                                        <span className="zenith-study-editor__week">
-                                            {weekName(t, l.week, weekStyle)}
-                                        </span>
-                                    )}
-                                    <ChevronDown
-                                        size={ICON.sm}
-                                        className="zenith-study-editor__chevron"
-                                    />
-                                </button>
-                                {expanded && (
-                                    <div className="zenith-study-editor__body">
-                                        <LessonForm
-                                            lesson={l}
-                                            bells={draft.bells}
-                                            twoWeeks={twoWeeks}
-                                            subjects={subjects}
-                                            teachers={teachers}
-                                            onChange={(patch) => patchLesson(l.id, patch)}
-                                        />
-                                        <div className="zenith-study-editor__row-actions">
-                                            {twoWeeks && l.week !== 0 && (
-                                                <button
-                                                    type="button"
-                                                    className="zenith-btn zenith-btn--outline"
-                                                    onClick={() => duplicateToOther(l)}
-                                                >
-                                                    <Copy size={ICON.sm} />
-                                                    {t('study.duplicateToOther')}
-                                                </button>
-                                            )}
-                                            <button
-                                                type="button"
-                                                className="zenith-btn zenith-btn--danger"
-                                                onClick={() => removeLesson(l.id)}
-                                            >
-                                                <Trash2 size={ICON.sm} />
-                                                {t('study.deleteLesson')}
-                                            </button>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
-                    <button
-                        type="button"
-                        className="zenith-btn zenith-btn--outline"
-                        onClick={addLesson}
-                    >
-                        <Plus size={ICON.sm} />
-                        {t('study.addLesson')}
-                    </button>
-                </div>
-            ) : (
+                                <Copy size={ICON.sm} />
+                                {t('study.copyDay', {
+                                    week: weekName(t, week === 1 ? 2 : 1, weekStyle),
+                                })}
+                            </button>
+                        )}
+                    </div>
+                    {(clashes > 0 || untimed > 0) && (
+                        <p className="zenith-study-editor__warning">
+                            <AlertTriangle size={ICON.sm} aria-hidden="true" />
+                            {commaList(t, [
+                                clashes > 0 && t.plural('study.conflicts', clashes),
+                                untimed > 0 && t.plural('study.untimed', untimed),
+                            ])}
+                        </p>
+                    )}
+                    <div className="zenith-study-editor__cycle">
+                        <span>{t('study.twoWeeks')}</span>
+                        <Switch
+                            checked={twoWeeks}
+                            onChange={setTwoWeeks}
+                            label={t('study.twoWeeks')}
+                        />
+                    </div>
+                </>
+            )}
+            {tab === 'bells' && (
                 <BellsEditor
                     bells={draft.bells}
                     onChange={(bells) => setDraft((d) => ({ ...d, bells }))}
+                    onPaste={() => setPasting(true)}
                 />
             )}
+            {tab === 'text' && <ScheduleText text={text} result={read} onChange={editText} />}
+            {pasting && <ImportDialog onClose={() => setPasting(false)} onDone={onClose} />}
         </Modal>
     );
 };
 
-/**
- * The bells: a row each, and a way to lay them all out at once — most
- * timetables are "90 minutes, 10 between, a long break after the second",
- * and typing that is quicker than typing six pairs of times.
- */
-const BellsEditor: FC<{ bells: StudyBell[]; onChange: (bells: StudyBell[]) => void }> = ({
-    bells,
-    onChange,
-}) => {
+/** A class of the day: a line, or the form it opens into. */
+const EditorLesson: FC<{
+    lesson: StudyLesson;
+    bells: readonly StudyBell[];
+    everyWeek: boolean;
+    open: boolean;
+    fresh: boolean;
+    onOpen: (open: boolean) => void;
+    onRemove: () => void;
+    children: React.ReactNode;
+}> = ({ lesson, bells, everyWeek, open, fresh, onOpen, onRemove, children }) => {
     const t = useTranslation();
-    const [gen, setGen] = useState({
-        first: '08:30',
-        length: 90,
-        gap: 10,
-        count: 6,
-        longAfter: 2,
-        longGap: 40,
-    });
+    const times = lessonTimes(lesson, bells);
+    if (open) {
+        return (
+            <div className="zenith-study-editor__form">
+                {children}
+                <div className="zenith-study-actions is-end">
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--word"
+                        onClick={onRemove}
+                    >
+                        {t(fresh ? 'study.cancel' : 'study.lesson.delete')}
+                    </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--outline"
+                        disabled={!lesson.subject.trim()}
+                        onClick={() => onOpen(false)}
+                    >
+                        {t(fresh ? 'study.addShort' : 'study.done')}
+                    </button>
+                </div>
+            </div>
+        );
+    }
+    return (
+        <div className="zenith-study-editor__row">
+            <i>{times ? `${timeOf(times.start)}–${timeOf(times.end)}` : '—'}</i>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--word"
+                onClick={() => onOpen(true)}
+            >
+                <b>{lesson.subject}</b>
+                <span>
+                    {commaList(t, [
+                        lessonMeta(lesson, t, { room: true }),
+                        everyWeek && t('study.week.every').toLocaleLowerCase(t.locale),
+                    ])}
+                </span>
+            </button>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                onClick={() => onOpen(true)}
+                aria-label={`${t('study.lesson.edit')}: ${lesson.subject}`}
+                title={t('study.lesson.edit')}
+            >
+                <Pencil size={ICON.sm} />
+            </button>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                onClick={onRemove}
+                aria-label={`${t('study.lesson.delete')}: ${lesson.subject}`}
+                title={t('study.lesson.delete')}
+            >
+                <X size={ICON.sm} />
+            </button>
+        </div>
+    );
+};
+
+/**
+ * The bells: what lays them all out at once on top — most timetables are "90
+ * minutes, 10 between, a long break after the second" — then a line each, and
+ * the way to have the whole timetable read off a photo.
+ */
+const BellsEditor: FC<{
+    bells: StudyBell[];
+    onChange: (bells: StudyBell[]) => void;
+    onPaste: () => void;
+}> = ({ bells, onChange, onPaste }) => {
+    const t = useTranslation();
+    const [plan, setPlan] = useState(() => bellPlan(bells));
+    const same = useMemo(
+        () => JSON.stringify(plan) === JSON.stringify(bellPlan(bells)) && bells.length > 0,
+        [plan, bells]
+    );
 
     const patch = (index: number, change: Partial<StudyBell>) =>
         onChange(bells.map((b, i) => (i === index ? { ...b, ...change } : b)));
@@ -355,111 +436,120 @@ const BellsEditor: FC<{ bells: StudyBell[]; onChange: (bells: StudyBell[]) => vo
         }
         const length = Math.max(15, minutesOf(last.end) - minutesOf(last.start));
         const start = Math.min(minutesOf(last.end) + 10, 23 * 60);
-        onChange([
-            ...bells,
-            {
-                n: last.n + 1,
-                start: timeOf(start),
-                end: timeOf(Math.min(start + length, 23 * 60 + 59)),
-            },
-        ]);
+        const end = Math.min(start + length, 23 * 60 + 59);
+        onChange([...bells, { n: last.n + 1, start: timeOf(start), end: timeOf(end) }]);
     };
 
-    const num = (key: keyof typeof gen, min: number, max: number) => (
+    const num = (key: Exclude<keyof typeof plan, 'first'>, min: number, max: number) => (
         <input
             type="number"
-            className="zenith-input zenith-study-bells__num"
+            className="zenith-input"
             min={min}
             max={max}
-            value={gen[key]}
+            value={plan[key]}
             onChange={(e) =>
-                setGen({
-                    ...gen,
+                setPlan({
+                    ...plan,
                     [key]: Math.max(min, Math.min(max, Number(e.target.value) || min)),
                 })
             }
         />
     );
+    const field = (key: string, control: React.ReactNode) => (
+        <label className="zenith-study-form__field">
+            <span>{t(`study.generate.${key}`)}</span>
+            {control}
+        </label>
+    );
 
     return (
         <div className="zenith-study-bells">
-            {bells.length === 0 && (
-                <p className="zenith-study-editor__empty">{t('study.noBells')}</p>
+            <div className="zenith-study-bells__plan">
+                {field(
+                    'first',
+                    <TimeField
+                        value={plan.first}
+                        onChange={(v) => v && setPlan({ ...plan, first: v })}
+                        step={5}
+                    />
+                )}
+                {field('length', num('length', 15, 240))}
+                {field('gap', num('gap', 0, 120))}
+                {field('count', num('count', 1, 12))}
+                {field('long', num('longAfter', 0, 12))}
+                {field('longGap', num('longGap', 0, 180))}
+            </div>
+            {!same && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--outline"
+                    onClick={() => onChange(generateBells(plan))}
+                >
+                    {t('study.generate.apply')}
+                </button>
             )}
-            {bells.map((b, i) => (
-                <div key={i} className="zenith-study-bells__row">
-                    <span className="zenith-study-bells__n">{t('study.pair', { n: b.n })}</span>
-                    <TimeField
-                        value={b.start}
-                        onChange={(v) => v && patch(i, { start: v })}
-                        step={5}
-                        size="sm"
-                    />
-                    <span aria-hidden="true">–</span>
-                    <TimeField
-                        value={b.end}
-                        onChange={(v) => v && patch(i, { end: v })}
-                        step={5}
-                        size="sm"
-                    />
-                    <button
-                        type="button"
-                        className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-study-bells__remove"
-                        onClick={() => onChange(bells.filter((_, j) => j !== i))}
-                        aria-label={t('study.deleteLesson')}
-                        title={t('study.deleteLesson')}
-                    >
-                        <Trash2 size={ICON.sm} />
-                    </button>
-                </div>
-            ))}
+
+            {bells.length === 0 && <p className="zenith-study-week__none">{t('study.noBells')}</p>}
+            {bells.map((b, i) => {
+                const next = bells[i + 1];
+                const gap = next ? minutesOf(next.start) - minutesOf(b.end) : 0;
+                return (
+                    <div key={i} className="zenith-study-bells__row">
+                        <i>{b.n}</i>
+                        <TimeField
+                            value={b.start}
+                            onChange={(v) => v && patch(i, { start: v })}
+                            step={5}
+                            size="sm"
+                            aria-label={t('study.field.start')}
+                        />
+                        <span aria-hidden="true">–</span>
+                        <TimeField
+                            value={b.end}
+                            onChange={(v) => v && patch(i, { end: v })}
+                            step={5}
+                            size="sm"
+                            aria-label={t('study.field.end')}
+                        />
+                        <small>{gap > 0 && `${gap}${t('common.minShort')}`}</small>
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                            onClick={() => onChange(bells.filter((_, j) => j !== i))}
+                            aria-label={t('study.deleteLesson')}
+                            title={t('study.deleteLesson')}
+                        >
+                            <X size={ICON.sm} />
+                        </button>
+                    </div>
+                );
+            })}
             <button type="button" className="zenith-btn zenith-btn--outline" onClick={add}>
                 <Plus size={ICON.sm} />
                 {t('study.addBell')}
             </button>
 
-            <div className="zenith-study-bells__gen">
-                <span className="zenith-study-bells__gen-title">
-                    <Wand2 size={ICON.sm} />
-                    {t('study.generate')}
-                </span>
-                <label>
-                    <span>{t('study.generate.first')}</span>
-                    <TimeField
-                        value={gen.first}
-                        onChange={(v) => v && setGen({ ...gen, first: v })}
-                        step={5}
-                        size="sm"
-                    />
-                </label>
-                <label>
-                    <span>{t('study.generate.length')}</span>
-                    {num('length', 15, 240)}
-                </label>
-                <label>
-                    <span>{t('study.generate.gap')}</span>
-                    {num('gap', 0, 120)}
-                </label>
-                <label>
-                    <span>{t('study.generate.count')}</span>
-                    {num('count', 1, 12)}
-                </label>
-                <label>
-                    <span>{t('study.generate.long')}</span>
-                    {num('longAfter', 0, 12)}
-                </label>
-                <label>
-                    <span>{t('study.generate.longGap')}</span>
-                    {num('longGap', 0, 180)}
-                </label>
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--cta"
-                    onClick={() => onChange(generateBells(gen))}
-                >
-                    {t('study.generate.apply')}
-                </button>
-            </div>
+            <section>
+                <h3>{t('study.fromPhoto')}</h3>
+                <p className="zenith-study-hint">{t('study.importHelp')}</p>
+                <div className="zenith-study-actions">
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--outline"
+                        onClick={() => void copyPrompt(t)}
+                    >
+                        <Copy size={ICON.sm} />
+                        {t('study.copyPrompt')}
+                    </button>
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--outline"
+                        onClick={onPaste}
+                    >
+                        {t('study.pasteAnswer')}
+                    </button>
+                </div>
+            </section>
         </div>
     );
 };

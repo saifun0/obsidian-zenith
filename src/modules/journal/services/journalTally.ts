@@ -1,4 +1,5 @@
 import { intlLocale, type Translator } from '../../../core/i18n';
+import { commaList } from '../../../core/commaList';
 import { daysBetweenIso } from '../../../core/dateUtils';
 import { isoToDate } from './journalDates';
 import type { JournalStatsResult } from './journalStats';
@@ -16,9 +17,6 @@ export function lastEntryWhen(last: string, today: string, locale: string): stri
         isoToDate(last)
     );
 }
-
-/** The comma between two parts of a sentence, where it is not ", ". */
-const COMMA: Partial<Record<Translator['locale'], string>> = { ar: '، ', zh: '，' };
 
 /**
  * The journal's last thirty days, as the sentence under the page's title.
@@ -49,6 +47,6 @@ export function journalTally(
         const when = lastEntryWhen(stats.lastEntryDate, today, intlLocale(t.locale));
         line.push(t('journal.tally.last', { when }));
     }
-    const text = line.join(COMMA[t.locale] ?? ', ');
+    const text = commaList(t, line);
     return text.charAt(0).toLocaleUpperCase(intlLocale(t.locale)) + text.slice(1);
 }

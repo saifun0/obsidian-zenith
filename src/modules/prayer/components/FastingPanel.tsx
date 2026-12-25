@@ -49,12 +49,12 @@ export const FastingPanel: FC<{ date: string; locked: boolean }> = ({ date, lock
                     <button
                         key={kind}
                         type="button"
-                        className={`zenith-prayer__extra is-compact ${current === kind ? 'is-done' : ''}`}
+                        className={`zenith-chip ${current === kind ? 'is-accent' : ''}`}
                         aria-pressed={current === kind}
                         disabled={locked}
                         onClick={() => set(kind)}
                     >
-                        {t(`fast.kind.${kind}`)}
+                        <span className="zenith-chip__text">{t(`fast.kind.${kind}`)}</span>
                     </button>
                 ))}
             </div>

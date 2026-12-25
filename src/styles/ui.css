@@ -1293,6 +1293,41 @@ body.zenith-no-motion :is(.zenith-dayline__needle, .zenith-dayline__now) {
     transform: none;
 }
 
+/* The five prayers: moments on a thin line, their names under them. */
+.zenith-dayline.is-thread {
+    padding-block: var(--zenith-space-24) var(--zenith-space-24);
+}
+.zenith-dayline.is-thread .zenith-dayline__line {
+    height: 4px;
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--text-normal) 14%, transparent);
+}
+.zenith-dayline.is-thread .zenith-dayline__past {
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--text-normal) 40%, transparent);
+}
+.zenith-dayline.is-thread .zenith-dayline__needle {
+    inset-block: -10px;
+}
+.zenith-dayline.is-thread .zenith-dayline__hours > span:first-child {
+    transform: translateX(-50%);
+}
+body.zenith-rtl .zenith-dayline.is-thread .zenith-dayline__hours > span:first-child {
+    transform: translateX(50%);
+}
+.zenith-dayline__mark {
+    position: absolute;
+    inset-block: -5px;
+    width: 2px;
+    margin-inline-start: -1px;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--zenith-text-muted);
+    transition: background-color var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.zenith-dayline__mark.is-done {
+    background: var(--zenith-success);
+}
+
 /* A thread under a date. */
 .zenith-dayline.is-strip {
     padding-block: 0;

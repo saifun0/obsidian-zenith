@@ -4,8 +4,8 @@ import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { getTodayString, toLocalIsoDate } from '../../../core/dateUtils';
-import { placeLabel } from '../../../services/geocode';
 import { openDailyNote } from '../../journal/services/journalActions';
+import { dayTitle } from '../../../core/calendarDates';
 import { isoToDate } from '../../journal/services/journalDates';
 import { EXTRA_PRAYERS, PRAYERS, isPerformed, type PrayerId } from '../prayerConfig';
 import { setExtraPrayer, setPrayerStatus, statusForTap } from '../prayerActions';
@@ -22,6 +22,7 @@ import {
     usePrayerExtras,
     usePrayerPlace,
 } from '../usePrayer';
+import { Rolling } from '../../../components/shared/Rolling';
 import { PrayerNoPlace } from './PrayerNoPlace';
 import { PrayerMethodPrompt } from './PrayerMethodPrompt';
 import { FastingPanel } from './FastingPanel';
@@ -40,11 +41,8 @@ const STATS_WINDOW = 30;
  * a day missed at the time gets filled in. Every prayer of a past day is
  * editable with no gesture to discover.
  *
- * Three blocks, and each is a different question: the head says which day and
- * what's next, the list is where a day is answered, the strip is the month.
- * There used to be a month grid between the last two, drawing the same five
- * marks a third time; the strip below took over reaching a past day, and the
- * arrows in the head reach the rest.
+ * The head says which day, the list is where the day is answered, the strip
+ * is the month or the year.
  */
 export const PrayerApp: FC = () => {
     const t = useTranslation();
@@ -71,17 +69,12 @@ export const PrayerApp: FC = () => {
         [journalEntries, today]
     );
 
-    const dateLabel = useMemo(
-        () =>
-            isoToDate(selected).toLocaleDateString(intlLocale(t.locale), {
-                // The title with its arrows has 400px on a phone, and a long
-                // weekday broke it over two lines.
-                weekday: Platform.isPhone ? 'short' : 'long',
-                day: 'numeric',
-                month: 'long',
-            }),
-        [selected, t.locale]
-    );
+    const locale = intlLocale(t.locale);
+    // The title with its arrows has 400px on a phone, and a long weekday broke
+    // it over two lines.
+    const dateLabel = Platform.isPhone
+        ? isoToDate(selected).toLocaleDateString(locale, { day: 'numeric', month: 'long' })
+        : dayTitle(selected, locale);
 
     if (!place || !day) {
         return (
@@ -132,7 +125,7 @@ export const PrayerApp: FC = () => {
                         ? `${hijri.day} ${t(hijriMonthKey(hijri.month))} ${hijri.year}`
                         : null
                 }
-                placeLabel={placeLabel(place)}
+                placeLabel={place.name}
                 methodLabel={t(`prayer.method.${settings.prayerMethod}`)}
                 source={source}
                 isToday={isToday}
@@ -153,10 +146,14 @@ export const PrayerApp: FC = () => {
 
                     <section className="zenith-prayer__list">
                         <div className="zenith-prayer__list-head">
-                            <h2 className="zenith-prayer__section-title">{t('prayer.listTitle')}</h2>
-                            <span className="zenith-prayer__counter">
-                                {t('prayer.done', { done, total: PRAYERS.length })}
-                            </span>
+                            <h2 className="zenith-prayer__section-title">
+                                {t(isToday ? 'prayer.today' : 'prayer.listTitle')}{' '}
+                                <small>
+                                    <Rolling
+                                        value={t('prayer.done', { done, total: PRAYERS.length })}
+                                    />
+                                </small>
+                            </h2>
                             {enabledExtras.map((id) => (
                                 <ExtraButton
                                     key={id}

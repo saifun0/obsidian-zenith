@@ -1,50 +1,44 @@
 import React, { type FC } from 'react';
-import {
-    CalendarClock,
-    ListPlus,
-    MapPin,
-    Pencil,
-    StickyNote,
-    Trash2,
-    User,
-    Users,
-} from 'lucide-react';
-import { Notice } from 'obsidian';
+import { CalendarClock, MapPin, NotebookPen, StickyNote, Trash2, User } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
 import { ConfirmModal } from '../../../core/ConfirmModal';
-import { PromptModal } from '../../../core/PromptModal';
+import { commaList } from '../../../core/commaList';
 import { isoToDate } from '../../../core/calendarDates';
 import { Modal } from '../../../components/shared/Modal';
 import { useZenithStore } from '../../../store';
-import { TaskWriter } from '../../tasks/services/taskWriter';
-import { resolveTaskTarget } from '../../tasks/services/taskTarget';
+import type { Task } from '../../../store/taskSlice';
+import { dueFor, type Homework } from '../homework';
 import { lessonTimes, timeOf } from '../studyModel';
 import { nextOccurrence } from '../studyTime';
 import { dayName, useStudyOptions, useStudySchedule, weekName } from '../useStudy';
 import { kindLabel } from './parts';
+import { useAddHomework } from './useAddHomework';
 
 import { ICON } from '../../../components/shared/iconSize';
 /**
  * One class, opened from the timetable: everything about it, when it is
- * next, and the three things to do with it — note what is due for it,
- * change it, or take it off the timetable.
+ * next and what is due for it, and the three things to do with it — write
+ * down the next task, change it, or take it off the timetable.
  */
 export const LessonDialog: FC<{
     lessonId: string;
     /** The day it was opened from, so "next class" counts from there. */
     date: string;
+    homework: readonly Homework[];
+    onOpenTask: (task: Task) => void;
     onClose: () => void;
     onEdit: (lessonId: string) => void;
-}> = ({ lessonId, date, onClose, onEdit }) => {
+}> = ({ lessonId, date, homework, onOpenTask, onClose, onEdit }) => {
     const t = useTranslation();
-    const { app, plugin } = useApp();
+    const { app } = useApp();
     const schedule = useStudySchedule();
     const opts = useStudyOptions();
-    const settings = useZenithStore((s) => s.settings);
+    const weekStyle = useZenithStore((s) => s.settings.studyWeekNames);
     const updateSettings = useZenithStore((s) => s.updateSettings);
     const homeworkOn = useFeature('study.homework');
+    const addHomework = useAddHomework();
 
     const lesson = schedule.lessons.find((l) => l.id === lessonId);
     if (!lesson) return null;
@@ -56,32 +50,6 @@ export const LessonDialog: FC<{
             day: 'numeric',
             month: 'long',
         });
-
-    const addHomework = async () => {
-        if (!next) {
-            new Notice(t('study.lesson.homeworkNone'));
-            return;
-        }
-        const text = await new PromptModal(app, {
-            title: t('study.lesson.homeworkPrompt', { subject: lesson.subject }),
-            confirmText: t('study.save'),
-            cancelText: t('study.cancel'),
-        }).ask();
-        if (!text?.trim()) return;
-        const target = await resolveTaskTarget(app, settings);
-        await new TaskWriter(app).addTask(
-            settings.tasksFolderPath,
-            {
-                title: `${lesson.subject}: ${text.trim()}`,
-                priority: 'none',
-                tags: ['study'],
-                dueDate: next,
-            },
-            target
-        );
-        void plugin.dataService.reloadTasks();
-        new Notice(t('study.lesson.homeworkAdded', { date: fmt(next) }));
-    };
 
     const remove = async () => {
         const yes = await new ConfirmModal(app, {
@@ -106,27 +74,30 @@ export const LessonDialog: FC<{
             <span>{value}</span>
         </div>
     );
+    const due = dueFor(homework, lesson.subject, date);
 
     const footer = (
         <>
             {/* An icon only: the least-used action should not take the width the
                 two others need on a phone. */}
             <button
-                className="zenith-btn zenith-btn--danger zenith-study-lesson__delete"
+                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-study-lesson__delete"
                 onClick={() => void remove()}
                 aria-label={t('study.lesson.delete')}
                 title={t('study.lesson.delete')}
             >
                 <Trash2 size={ICON.md} />
             </button>
-            <button className="zenith-btn zenith-btn--outline" onClick={() => onEdit(lesson.id)}>
-                <Pencil size={ICON.sm} />
+            <button className="zenith-btn zenith-btn--word" onClick={() => onEdit(lesson.id)}>
                 {t('study.lesson.edit')}
             </button>
             {homeworkOn && (
-                <button className="zenith-btn zenith-btn--cta" onClick={() => void addHomework()}>
-                    <ListPlus size={ICON.sm} />
-                    {t('study.lesson.homework')}
+                <button
+                    className="zenith-btn zenith-btn--cta"
+                    onClick={() => void addHomework(lesson.subject, date)}
+                >
+                    <NotebookPen size={ICON.sm} />
+                    {t('study.writeHomework')}
                 </button>
             )}
         </>
@@ -137,32 +108,48 @@ export const LessonDialog: FC<{
             onClose={onClose}
             size="md"
             footer={footer}
-            className={`zenith-study-lesson is-kind-${lesson.kind}`}
+            className="zenith-study-lesson"
+            quietStart
             header={
-                <div className="zenith-study-lesson__head">
-                    <span className="zenith-study-lesson__kind">{kindLabel(t, lesson.kind)}</span>
-                    <h3>{lesson.subject}</h3>
+                <div>
+                    <h2 className="zenith-dialog__title">{lesson.subject}</h2>
+                    <p className="zenith-study-hint">
+                        {commaList(t, [
+                            kindLabel(t, lesson.kind),
+                            !!lesson.subgroup && t('study.subgroup', { n: lesson.subgroup }),
+                        ])}
+                    </p>
                 </div>
             }
             title={lesson.subject}
         >
             {row(
                 <CalendarClock size={ICON.md} />,
-                <>
-                    {dayName(lesson.day, t.locale)}
-                    {times && ` · ${timeOf(times.start)}–${timeOf(times.end)}`}
-                    {lesson.n !== undefined && ` · ${t('study.pair', { n: lesson.n })}`}
-                    {opts.twoWeeks &&
-                        ` · ${lesson.week ? weekName(t, lesson.week, settings.studyWeekNames) : t('study.week.every')}`}
-                </>
+                commaList(t, [
+                    dayName(lesson.day, t.locale),
+                    times && `${timeOf(times.start)}–${timeOf(times.end)}`,
+                    lesson.n !== undefined && t('study.pair', { n: lesson.n }),
+                    opts.twoWeeks &&
+                        (lesson.week
+                            ? weekName(t, lesson.week, weekStyle)
+                            : t('study.week.every').toLocaleLowerCase(t.locale)),
+                ])
             )}
-            {lesson.room && row(<MapPin size={ICON.md} />, <b>{lesson.room}</b>)}
+            {lesson.room && row(<MapPin size={ICON.md} />, lesson.room)}
             {lesson.teacher && row(<User size={ICON.md} />, lesson.teacher)}
-            {lesson.subgroup
-                ? row(<Users size={ICON.md} />, t('study.subgroup', { n: lesson.subgroup }))
-                : null}
             {lesson.note && row(<StickyNote size={ICON.md} />, lesson.note)}
-            <p className="zenith-study-lesson__next">
+            {due.map((h) => (
+                <button
+                    key={h.task.id}
+                    type="button"
+                    className="zenith-btn zenith-btn--word zenith-study-lesson__row is-due"
+                    onClick={() => onOpenTask(h.task)}
+                >
+                    <NotebookPen size={ICON.md} aria-hidden="true" />
+                    <span>{h.text}</span>
+                </button>
+            ))}
+            <p className="zenith-study-hint">
                 {next
                     ? t('study.lesson.next', { date: fmt(next) })
                     : t('study.lesson.homeworkNone')}

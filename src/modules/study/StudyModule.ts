@@ -67,7 +67,7 @@ export class StudyModule extends BaseModule {
             name: translateNow('command.study-edit-json'),
             callback: () =>
                 openStudyDialog(this.plugin, (close) =>
-                    createElement(ImportDialog, { onClose: close, json: true })
+                    createElement(EditorDialog, { onClose: close, startTab: 'text' })
                 ),
         });
         this.addCommand({
