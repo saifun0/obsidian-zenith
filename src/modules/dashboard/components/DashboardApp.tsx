@@ -1,151 +1,85 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { LayoutGrid, Check, Bell, Plus } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { LayoutGrid, Bell, Plus } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
-import { useViewActions } from '../../../context/useViewActions';
 import { useZenithStore } from '../../../store';
-import { intlLocale, useTranslation } from '../../../core/i18n';
+import { useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
 import { NotificationCenterModal } from '../../../core/notifications/NotificationCenterModal';
 import { unreadCount } from '../../../core/notifications/notificationState';
 import { DashboardGrid } from './DashboardGrid';
-import { panelFitsBeside } from '../grid/panelRoom';
+import { GRID_STACK_BREAKPOINT } from '../grid/gridTypes';
+import { useElementWidth } from '../grid/useElementWidth';
+import { DashboardHead } from './DashboardHead';
+import { RitualEvening } from '../../journal/components/RitualEvening';
+import { useEveningLeft } from '../../journal/components/useEveningLeft';
+import { QuickAddTaskModal } from '../../tasks/QuickAddTaskModal';
+import { PageHead, type PageTool } from '../../../components/shared/PageHead';
+import { useNow } from '../../../core/useNow';
+import { toLocalIsoDate } from '../../../core/dateUtils';
 import { backgroundClasses, backgroundStyle } from '../dashboardBackground';
 import { pixelGradientImage, type PixelTheme } from '../pixelGradient';
 
 import { ICON } from '../../../components/shared/iconSize';
-// ── Helpers ──────────────────────────────────────────
-
-/** Translation key for the time-of-day greeting. */
-function greetingKey(hour: number): string {
-    if (hour < 5) return 'dashboard.goodNight';
-    if (hour < 12) return 'dashboard.goodMorning';
-    if (hour < 18) return 'dashboard.goodAfternoon';
-    return 'dashboard.goodEvening';
-}
-
-/**
- * Whether the arranging panel can stand beside the board here without lying
- * over any of it — read off the page, and summed by `panelFitsBeside`.
- */
-function fitsBeside(
-    root: HTMLElement,
-    main: HTMLElement,
-    rail: HTMLElement | null,
-    host: HTMLElement | null
-): boolean {
-    // The rail back in the flow is a phone, and a panel in the flow is the
-    // sheet a narrow pane gets: neither has a "beside".
-    if (!rail || getComputedStyle(rail).position !== 'absolute') return false;
-    if (!host || getComputedStyle(host).position !== 'absolute') return false;
-    const gutter = parseFloat(getComputedStyle(root).paddingLeft) || 0;
-    return panelFitsBeside(root.clientWidth, main.offsetWidth, gutter, rail.offsetWidth);
-}
-
-/**
- * Weekday apart from the rest, and no year suffix.
- *
- * Asking the locale for the whole date at once gets "пятница, 28 августа
- * 2026 г." in Russian — right for prose, and three characters of boilerplate
- * at the top of a dashboard. The two halves are also weighted differently, the
- * same way the clock card weights them, so the two agree on what a date is.
- */
-function formatDateParts(date: Date, locale: string): { weekday: string; dayMonth: string } {
-    return {
-        weekday: date.toLocaleDateString(locale, { weekday: 'long' }),
-        dayMonth: date.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
-    };
-}
+/** The day the evening on the dashboard was last ended, on this device. */
+const EVENING_KEY = 'zenith-dashboard-evening';
 
 // ── Component ────────────────────────────────────────
 
 export const DashboardApp: React.FC = () => {
     const { app, plugin } = useApp();
-    const heading = useZenithStore((s) => s.settings.dashboardHeading);
-    const headingText = useZenithStore((s) => s.settings.dashboardHeadingText);
-    const showDate = useFeature('dashboard.date');
     const centerOn = useFeature('notify.center');
     const notifications = useZenithStore((s) => s.notifications);
     const bell = centerOn && notifications.records.length > 0;
     const unread = unreadCount(notifications, Date.now());
 
     const t = useTranslation();
-    const { weekday, dayMonth } = useMemo(
-        () => formatDateParts(new Date(), intlLocale(t.locale)),
-        [t.locale]
-    );
+    const [editing, setEditing] = useState(false);
+    const [count, setCount] = useState(0);
+    const updateSettings = useZenithStore((s) => s.updateSettings);
+    const tasksOn = useZenithStore((s) => s.settings.activeModuleIds.includes('tasks'));
 
-    /* An empty custom line is the same as no line — rendering the element
-       anyway would leave the header carrying the height of a heading nobody
-       wrote. */
-    const title = useMemo(() => {
-        if (heading === 'greeting') return t(greetingKey(new Date().getHours()));
-        if (heading === 'custom') return headingText.trim();
-        return '';
-    }, [heading, headingText, t]);
-    const [editing, setEditingState] = useState(false);
-
-    /* The arranging panel: the gallery, the grid and the saved arrangements.
-       It is drawn by the grid, which holds everything it shows, into an
-       element of this component's — it has to be placed against the pane, and
-       the grid lives inside the canvas. */
     const rootRef = useRef<HTMLDivElement>(null);
     const mainRef = useRef<HTMLDivElement>(null);
-    const railRef = useRef<HTMLDivElement>(null);
-    const [panelHost, setPanelHost] = useState<HTMLDivElement | null>(null);
-    const [panelOpen, setPanelOpen] = useState(false);
+    const width = useElementWidth(mainRef);
+    const narrow = width > 0 && width < GRID_STACK_BREAKPOINT;
 
-    /* Arranging opens the panel with it where there is room for both — the
-       gallery used to be on screen for the whole of edit mode, and on a wide
-       pane it still is. Where the panel would have to lie over part of the
-       board it waits to be asked for. Leaving edit mode always closes it. */
-    const setEditing = useCallback(
-        (next: boolean | ((was: boolean) => boolean)) => {
-            setEditingState((was) => {
-                const on = typeof next === 'function' ? next(was) : next;
-                if (on !== was) {
-                    setPanelOpen(
-                        on &&
-                            !!rootRef.current &&
-                            !!mainRef.current &&
-                            fitsBeside(rootRef.current, mainRef.current, railRef.current, panelHost)
-                    );
-                }
-                return on;
-            });
-        },
-        [panelHost]
-    );
+    // The evening: from its hour until the day is ended here or by midnight.
+    const eveningOn = useFeature('dashboard.evening');
+    const ritualsOn = useFeature('journal.rituals');
+    const eveningHour = useZenithStore((s) => s.settings.ritualEveningHour);
+    const clock = useNow();
+    const today = toLocalIsoDate(clock);
+    const [ended, setEnded] = useState(() => app.loadLocalStorage(EVENING_KEY) as string | null);
+    const evening =
+        eveningOn && ritualsOn && ended !== today && clock.getHours() >= eveningHour && !editing;
+    const left = useEveningLeft(evening);
+    const endDay = () => {
+        app.saveLocalStorage(EVENING_KEY, today);
+        setEnded(today);
+    };
 
-    // On a phone the rail's errands are in Obsidian's "…". What stays on the
-    // page is the way out of arranging, and a bell with something unread.
-    const inMenu = useViewActions([
+    const tools: PageTool[] = [
         {
-            id: 'page',
-            actions: [
-                {
-                    id: 'arrange',
-                    title: editing ? t('dashboard.doneEditing') : t('dashboard.editLayout'),
-                    icon: editing ? 'check' : 'layout-grid',
-                    run: () => setEditing((v) => !v),
-                },
-                ...(bell
-                    ? [
-                          {
-                              id: 'notifications',
-                              title:
-                                  unread > 0
-                                      ? `${t('notify.title')} · ${unread}`
-                                      : t('notify.title'),
-                              icon: 'bell',
-                              run: () => new NotificationCenterModal(plugin).open(),
-                          },
-                      ]
-                    : []),
-            ],
+            id: 'arrange',
+            icon: LayoutGrid,
+            glyph: 'layout-grid',
+            label: t('dashboard.editLayout'),
+            onClick: () => setEditing(true),
         },
-    ]);
-    const arrangeMark = !inMenu || editing;
-    const bellMark = bell && (!inMenu || unread > 0);
+        ...(bell
+            ? [
+                  {
+                      id: 'notifications',
+                      icon: Bell,
+                      glyph: 'bell',
+                      label:
+                          unread > 0 ? `${t('notify.title')} · ${unread}` : t('notify.title'),
+                      onClick: () => new NotificationCenterModal(plugin).open(),
+                      count: unread,
+                  },
+              ]
+            : []),
+    ];
 
     // Esc is the quickest way out of edit mode.
     useEffect(() => {
@@ -231,7 +165,7 @@ export const DashboardApp: React.FC = () => {
     return (
         <div
             ref={rootRef}
-            className={`zenith-dashboard ${bgClasses}${editing && panelOpen ? ' has-panel' : ''}`}
+            className={`zenith-dashboard ${bgClasses}`}
             style={
                 viewHeight > 0
                     ? ({ '--zenith-dash-view-h': `${viewHeight}px` } as CSSProperties)
@@ -246,114 +180,66 @@ export const DashboardApp: React.FC = () => {
             {bgStyle && <div className="zenith-dashboard__bg" style={bgStyle} aria-hidden="true" />}
 
             <div ref={mainRef} className="zenith-dashboard__main">
-                {/* First inside the canvas, because on a narrow pane it goes back
-                    into the flow and belongs above the board. On a wide one it is
-                    lifted out of the flow and stands at the board's own right
-                    edge — see the stylesheet. */}
-                {(arrangeMark || bellMark) && (
-                <div className="zenith-dashboard__railwrap" ref={railRef}>
-                    {/* A rail beside the board rather than a row above it. Above, the
-                    buttons owned a full line of the dashboard's width to hold three
-                    icons, and pushed the first row of cards down by it; beside it
-                    they cost nothing at all — they are out of the flow, so the
-                    canvas is centred as if they were not there. Beside the
-                    *board*, not the pane: pinned to the pane's edge they stood
-                    a hand's width away from the cards they arrange. */}
-                    <div className="zenith-dashboard__rail">
-                        {/* Layouts and arranging are the same errand, so they share one
-                        control. Refreshing used to stand under them; the data keeps
-                        itself current, so it is a command now (`refresh-data`)
-                        rather than a quarter of the rail. */}
-                        {arrangeMark && (<div className="zenith-dashboard__group">
-                            <button
-                                className={`zenith-btn zenith-btn--ghost zenith-btn--icon${
-                                    editing ? ' zenith-btn--active' : ''
-                                }`}
-                                onClick={() => setEditing((v) => !v)}
-                                aria-pressed={editing}
-                                aria-label={
-                                    editing ? t('dashboard.doneEditing') : t('dashboard.editLayout')
-                                }
-                                title={
-                                    editing ? t('dashboard.doneEditing') : t('dashboard.editLayout')
-                                }
-                            >
-                                {editing ? <Check size={ICON.md} /> : <LayoutGrid size={ICON.md} />}
-                            </button>
-                        </div>)}
-                        {/* What arranging needs besides the board: the gallery, the grid,
-                            the saved arrangements. */}
-                        {editing && (
-                            <div className="zenith-dashboard__group">
+                {editing ? (
+                    <PageHead
+                        title={t('dashboard.arrange')}
+                        lead={
+                            narrow
+                                ? undefined
+                                : `${t.plural('dashboard.arrange.count', count)} ${t('dashboard.arrange.how')}`
+                        }
+                        main={
+                            <>
                                 <button
-                                    className={`zenith-btn zenith-btn--ghost zenith-btn--icon${
-                                        panelOpen ? ' zenith-btn--active' : ''
-                                    }`}
-                                    onClick={() => setPanelOpen((v) => !v)}
-                                    aria-pressed={panelOpen}
-                                    aria-label={t('dashboard.panel')}
-                                    title={t('dashboard.panel')}
+                                    type="button"
+                                    className="zenith-btn zenith-btn--word"
+                                    onClick={() =>
+                                        updateSettings({
+                                            dashboardLayout: [],
+                                            hiddenWidgetIds: [],
+                                            widgetOrder: [],
+                                        })
+                                    }
+                                >
+                                    {t('settings.widgets.reset')}
+                                </button>
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--cta"
+                                    onClick={() => setEditing(false)}
+                                >
+                                    {t('dashboard.doneEditing')}
+                                </button>
+                            </>
+                        }
+                    />
+                ) : (
+                    <DashboardHead
+                        narrow={narrow}
+                        tools={tools}
+                        evening={evening ? left : null}
+                        main={
+                            tasksOn && (
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--cta"
+                                    onClick={() => new QuickAddTaskModal(app, plugin).open()}
                                 >
                                     <Plus size={ICON.md} />
+                                    {t('dashboard.addTask')}
                                 </button>
-                            </div>
-                        )}
-                        {/* Only once there is something in it: a bell over an empty
-                            center is a control that has nothing to say. */}
-                        {bellMark && (
-                            <div className="zenith-dashboard__group zenith-dashboard__bell">
-                                <button
-                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon"
-                                    onClick={() => new NotificationCenterModal(plugin).open()}
-                                    aria-label={t('notify.title')}
-                                    title={t('notify.title')}
-                                >
-                                    <Bell size={ICON.md} />
-                                </button>
-                                {unread > 0 && (
-                                    <span className="zenith-dashboard__badge" aria-hidden="true">
-                                        {unread > 99 ? '99+' : unread}
-                                    </span>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                </div>
+                            )
+                        }
+                    />
                 )}
 
-                {/* Both halves are optional and by default neither is there — a
-                wall of cards says what it is without a caption — so the header
-                is not rendered at all rather than left holding its own
-                margin. */}
-                {(title || showDate) && (
-                    <header className={`zenith-dashboard__header ${title ? 'has-title' : ''}`}>
-                        {title && <h1 className="zenith-dashboard__title zenith-serif">{title}</h1>}
-                        {showDate && (
-                            <p className="zenith-dashboard__date">
-                                <span className="zenith-dashboard__weekday">{weekday}</span>
-                                <span className="zenith-dashboard__daymonth">{dayMonth}</span>
-                            </p>
-                        )}
-                    </header>
+                {evening && (
+                    <section className="zenith-dashboard__evening">
+                        <RitualEvening inPage onClose={endDay} />
+                    </section>
                 )}
 
-                <DashboardGrid
-                    editing={editing}
-                    onEditingChange={setEditing}
-                    panel={
-                        panelOpen && panelHost
-                            ? {
-                                  host: panelHost,
-                                  onClose: () => setPanelOpen(false),
-                              }
-                            : null
-                    }
-                />
-
-                {/* Where the arranging panel is drawn. Inside the canvas, last:
-                    it is placed against the board's right edge, and on a
-                    narrow pane it is the sheet that follows the board. */}
-                <div className="zenith-dashboard__panelwrap" ref={setPanelHost} />
+                <DashboardGrid editing={editing} onEditingChange={setEditing} onCount={setCount} />
             </div>
         </div>
     );

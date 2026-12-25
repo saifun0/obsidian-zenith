@@ -169,9 +169,9 @@ export class JournalModule extends BaseModule {
                 icon: 'sunrise',
                 sizes: ['sm'],
                 defaultSize: 'sm',
-                rows: 2,
+                rows: 4,
                 autoHeight: true,
-                order: 39,
+                order: 8,
                 component: TodayWidget,
             })
         );

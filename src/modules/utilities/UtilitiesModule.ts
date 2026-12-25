@@ -86,6 +86,7 @@ export class UtilitiesModule extends BaseModule {
                 order: 80,
                 multiple: true,
                 settings: PictureSettings,
+                bare: true,
                 component: PictureWidget,
             }),
             this.plugin.registerDashboardWidget({
@@ -102,7 +103,7 @@ export class UtilitiesModule extends BaseModule {
                 rows: 4,
                 // First on a new board, where the navigation launcher it took
                 // over from stood.
-                order: 5,
+                order: 42,
                 multiple: true,
                 settings: LinksSettings,
                 autoHeight: true,
@@ -123,6 +124,7 @@ export class UtilitiesModule extends BaseModule {
                 order: 88,
                 multiple: true,
                 settings: TimerSettings,
+                bare: true,
                 component: TimerWidget,
             })
         );

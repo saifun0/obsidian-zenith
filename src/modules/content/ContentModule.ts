@@ -69,10 +69,10 @@ export class ContentModule extends BaseModule {
                 // Small is real now: the card leads with one item and a
                 // meter, which is a composition a half-width cell can hold.
                 sizes: ['sm', 'md'],
-                defaultSize: 'md',
+                defaultSize: 'sm',
                 rows: 4,
                 autoHeight: true,
-                order: 40,
+                order: 12,
                 component: ContentWidget,
             }),
             this.plugin.registerDashboardWidget({

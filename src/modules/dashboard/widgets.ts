@@ -91,7 +91,7 @@ export interface DashboardWidgetDefinition {
     icon?: string;
     /**
      * The widths this widget comes in: `sm` is half the board, `md` all of it.
-     * The user picks one on the card's back. Offer only a width the widget has
+     * The user picks one in the card's settings. Offer only a width the widget has
      * something to fill with — a card that shows at full width what it shows
      * at half, with the rest empty, is the thing stage 11 took out. Omit for
      * both. (`lg` is a size a board saved before; it is read as `md`.)
@@ -126,21 +126,20 @@ export interface DashboardWidgetDefinition {
     /**
      * The card may be only as tall as what the widget draws.
      *
-     * For a widget that is a list, or text: three lines in a cell four rows
-     * tall is mostly an empty cell. Its content is measured and the card
-     * drawn at the rows it needs, up to the height the user gave it. The
-     * widget has to be content-sized to say yes — drawn top-down, with no
-     * `height: 100%` of its own to fill — and one that plans what to draw from
-     * the room it has reads that room from `useCardFit` rather than measuring
-     * a card that now follows it.
+     * Its content is measured and the card drawn at that height, up to `rows`.
+     * The widget has to be content-sized to say yes: drawn top-down, with no
+     * `height: 100%` of its own to fill.
      *
-     * Off by default: a clock, a picture and a chart fill the cell they are
-     * given, and there is nothing to measure.
+     * Off by default: a picture and a chart fill the cell they are given.
      */
     autoHeight?: boolean;
     /**
-     * A form for this copy, drawn on the back of the card beneath the size
-     * controls.
+     * The card has no head: what it draws says what it is. A clock, a picture,
+     * a line of text.
+     */
+    bare?: boolean;
+    /**
+     * A form for this copy, drawn in the card's settings above its width.
      *
      * Settings that belong to a copy rather than to the widget live here rather
      * than on the module's settings page: the page has no way to say *which*

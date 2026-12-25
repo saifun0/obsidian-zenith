@@ -1,130 +1,62 @@
-import React from 'react';
-import { Cloud, Droplets, Sun, Wind } from 'lucide-react';
+import React, { type CSSProperties, type FC } from 'react';
+import { Cloud } from 'lucide-react';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
-import type { Locale, Translator } from '../../../core/i18n';
-import { intlLocale } from '../../../core/i18n';
+import { ICON } from '../../../components/shared/iconSize';
+import type { Translator } from '../../../core/i18n';
 import type { WeatherUnit } from '../../../store/settingsSlice';
 import { describeWeather } from '../weatherService';
-import { measured, precipitation, temperature, unitSystem, uvBand, wind as windOf } from '../weatherFormat';
+import { temperature } from '../weatherFormat';
 import type { DailyForecast } from '../weatherTypes';
-import { tempColor } from './colors';
+import { weekdayOf } from './WeekColumns';
 
-import { ICON } from '../../../components/shared/iconSize';
-/** Precipitation probability under which a day reads as dry. */
-const WET_THRESHOLD = 10;
-/** Below this the UV index isn't worth a line. */
-const UV_WORTH_SHOWING = 3;
-
-/** Short weekday for a `yyyy-mm-dd` date; "Today" for index 0. */
-function dayLabel(date: string, index: number, locale: Locale, t: Translator): string {
-    if (index === 0) return t('weather.today');
-    const [y, m, d] = date.split('-').map(Number);
-    return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(
-        intlLocale(locale),
-        { weekday: 'short' }
-    );
-}
-
-interface Props {
-    daily: DailyForecast[];
-    unit: WeatherUnit;
-    t: Translator;
-    /** Add the second line the expanded panel has room for. */
-    detailed?: boolean;
-}
+/** Under this a day reads as dry. */
+const WET = 30;
 
 /**
- * Multi-day list with a shared-scale temperature range bar per day.
- *
- * The scale is shared across the whole list on purpose: a per-row scale would
- * make every day's bar the same width and destroy the one comparison the list
- * exists to support.
+ * The days ahead as lines: the weather, the chance of rain where there is one,
+ * and the day's range on a scale shared by the whole list.
  */
-export const DailyForecastList: React.FC<Props> = React.memo(({ daily, unit, t, detailed }) => {
-    const locale = t.locale;
-    const system = unitSystem(unit);
-
-    const weekMin = daily.length ? Math.min(...daily.map((d) => d.tempMinC)) : 0;
-    const weekMax = daily.length ? Math.max(...daily.map((d) => d.tempMaxC)) : 1;
-    const weekSpan = weekMax - weekMin || 1;
-
+export const DailyForecastList: FC<{ daily: DailyForecast[]; unit: WeatherUnit; t: Translator }> = ({
+    daily,
+    unit,
+    t,
+}) => {
+    const low = Math.min(...daily.map((d) => d.tempMinC));
+    const span = Math.max(...daily.map((d) => d.tempMaxC)) - low || 1;
     return (
-        <div className={`zenith-weather__daily${detailed ? ' is-detailed' : ''}`}>
+        <ul className="zenith-wx__list">
             {daily.map((d, i) => {
                 const look = describeWeather(d.code, true);
-                const left = ((d.tempMinC - weekMin) / weekSpan) * 100;
-                const width = ((d.tempMaxC - d.tempMinC) / weekSpan) * 100;
-                const rain = precipitation(d.precipMm, system);
-                const gust = windOf(d.windGustMaxKmh, system);
-
+                const name = i === 0 ? t('weather.today') : weekdayOf(d.date, t);
                 return (
-                    <div className="zenith-weather__day-row" key={d.date}>
-                        <div className="zenith-weather__day">
-                            <span className="zenith-weather__day-label">
-                                {dayLabel(d.date, i, locale, t)}
-                            </span>
-                            <span className="zenith-weather__day-pop">
-                                {d.precipProb >= WET_THRESHOLD ? (
-                                    <>
-                                        <Droplets size={ICON.xs} />
-                                        {d.precipProb}%
-                                    </>
-                                ) : null}
-                            </span>
-                            <DynamicIcon
-                                name={look.icon}
-                                fallback={Cloud}
-                                size={ICON.lg}
-                                className="zenith-weather__day-icon"
-                            />
-                            <span className="zenith-weather__day-lo">
-                                {temperature(d.tempMinC, unit)}°
-                            </span>
-                            <span className="zenith-weather__day-track">
-                                <span
-                                    className="zenith-weather__day-range"
-                                    style={{
-                                        marginLeft: `${left}%`,
-                                        width: `${Math.max(width, 6)}%`,
-                                        background: `linear-gradient(90deg, ${tempColor(
-                                            d.tempMinC,
-                                            weekMin,
-                                            weekMax
-                                        )}, ${tempColor(d.tempMaxC, weekMin, weekMax)})`,
-                                    }}
-                                />
-                            </span>
-                            <span className="zenith-weather__day-hi">
-                                {temperature(d.tempMaxC, unit)}°
-                            </span>
-                        </div>
-
-                        {detailed && (
-                            <div className="zenith-weather__day-extra">
-                                {d.precipMm > 0 && (
-                                    <span>
-                                        <Droplets size={ICON.xs} />
-                                        {measured(rain, t)}
-                                    </span>
-                                )}
-                                {d.windGustMaxKmh > 0 && (
-                                    <span>
-                                        <Wind size={ICON.xs} />
-                                        {measured(gust, t)}
-                                    </span>
-                                )}
-                                {d.uvIndexMax >= UV_WORTH_SHOWING && (
-                                    <span className={`is-uv-${uvBand(d.uvIndexMax)}`}>
-                                        <Sun size={ICON.xs} />
-                                        {t('weather.uv')} {Math.round(d.uvIndexMax)}
-                                    </span>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                    <li key={d.date} title={t(look.labelKey)}>
+                        <span className="zenith-wx__list-name">
+                            {name.charAt(0).toLocaleUpperCase(t.locale) + name.slice(1)}
+                        </span>
+                        <DynamicIcon name={look.icon} fallback={Cloud} size={ICON.lg} />
+                        <span className="zenith-wx__list-wet">
+                            {d.precipProb >= WET ? `${d.precipProb}%` : ''}
+                        </span>
+                        <span className="zenith-wx__list-low">{temperature(d.tempMinC, unit)}°</span>
+                        <span
+                            className="zenith-wx__scale"
+                            style={
+                                {
+                                    '--from': `${((d.tempMinC - low) / span) * 100}%`,
+                                    '--to': `${((d.tempMaxC - low) / span) * 100}%`,
+                                    '--at': i,
+                                } as CSSProperties
+                            }
+                            aria-hidden="true"
+                        >
+                            <i />
+                        </span>
+                        <span className="zenith-wx__list-high">
+                            {temperature(d.tempMaxC, unit)}°
+                        </span>
+                    </li>
                 );
             })}
-        </div>
+        </ul>
     );
-});
-DailyForecastList.displayName = 'DailyForecastList';
+};

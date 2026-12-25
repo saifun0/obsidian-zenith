@@ -37,18 +37,14 @@ function rowLabel(row: PeriodRow, now: Date, t: Translator): string {
 }
 
 /**
- * How far through the day, week, month and year — a hairline and a figure
- * each, and nothing else on the card.
+ * How far through the day, week, month and year: a line each, with a bar and
+ * a figure.
  *
  * The figure answers one of two questions, and the card is pressed to change
  * which: how much has gone, as a share, or how much is left, in hours and
  * days. The second used to live in a tooltip, which a phone has none of. The
  * choice is the card's own and is kept, since it is a preference rather than
  * a glance — someone who counts days down wants days every morning.
- *
- * Rows where the card is narrow; in a wide one they stand side by side, and
- * the card is a row tall. Four hairlines the width of a board said nothing
- * more than four the width of a column.
  */
 export const PeriodWidget: FC<DashboardWidgetProps> = ({ instanceId = 'dashboard.progress' }) => {
     const t = useTranslation();
@@ -92,8 +88,13 @@ export const PeriodWidget: FC<DashboardWidgetProps> = ({ instanceId = 'dashboard
                         : t('period.daysShort', { count: row.left });
                 return (
                     <div key={row.id} className="zenith-periods__row">
-                        <span className="zenith-wcap zenith-periods__label">
-                            {rowLabel(row, now, t)}
+                        <span className="zenith-periods__label">{rowLabel(row, now, t)}</span>
+                        <span
+                            className="zenith-wbar zenith-periods__bar"
+                            style={{ '--zenith-wbar': `${percent}%` } as CSSProperties}
+                            aria-hidden="true"
+                        >
+                            <span className="zenith-wbar__fill" />
                         </span>
                         <span
                             // Keyed by which reading it is, so the change of
@@ -103,13 +104,6 @@ export const PeriodWidget: FC<DashboardWidgetProps> = ({ instanceId = 'dashboard
                             aria-label={`${percent}% · ${leftLong}`}
                         >
                             {config.left ? leftShort : `${percent}%`}
-                        </span>
-                        <span
-                            className="zenith-wbar zenith-periods__bar"
-                            style={{ '--zenith-wbar': `${percent}%` } as CSSProperties}
-                            aria-hidden="true"
-                        >
-                            <span className="zenith-wbar__fill" />
                         </span>
                     </div>
                 );

@@ -375,133 +375,11 @@
     text-decoration: line-through;
 }
 
-/* ══════════════════════════════════════════════════════
-   The dashboard card
-   ──────────────────────────────────────────────────────
-   Same bargain as the library's: one line a project, the meter beside the
-   count rather than under the title, and one way out at the foot.
-   ══════════════════════════════════════════════════════ */
-.zenith-pw {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-8);
-    height: 100%;
-    min-height: 0;
-    container-type: inline-size;
-    container-name: zenith-pw;
-}
-
-/* On a card that follows its content the widget is as tall as its lines, so
-   the list is too: there is no cell height for it to take the rest of. */
-.zenith-widget-card__fit > .zenith-pw {
-    height: auto;
-}
-.zenith-widget-card__fit > .zenith-pw > .zenith-pw__list {
-    flex: none;
-}
-
-.zenith-pw__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-    flex: 1 1 0;
-    min-height: 0;
-    /* Out by the rows' own padding, so a name starts on the card's margin and
-       the plate under a pointed-at row reaches a little past it. */
-    margin: 0 -7px;
-    padding: 0;
-    list-style: none;
-    overflow: hidden;
-}
-
-/* Wide enough for two columns of projects: reading down, the second
-   continuing the first. */
-@container zenith-card (min-width: 560px) {
-    .zenith-pw__list {
-        display: grid;
-        grid-auto-flow: column;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(var(--zenith-pw-rows, 1), auto);
-        /* The rows stand at the top, at their own height. A grid stretches
-           \`auto\` rows over the height it is given, which on a tall card put
-           two projects at the top and two halfway down. */
-        align-content: start;
-        gap: var(--zenith-space-2) var(--zenith-space-32);
-        /* The two pixels each row used to carry under it, the last row's too. */
-        padding-bottom: var(--zenith-space-2);
-    }
-}
-
-.zenith-pw__item {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    min-height: 28px;
-    padding: var(--zenith-space-4) var(--zenith-space-6);
-    border-radius: var(--zenith-radius-md);
-    min-width: 0;
-    cursor: pointer;
-    transition: background var(--zenith-transition-fast);
-}
-
-.zenith-pw__item:hover,
-.zenith-pw__item:focus-visible {
-    background: var(--zenith-bg-hover);
-}
-
-.zenith-pw__title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: var(--zenith-fs-md);
-    color: var(--zenith-text-normal);
-}
-
-.zenith-pw__due {
-    flex: none;
-    font-size: var(--zenith-fs-xs);
-    color: var(--zenith-text-faint);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.zenith-pw__due.is-overdue {
-    color: var(--zenith-danger);
-    font-weight: 600;
-}
-
-.zenith-pw__due.is-today {
-    color: var(--zenith-warning-ink);
-    font-weight: 600;
-}
-
-/* The bar is the shared `.zenith-meter`; on a widget row it is fixed-width
-   rather than greedy, because the name is what the reader is scanning for and
-   it should get the space that is left. */
-.zenith-pw .zenith-pw__track {
-    flex: none;
-    width: 44px;
-}
-
-.zenith-pw__count {
-    flex: none;
-    font-size: var(--zenith-fs-xs);
-    color: var(--zenith-text-faint);
-    font-variant-numeric: tabular-nums;
-}
-
 /* The footer is `.zenith-wfoot` and the button is `.zenith-btn--ghost--sm`,
    both in ui.css. */
 
 /* A finger: nothing here hides behind hover, so only the sizes change. */
 @media (pointer: coarse) {
-    .zenith-pw__item {
-        min-height: 36px;
-        padding: var(--zenith-space-6) var(--zenith-space-6);
-    }
-
     .zenith-project-task-item,
     .zenith-root button.zenith-project-card__toggle {
         min-height: 36px;
@@ -512,15 +390,6 @@
     .zenith-project-task-item .zenith-status__btn {
         width: 36px;
         height: 36px;
-    }
-}
-
-/* On a narrow card the name is the thing paying for everything else on the
-   line, which is backwards — the name is what you are looking for. The meter
-   goes first: the count beside it says the same thing exactly. */
-@container zenith-pw (max-width: 300px) {
-    .zenith-pw .zenith-pw__track {
-        display: none;
     }
 }
 

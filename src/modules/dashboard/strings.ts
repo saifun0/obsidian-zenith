@@ -20,11 +20,10 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
             'The Homepage plugin decides what opens at startup. To start on the dashboard, add the “Zenith: Open Dashboard” command in its settings.',
 
         'command.refresh-data': 'Refresh data',
-        'dashboard.panel': 'Add widgets',
         'dashboard.widget.name': 'Name',
         'dashboard.widget.moduleSettings': 'Module settings',
 
-        'widget.periodProgress': 'Progress',
+        'widget.periodProgress': 'Period',
         'widget.countdowns': 'Countdowns',
         'widget.lifeWeeks': 'Life in weeks',
 
@@ -46,7 +45,7 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
         'period.daysLeft.other': '{count} days left',
 
         'countdown.empty':
-            'Nothing to count down to. Add a date on the back of the card, or tag a dated task #countdown.',
+            'No dates yet. Add one in the card’s settings, or tag a dated task #countdown.',
         'countdown.today': 'today',
         'countdown.tomorrow': 'tomorrow',
         'countdown.days.one': '{count} day',
@@ -68,7 +67,7 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
         'countdown.event.add': 'Add a date',
 
         'lifeWeeks.empty': 'Set your birth date in Dashboard settings → Life in weeks.',
-        'lifeWeeks.of': 'weeks of {total} · {percent}%',
+        'lifeWeeks.of': '{lived} of {total}',
         'lifeWeeks.aria': '{lived} weeks lived of {total}',
         'settings.dashBirthDate': 'Birth date',
         'settings.dashBirthDate.desc':
@@ -90,11 +89,10 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
             'Что открывать при запуске, решает плагин Homepage. Чтобы начинать с дашборда, добавьте в его настройках команду «Zenith: Open Dashboard».',
 
         'command.refresh-data': 'Обновить данные',
-        'dashboard.panel': 'Добавить виджеты',
         'dashboard.widget.name': 'Название',
         'dashboard.widget.moduleSettings': 'Настройки модуля',
 
-        'widget.periodProgress': 'Прогресс',
+        'widget.periodProgress': 'Период',
         'widget.countdowns': 'Отсчёты',
         'widget.lifeWeeks': 'Жизнь в неделях',
 
@@ -118,7 +116,7 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
         'period.daysLeft.many': 'осталось {count} дней',
 
         'countdown.empty':
-            'Отсчитывать пока нечего. Добавьте дату на обороте карточки или отметьте задачу со сроком тегом #countdown.',
+            'Дат пока нет. Добавьте дату в настройках виджета или поставьте задаче тег #countdown.',
         'countdown.today': 'сегодня',
         'countdown.tomorrow': 'завтра',
         'countdown.days.one': '{count} день',
@@ -142,7 +140,7 @@ export const DASHBOARD_STRINGS: { en: Record<string, string>; ru: Record<string,
         'countdown.event.add': 'Добавить дату',
 
         'lifeWeeks.empty': 'Укажите дату рождения: настройки дашборда → Жизнь в неделях.',
-        'lifeWeeks.of': 'недель из {total} · {percent}%',
+        'lifeWeeks.of': '{lived} из {total}',
         'lifeWeeks.aria': 'Прожито {lived} недель из {total}',
         'settings.dashBirthDate': 'Дата рождения',
         'settings.dashBirthDate.desc':

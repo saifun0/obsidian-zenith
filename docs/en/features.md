@@ -59,5 +59,5 @@ of their own: their module switch is the feature.
 
 Upgrading keeps everything you had: every feature that was on is recorded as on in your
 settings, so no later change to a default can switch it off behind your back. Switches that
-existed before features did (`weatherShowAir`, `prayerShowSunrise`, `journalCaptureTasks`,
-`dashboardShowDate`…) keep their names and values; the feature reads and writes them.
+existed before features did (`weatherShowAir`, `prayerShowSunrise`, `journalCaptureTasks`…)
+keep their names and values; the feature reads and writes them.

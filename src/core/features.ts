@@ -113,7 +113,11 @@ export const FEATURES = [
     feature('notify.center', NOTIFICATIONS_MODULE),
 
     // ── Dashboard ──
-    feature('dashboard.date', 'dashboard', { settingKey: 'dashboardShowDate', default: false }),
+    feature('dashboard.day', 'dashboard'),
+    feature('dashboard.evening', 'dashboard', {
+        requires: ['journal.rituals'],
+        requiresModules: ['journal'],
+    }),
     feature('dashboard.background', 'dashboard'),
     feature('dashboard.openOnStartup', 'dashboard'),
     feature('dashboard.periodProgress', 'dashboard'),

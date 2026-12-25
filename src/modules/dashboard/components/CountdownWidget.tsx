@@ -1,4 +1,4 @@
-import React, { useMemo, type FC } from 'react';
+import React, { useMemo, useState, type FC } from 'react';
 import { Plus, X } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation, type Translator } from '../../../core/i18n';
@@ -7,7 +7,7 @@ import { toLocalIsoDate } from '../../../core/dateUtils';
 import { isoToDate } from '../../../core/calendarDates';
 import { useZenithStore } from '../../../store';
 import { DateField } from '../../../components/ui/fields';
-import { ROOM_WIDE, rowPx, rowsThatFit, useCardRoom } from '../cardRoom';
+import { Dashes } from '../../../components/shared/Dashes';
 import { useWidgetConfig } from '../widgetConfig';
 import { WidgetEmpty } from './WidgetEmpty';
 import type { DashboardWidgetProps, WidgetSettingsProps } from '../widgets';
@@ -53,11 +53,11 @@ function normalizeCountdownConfig(raw: Record<string, unknown> | undefined): Cou
     };
 }
 
-/** The most rows a card lists under its figure, however tall it is. */
-const MAX_ROWS = 12;
+/** Dates under the first one before the card says how many more there are. */
+const ROWS = 5;
 
-/** What the figure and its caption take, when the rows go under them. */
-const LEAD_PX = 84;
+/** The days the row of dashes counts down: four weeks, a dash a day. */
+const DASHED_DAYS = 28;
 
 function title(c: Countdown, t: Translator): string {
     return c.hijri ? t(`countdown.hijri.${c.hijri}`) : c.title;
@@ -70,14 +70,12 @@ function inDays(days: number, t: Translator): string {
 }
 
 /**
- * Days until what is coming: dates the user typed on the back of the card,
+ * Days until what is coming: dates the user typed in the card's settings,
  * tasks tagged for it, projects' target dates and — for whoever keeps the
  * prayer module — Ramadan and the two Eids.
  *
- * The soonest is the card's figure — the number of days, and under it what
- * they lead to — because the soonest is the one being waited for; the rest
- * are a list, soonest first, a line each. Beside the figure in a wide card,
- * under it in a narrow one, and as many of them as the card's height holds.
+ * The soonest is the card's figure, because it is the one being waited for,
+ * and its last four weeks go by as dashes. The rest are lines under it.
  * Anything that comes from a note opens it.
  */
 export const CountdownWidget: FC<DashboardWidgetProps> = ({
@@ -92,7 +90,7 @@ export const CountdownWidget: FC<DashboardWidgetProps> = ({
     const prayerOn = useZenithStore((s) => s.settings.activeModuleIds.includes('prayer'));
     const today = toLocalIsoDate(useNow(60 * 60_000));
     const hijriOn = config.hijri ?? prayerOn;
-    const room = useCardRoom();
+    const [allShown, setAllShown] = useState(false);
 
     // The Hijri walk converts up to a year of days; once a day is plenty.
     const hijri = useMemo(
@@ -114,64 +112,59 @@ export const CountdownWidget: FC<DashboardWidgetProps> = ({
     }
 
     const [lead, ...rest] = all;
-    // Beside the figure the rows have the card's whole height; under it, what
-    // the figure leaves. One of them gives its place to "N more" when there
-    // are more dates than rows.
-    const split = room.width >= ROOM_WIDE;
-    const fits = Math.min(MAX_ROWS, rowsThatFit(room.height, rowPx(), split ? 0 : LEAD_PX));
-    const rows = rest.length > fits ? rest.slice(0, Math.max(1, fits - 1)) : rest;
+    const rows = allShown || rest.length <= ROWS + 1 ? rest : rest.slice(0, ROWS);
     const more = rest.length - rows.length;
-
     const dateOf = (c: Countdown) =>
-        isoToDate(c.date).toLocaleDateString(intlLocale(t.locale), {
-            day: 'numeric',
-            month: 'short',
-        });
+        isoToDate(c.date)
+            .toLocaleDateString(intlLocale(t.locale), { day: 'numeric', month: 'short' })
+            .replace(/\.$/, '');
     const open = (c: Countdown) => void app.workspace.openLinkText(c.path ?? '', '', false);
 
     const leadDays = daysUntil(lead.date, today);
     const leadBody = (
         <>
             {leadDays > 1 ? (
-                <span className="zenith-wfig">
-                    <span className="zenith-wfig__number">{leadDays}</span>
-                    <span className="zenith-wfig__unit">
-                        {t.plural('countdown.unit', leadDays)}
+                <>
+                    <b>{leadDays}</b>
+                    <span>
+                        {t.plural('countdown.unit', leadDays)} · {title(lead, t)}
                     </span>
-                </span>
+                </>
             ) : (
-                <span className="zenith-wfig is-word">{inDays(leadDays, t)}</span>
+                <>
+                    <b className="is-word">{inDays(leadDays, t)}</b>
+                    <span>{title(lead, t)}</span>
+                </>
             )}
-            <span className="zenith-countdowns__what">
-                <span>{title(lead, t)}</span>
-                <span className="zenith-wcap zenith-wcap--faint">{dateOf(lead)}</span>
-            </span>
         </>
     );
-    const leadClass = `zenith-countdowns__lead${leadDays === 0 ? ' is-today' : ''}`;
 
     return (
-        <div className="zenith-countdowns zenith-wsplit">
+        <>
             {lead.path ? (
-                <button type="button" className={leadClass} onClick={() => open(lead)}>
+                <button
+                    type="button"
+                    className="zenith-wfact zenith-countdowns__lead"
+                    onClick={() => open(lead)}
+                >
                     {leadBody}
                 </button>
             ) : (
-                <div className={leadClass}>{leadBody}</div>
+                <div className="zenith-wfact zenith-countdowns__lead">{leadBody}</div>
+            )}
+            {leadDays <= DASHED_DAYS && (
+                <Dashes done={DASHED_DAYS - leadDays} total={DASHED_DAYS} />
             )}
 
             {rows.length > 0 && (
-                <ul className="zenith-wlist">
+                <ul className="zenith-wlist zenith-countdowns__rest">
                     {rows.map((c) => {
-                        const days = daysUntil(c.date, today);
                         const body = (
                             <>
                                 <span className="zenith-wline__name">{title(c, t)}</span>
-                                <span className="zenith-countdowns__date">{dateOf(c)}</span>
-                                <span
-                                    className={`zenith-countdowns__days${days === 0 ? ' is-today' : ''}`}
-                                >
-                                    {inDays(days, t)}
+                                <span className="zenith-wline__ink">{dateOf(c)}</span>
+                                <span className="zenith-countdowns__days">
+                                    {inDays(daysUntil(c.date, today), t)}
                                 </span>
                             </>
                         );
@@ -191,18 +184,22 @@ export const CountdownWidget: FC<DashboardWidgetProps> = ({
                             </li>
                         );
                     })}
-                    {more > 0 && (
-                        <li className="zenith-wcap zenith-wcap--faint zenith-countdowns__more">
-                            {t('common.more', { count: more })}
-                        </li>
-                    )}
                 </ul>
             )}
-        </div>
+            {more > 0 && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--word zenith-wmore"
+                    onClick={() => setAllShown(true)}
+                >
+                    {t('tasks.lines.more', { count: more })}
+                </button>
+            )}
+        </>
     );
 };
 
-/** A text field on the back of a card, which must not start a drag or a flip. */
+/** A text field in the settings must not start a drag. */
 const stop = (e: React.PointerEvent) => e.stopPropagation();
 
 export const CountdownSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {

@@ -81,18 +81,6 @@ export const tasksCalendarSettingsSchema = coreSchema({
             showIf: whenFeature('calendar.widget'),
             fields: [
                 {
-                    type: 'select',
-                    key: 'calendarWidgetRowLabel',
-                    labelKey: 'settings.calendarRowLabel',
-                    default: 'countdown',
-                    options: [
-                        { value: 'countdown', labelKey: 'settings.calendarRowLabel.countdown' },
-                        { value: 'note', labelKey: 'settings.calendarRowLabel.note' },
-                        { value: 'both', labelKey: 'settings.calendarRowLabel.both' },
-                        { value: 'none', labelKey: 'settings.calendarRowLabel.none' },
-                    ],
-                },
-                {
                     type: 'segmented',
                     key: 'calendarHorizonDays',
                     labelKey: 'settings.calendarHorizon',

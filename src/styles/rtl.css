@@ -51,74 +51,6 @@ body.zenith-rtl .zenith-settings [dir='ltr'] {
     unicode-bidi: isolate;
 }
 
-/* ── Dashboard ────────────────────────────────────── */
-
-/* The card's ⋯ action is the first thing read in an RTL header, so keep it at
-   the physical right edge instead of leaving it after the title on the left. */
-body.zenith-rtl .zenith-widget-card__more {
-    order: -1;
-    margin-inline: -6px 0;
-}
-
-/* A clock is a numeric instrument, not Arabic prose. Keep its visual sequence
-   hour : minute : second even when the containing card reads RTL. */
-body.zenith-rtl .zenith-clock__time {
-    direction: ltr;
-    unicode-bidi: isolate;
-    text-align: left;
-}
-
-body.zenith-rtl .zenith-clock__seconds {
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-
-/* "-10°" and "#work" are written left to right inside Arabic: a sign that
-   leads a number, and a hash that leads a word, went over to its far side. */
-body.zenith-rtl .zenith-weather__temp,
-body.zenith-rtl .zenith-weather__detail,
-body.zenith-rtl .zenith-weather__sm-stat,
-body.zenith-rtl .zenith-weather__hour-temp,
-body.zenith-rtl .zenith-weather__day-lo,
-body.zenith-rtl .zenith-weather__day-hi,
-body.zenith-rtl .zenith-tw__tags {
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-
-/* Keep the count separate from its Arabic unit. The unit follows the number
-   in a small LTR-isolated run, avoiding bidi's tendency to pull it against it. */
-body.zenith-rtl .zenith-countdowns .zenith-wfig {
-    direction: ltr;
-    unicode-bidi: isolate;
-    white-space: nowrap;
-}
-
-body.zenith-rtl .zenith-countdowns .zenith-wfig__unit {
-    display: inline-block;
-    direction: rtl;
-    unicode-bidi: isolate;
-}
-
-/* The arranging gallery is a panel of Arabic labels, not a row of LTR controls. */
-body.zenith-rtl .zenith-arrange,
-body.zenith-rtl .zenith-add-sheet {
-    direction: rtl;
-    text-align: right;
-}
-
-body.zenith-rtl .zenith-add-sheet__item {
-    direction: rtl;
-    text-align: right;
-}
-
-body.zenith-rtl .zenith-add-sheet__text,
-body.zenith-rtl .zenith-add-sheet__name,
-body.zenith-rtl .zenith-add-sheet__meta {
-    direction: rtl;
-    text-align: right;
-}
-
 /* ── Journal calendar ─────────────────────────────── */
 
 /* The first date in the JS array is the first day of the configured week.
@@ -171,103 +103,6 @@ body.zenith-rtl .zenith-notify__meta {
 body.zenith-rtl .zenith-notify__missed {
     margin-left: 0;
     margin-right: var(--zenith-space-8);
-}
-
-/* ── Arabic-specific refinements ──────────────────────────────────────────── */
-
-/* Read card headers from right to left: icon and title sit on the right,
-   while the three-dot settings action stays at the physical left edge. */
-body.zenith-rtl .zenith-widget-card__header {
-    direction: rtl;
-}
-body.zenith-rtl .zenith-widget-card__title {
-    direction: rtl;
-    text-align: right;
-    flex: 1 1 auto;
-}
-body.zenith-rtl .zenith-widget-card__more {
-    order: 0;
-    margin: 0;
-    margin-inline-start: auto;
-    margin-inline-end: -6px;
-}
-
-/* Clock digits and each part of the time are isolated from Arabic bidi runs. */
-body.zenith-rtl .zenith-clock__time {
-    direction: ltr;
-    flex-direction: row;
-    unicode-bidi: isolate;
-    text-align: left;
-}
-body.zenith-rtl .zenith-clock__time > span {
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-body.zenith-rtl .zenith-clock__seconds {
-    order: 1;
-    direction: ltr;
-    unicode-bidi: isolate;
-    margin-left: 0.14em;
-    margin-right: 0;
-}
-
-/* A countdown's number and its Arabic unit need a visible separation. */
-body.zenith-rtl .zenith-countdowns .zenith-wfig {
-    display: flex;
-    flex-direction: row;
-    align-items: baseline;
-    justify-content: flex-start;
-    gap: 0.38em;
-    direction: rtl;
-    unicode-bidi: isolate;
-    white-space: nowrap;
-    text-align: right;
-}
-body.zenith-rtl .zenith-countdowns .zenith-wfig__number {
-    direction: ltr;
-    unicode-bidi: isolate;
-}
-body.zenith-rtl .zenith-countdowns .zenith-wfig__unit {
-    display: inline-block;
-    direction: rtl;
-    unicode-bidi: isolate;
-    margin: 0;
-    white-space: nowrap;
-    vertical-align: baseline;
-}
-
-/* The arrange panel and its gallery are RTL menus, not LTR toolbars. */
-body.zenith-rtl .zenith-arrange,
-body.zenith-rtl .zenith-arrange__head,
-body.zenith-rtl .zenith-add-sheet,
-body.zenith-rtl .zenith-add-sheet__head {
-    direction: rtl;
-    text-align: right;
-}
-body.zenith-rtl .zenith-arrange__close {
-    flex: none;
-}
-body.zenith-rtl .zenith-add-sheet__item {
-    display: flex;
-    flex-direction: row;
-    direction: rtl;
-    text-align: right;
-    justify-content: flex-start;
-}
-body.zenith-rtl .zenith-add-sheet__text,
-body.zenith-rtl .zenith-add-sheet__name,
-body.zenith-rtl .zenith-add-sheet__meta,
-body.zenith-rtl .zenith-add-sheet__group-label {
-    direction: rtl;
-    text-align: right;
-}
-body.zenith-rtl .zenith-add-sheet__text {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-body.zenith-rtl .zenith-add-sheet__icon,
-body.zenith-rtl .zenith-add-sheet__action {
-    flex: none;
 }
 
 /* Root settings tiles: use gap rather than a physical margin, so the icon and
@@ -347,31 +182,6 @@ body.zenith-rtl .zenith-notify-modal-window .modal-title {
 body.zenith-rtl .zenith-notify-modal-window .modal-close-button {
     left: var(--size-4-3, 12px);
     right: auto;
-}
-
-/* The lead countdown reads as a right-aligned pair of number and event. */
-body.zenith-rtl .zenith-countdowns__lead,
-body.zenith-rtl .zenith-root button.zenith-countdowns__lead {
-    direction: rtl;
-    align-items: flex-start;
-    text-align: right;
-}
-body.zenith-rtl .zenith-countdowns__what {
-    direction: rtl;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    align-self: stretch;
-    width: 100%;
-    gap: var(--zenith-space-2);
-    text-align: right;
-}
-body.zenith-rtl .zenith-countdowns__what > :first-child,
-body.zenith-rtl .zenith-countdowns__what > .zenith-wcap,
-body.zenith-rtl .zenith-countdowns__days,
-body.zenith-rtl .zenith-countdowns__more {
-    direction: rtl;
-    text-align: right;
 }
 
 body.zenith-rtl .zenith-notify-modal,
@@ -547,28 +357,6 @@ body.zenith-rtl .zenith-prayer--stack .zenith-prayer__open {
     margin: 0;
 }
 
-/* ── Today card and morning/evening ritual dialog ───────────────────────── */
-
-/* The Today card's first row is icon → label → chevron in the DOM. In RTL,
-   the icon belongs on the right and the forward affordance points left. */
-body.zenith-rtl .zenith-today__day {
-    direction: rtl;
-    flex-direction: row;
-    justify-content: flex-start;
-    text-align: right;
-}
-body.zenith-rtl .zenith-today__day > .zenith-wcap,
-body.zenith-rtl .zenith-today__focus {
-    direction: rtl;
-    text-align: right;
-}
-body.zenith-rtl .zenith-today__go {
-    transform: scaleX(-1);
-}
-body.zenith-rtl .zenith-today__day:hover .zenith-today__go {
-    transform: translateX(-2px) scaleX(-1);
-}
-
 /* RitualModal's title and native close affordance are outside .zenith-root.
    Mark and target the actual close button so it sits at the physical left. */
 body.zenith-rtl .modal.zenith-ritual-modal-window .modal-title {
@@ -632,14 +420,10 @@ body.zenith-rtl .zenith-pempty__lead,
 body.zenith-rtl .zenith-tgroup__placeholder,
 body.zenith-rtl .zenith-goal__when,
 body.zenith-rtl .zenith-goal__quiet,
-body.zenith-rtl .zenith-gw__when,
 body.zenith-rtl .zenith-tsheet__kicker,
 body.zenith-rtl .zenith-tsheet__tally,
 body.zenith-rtl .zenith-taskpick__none,
 body.zenith-rtl .zenith-heatmap__month,
-body.zenith-rtl .zenith-tw__say.is-quiet,
-body.zenith-rtl .zenith-tw__margin,
-body.zenith-rtl .zenith-subdlg__when,
 body.zenith-rtl .zenith-step__when,
 body.zenith-rtl .zenith-step__read,
 body.zenith-rtl .zenith-dayline__now,
@@ -653,7 +437,8 @@ body.zenith-rtl .zenith-tcal__paper-write,
 body.zenith-rtl .zenith-tcal__agenda-near,
 body.zenith-rtl .zenith-tcal__free,
 body.zenith-rtl .zenith-tcal__frame-title,
-body.zenith-rtl .zenith-tcal__now-label {
+body.zenith-rtl .zenith-tcal__now-label,
+body.zenith-rtl .zenith-wline__ink {
     font-style: normal;
 }
 
@@ -665,7 +450,6 @@ body.zenith-rtl .zenith-trow__ink,
 body.zenith-rtl .zenith-trow__note,
 body.zenith-rtl .zenith-trow__tags,
 body.zenith-rtl .zenith-trow__goalname,
-body.zenith-rtl .zenith-tw__title,
 body.zenith-rtl .zenith-subtask__title,
 body.zenith-rtl .zenith-step__name,
 body.zenith-rtl .zenith-tagchip__text {
@@ -673,8 +457,7 @@ body.zenith-rtl .zenith-tagchip__text {
 }
 
 /* The ink a closing task is struck with runs in the reading direction. */
-body.zenith-rtl .zenith-trow__ink,
-body.zenith-rtl .zenith-tw__ink {
+body.zenith-rtl .zenith-trow__ink {
     background-position: 100% 58%;
 }
 

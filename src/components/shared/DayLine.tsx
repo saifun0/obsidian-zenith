@@ -27,6 +27,8 @@ interface DayLineProps {
     onGap?: (gap: DayLineGap) => void;
     /** `strip`: a thread under a date. `small`: a card's. `full`: a page's. */
     size?: 'strip' | 'small' | 'full';
+    /** What a long stretch with nothing in it is called: "4 h free". */
+    freeLabel?: (minutes: number) => string;
     /** What the line says, for a screen reader; without it the line is a picture. */
     label?: string;
 }
@@ -37,6 +39,12 @@ const FROM = 8 * HOUR;
 const TO = 24 * HOUR;
 /** Hours between two labels under the line. */
 const LABEL_STEP = 4 * HOUR;
+
+/** The shortest part a page's line writes a name into, and room for one after a shorter. */
+const NAMED = 75;
+const BESIDE = 55;
+/** The shortest empty stretch worth calling free. */
+const FREE = 2 * HOUR;
 
 const clock = (m: number): string =>
     `${Math.floor(m / 60) % 24}:${String(Math.floor(m % 60)).padStart(2, '0')}`;
@@ -62,6 +70,7 @@ export const DayLine: FC<DayLineProps> = ({
     gaps = [],
     onGap,
     size = 'small',
+    freeLabel,
     label,
 }) => {
     const trackRef = useRef<HTMLDivElement>(null);
@@ -80,6 +89,30 @@ export const DayLine: FC<DayLineProps> = ({
         const x = (rtl ? box.right - e.clientX : e.clientX - box.left) / box.width;
         setHover(Math.round((from + Math.max(0, Math.min(1, x)) * span) / 5) * 5);
     };
+
+    // What stands in the empty stretch after a part: the name of one too short
+    // to hold it, or how long the stretch is.
+    const beside: Array<{ key: string; start: number; end: number; text: string; free: boolean }> =
+        [];
+    if (size === 'full') {
+        const ends = [...parts].sort((a, b) => a.start - b.start);
+        ends.forEach((part, i) => {
+            if (ends.some((p) => p !== part && p.start <= part.end && p.end > part.end)) return;
+            const end = ends[i + 1]?.start ?? TO;
+            const short = part.end - part.start < NAMED;
+            const free = !short && end - part.end >= FREE && end !== TO;
+            if (short && part.label && end - part.end >= BESIDE)
+                beside.push({ key: part.key, start: part.end, end, text: part.label, free: false });
+            else if (free && freeLabel && part.end >= (now ?? 0))
+                beside.push({
+                    key: part.key,
+                    start: part.end,
+                    end,
+                    text: freeLabel(end - part.end),
+                    free,
+                });
+        });
+    }
 
     const marks: number[] = [];
     for (let m = from; m < TO; m += LABEL_STEP) marks.push(m);
@@ -123,7 +156,21 @@ export const DayLine: FC<DayLineProps> = ({
                         }}
                         title={strip ? undefined : part.title}
                     >
-                        {size === 'full' ? part.label : null}
+                        {size === 'full' && part.end - part.start >= NAMED && (
+                            <>
+                                <i>{clock(part.start)}</i>
+                                <b>{part.label}</b>
+                            </>
+                        )}
+                    </span>
+                ))}
+                {beside.map((b) => (
+                    <span
+                        key={`beside:${b.key}`}
+                        className={`zenith-dayline__beside${b.free ? ' is-free' : ''}`}
+                        style={{ insetInlineStart: at(b.start), maxWidth: width(b.start, b.end) }}
+                    >
+                        {b.text}
                     </span>
                 ))}
                 {now !== null && (

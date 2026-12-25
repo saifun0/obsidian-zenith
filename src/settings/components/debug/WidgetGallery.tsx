@@ -3,7 +3,6 @@ import { useTranslation, type Translator } from '../../../core/i18n';
 import { moduleNameKey } from '../../../core/moduleLabels';
 import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { GridWidget } from '../../../modules/dashboard/components/GridWidget';
-import { rowsFor } from '../../../modules/dashboard/grid/gridEngine';
 import {
     CANVAS_WIDTH,
     GRID,
@@ -97,8 +96,7 @@ interface SpecimenProps {
  * One widget at one size, in the card the board would give it.
  *
  * Its height is the board's too: a card of lines is drawn at the rows its
- * content needs — exactly its content's height on a phone — and never past the
- * height its preset gives it. That is state of its own, per specimen, because
+ * content needs and never past the most the widget may take. That is state of its own, per specimen, because
  * the three sizes of one widget share an instance id and so would otherwise
  * report their heights under one name.
  */
@@ -110,12 +108,7 @@ const Specimen: FC<SpecimenProps> = ({ def, size, cfg, pane, phone, scale }) => 
     const column = (pane - (cfg.columns - 1) * cfg.gap) / cfg.columns;
     const width = phone ? pane : Math.round(dims.w * column + (dims.w - 1) * cfg.gap);
     const ceiling = pxHeight(dims.h, cfg.rowHeight, cfg.gap);
-    const fitted =
-        needed === null
-            ? ceiling
-            : phone
-              ? Math.max(needed, 1)
-              : pxHeight(rowsFor(needed, cfg.rowHeight, cfg.gap), cfg.rowHeight, cfg.gap);
+    const fitted = needed === null ? ceiling : Math.max(needed, 1);
     const height = def.autoHeight ? Math.min(ceiling, fitted) : ceiling;
     const fit = useMemo(
         () => (def.autoHeight ? { ceilingPx: ceiling, onNeeded } : null),

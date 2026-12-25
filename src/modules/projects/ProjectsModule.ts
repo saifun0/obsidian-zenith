@@ -60,9 +60,9 @@ export class ProjectsModule extends BaseModule {
                 description: 'Overview of your active projects and task progress.',
                 icon: 'folder-kanban',
                 sizes: ['sm', 'md'],
-                defaultSize: 'md',
+                defaultSize: 'sm',
                 rows: 4,
-                order: 35,
+                order: 14,
                 // Two projects in a cell four rows tall is mostly an empty cell.
                 autoHeight: true,
                 component: ProjectsWidget,

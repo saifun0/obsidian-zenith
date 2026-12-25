@@ -1,9 +1,11 @@
 import React, { useMemo, useRef, useState, type FC } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Notice } from 'obsidian';
+import { useZenithStore } from '../../../store';
 import type { Task } from '../../../store/taskSlice';
 import { useApp } from '../../../context/AppContext';
 import { useTranslation } from '../../../core/i18n';
+import { useFeature } from '../../../core/useFeature';
 import { getTodayString } from '../../../core/dateUtils';
 import { openDialog } from '../../../core/openDialog';
 import { ICON } from '../../../components/shared/iconSize';
@@ -14,6 +16,8 @@ import { marginText } from '../services/taskMargin';
 import { lineUp, type Lined } from '../services/taskLines';
 import { plainTitle } from '../services/titleLinks';
 import { TaskStatusControl } from './taskStatusUi';
+import { quotaShown } from '../services/taskHours';
+import { QuotaTally } from './QuotaTally';
 import { TaskTitle } from './TaskTitle';
 import { TaskEditorModal } from './TaskEditorModal';
 import { undoClosing, useTaskActions } from './useTaskActions';
@@ -26,6 +30,10 @@ interface TaskLinesProps {
     limit?: number;
     /** Said when there are none at all. */
     empty?: string;
+    /** The tasks stand as they were given, not by the clock. */
+    asGiven?: boolean;
+    /** Each line ends in what it belongs to: its first tag, or the hours it asks for. */
+    tagged?: boolean;
 }
 
 /**
@@ -36,7 +44,7 @@ interface TaskLinesProps {
  * margin, the ink circle, the words. One that is closed waits where it was
  * with "undo" beside it, then goes down under "Done".
  */
-export const TaskLines: FC<TaskLinesProps> = ({ tasks, day, limit, empty }) => {
+export const TaskLines: FC<TaskLinesProps> = ({ tasks, day, limit, empty, asGiven, tagged }) => {
     const t = useTranslation();
     const closings = useClosingTasks((s) => s.items);
     const [all, setAll] = useState(false);
@@ -45,8 +53,8 @@ export const TaskLines: FC<TaskLinesProps> = ({ tasks, day, limit, empty }) => {
 
     const { open, done } = useMemo(() => {
         const held = Object.values(closings).filter((c) => c.phase === 'held');
-        return lineUp(tasks, (task) => held.some((c) => isClosingOf(c, task)));
-    }, [tasks, closings]);
+        return lineUp(tasks, (task) => held.some((c) => isClosingOf(c, task)), asGiven);
+    }, [tasks, closings, asGiven]);
     const closingOf = (task: Task) =>
         Object.values(closings).find((c) => c.phase === 'held' && isClosingOf(c, task));
 
@@ -71,6 +79,7 @@ export const TaskLines: FC<TaskLinesProps> = ({ tasks, day, limit, empty }) => {
             name={name}
             part={part}
             day={day}
+            tagged={tagged}
             closing={part === 'open' ? closingOf(task) : undefined}
         />
     );
@@ -115,8 +124,9 @@ const TaskLine: FC<{
     name: string;
     part: 'open' | 'done';
     day: string;
+    tagged?: boolean;
     closing?: Closing;
-}> = ({ task, name, part, day, closing }) => {
+}> = ({ task, name, part, day, tagged, closing }) => {
     const t = useTranslation();
     const { plugin } = useApp();
     const { changeStatus, reload } = useTaskActions(task);
@@ -124,8 +134,16 @@ const TaskLine: FC<{
     // The list says the day, and "Done" says it is done: what is left to say
     // is the hour, or the day a late one was due.
     const today = getTodayString();
-    const late = !closed && !!task.dueDate && task.dueDate < today && task.dueDate !== day;
-    const when = late ? marginText(task, today, t, false).text : (task.dueTime ?? '');
+    const elsewhere = !closed && !!task.dueDate && task.dueDate !== day;
+    const late = elsewhere && (task.dueDate as string) < today;
+    const when = elsewhere
+        ? marginText({ ...task, dueTime: undefined }, today, t, false).text
+        : (task.dueTime ?? '');
+    const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
+    const hours = quotaShown(task.target, useFeature('tasks.timer'));
+    const tag = tagged
+        ? task.tags.find((x) => x !== goalTag && !x.startsWith(`${goalTag}/`))
+        : undefined;
 
     return (
         <li
@@ -170,6 +188,11 @@ const TaskLine: FC<{
                     <TaskTitle title={task.title} sourcePath={task.filePath} />
                 </span>
             </button>
+            {tagged && !closed && hours ? (
+                <QuotaTally item={task} />
+            ) : (
+                tag && !closing && <span className="zenith-tline__tag">#{tag}</span>
+            )}
             {closing?.undo && (
                 <button
                     type="button"

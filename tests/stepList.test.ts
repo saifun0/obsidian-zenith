@@ -5,9 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { TFile } from 'obsidian';
 import { AppContext } from '../src/context/AppContext';
 import { useZenithStore } from '../src/store';
-import { undoNotice } from '../src/core/undoNotice';
 import { TaskParser } from '../src/modules/tasks/services/taskParser';
-import { SubtasksDialog } from '../src/modules/tasks/components/SubtasksDialog';
+import { StepList } from '../src/modules/tasks/components/StepList';
 import { STEP_HOLD_MS } from '../src/modules/tasks/components/useSteps';
 
 /**
@@ -25,9 +24,6 @@ import { STEP_HOLD_MS } from '../src/modules/tasks/components/useSteps';
     Object.assign(this.style, styles);
 };
 
-// The notice with "undo" in it is built with Obsidian's own helpers.
-vi.mock('../src/core/undoNotice', () => ({ undoNotice: vi.fn() }));
-
 const NOTE = [
     '- [ ] Report',
     '\t- [ ] Numbers',
@@ -40,7 +36,7 @@ const NOTE = [
 let text = NOTE;
 let host: HTMLElement;
 let root: Root;
-const onClose = vi.fn();
+const onCloseTask = vi.fn();
 
 const file = new TFile();
 file.path = 'Inbox.md';
@@ -80,11 +76,24 @@ const box = (name: string) => click(row(name).querySelector<HTMLElement>('.zenit
 const order = () =>
     text.split('\n').map((l) => l.replace(/ ✅.*$/, '').replace(/^\t*- \[.\] /, ''));
 
+/** The list as the task's window holds it: over the task as the store has it. */
+const Window = ({ taskId }: { taskId: string }) => {
+    const task = useZenithStore((state) => state.tasks.find((x) => x.id === taskId));
+    return task
+        ? React.createElement(StepList, {
+              filePath: task.filePath,
+              parentLine: task.lineNumber,
+              subtasks: task.subtasks,
+              onCloseTask,
+          })
+        : null;
+};
+
 describe('closing subtasks', () => {
     beforeEach(async () => {
         vi.useFakeTimers();
         text = NOTE;
-        onClose.mockClear();
+        onCloseTask.mockClear();
         host = document.createElement('div');
         document.body.appendChild(host);
         root = createRoot(host);
@@ -96,7 +105,7 @@ describe('closing subtasks', () => {
                 React.createElement(
                     AppContext.Provider,
                     { value: value as never },
-                    React.createElement(SubtasksDialog, { taskId, onClose })
+                    React.createElement(Window, { taskId })
                 )
             )
         );
@@ -180,10 +189,36 @@ describe('closing subtasks', () => {
         expect(text).toContain('- [ ] Report');
         expect(offer()).not.toBeNull();
         click(offer());
-        await tick(100);
-        expect(text).toContain('- [x] Report');
-        expect(onClose).toHaveBeenCalled();
-        expect(undoNotice).toHaveBeenCalledTimes(1);
+        expect(onCloseTask).toHaveBeenCalledTimes(1);
+    });
+
+    it('folds what is done under its heading', async () => {
+        box('Numbers');
+        await tick(STEP_HOLD_MS * 2);
+        const fold = document.querySelector<HTMLElement>('.zenith-steps__foldbtn');
+        expect(fold?.getAttribute('aria-expanded')).toBe('true');
+        click(fold);
+        expect(fold?.getAttribute('aria-expanded')).toBe('false');
+        expect(names()).not.toContain('Numbers');
+    });
+
+    it('opens one where it stands, and Escape there is the row’s own', () => {
+        click(row('Draft').querySelector<HTMLElement>('.zenith-step__name'));
+        const field = document.querySelector<HTMLInputElement>('input.zenith-step__rename');
+        expect(field?.value).toBe('Draft');
+        expect(rows().filter((r) => r.classList.contains('is-selected'))).toHaveLength(1);
+        const escape = new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+        });
+        act(() => {
+            field?.dispatchEvent(escape);
+        });
+        expect(document.querySelector('input.zenith-step__rename')).toBeNull();
+        expect(names()).toContain('Draft');
+        // Taken, so the window around it stays.
+        expect(escape.defaultPrevented).toBe(true);
     });
 
     it('goes back to what the note says when the note refuses', async () => {

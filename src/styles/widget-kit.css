@@ -11,8 +11,8 @@
    1. One figure per card is set in the planner's serif — the time, the
       temperature, the days left. Everything else is the theme's own face.
    2. A row is a line, not a box. Only the one current thing gets a plate.
-   3. A caption is a sentence in lower case. The card's header is the only
-      capitals on it.
+   3. A caption is a sentence in lower case. The card's name is the only heading
+      on it.
    4. A card lays itself out from the room it has (see cardRoom.ts), never from
       the name of its preset: one column, then a figure beside its rows, then
       two panes, then columns.
@@ -35,7 +35,7 @@
     /* A plate under the one current thing. */
     --zenith-w-plate: color-mix(in srgb, var(--zenith-text-normal) 5%, transparent);
     /* The track a hairline bar runs in. */
-    --zenith-w-track: color-mix(in srgb, var(--zenith-text-normal) 9%, transparent);
+    --zenith-w-track: color-mix(in srgb, var(--zenith-text-normal) 18%, transparent);
 
     /* How things move: out quickly, and settling rather than stopping. The
        widgets' own names for the motion scale in variables.css, which grew
@@ -54,32 +54,6 @@
     container: zenith-card / inline-size;
 }
 
-/* ── The figure ──────────────────────────────────── */
-.zenith-wfig {
-    font-family: var(--zenith-w-fig-font);
-    font-size: var(--zenith-w-fig);
-    font-weight: 400;
-    line-height: var(--zenith-lh-none);
-    letter-spacing: var(--zenith-track-tight);
-    font-variant-numeric: lining-nums tabular-nums;
-    color: var(--zenith-text-normal);
-    white-space: nowrap;
-}
-.zenith-wfig--sm {
-    font-size: var(--zenith-w-fig-sm);
-}
-.zenith-wfig--lg {
-    font-size: var(--zenith-w-fig-lg);
-}
-/* What a figure is counted in, set small on its baseline: `45 дн`, `6°`. */
-.zenith-wfig__unit {
-    margin-left: 0.18em;
-    font-family: var(--zenith-font);
-    font-size: 0.34em;
-    letter-spacing: 0;
-    color: var(--zenith-text-muted);
-}
-
 /* ── A caption ───────────────────────────────────── */
 /* What a figure is, or what a group of rows is. One weight, one size. */
 .zenith-wcap {
@@ -90,9 +64,6 @@
     font-size: var(--zenith-w-meta);
     line-height: var(--zenith-lh-snug);
     color: var(--zenith-text-muted);
-}
-.zenith-wcap--faint {
-    color: var(--zenith-text-faint);
 }
 
 /* ── Rows ────────────────────────────────────────── */
@@ -129,7 +100,7 @@
     font-size: var(--zenith-w-text);
     font-weight: 400;
     line-height: var(--zenith-lh-snug);
-    text-align: left;
+    text-align: start;
 }
 .zenith-root button.zenith-wline {
     position: relative;
@@ -192,40 +163,13 @@
     opacity: 1;
 }
 
-/* ── Two panes ───────────────────────────────────── */
-/* The figure and what it is about on one side, the rows on the other, a
-   hairline between. One column until there is room for both. */
-.zenith-wsplit {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--zenith-space-12);
-    min-width: 0;
-}
-@container zenith-card (min-width: 560px) {
-    .zenith-wsplit {
-        grid-template-columns: minmax(0, var(--zenith-wsplit-lead, 0.8fr)) minmax(0, 1.2fr);
-        gap: 0 var(--zenith-space-48);
-        align-items: start;
-    }
-    .zenith-wsplit > :nth-child(2) {
-        position: relative;
-    }
-    .zenith-wsplit > :nth-child(2)::before {
-        content: '';
-        position: absolute;
-        inset: 0 auto 0 -24px;
-        width: 1px;
-        background: var(--zenith-line);
-    }
-}
-
 /* ── A hairline bar ──────────────────────────────── */
-/* A share of something: two pixels of track, and the part that is done. It
+/* A share of something: four pixels of track, and the part that is done. It
    draws itself in when the card arrives, from nothing, once. */
 .zenith-wbar {
     position: relative;
     display: block;
-    height: 2px;
+    height: 4px;
     min-width: 0;
     border-radius: var(--zenith-radius-pill);
     background: var(--zenith-w-track);
@@ -233,10 +177,14 @@
 }
 .zenith-wbar__fill {
     position: absolute;
-    inset: 0 auto 0 0;
+    inset-block: 0;
+    inset-inline-start: 0;
     width: var(--zenith-wbar, 0%);
     border-radius: inherit;
-    background: var(--zenith-wbar-color, var(--zenith-accent));
+    background: var(
+        --zenith-wbar-color,
+        color-mix(in srgb, var(--zenith-text-normal) 68%, transparent)
+    );
     transform-origin: 0 50%;
     animation: zenith-wbar-in var(--zenith-w-draw) var(--zenith-ease-settle) both;
     transition: width var(--zenith-w-move) var(--zenith-ease-out);
@@ -315,32 +263,8 @@
     }
 }
 
-/* The figure's face alone, for a figure a widget sizes itself. */
-.zenith-wfig-face {
-    font-family: var(--zenith-w-fig-font);
-    font-weight: 400;
-    font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* ── The last line of a card ─────────────────────── */
-/* A card that follows its content is rounded up to a whole row of the board,
-   and so has room to spare under what it draws (`--zenith-card-slack`, set by
-   the card). Its last line is moved down by that much, to stand on the card's
-   bottom edge. `zenith-wsink` is for a last line that is not a `zenith-wfoot`.
-
-   Offset, not transformed. The slack is first worked out against the card's
-   full height and then against the rows it is given, so the line comes down
-   and goes back up once as the card arrives; moved by a transform, Chrome
-   kept the overflow of the first move, and the card scrolled through half a
-   board of nothing until something made it lay out again. */
-.zenith-widget-card__body.is-fit .zenith-wfoot,
-.zenith-widget-card__body.is-fit .zenith-wsink {
-    position: relative;
-    top: var(--zenith-card-slack, 0px);
-}
-
 /* ── Nothing to show, and something to do about it ── */
-/* The same quiet line, as a button: pressing it turns the card over to the
+/* The same quiet line, as a button: pressing it opens the
    settings that would fill it. */
 .zenith-root button.zenith-wempty {
     width: 100%;
@@ -350,7 +274,7 @@
     background: none;
     box-shadow: none;
     font-weight: 400;
-    text-align: left;
+    text-align: start;
     justify-content: flex-start;
     cursor: pointer;
     transition: color var(--zenith-w-quick) var(--zenith-ease-out);
@@ -365,7 +289,7 @@
 }
 .zenith-wempty__go {
     flex: none;
-    margin-left: auto;
+    margin-inline-start: auto;
     opacity: 0.7;
 }
 

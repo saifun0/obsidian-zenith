@@ -1,6 +1,6 @@
 import { BaseModule } from '../../core/IModule';
 import { VIEW_TYPE_DASHBOARD } from '../../core/constants';
-import { WeatherWidget } from './WeatherWidget';
+import { WeatherCardSettings, WeatherWidget } from './WeatherWidget';
 import { weatherSettingsSchema } from './settings.schema';
 import type { SettingsSchema } from '../../settings/schema/types';
 import type ZenithPlugin from '../../main';
@@ -46,8 +46,10 @@ export class WeatherModule extends BaseModule {
                 description: 'Current conditions, hourly and multi-day forecast.',
                 sizes: ['sm', 'md'],
                 defaultSize: 'sm',
-                rows: 2,
-                order: 20,
+                rows: 4,
+                autoHeight: true,
+                order: 6,
+                settings: WeatherCardSettings,
                 component: WeatherWidget,
             })
         );

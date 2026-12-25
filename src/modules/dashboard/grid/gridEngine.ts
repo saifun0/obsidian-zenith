@@ -187,48 +187,30 @@ export function addItem(
     return compact([...items, { id, size, ...spot, ...(rows ? { h } : {}) }], cols);
 }
 
-/** The fewest rows a card of `px` height fits in. Never less than one. */
-export function rowsFor(
-    px: number,
-    rowHeight: number = ROW_HEIGHT,
-    gap: number = GRID_GAP
-): number {
-    if (!Number.isFinite(px) || px <= 0) return 1;
-    return Math.max(1, Math.ceil((px + gap) / (rowHeight + gap)));
-}
-
 /**
- * The layout as it is drawn, once the cards that follow their content have
- * been measured.
+ * Where each card is drawn: as tall as it says it is, and right up against
+ * what stands above it.
  *
- * `needed` is what each of those cards wants, in px, by layout id. A card in it
- * is drawn at the rows that takes — never more than the height it was given,
- * which is its ceiling — and whatever stood below floats up into the room that
- * leaves. A card not in it is drawn as it is saved.
- *
- * The saved layout is not changed by any of this: it goes on holding the
- * ceilings, so a card that fills up tomorrow grows back into the room it was
- * given, and arranging — which shows every card at its ceiling — moves what
- * was actually saved.
+ * The layout says which card is over which and at which side; the rows it says
+ * it in are not heights. So a card's top is the lowest edge over the columns
+ * it covers, and a short card leaves no hole under it.
  */
-export function fitLayout(
+export function flowCards(
     items: WidgetLayoutItem[],
-    needed: ReadonlyMap<string, number>,
-    rowHeight: number = ROW_HEIGHT,
+    heightOf: (item: WidgetLayoutItem) => number,
     gap: number = GRID_GAP,
     cols: number = GRID_COLS
-): WidgetLayoutItem[] {
-    let changed = false;
-    const fitted = items.map((item) => {
-        const px = needed.get(item.id);
-        if (px === undefined) return item;
-        const ceiling = dimsOf(item, cols).h;
-        const h = Math.min(ceiling, rowsFor(px, rowHeight, gap));
-        if (h === ceiling) return item;
-        changed = true;
-        return { ...item, h };
-    });
-    return changed ? compact(fitted, cols) : items;
+): { tops: ReadonlyMap<string, number>; total: number } {
+    const floor = new Array<number>(Math.max(1, cols)).fill(0);
+    const tops = new Map<string, number>();
+    for (const item of sortItems(items)) {
+        const { w } = dimsOf(item, cols);
+        const from = Math.max(0, Math.min(item.x, cols - w));
+        const top = Math.max(...floor.slice(from, from + w));
+        tops.set(item.id, top);
+        floor.fill(top + Math.max(0, heightOf(item)) + gap, from, from + w);
+    }
+    return { tops, total: Math.max(0, Math.max(...floor) - gap) };
 }
 
 export function removeItem(

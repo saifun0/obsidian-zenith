@@ -24,7 +24,6 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.notify.center': 'Notification center',
         'feature.notify.center.desc': 'Keeps reminders behind the bell on the dashboard.',
 
-        'feature.dashboard.date': 'Today’s date',
         'feature.dashboard.background': 'Wallpaper',
         'feature.dashboard.background.desc': 'A picture behind the cards, with dimming and blur.',
 
@@ -116,7 +115,12 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.editor.codeStripe.desc': 'A stripe down the block’s left side in its language’s colour.',
 
         'journal.block.off': 'The check-in block is switched off in Zenith’s journal settings.',
-        'journal.widget.written': 'Written',
+        'feature.dashboard.day': 'The day at the top',
+        'feature.dashboard.day.desc':
+            'The date, what is on now, free time and the line of the day.',
+        'feature.dashboard.evening': 'Evening on the dashboard',
+        'feature.dashboard.evening.desc':
+            'From the evening hour: what is left, the marks and a line for the journal.',
     },
     ru: {
         'settings.features': 'Функции',
@@ -135,7 +139,6 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.notify.center': 'Центр уведомлений',
         'feature.notify.center.desc': 'Хранит напоминания под колокольчиком на дашборде.',
 
-        'feature.dashboard.date': 'Сегодняшняя дата',
         'feature.dashboard.background': 'Фон',
         'feature.dashboard.background.desc': 'Картинка под карточками, с затемнением и размытием.',
 
@@ -227,6 +230,10 @@ export const FEATURE_STRINGS: { en: Record<string, string>; ru: Record<string, s
         'feature.editor.codeStripe.desc': 'Полоса слева цвета языка блока.',
 
         'journal.block.off': 'Блок отметок выключен в настройках дневника Zenith.',
-        'journal.widget.written': 'Записано',
+        'feature.dashboard.day': 'День вверху страницы',
+        'feature.dashboard.day.desc': 'Дата, текущее дело, свободное время и линия дня.',
+        'feature.dashboard.evening': 'Вечер на дашборде',
+        'feature.dashboard.evening.desc':
+            'С часа вечернего ритуала: что осталось, отметки и строка в дневник.',
     },
 };

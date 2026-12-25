@@ -84,7 +84,6 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     // ── Features stored in settings of their own ──
     journalCaptureTasks: 'feature',
     calendarShowOverdue: 'feature',
-    dashboardShowDate: 'feature',
     prayerShowSunrise: 'feature',
     prayerNotify: 'feature',
     weatherShowAir: 'feature',
@@ -103,7 +102,6 @@ export const PROFILE_POLICY: Record<keyof ZenithSettings, ProfileKeyPolicy> = {
     contentTypes: 'yes',
     contentChallenges: 'yes',
     contentChallengeRereads: 'yes',
-    calendarWidgetRowLabel: 'yes',
     calendarHorizonDays: 'yes',
     calendarSpanColors: 'yes',
     calendarSlotMinutes: 'yes',

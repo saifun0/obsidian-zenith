@@ -329,3 +329,39 @@
     font-size: var(--zenith-fs-md);
     color: var(--zenith-text-faint);
 }
+
+/* ── A switch ────────────────────────────────────── */
+.zenith-switch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 38px;
+    height: 22px;
+    padding: 0;
+    border: none;
+    border-radius: var(--zenith-radius-pill);
+    cursor: pointer;
+}
+
+.zenith-switch.zenith-switch {
+    background: var(--zenith-bg-tertiary, var(--zenith-line));
+    box-shadow: none;
+}
+
+.zenith-switch.zenith-switch.is-on {
+    background: var(--zenith-accent);
+}
+
+.zenith-switch .zenith-switch__knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--zenith-on-fill);
+    transition: transform var(--zenith-transition-fast);
+}
+
+.zenith-switch.is-on .zenith-switch__knob {
+    transform: translateX(16px);
+}

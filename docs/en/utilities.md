@@ -8,8 +8,7 @@ dashboard and fill in yourself.
 
 They come with the **Utilities** module (it used to be called *Picture*, and a board that had
 pictures on it keeps them). Add a card from the widget gallery while arranging the board;
-each is set up **on the back of its own card** — press **⋯** in the card's header (a long
-press on the header, on a phone) and it turns over. Text, Picture, Links, Quick note and
+each is set up in its own settings: **⋯** in the card's header or, on a phone, a long press on it. Text, Picture, Links, Quick note and
 Timer can be placed more than once, each copy with its own settings and its own name. See
 [Dashboard](dashboard.md) for the board itself.
 
@@ -17,7 +16,7 @@ Timer can be placed more than once, each copy with its own settings and its own 
 
 Your own words, or the top of a note.
 
-- **Typed here** — whatever you type on the back of the card. It is drawn as Markdown, so a
+- **Typed here** — whatever you type in the card’s settings. It is drawn as Markdown, so a
   list is a list, `**bold**` is bold and a `[[link]]` opens its note; a plain sentence stays
   a plain sentence.
 - **A note** — a note from the vault, by its path or picked from the list. The card shows the
@@ -44,7 +43,7 @@ between filling the card (and cropping) and showing the whole picture.
 
 The places a day goes back to, a row each: notes, other files, and addresses on the web.
 
-On the back of the card, **From the vault** picks a file and **Link** adds an empty row. A
+In the card’s settings, **From the vault** picks a file and **Link** adds an empty row. A
 row takes a vault path, a note's name, a `[[wikilink]]` (with a `#heading` if you like) or an
 address; the second field is your own name for it, and is made from the target when left
 empty — a note's name, a site's host.
@@ -80,8 +79,8 @@ row tall.
 
 ## Timer
 
-A kitchen timer: pick 5, 15, 25 or 45 minutes (or any length on the back of the card), press
-start, and the card counts down and says when it will end; the line under the figure
+A kitchen timer: pick 5, 15, 25 or 45 minutes (or any length in the card’s settings), press
+start, and the card counts down and says when it will end; the ring round the figure
 empties with the time. A running timer can be paused and resumed; it is reset from a pause
 or once the time is up. A paused timer does not ring.
 

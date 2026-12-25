@@ -190,98 +190,6 @@
 .zenith-ulinks__row.is-open .zenith-wline__icon {
     color: var(--zenith-accent);
 }
-
-/* ── Timer ──────────────────────────────────────── */
-/* The number, what it counts in or towards, and the one thing to do next —
-   over a hairline that empties with the time.
-
-   Two lines where the card is narrow: the number and its button, then the
-   choice of minutes. One line where there is room, and then the card is a row
-   tall. Either way the parts keep their places from state to state. */
-.zenith-utimer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-        'clock acts'
-        'mid   mid'
-        'bar   bar';
-    align-items: center;
-    align-content: center;
-    gap: var(--zenith-space-8) var(--zenith-space-12);
-    box-sizing: border-box;
-    height: 100%;
-    min-height: 0;
-}
-.zenith-utimer__clock {
-    grid-area: clock;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.zenith-utimer__mid {
-    grid-area: mid;
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    /* A row of minutes or a line of words: the same height either way. */
-    min-height: 26px;
-    margin-left: -7px;
-}
-.zenith-utimer__mid > .zenith-wcap {
-    margin-left: var(--zenith-space-6);
-}
-.zenith-utimer__acts {
-    grid-area: acts;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-6);
-}
-.zenith-utimer__bar {
-    grid-area: bar;
-}
-/* Before a start there is nothing to empty: the track alone. */
-.zenith-utimer.is-idle .zenith-utimer__bar .zenith-wbar__fill {
-    display: none;
-}
-/* Second by second, at the pace of the seconds. */
-.zenith-utimer.is-running .zenith-utimer__bar .zenith-wbar__fill {
-    animation: none;
-    transition: width 1s linear;
-}
-.zenith-utimer.is-held .zenith-utimer__clock {
-    color: var(--zenith-text-muted);
-}
-.zenith-utimer.is-held .zenith-utimer__bar .zenith-wbar__fill {
-    animation: none;
-    background: var(--zenith-text-faint);
-}
-/* Up: said in words, in the figure's place and face, and breathing. */
-.zenith-utimer.is-done .zenith-utimer__clock {
-    font-size: var(--zenith-w-fig-sm);
-    font-style: italic;
-    letter-spacing: 0;
-    color: var(--zenith-accent);
-    animation: zenith-utimer-done 2.4s ease-in-out infinite;
-}
-@keyframes zenith-utimer-done {
-    50% {
-        opacity: 0.55;
-    }
-}
-
-@container zenith-card (min-width: 380px) {
-    .zenith-utimer {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-areas:
-            'clock mid acts'
-            'bar   bar bar';
-        gap: var(--zenith-space-8) var(--zenith-space-16);
-    }
-    .zenith-utimer__mid {
-        margin-left: 0;
-    }
-}
-
 /* ── On the back of the card ────────────────────── */
 /* What a card shows belongs to that card, so the controls are on its settings
    face rather than on a settings page.
@@ -356,11 +264,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--zenith-space-6);
-}
-
-.zenith-root input.zenith-utimer__minutes {
-    width: 5rem;
-    text-align: right;
 }
 
 /* On a card that follows its content the text is as tall as it is, up to the

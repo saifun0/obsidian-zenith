@@ -92,10 +92,10 @@ export class StudyModule extends BaseModule {
                 description: 'What is on now and next, the day at a glance and the week.',
                 icon: 'graduation-cap',
                 sizes: ['sm', 'md'],
-                defaultSize: 'md',
+                defaultSize: 'sm',
                 rows: 4,
                 autoHeight: true,
-                order: 35,
+                order: 10,
                 component: StudyWidget,
             }),
             this.plugin.registerNavAction({

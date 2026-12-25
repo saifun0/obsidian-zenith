@@ -58,13 +58,6 @@ export type WeatherUnit = 'c' | 'f';
 /** Which day the journal calendar starts its weeks on. */
 export type JournalWeekStart = 'mon' | 'sun';
 
-/**
- * The right-hand label on a Week Ahead row. It used to be the note's filename,
- * which was the same for nearly every task; the deadline countdown is what the
- * card is actually for.
- */
-export type CalendarRowLabel = 'countdown' | 'note' | 'both' | 'none';
-
 /** Interface spacing. */
 /** Where a task's attached pictures sit in its row. */
 export type TaskImageAlign = 'left' | 'center' | 'right';
@@ -160,8 +153,6 @@ export interface ZenithSettings {
     contentChallenges: Record<string, Record<string, number>>;
     /** Whether a re-read counts towards the year's goal. */
     contentChallengeRereads: boolean;
-    /** What the right-hand label on a Week Ahead row shows. */
-    calendarWidgetRowLabel: CalendarRowLabel;
     /** Days on the Week Ahead axis. */
     calendarHorizonDays: number;
     /** Show the red overdue strip above the axis. */
@@ -190,16 +181,13 @@ export interface ZenithSettings {
      */
     calendarFrames: CalendarFrame[];
 
-    /** Greet the user by time of day at the top of the dashboard. */
-    /** Show today's date under the greeting. */
     /**
-     * What stands at the top of the dashboard: nothing, a greeting that follows
-     * the hour, or a line the user wrote.
+     * The dashboard's title: the date, a greeting that follows the hour, or a
+     * line the user wrote.
      */
     dashboardHeading: 'none' | 'greeting' | 'custom';
     /** The line itself, when `dashboardHeading` is `custom`. */
     dashboardHeadingText: string;
-    dashboardShowDate: boolean;
 
     /**
      * Where prayer times are computed for. Null falls back to the weather
@@ -836,7 +824,6 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     contentTypes: [],
     contentChallenges: {},
     contentChallengeRereads: true,
-    calendarWidgetRowLabel: 'countdown',
     calendarHorizonDays: 7,
     calendarShowOverdue: true,
     calendarSpanColors: true,
@@ -845,10 +832,6 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     calendarFrames: [],
     dashboardHeading: 'none',
     dashboardHeadingText: '',
-    // Off unless asked for. The date is on the clock card, on the calendar and
-    // in Obsidian's own status bar; a dashboard that opens with a bare wall of
-    // cards is the point of it.
-    dashboardShowDate: false,
     dashboardBgSource: 'none',
     dashboardBgUrl: '',
     dashboardBgPath: '',

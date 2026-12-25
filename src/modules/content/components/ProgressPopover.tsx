@@ -13,8 +13,6 @@ interface ProgressPopoverProps {
     unit: string;
     /** The item's type colour, for the one accent in the menu. */
     color: string;
-    /** `row` is the compact control; `spot` is the larger one. */
-    variant: 'row' | 'spot';
     /** Applies a delta. The card clamps and writes; see `bumpProgress`. */
     onBump: (delta: number) => void | Promise<void>;
 }
@@ -57,7 +55,6 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
     total,
     unit,
     color,
-    variant,
     onBump,
 }) => {
     const t = useTranslation();
@@ -94,12 +91,12 @@ export const ProgressPopover: FC<ProgressPopoverProps> = ({
             <button
                 {...pop.anchorProps}
                 type="button"
-                className={`zenith-bump zenith-cw__bump zenith-cw__bump--${variant} ${pop.open ? 'is-open' : ''}`}
+                className={`zenith-bump zenith-lib__bump ${pop.open ? 'is-open' : ''}`}
                 aria-label={t('content.progress.edit', { title })}
                 title={t('content.progress.edit', { title })}
                 onClick={pop.toggle}
             >
-                <Plus size={variant === 'spot' ? ICON.md : ICON.sm} strokeWidth={2.5} />
+                <Plus size={ICON.sm} strokeWidth={2.5} />
             </button>
 
             <Popover

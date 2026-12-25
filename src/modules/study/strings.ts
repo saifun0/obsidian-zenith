@@ -26,7 +26,6 @@ export const STUDY_STRINGS: { en: Record<string, string>; ru: Record<string, str
         'study.promptCopied':
             'Prompt copied. Send it to any AI chat with a photo or the text of your timetable, then paste the answer here.',
         'study.copied': 'Copied.',
-        'study.openFull': 'Open the timetable',
 
         'study.week.number.1': '1st week',
         'study.week.number.2': '2nd week',
@@ -239,7 +238,6 @@ export const STUDY_STRINGS: { en: Record<string, string>; ru: Record<string, str
         'study.promptCopied':
             'Промпт скопирован. Отправьте его в любую нейросеть вместе с фото или текстом расписания и вставьте ответ сюда.',
         'study.copied': 'Скопировано.',
-        'study.openFull': 'Открыть расписание',
 
         'study.week.number.1': '1-я неделя',
         'study.week.number.2': '2-я неделя',

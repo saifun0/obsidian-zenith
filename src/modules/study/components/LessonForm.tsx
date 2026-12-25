@@ -35,24 +35,6 @@ export const Segmented: FC<{
     </span>
 );
 
-/** The same switch everywhere in the module: a button that says what it is. */
-export const Switch: FC<{ checked: boolean; onChange: (v: boolean) => void; label: string }> = ({
-    checked,
-    onChange,
-    label,
-}) => (
-    <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        className={`zenith-study-switch${checked ? ' is-on' : ''}`}
-        onClick={() => onChange(!checked)}
-    >
-        <span className="zenith-study-switch__knob" />
-    </button>
-);
-
 const CUSTOM = 'custom';
 
 /**

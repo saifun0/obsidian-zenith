@@ -19,7 +19,8 @@ import {
 } from '../studyModel';
 import { anchorFor, isoDay, weekOfCycle } from '../studyTime';
 import { dayName, useStudyNow, useStudyOptions, useStudySchedule, weekName } from '../useStudy';
-import { LessonForm, Segmented, Switch } from './LessonForm';
+import { Switch } from '../../../components/shared/Switch';
+import { LessonForm, Segmented } from './LessonForm';
 import { RoomPill, lessonMeta } from './parts';
 
 import { ICON } from '../../../components/shared/iconSize';

@@ -39,31 +39,6 @@
     min-height: 100%;
 }
 
-.zenith-study__top {
-    display: flex;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    min-width: 0;
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-study__day {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.zenith-study__week {
-    flex: 0 0 auto;
-    padding: 1px var(--zenith-space-8);
-    border-radius: var(--zenith-radius-pill);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
-    color: var(--zenith-accent);
-    background: color-mix(in srgb, var(--zenith-accent) 14%, transparent);
-}
-
 /* The debug tools' preview time, in the warning colour: what the card says is
    not about the real now. A tap goes back to it. */
 .zenith-study button.zenith-study__preview {
@@ -84,64 +59,6 @@
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
-}
-
-.zenith-study__open {
-    margin-left: auto;
-}
-
-.zenith-study__split {
-    display: flex;
-    gap: var(--zenith-space-24);
-    flex: 1;
-    min-height: 0;
-}
-
-.zenith-study__now-side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-12);
-    min-width: 0;
-}
-
-.is-split .zenith-study__now-side {
-    flex: 0 0 min(300px, 46%);
-}
-
-.zenith-study__divider {
-    flex: 0 0 1px;
-    background: var(--zenith-line);
-}
-
-.zenith-study__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-2);
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    /* Nothing scrolls: the list is as many classes as fit, and a line for the
-       rest. See StudyWidget. */
-    overflow: hidden;
-}
-
-/* A caption, as on every card: a sentence in lower case. */
-.zenith-study__list-title {
-    padding: var(--zenith-space-2) var(--zenith-space-8) var(--zenith-space-4);
-    font-size: var(--zenith-w-meta);
-    line-height: var(--zenith-lh-snug);
-    color: var(--zenith-text-muted);
-}
-.zenith-study__list-title::first-letter {
-    text-transform: uppercase;
-}
-.zenith-study__more {
-    padding: var(--zenith-space-4) var(--zenith-space-8) 0;
-}
-
-.is-stacked .zenith-study__list {
-    padding-top: var(--zenith-space-8);
-    border-top: 1px solid var(--zenith-line);
 }
 
 /* ── Now: the first thing read ───────────────────── */
@@ -495,58 +412,6 @@
 .zenith-study-row__meta {
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-faint);
-}
-
-/* ── The week, as a line of small columns ────────── */
-.zenith-study-week {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(36px, 1fr));
-    gap: var(--zenith-space-6);
-    padding-top: var(--zenith-space-12);
-    border-top: 1px solid var(--zenith-line);
-}
-
-.zenith-study-week__day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--zenith-space-6);
-    padding: var(--zenith-space-6) 0;
-    border-radius: var(--zenith-radius-sm);
-}
-
-.zenith-study-week__day.is-today {
-    background: color-mix(in srgb, var(--zenith-accent) 10%, transparent);
-}
-
-.zenith-study-week__name {
-    font-size: var(--zenith-fs-xs);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-study-week__day.is-today .zenith-study-week__name {
-    font-weight: 600;
-    color: var(--zenith-accent);
-}
-
-.zenith-study-week__blocks {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-4);
-    width: min(70%, 44px);
-    min-height: 26px;
-}
-
-.zenith-study-week__block {
-    height: 6px;
-    border-radius: var(--zenith-radius-pill);
-    background: var(--study-kind);
-}
-
-.zenith-study-week__count {
-    font-size: var(--zenith-fs-xs);
-    color: var(--zenith-text-faint);
-    font-variant-numeric: tabular-nums;
 }
 
 /* ── No timetable yet ────────────────────────────── */
@@ -913,41 +778,6 @@
 .zenith-study-seg button.is-active {
     background: var(--zenith-accent);
     color: var(--text-on-accent, #fff);
-}
-
-.zenith-study-switch {
-    position: relative;
-    flex: 0 0 auto;
-    width: 38px;
-    height: 22px;
-    padding: 0;
-    border: none;
-    border-radius: var(--zenith-radius-pill);
-    cursor: pointer;
-}
-
-.zenith-study-switch.zenith-study-switch {
-    background: var(--zenith-bg-tertiary, var(--zenith-line));
-    box-shadow: none;
-}
-
-.zenith-study-switch.zenith-study-switch.is-on {
-    background: var(--zenith-accent);
-}
-
-.zenith-study-switch .zenith-study-switch__knob {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: var(--zenith-on-fill);
-    transition: transform var(--zenith-transition-fast);
-}
-
-.zenith-study-switch.is-on .zenith-study-switch__knob {
-    transform: translateX(16px);
 }
 
 /* ── Paste box ───────────────────────────────────── */
@@ -1402,10 +1232,4 @@
     .zenith-study-import .zenith-study-import__text {
         height: 38vh;
     }
-}
-
-/* Under the "now" side the list starts on the card's margin: out by the rows'
-   own padding, so only the plate under a row goes past it. */
-.zenith-study--widget.is-stacked .zenith-study__list {
-    margin-inline: -8px;
 }

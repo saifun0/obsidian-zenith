@@ -1,760 +1,46 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Zenith — Dashboard widget grid (iOS-style, 4 columns)
+   Zenith — the dashboard's board: two columns of cards,
+   each as tall as what is on it, and how they are arranged
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .zenith-grid {
     position: relative;
     width: 100%;
+    min-width: 0;
 }
 
-/* Items are absolutely placed and moved with `transform`, so re-flowing the
-   grid animates instead of jumping. */
+/* Cards are absolutely placed and moved with `transform`, so re-flowing the
+   board slides them to their new places instead of jumping. */
 .zenith-grid__item {
     position: absolute;
     top: 0;
     left: 0;
+    box-sizing: border-box;
     min-width: 0;
     transition:
-        transform var(--zenith-transition),
-        width var(--zenith-transition),
-        height var(--zenith-transition);
+        transform var(--zenith-dur-slow) var(--zenith-ease-standard),
+        width var(--zenith-dur-slow) var(--zenith-ease-standard),
+        height var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+body.zenith-no-motion .zenith-grid__item {
+    transition: none;
 }
 
-/* The card fills its cell exactly — that's what lines neighbours up. Both need
-   border-box or the card's 1px border makes it 2px taller than its cell. */
-.zenith-grid__item,
-.zenith-widget-flip__front > .zenith-widget-card {
+.zenith-grid__item > .zenith-widget-card {
     box-sizing: border-box;
-}
-
-.zenith-widget-flip__front > .zenith-widget-card {
     height: 100%;
     min-height: 0;
     animation: none; /* placement is animated by the item, not the card */
 }
 
-/* Content taller than the chosen preset scrolls inside the card instead of
-   stretching it and breaking the grid. */
+/* What passes the most a card may be scrolls inside it. */
 .zenith-grid__item .zenith-widget-card__body {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    /* overflow-y:auto alone computes overflow-x to auto too, letting the hourly
-       strip's edge-bleed scroll the whole card sideways. Pin it to hidden. */
     overflow-x: hidden;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-}
-
-.zenith-grid__item .zenith-widget-card__body::-webkit-scrollbar {
-    width: 8px;
-}
-
-.zenith-grid__item .zenith-widget-card__body::-webkit-scrollbar-thumb {
-    background: var(--zenith-line);
-    border-radius: var(--zenith-radius-pill);
-}
-
-.zenith-grid__item .zenith-widget-card__body::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* ── Edit mode ───────────────────────────────────── */
-
-/* The wiggle lives on the card, not the item: the item's `transform` is already
-   used for placement and the two would overwrite each other. */
-@keyframes zenith-widget-wiggle {
-    0%,
-    100% {
-        transform: rotate(-0.45deg);
-    }
-    50% {
-        transform: rotate(0.45deg);
-    }
-}
-
-.zenith-grid.is-editing .zenith-widget-flip__front > .zenith-widget-card {
-    animation: zenith-widget-wiggle 0.28s ease-in-out infinite;
-    border-color: var(--zenith-line);
-    cursor: grab;
-}
-
-/* Everything holds still while one card is showing its settings. A dashboard
-   wobbling behind an open panel is noise, and the wiggle owns the same
-   `transform` the flip needs on the way back. */
-.zenith-grid.is-editing.has-flipped .zenith-widget-flip__front > .zenith-widget-card {
-    animation: none;
-}
-
-/* Stagger so the cards don't wobble in lockstep. */
-.zenith-grid.is-editing
-    .zenith-grid__item:nth-child(2n)
-    .zenith-widget-flip__front
-    > .zenith-widget-card {
-    animation-delay: -0.09s;
-}
-.zenith-grid.is-editing
-    .zenith-grid__item:nth-child(3n)
-    .zenith-widget-flip__front
-    > .zenith-widget-card {
-    animation-delay: -0.17s;
-}
-
-/* Widget content is inert while arranging — the whole card is a drag handle. */
-.zenith-grid.is-editing .zenith-widget-card__body {
-    pointer-events: none;
-    user-select: none;
-    overflow: hidden;
-}
-
-.zenith-grid.is-editing .zenith-grid__item {
-    touch-action: none; /* let a touch-drag move the widget, not scroll the pane */
-    outline: none;
-}
-
-/* Keyboard focus while arranging — arrow keys move the focused widget. */
-.zenith-grid.is-editing
-    .zenith-grid__item:focus-visible
-    .zenith-widget-flip__front
-    > .zenith-widget-card {
-    border-color: var(--zenith-accent);
-}
-
-/* The widget being dragged tracks the pointer 1:1, so no easing on it. */
-.zenith-grid__item.is-dragging {
-    z-index: var(--zenith-z-drag);
-    transition: none;
-    cursor: grabbing;
-}
-
-/* Scoped through `.is-editing` so it out-specifies the wiggle rule above —
-   otherwise the animation keeps running and overwrites the lift transform. */
-.zenith-grid.is-editing
-    .zenith-grid__item.is-dragging
-    .zenith-widget-flip__front
-    > .zenith-widget-card,
-.zenith-grid__item.is-dragging .zenith-widget-flip__front > .zenith-widget-card {
-    animation: none;
-    transform: scale(1.02);
-    box-shadow: var(--zenith-elev-2);
-    border-color: var(--zenith-accent);
-    cursor: grabbing;
-}
-
-/* ── Remove badge (edit mode) ────────────────────── */
-/* Centred on a point just inside the corner, whatever size the target scale
-   makes it: `translate` rather than a negative offset tuned to 24px, which a
-   finger's 36px would have pushed off the card. */
-.zenith-grid__remove,
-.zenith-grid__configure {
-    position: absolute;
-    top: 3px;
-    z-index: 4;
-    translate: -50% -50%;
-}
-
-.zenith-grid__remove {
-    left: 3px;
-}
-
-/* ── The cell has two faces ──────────────────────────
-   While arranging, the widget is the front of a card and its settings are the
-   back. The two rotate in opposite directions around the cell's own centre, so
-   there is no wrapper to rotate — which matters because the wiggle already owns
-   `transform` on the card itself, and two animations on one element overwrite
-   each other. */
-.zenith-grid.is-editing .zenith-grid__item,
-.zenith-grid__item.has-back {
-    perspective: 1400px;
-}
-
-/* A card turned over outside arrange mode stands above its neighbours: its
-   back may hold a field with a list, and the turn itself swings past them. */
-.zenith-grid__item.has-back {
-    z-index: 3;
-}
-
-.zenith-widget-flip__front {
-    box-sizing: border-box;
-    height: 100%;
-    min-height: 0;
-}
-
-/* Scoped to edit mode rather than always on. A `transform` — even the identity
-   one that makes the front a face — becomes the containing block for any
-   `position: fixed` descendant, and forces a compositing layer per widget. Both
-   are fine for the seconds a dashboard is being arranged and pointless for the
-   rest of its life. */
-.zenith-grid.is-editing .zenith-widget-flip__front,
-.zenith-grid__item.has-back .zenith-widget-flip__front,
-.zenith-widget-settings {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transition: transform var(--zenith-dur-draw) var(--zenith-ease-standard);
-}
-
-/* `.has-back` is a card with its back mounted: every card while arranging,
-   and outside it the one card being set up — for as long as it is turned and
-   the moment it takes to turn back. */
-.zenith-grid.is-editing .zenith-widget-flip__front,
-.zenith-grid__item.has-back .zenith-widget-flip__front {
-    transform: rotateY(0deg);
-}
-
-.zenith-grid__item.has-back.is-flipped .zenith-widget-flip__front {
-    transform: rotateY(-180deg);
-}
-
-.zenith-widget-settings {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    transform: rotateY(180deg);
-    border: 1px solid var(--zenith-accent);
-    border-radius: var(--zenith-radius-lg);
-    background: var(--zenith-bg-secondary);
-    box-shadow: var(--zenith-elev-1);
-    overflow: hidden;
-    /* Belt and braces with `inert`: a face turned away must not be clickable
-       even where the attribute is unsupported. */
-    pointer-events: none;
-}
-
-.zenith-grid__item.is-flipped .zenith-widget-settings {
-    transform: rotateY(0deg);
-    pointer-events: auto;
-}
-
-/* The same band the widget wears, so turning the card over does not move the
-   line the eye is resting on. */
-.zenith-widget-settings__header {
-    display: flex;
-    align-items: center;
-    flex: none;
-    gap: var(--zenith-space-8);
-    box-sizing: border-box;
-    height: var(--zenith-widget-head-h);
-    padding: 0 var(--zenith-space-8) 0 var(--zenith-space-16);
-    border-bottom: 1px solid var(--zenith-line);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-widget-settings__title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
-    line-height: var(--zenith-lh-none);
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
-}
-
-.zenith-root button.zenith-widget-settings__done {
-    flex: none;
-}
-
-/* A long member list scrolls rather than outgrowing the cell — the back is
-   exactly the size of the front, which is the whole point of putting it there. */
-.zenith-widget-settings__body {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-8);
-    padding: var(--zenith-space-8) var(--zenith-space-16) var(--zenith-space-16);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-}
-
-.zenith-widget-settings__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--zenith-space-8);
-    min-height: 26px;
-}
-
-.zenith-widget-settings__label {
-    font-size: var(--zenith-fs-sm);
-    color: var(--zenith-text-muted);
-    white-space: nowrap;
-}
-
-.zenith-widget-settings__presets {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-2);
-    padding: var(--zenith-space-2);
-    border-radius: var(--zenith-radius-pill);
-    background: var(--zenith-bg-primary);
-    border: 1px solid var(--zenith-line);
-}
-
-/* The back's own choices — a row of words in a pill — are drawn here; a
-   button of the vocabulary on the back draws itself. Scoped with the tag so
-   it out-specifies Obsidian's default button box. */
-.zenith-widget-settings button:not(.zenith-btn) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 22px;
-    height: 22px;
-    padding: 0 var(--zenith-space-6);
-    border: none;
-    border-radius: var(--zenith-radius-pill);
-    background: transparent;
-    box-shadow: none;
-    color: var(--zenith-text-muted);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 700;
-    line-height: var(--zenith-lh-none);
-    cursor: pointer;
-    transition:
-        color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-widget-settings button:not(.zenith-btn):hover:not(:disabled) {
-        color: var(--zenith-text-normal);
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
-}
-
-.zenith-widget-settings button:not(.zenith-btn):disabled {
-    opacity: var(--zenith-disabled);
-    cursor: default;
-}
-
-.zenith-widget-settings button:not(.zenith-btn):focus,
-.zenith-widget-settings button:not(.zenith-btn):active {
-    outline: none;
-    box-shadow: none;
-}
-
-.zenith-widget-settings__presets button.is-active {
-    background: var(--zenith-accent);
-    color: var(--text-on-accent);
-}
-
-/* A card's own name: a field, not a pill group, so it takes the room the
-   label leaves. */
-.zenith-root input.zenith-widget-settings__name {
-    flex: 1;
-    min-width: 0;
-    max-width: 14rem;
-}
-
-/* Under a finger the shared field grows to 40px, which is right for a form and
-   wrong here: on the back of a card it stood twice the height of every row
-   round it, with a placeholder set larger than the labels. The back keeps its
-   own scale — its steppers do not grow either — so its fields are a row's
-   height. What is typed stays at 16px, below which iOS zooms the page in on
-   focus; the placeholder is not typed, and is set like the labels it sits
-   among. */
-@media (pointer: coarse) {
-    .zenith-widget-settings {
-        --zenith-field-h: 34px;
-        --zenith-field-h-sm: 30px;
-        --zenith-field-px: 10px;
-        --zenith-field-px-sm: 8px;
-    }
-    .zenith-widget-settings .zenith-input::placeholder,
-    .zenith-widget-settings .zenith-input input::placeholder {
-        font-size: var(--zenith-fs-md);
-    }
-}
-
-/* Last on the back: taking the card off the board at one end, the way to its
-   module's page at the other. Both quiet until pointed at — they are there to
-   be found, not to be pressed by accident. */
-.zenith-widget-settings__foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-4) var(--zenith-space-8);
-    margin-top: auto;
-}
-
-.zenith-widget-settings__remove {
-    margin-left: -8px;
-}
-
-.zenith-widget-settings__module {
-    margin-right: -8px;
-}
-
-/* ── Configure badge (edit mode) ─────────────────── */
-/* Mirrors the remove badge across the card: one corner takes the widget off the
-   dashboard, the other turns it over. */
-.zenith-grid__configure {
-    left: auto;
-    right: 3px;
-    translate: 50% -50%;
-}
-
-/* Landing spot for the dragged widget. */
-.zenith-grid__placeholder {
-    position: absolute;
-    top: 0;
-    left: 0;
-    box-sizing: border-box;
-    border: 2px dashed color-mix(in srgb, var(--zenith-accent) 55%, transparent);
-    border-radius: var(--zenith-radius-lg);
-    background: color-mix(in srgb, var(--zenith-accent) 8%, transparent);
-    transition:
-        transform var(--zenith-transition),
-        width var(--zenith-transition),
-        height var(--zenith-transition);
-    pointer-events: none;
-}
-
-/* ── Add-widget gallery (edit mode) ──────────────── */
-.zenith-add-sheet {
-    /* The badge's edge, in one place: the row's floor is derived from it, and
-       the two have to agree or the air around it goes with the font size. */
-    --zenith-add-icon: 26px;
-    margin-top: var(--zenith-space-8);
-    /* Sides and floor match the bars above; the ceiling is theirs too, so the
-       three panels' first lines sit on the same rhythm. */
-    padding: var(--zenith-space-8) var(--zenith-space-16) var(--zenith-space-16);
-    border: 1px dashed var(--zenith-line);
-    border-radius: var(--zenith-radius-lg);
-    background: color-mix(in srgb, var(--zenith-bg-secondary) 50%, transparent);
-    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
-}
-
-.zenith-add-sheet__head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--zenith-space-8);
-    margin-bottom: var(--zenith-space-8);
-}
-
-.zenith-add-sheet__title {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--zenith-space-8);
-    font-size: var(--zenith-fs-sm);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-wide);
-    color: var(--zenith-text-muted);
-}
-
-.zenith-add-sheet__count {
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 500;
-    color: var(--zenith-text-faint);
-}
-
-/* `SearchField` at the small size; the sheet only sets its floor. */
-.zenith-add-sheet__search {
-    min-width: 180px;
-}
-
-.zenith-add-sheet__group + .zenith-add-sheet__group {
-    margin-top: var(--zenith-space-8);
-}
-
-.zenith-add-sheet__group-label {
-    margin-bottom: var(--zenith-space-4);
-    font-size: var(--zenith-fs-xs);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: var(--zenith-track-caps);
-    color: var(--zenith-text-faint);
-}
-
-/* Cards wrap to fill the row. A stretched grid track left a big gap between a
-   short label and the far-right action. */
-.zenith-add-sheet__list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: var(--zenith-space-8);
-}
-
-.zenith-add-sheet__list button.zenith-add-sheet__item {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--zenith-space-8);
-    width: 100%;
-    /* Both axes off the spacing scale, and a floor under the row.
-       The vertical padding used to be a flat 6px against a horizontal 16, and
-       the row's height came from the two-line text block rather than from
-       either — so at a smaller interface font the text shrank, the badge did
-       not, and it ended up with 17px beside it and five above: visibly wedged
-       between the row's edges. The floor keeps a ring of air around the badge
-       whatever the text does, and costs nothing when the text is the taller of
-       the two. */
-    min-height: calc(var(--zenith-add-icon) + var(--zenith-space-8) * 2);
-    padding: var(--zenith-space-8) var(--zenith-space-16);
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-md);
-    background: var(--zenith-bg-primary);
-    box-shadow: none;
-    color: var(--zenith-text-normal);
-    text-align: left;
-    cursor: pointer;
-    transition:
-        border-color var(--zenith-transition-fast),
-        background var(--zenith-transition-fast),
-        opacity var(--zenith-transition-fast);
-}
-
-@media (hover: hover) {
-    .zenith-add-sheet__list button.zenith-add-sheet__item:hover {
-        border-color: var(--zenith-accent);
-        background: var(--zenith-bg-hover);
-        box-shadow: none;
-    }
-}
-
-.zenith-add-sheet__list button.zenith-add-sheet__item:focus,
-.zenith-add-sheet__list button.zenith-add-sheet__item:focus-visible {
-    border-color: var(--zenith-accent);
-}
-
-/* Already on the grid: still listed (so the catalogue never looks empty) but
-   clearly secondary, and clicking takes it back off. */
-.zenith-add-sheet__list button.zenith-add-sheet__item.is-added {
-    opacity: 0.55;
-    border-style: dashed;
-}
-
-.zenith-add-sheet__list button.zenith-add-sheet__item.is-added:hover {
-    opacity: 1;
-    border-color: var(--zenith-danger);
-}
-
-.zenith-add-sheet__icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    /* Smaller than the two-line text block so it reads as a badge with air
-       around it, not a slab wedged into the card. */
-    width: var(--zenith-add-icon);
-    height: var(--zenith-add-icon);
-    flex-shrink: 0;
-    border-radius: var(--zenith-radius-sm);
-    background: var(--zenith-bg-tertiary);
-    color: var(--zenith-accent);
-}
-
-.zenith-add-sheet__text {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    flex: 1;
-    min-width: 0;
-}
-
-.zenith-add-sheet__name {
-    font-size: var(--zenith-fs-lg);
-    font-weight: 500;
-    line-height: var(--zenith-lh-snug);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.zenith-add-sheet__meta {
-    font-size: var(--zenith-fs-sm);
-    line-height: var(--zenith-lh-snug);
-    color: var(--zenith-text-faint);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.zenith-add-sheet__action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    color: var(--zenith-text-faint);
-}
-
-.zenith-add-sheet__item:hover .zenith-add-sheet__action {
-    color: var(--zenith-accent);
-}
-
-.zenith-add-sheet__item.is-added:hover .zenith-add-sheet__action {
-    color: var(--zenith-danger);
-}
-
-/* ── Stacked (narrow pane / mobile) ──────────────── */
-/* One full-width column with its own order (`dashboardStackOrder`). Cards stay
-   absolutely positioned here too, so the same drag code reorders them. */
-.zenith-grid.is-stacked .zenith-grid__item {
-    width: 100%;
-}
-
-/* ── The arranging panel (.zenith-arrange) ───────────
-   The gallery, the grid's geometry and the saved arrangements, in one panel
-   beside the board. They were three bars under it, which is the one place a
-   board being arranged cannot be seen from.
-
-   Its wrapper is a full-height column inside the canvas, out of the flow, and
-   exists for the same reason the rail's does: the panel is sticky, and sticky
-   needs a parent that scrolls past it.
-
-   Open, it stands between the board and the rail: board, panel, rail, in one
-   line that ends at the pane's right-hand inset.
-
-   The board is never narrowed to make that line fit. It was, and a grid of six
-   columns squeezed by a panel's width fell under the width at which it is a
-   grid at all — what was being arranged turned into the phone's one column
-   under the user's hands. Instead the board *moves*: left, as far as the line
-   needs and no further than the pane's inset. Whatever the line still lacks
-   after that, the panel takes from the board's right-hand edge by lying over
-   it. On a pane with room to spare nothing moves and nothing is covered.
-
-   All of it is arithmetic on widths the stylesheet already knows, so it is done
-   here rather than measured: no frame in which the panel is in the wrong place,
-   and nothing to keep in step when the pane is dragged wider. `100cqi` is the
-   pane (the mount is the query container); the board is the page width. */
-.zenith-dashboard {
-    --zenith-arrange-w: 320px;
-}
-
-.zenith-dashboard.has-panel {
-    /* The board as it stands: its canvas, or the pane less its gutters. */
-    --zenith-ap-board: min(var(--zenith-page-width), 100cqi - 2 * var(--zenith-dash-gutter));
-    /* Board, panel and rail with a gap between each. */
-    --zenith-ap-line: calc(
-        var(--zenith-ap-board) + var(--zenith-arrange-w) + var(--zenith-dash-rail-w) + 2 *
-            var(--zenith-space-16)
-    );
-    /* Where the line has to start to end at the pane's inset, and where the
-       board starts now, centred. */
-    --zenith-ap-start: calc(100cqi - var(--zenith-dash-pad-x) - var(--zenith-ap-line));
-    --zenith-ap-centre: calc((100cqi - var(--zenith-ap-board)) / 2);
-    /* How far the board moves, and how much of it the panel then lies over. */
-    --zenith-ap-shift: clamp(
-        0px,
-        var(--zenith-ap-centre) - var(--zenith-ap-start),
-        var(--zenith-ap-centre) - var(--zenith-dash-pad-x)
-    );
-    --zenith-ap-over: max(0px, var(--zenith-dash-pad-x) - var(--zenith-ap-start));
-}
-
-.zenith-dashboard.has-panel .zenith-dashboard__main {
-    left: calc(-1 * var(--zenith-ap-shift));
-}
-
-.zenith-dashboard__panelwrap {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(100% + var(--zenith-space-16) - var(--zenith-ap-over, 0px));
-    width: var(--zenith-arrange-w);
-    pointer-events: none;
-    z-index: calc(var(--zenith-z-sticky) + 1);
-}
-
-/* Nothing in it, nothing of it: the sheet below is in the flow, and an empty
-   one would still hold its margins open under the board. */
-.zenith-dashboard__panelwrap:empty {
-    display: none;
-}
-
-.zenith-dashboard.has-panel .zenith-dashboard__railwrap {
-    left: calc(
-        100% + var(--zenith-space-16) * 2 + var(--zenith-arrange-w) - var(--zenith-ap-over, 0px)
-    );
-}
-
-.zenith-arrange {
-    position: sticky;
-    top: calc(var(--zenith-dash-pad-y) + var(--zenith-sticky-top, 0px));
-    display: flex;
-    flex-direction: column;
-    max-height: min(680px, calc(100vh - 140px));
-    border: 1px solid var(--zenith-line);
-    border-radius: var(--zenith-radius-lg);
-    background: var(--zenith-bg-secondary);
-    box-shadow: var(--zenith-elev-2);
-    overflow: hidden;
-    pointer-events: auto;
-    animation: zenith-fade-in var(--zenith-dur-base) var(--zenith-ease-settle) both;
-}
-
-/* The same band a card wears, so the panel reads as one of the board's own. */
-.zenith-arrange__head {
-    display: flex;
-    align-items: center;
-    flex: none;
-    gap: var(--zenith-space-8);
-    box-sizing: border-box;
-    min-height: calc(var(--zenith-widget-head-h) + 8px);
-    padding: var(--zenith-space-4) var(--zenith-space-8) var(--zenith-space-4) var(--zenith-space-8);
-    border-bottom: 1px solid var(--zenith-line);
-}
-
-.zenith-arrange__title {
-    flex: 1;
-    min-width: 0;
-    padding: 0 var(--zenith-space-8);
-    color: var(--zenith-text-normal);
-    font-size: var(--zenith-fs-md);
-    font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.zenith-arrange__body {
-    flex: 1;
-    min-height: 0;
-    padding: var(--zenith-space-8) var(--zenith-space-16) var(--zenith-space-16);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-}
-
-/* The gallery was a card of its own, with a frame and a title. Inside the
-   panel the panel is the frame and its head is the title. */
-.zenith-arrange .zenith-add-sheet {
-    margin: 0;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    background: none;
-    animation: none;
-}
-
-/* The gallery: one column of rows, and the count on a line of its own over the
-   search. The footprint miniature goes — at this width it cost the name its
-   room, and the card lands on the board a moment later anyway. */
-.zenith-arrange .zenith-add-sheet__head {
-    flex-direction: column;
-    align-items: stretch;
-}
-.zenith-arrange .zenith-add-sheet__title {
-    font-size: var(--zenith-fs-sm);
-    text-transform: none;
-    letter-spacing: 0;
-}
-.zenith-arrange .zenith-add-sheet__search {
-    min-width: 0;
-}
-.zenith-arrange .zenith-add-sheet__list {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--zenith-space-2);
 }
 
 /* A card that has just been added says where it landed. */
@@ -762,9 +48,7 @@
     animation: zenith-card-arrive 1.4s ease-out both;
 }
 @keyframes zenith-card-arrive {
-    0% {
-        box-shadow: 0 0 0 2px var(--zenith-accent);
-    }
+    0%,
     60% {
         box-shadow: 0 0 0 2px var(--zenith-accent);
     }
@@ -773,45 +57,231 @@
     }
 }
 
-/* ── On a narrow pane: a sheet from the bottom ───────
-   There is no margin beside the board to move into, and a panel over most of a
-   board one column wide leaves no board. So the panel comes up over the lower
-   part of the pane and leaves the top of the board in view.
+/* ── Arranging ───────────────────────────────────── */
+/* The board, and the list of every widget beside it where there is room. */
+.zenith-board.is-arranging {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--zenith-space-32);
+    align-items: start;
+}
+@container zenith-dash (min-width: 1080px) {
+    .zenith-board.is-arranging {
+        grid-template-columns: minmax(0, 1fr) 260px;
+    }
+}
 
-   The pane's width, not the window's: a dashboard in a split is as narrow as a
-   phone's whatever the window is.
+.zenith-grid.is-editing .zenith-grid__item {
+    touch-action: none; /* let a touch-drag move the widget, not scroll the pane */
+    /* The focus ring goes round the card: the arrow keys move the focused one. */
+    border-radius: var(--zenith-radius-lg);
+}
+.zenith-grid.is-editing .zenith-widget-card {
+    cursor: grab;
+}
+.zenith-grid.is-editing .zenith-widget-card__header {
+    padding-inline: var(--zenith-space-12);
+}
+/* The widget itself stands by, cut short: it is there to be recognised. */
+.zenith-grid.is-editing .zenith-widget-card__body {
+    overflow: hidden;
+    opacity: 0.6;
+    pointer-events: none;
+    user-select: none;
+    mask-image: linear-gradient(#000 40%, transparent);
+}
 
-   Sticky, in the flow after the board, rather than fixed to the screen: fixed
-   is placed against the nearest containing block, and whether a query container
-   — the mount, two levels up — is one has changed between browser versions.
-   Sticky asks nothing of them. It also gives the board the sheet's height to
-   scroll by, so the last card can be brought up from under it.
+/* The widget being dragged tracks the pointer 1:1, so no easing on it. */
+.zenith-grid__item.is-dragging {
+    z-index: var(--zenith-z-drag);
+    transition: none;
+}
+.zenith-grid.is-editing .zenith-grid__item.is-dragging > .zenith-widget-card {
+    box-shadow:
+        0 0 0 2px var(--zenith-accent),
+        var(--zenith-elev-2);
+    cursor: grabbing;
+}
 
-   The same selectors as above, later, so the board and the rail stay where
-   they are. */
-@container zenith-dash (max-width: 760px) {
-    .zenith-dashboard.has-panel .zenith-dashboard__main {
-        left: 0;
+/* Landing spot for the dragged widget. */
+.zenith-grid__placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    border-radius: var(--zenith-radius-lg);
+    background: color-mix(in srgb, var(--zenith-accent) 12%, transparent);
+    pointer-events: none;
+    transition:
+        transform var(--zenith-transition),
+        width var(--zenith-transition),
+        height var(--zenith-transition);
+}
+
+.zenith-widget-card__grip {
+    flex: none;
+    color: var(--zenith-text-faint);
+}
+.zenith-widget-card__tools {
+    display: inline-flex;
+    flex: none;
+    gap: var(--zenith-space-2);
+    margin-inline-start: auto;
+    cursor: default;
+}
+
+/* ── Every widget, by name ───────────────────────── */
+.zenith-wall__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    margin-bottom: var(--zenith-space-8);
+}
+.zenith-wall__head h2 {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+}
+.zenith-wall__head span {
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+}
+.zenith-wall .zenith-input {
+    margin-bottom: var(--zenith-space-8);
+}
+
+/* ── The board as an order, on a narrow pane ─────── */
+.zenith-order__say {
+    margin: 0 0 var(--zenith-space-8);
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-order ul {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--zenith-radius-lg);
+    background: var(--zenith-bg-secondary);
+    list-style: none;
+}
+.zenith-order .zenith-order__off {
+    margin-top: var(--zenith-space-16);
+}
+.zenith-order li {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-12);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 var(--zenith-space-16);
+    border-bottom: 1px solid var(--zenith-line);
+    color: var(--zenith-text-normal);
+    font-size: var(--zenith-fs-xl);
+}
+.zenith-order__off li:last-child {
+    border-bottom: none;
+}
+.zenith-order__list li {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    padding-inline-start: 0;
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+body.zenith-no-motion .zenith-order__list li {
+    transition: none;
+}
+.zenith-order__list li.is-held {
+    z-index: var(--zenith-z-drag);
+    border-color: transparent;
+    border-radius: var(--zenith-radius-md);
+    background: var(--zenith-bg-tertiary);
+    box-shadow: var(--zenith-elev-2);
+    transition: none;
+}
+.zenith-order__grip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 100%;
+    margin-inline-end: calc(-1 * var(--zenith-space-12));
+    color: var(--zenith-text-faint);
+    cursor: grab;
+    touch-action: none;
+}
+.zenith-order__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── A card's settings ───────────────────────────── */
+.zenith-widget-settings .zenith-dialog__body {
+    display: flex;
+    flex-direction: column;
+}
+.zenith-widget-settings__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-8);
+    min-height: 48px;
+    border-bottom: 1px solid var(--zenith-line);
+}
+.zenith-widget-settings__row:last-child {
+    border-bottom: none;
+}
+.zenith-widget-settings__label {
+    color: var(--zenith-text-normal);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-widget-settings__remove {
+    margin-inline-end: auto;
+}
+
+/* A choice among a few words. */
+.zenith-widget-settings__presets {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-2);
+}
+.zenith-root .zenith-widget-settings__presets button {
+    height: auto;
+    min-height: 30px;
+    padding: var(--zenith-space-4) var(--zenith-space-12);
+    border: none;
+    border-radius: var(--zenith-radius-sm);
+    background: none;
+    box-shadow: none;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+    cursor: pointer;
+    transition:
+        color var(--zenith-transition-fast),
+        background var(--zenith-transition-fast);
+}
+@media (hover: hover) {
+    .zenith-root .zenith-widget-settings__presets button:hover:not(:disabled) {
+        color: var(--zenith-text-normal);
     }
-    .zenith-dashboard.has-panel .zenith-dashboard__railwrap {
-        left: calc(100% + var(--zenith-space-16));
+}
+.zenith-root .zenith-widget-settings__presets button.is-active {
+    background: var(--zenith-w-plate);
+    color: var(--zenith-text-normal);
+}
+@media (pointer: coarse) {
+    .zenith-root .zenith-widget-settings__presets button {
+        min-height: 40px;
     }
-    .zenith-dashboard__panelwrap {
-        position: sticky;
-        top: auto;
-        bottom: 0;
-        left: auto;
-        width: auto;
-        /* Out to the pane's edges, and down over the board's bottom inset. */
-        margin: var(--zenith-space-16) calc(-1 * var(--zenith-dash-gutter))
-            calc(-1 * var(--zenith-dash-pad-bottom));
-        z-index: var(--zenith-z-float);
-    }
-    .zenith-arrange {
-        position: static;
-        max-height: 62vh;
-        padding-bottom: var(--zenith-inset-bottom, 0px);
-        border-width: 1px 0 0;
-        border-radius: var(--zenith-radius-xl) var(--zenith-radius-xl) 0 0;
-    }
+}
+.zenith-root input.zenith-widget-settings__name {
+    flex: 1;
+    min-width: 0;
+    max-width: 14rem;
 }

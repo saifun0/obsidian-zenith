@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo, type CSSProperties } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { TFile, type App } from 'obsidian';
 import { useApp } from '../../../context/AppContext';
+import { useNow } from '../../../core/useNow';
 import { useZenithStore } from '../../../store';
 import type { DashboardWidgetProps } from '../widgets';
-import { ROOM_MEDIUM, useCardRoom } from '../cardRoom';
+import { ROOM_WIDE, useCardRoom } from '../cardRoom';
 import {
     JournalWriter,
     journalConfig,
@@ -17,27 +18,6 @@ import { ICON } from '../../../components/shared/iconSize';
 
 function padTwo(n: number): string {
     return n.toString().padStart(2, '0');
-}
-
-function dayProgress(date: Date): number {
-    const seconds = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds();
-    return (seconds / 86400) * 100;
-}
-
-/**
- * Time left today, precise enough to be worth reading near the end of it.
- *
- * Three phrasings rather than one with optional parts: an hour count and a
- * minute count decline differently in Russian, and "0 h 12 m" is not something
- * anyone says.
- */
-function formatRemaining(t: Translator, date: Date): string {
-    const mins = 24 * 60 - (date.getHours() * 60 + date.getMinutes());
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    if (h === 0) return t('clock.dayLeft.m', { minutes: m });
-    if (h < 2) return t('clock.dayLeft.hm', { hours: h, minutes: m });
-    return t('clock.dayLeft.h', { hours: h });
 }
 
 /**
@@ -109,9 +89,6 @@ async function openDailyNote(app: App, writer: JournalWriter, config: JournalCon
 /**
  * What a day carries, and the way into it: whether it has tasks, whether it
  * has a note, and opening — making, if need be — that note.
- *
- * Shared by the month and by the week that stands in for it on a narrow card,
- * so a day says the same thing about itself in both.
  */
 function useDays() {
     const { app } = useApp();
@@ -146,60 +123,6 @@ function useDays() {
 
     return { taskDays, hasNote, openDay };
 }
-
-/** The seven days of the week `today` is in, Monday first. */
-function weekOf(today: Date): Date[] {
-    const lead = (today.getDay() + 6) % 7;
-    return Array.from(
-        { length: 7 },
-        (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - lead + i)
-    );
-}
-
-/**
- * This week, a day to a column: what the month says about seven days, in the
- * one line a narrow card has for it. It used to be the whole month behind a
- * button that swapped it for the clock — half the card always out of sight,
- * and the half in sight chosen by whoever pressed last.
- */
-const WeekRow: React.FC<{ todayStr: string }> = React.memo(({ todayStr }) => {
-    const t = useTranslation();
-    const { taskDays, hasNote, openDay } = useDays();
-    const locale = dateLocale(t);
-    const weekdays = useMemo(() => weekdayLabels(locale), [locale]);
-    // The week is today's: reworked when the day turns, not every second.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `todayStr` is the day; the Date is made from now.
-    const days = useMemo(() => weekOf(new Date()), [todayStr]);
-
-    return (
-        <div className="zenith-clock__week">
-            {days.map((d, i) => {
-                const key = ymd(d);
-                return (
-                    <button
-                        key={key}
-                        className={`zenith-clock__wday${key === todayStr ? ' is-today' : ''}${i >= 5 ? ' is-weekend' : ''}`}
-                        onClick={() => openDay(d)}
-                        aria-current={key === todayStr ? 'date' : undefined}
-                        title={t('clock.openDay', {
-                            date: d.toLocaleDateString(locale, { day: 'numeric', month: 'long' }),
-                        })}
-                    >
-                        <span className="zenith-clock__wname" aria-hidden="true">
-                            {weekdays[i]}
-                        </span>
-                        <span className="zenith-clock__wnum">{d.getDate()}</span>
-                        <span className="zenith-cal__dots">
-                            {taskDays.has(key) && <i className="zenith-cal__dot is-task" />}
-                            {hasNote(d) && <i className="zenith-cal__dot is-note" />}
-                        </span>
-                    </button>
-                );
-            })}
-        </div>
-    );
-});
-WeekRow.displayName = 'WeekRow';
 
 const MiniCalendar: React.FC<{ todayStr: string }> = React.memo(({ todayStr }) => {
     const t = useTranslation();
@@ -309,84 +232,30 @@ MiniCalendar.displayName = 'MiniCalendar';
 
 // ── Component ────────────────────────────────────────
 
-/** A card this tall has room for the month under the clock; a shorter one gets the week. */
-const MONTH_BELOW_PX = 380;
-
 /**
- * The time, the date, how much of the day is gone — and the calendar the
- * date belongs to.
- *
- * How much calendar depends on the room, and all of it is in view at once:
- * the month beside the clock where the card is wide enough for both, the
- * month under it where the card is narrow but tall, and this week in a single
- * line where it is neither.
+ * The time and the date. A card the width of the board has the month beside
+ * them, each day a way into its note.
  */
 export const TimeWidget: React.FC<DashboardWidgetProps> = () => {
     const t = useTranslation();
-    const [now, setNow] = useState(() => new Date());
+    const now = useNow(1000);
     const room = useCardRoom();
-
-    useEffect(() => {
-        const id = window.setInterval(() => setNow(new Date()), 1000);
-        return () => window.clearInterval(id);
-    }, []);
-
-    const beside = room.width >= ROOM_MEDIUM;
-    const calendar = beside ? 'beside' : room.height >= MONTH_BELOW_PX ? 'below' : 'week';
-
-    const hours = padTwo(now.getHours());
-    const minutes = padTwo(now.getMinutes());
-    const seconds = padTwo(now.getSeconds());
-    const progress = dayProgress(now);
     const locale = dateLocale(t);
-    const weekday = now.toLocaleDateString(locale, { weekday: 'long' });
-    const dayMonth = now.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+    const date = now.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    });
 
     return (
-        <div className={`zenith-clock is-${calendar}`}>
-            {
-                <div className="zenith-clock__main">
-                    <div className="zenith-clock__time zenith-wfig">
-                        <span>{hours}</span>
-                        <span className="zenith-clock__colon">:</span>
-                        <span>{minutes}</span>
-                        {/* Sits on the digits' own baseline. Raised like a
-                            footnote it read as an annotation on the time rather
-                            than as part of it. */}
-                        <span className="zenith-clock__seconds">{seconds}</span>
-                    </div>
-
-                    {/* One line, not two stacked labels: this is a date, and a
-                        date is read as a date. */}
-                    <div className="zenith-clock__date">
-                        <span className="zenith-clock__weekday">{weekday}</span>
-                        <span className="zenith-clock__daymonth">{dayMonth}</span>
-                    </div>
-
-                    <div className="zenith-clock__day">
-                        {/* How much of the day is gone, drawn as the Progress
-                            card draws a period: one bar for one share. */}
-                        <span
-                            className="zenith-wbar"
-                            role="img"
-                            aria-label={t('clock.dayLabel', { percent: Math.round(progress) })}
-                            style={{ '--zenith-wbar': `${progress}%` } as CSSProperties}
-                        >
-                            <span className="zenith-wbar__fill" />
-                        </span>
-                        <div className="zenith-clock__meta">
-                            <span>{t('clock.dayElapsed', { percent: Math.round(progress) })}</span>
-                            <span>{formatRemaining(t, now)}</span>
-                        </div>
-                    </div>
-                </div>
-            }
-
-            {calendar === 'week' ? (
-                <WeekRow todayStr={ymd(now)} />
-            ) : (
-                <MiniCalendar todayStr={ymd(now)} />
-            )}
+        <div className="zenith-clock">
+            <div className="zenith-clock__main">
+                <span className="zenith-clock__time" role="timer">
+                    {now.getHours()}:{padTwo(now.getMinutes())}
+                </span>
+                <span className="zenith-clock__date">{date}</span>
+            </div>
+            {room.width >= ROOM_WIDE && <MiniCalendar todayStr={ymd(now)} />}
         </div>
     );
 };

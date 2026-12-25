@@ -13,10 +13,6 @@ describe('Arabic RTL layout', () => {
         join(__dirname, '../src/modules/prayer/components/PrayerWidget.tsx'),
         'utf8'
     );
-    const todayWidget = readFileSync(
-        join(__dirname, '../src/modules/journal/components/TodayWidget.tsx'),
-        'utf8'
-    );
     const ritualModal = readFileSync(
         join(__dirname, '../src/modules/journal/RitualModal.ts'),
         'utf8'
@@ -43,11 +39,7 @@ describe('Arabic RTL layout', () => {
         expect(prayerWidget).toContain('className="zenith-prayer__summary"');
         expect(styles).toContain('unicode-bidi: isolate');
     });
-    it('aligns the Today ritual row and ritual dialog for Arabic', () => {
-        expect(styles).toContain('.zenith-today__day {');
-        expect(styles).toContain('transform: scaleX(-1);');
-        expect(styles).toContain('text-align: right;');
-        expect(todayWidget).toContain('<ChevronRight size={ICON.md} className="zenith-today__go"');
+    it('aligns the ritual dialog for Arabic', () => {
         expect(ritualModal).toContain('this.containerEl.querySelector<HTMLElement>(');
         expect(ritualModal).toContain("addClass('zenith-ritual-modal__close')");
         expect(styles).toContain('.modal.zenith-ritual-modal-window .zenith-ritual-modal__close');

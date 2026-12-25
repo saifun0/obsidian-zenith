@@ -93,7 +93,8 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
         on: [
             ...BASICS,
             'dashboard.openOnStartup',
-            'dashboard.date',
+            'dashboard.day',
+            'dashboard.evening',
             'dashboard.periodProgress',
             'journal.dailyBlock',
             'journal.moodColors',
@@ -132,7 +133,7 @@ export const TEMPLATES: readonly ProfileTemplate[] = [
         on: [
             ...BASICS,
             'dashboard.openOnStartup',
-            'dashboard.date',
+            'dashboard.day',
             'dashboard.periodProgress',
             'dashboard.countdowns',
             'tasks.captureDaily',

@@ -1,4 +1,11 @@
-import { createContext, useContext, useLayoutEffect, useState, type RefObject } from 'react';
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useLayoutEffect,
+    useState,
+    type RefObject,
+} from 'react';
 
 /**
  * The room a widget has been given, as the card measured it.
@@ -28,8 +35,8 @@ export interface CardRoom {
     /** The card follows its content, so `height` is a limit rather than a size. */
     fit: boolean;
     /**
-     * Turn the card over to its settings. Absent where the card cannot be
-     * turned from inside — a board being arranged.
+     * Open the card's settings. Absent where they cannot be opened from inside:
+     * a board being arranged.
      *
      * For the line a widget draws when it has not been set up: "choose a
      * picture" is a line to press, not a line to read and then go looking for
@@ -45,6 +52,21 @@ export const CardRoomContext = createContext<CardRoom>(UNMEASURED);
 /** The room the card has given this widget. Zeros before the first measure, and off a card. */
 export function useCardRoom(): CardRoom {
     return useContext(CardRoomContext);
+}
+
+/** Where a widget puts the few words its card's head carries at the far end. */
+export const CardNoteContext = createContext<((note: string) => void) | null>(null);
+
+/**
+ * The note beside the card's title: "2 overdue · 9 today", "4 under way". One
+ * fact about the whole card, so its body can start with what it is a list of.
+ */
+export function useCardNote(note: string | null | undefined): void {
+    const set = useContext(CardNoteContext);
+    const said = note ?? '';
+    useEffect(() => {
+        set?.(said);
+    }, [set, said]);
 }
 
 /**
@@ -71,27 +93,6 @@ export function roomSpan(width: number): RoomSpan {
     if (width >= ROOM_WIDE) return 'wide';
     if (width >= ROOM_MEDIUM) return 'medium';
     return 'narrow';
-}
-
-/**
- * The height of a list row (`--zenith-w-row` in widget-kit.css): thirty pixels
- * under a pointer, thirty-six under a finger.
- */
-export function rowPx(): number {
-    return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
-        ? 36
-        : 30;
-}
-
-/**
- * How many rows of `rowPx` fit in `room` px, with `reserved` px spoken for.
- *
- * Never fewer than `min`: a list that shows nothing because the card is short
- * is worse than one that runs a line over.
- */
-export function rowsThatFit(room: number, rowPx: number, reserved = 0, min = 1): number {
-    if (room <= 0 || rowPx <= 0) return min;
-    return Math.max(min, Math.floor((room - reserved) / rowPx));
 }
 
 /**
@@ -127,22 +128,4 @@ export function useBodyBox(ref: RefObject<HTMLElement>, deps: readonly unknown[]
         // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller says what remounts the body.
     }, deps);
     return box;
-}
-
-/**
- * What a card that follows its content tells the widget inside it.
- *
- * Kept for the widget that asked first: the tasks card plans how many tasks
- * fit, and would otherwise be measuring a card that is in turn measuring it.
- * It is the room's height under its older name, and only on a card that fits.
- */
-export interface CardFit {
-    /** The body's ceiling, in px. Zero until the card has been measured once. */
-    maxBody: number;
-}
-
-/** The card's ceiling, when the card follows its content; null when it does not. */
-export function useCardFit(): CardFit | null {
-    const room = useCardRoom();
-    return room.fit ? { maxBody: room.height } : null;
 }

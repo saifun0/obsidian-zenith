@@ -25,7 +25,6 @@ export const dashboardSettingsSchema = coreSchema({
                     type: 'text',
                     key: 'dashboardHeadingText',
                     labelKey: 'settings.dashHeadingText',
-                    descKey: 'settings.dashHeadingText.desc',
                     default: '',
                     layout: 'stack',
                     // Only worth a row when it is the one being shown.
@@ -33,7 +32,7 @@ export const dashboardSettingsSchema = coreSchema({
                 },
                 // Beside the heading it sits under, rather than in the
                 // generated list with the rest.
-                { type: 'feature', key: 'dashboard.date' },
+                { type: 'feature', key: 'dashboard.day' },
                 // The switch, or — with the Homepage plugin on — why there
                 // is none: two plugins each opening their page at startup
                 // is a race one of them loses at random.

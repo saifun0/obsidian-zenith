@@ -1,22 +1,29 @@
-import React, { useState } from 'react';
-import { CalendarDays, Clock, Gauge, MapPin, RotateCw, Sun, Wind } from 'lucide-react';
+import React, { useState, type FC } from 'react';
+import { Platform } from 'obsidian';
+import { ChevronRight, RotateCw } from 'lucide-react';
 import { Modal } from '../../../components/shared/Modal';
-import { Tabs } from '../../../components/shared/Tabs';
-import type { Translator } from '../../../core/i18n';
+import { ICON } from '../../../components/shared/iconSize';
+import { intlLocale, type Translator } from '../../../core/i18n';
+import { useFeature } from '../../../core/useFeature';
 import type { WeatherUnit } from '../../../store/settingsSlice';
 import { describeWeather } from '../weatherService';
-import { temperature } from '../weatherFormat';
-import { locationNowMs } from '../sun';
+import {
+    compass,
+    europeanAqiBand,
+    measured,
+    temperature,
+    unitSystem,
+    uvBand,
+    wind as windOf,
+} from '../weatherFormat';
+import { clockLabel, locationNowMs } from '../sun';
 import type { WeatherData } from '../weatherTypes';
-import { WeatherGlyph } from './WeatherGlyph';
-import { MetricGrid } from './MetricGrid';
-import { SunPanel } from './SunPanel';
 import { AirPanel } from './AirPanel';
-import { HourlyStrip } from './HourlyStrip';
 import { DailyForecastList } from './DailyForecastList';
-
-import { ICON } from '../../../components/shared/iconSize';
-type TabId = 'now' | 'hourly' | 'daily' | 'sun' | 'air';
+import { HourCurve, rainAhead } from './HourCurve';
+import { MetricGrid } from './MetricGrid';
+import { MoonCard } from './MoonCard';
+import { SunArc } from './SunArc';
 
 interface Props {
     data: WeatherData;
@@ -30,21 +37,15 @@ interface Props {
     onClose: () => void;
 }
 
+/** The place's own name, without the region and the country after it. */
+export const cityOf = (data: WeatherData) => data.location.split(',')[0].trim();
+
 /**
- * Full-detail view shown when the card is clicked.
- *
- * Tabbed rather than one long scroll. There is now roughly five times as much
- * data as the old panel showed, and stacking all of it vertically would mean a
- * phone user scrolling past the hourly strip and a ten-day list to reach the
- * air quality — while also forcing every section to render whether or not it is
- * being looked at, which is exactly what made the panel expensive on mobile.
- *
- * The shell is the shared `Modal`: it already handles Escape, scrim clicks,
- * background scroll locking, the focus trap, the `zenith-root` token
- * re-declaration a portal needs, and the phone bottom-sheet layout. The old
- * bespoke portal reimplemented half of that and omitted the rest.
+ * The weather in full, on one page: the days ahead first, then today by the
+ * hour, the sun, and four figures about now. The rest — pressure, pollutants,
+ * pollen, the moon — is behind "More".
  */
-export const WeatherExpanded: React.FC<Props> = ({
+export const WeatherExpanded: FC<Props> = ({
     data,
     unit,
     forecastDays,
@@ -55,86 +56,134 @@ export const WeatherExpanded: React.FC<Props> = ({
     onRefresh,
     onClose,
 }) => {
-    const [tab, setTab] = useState<TabId>('now');
-
+    const [more, setMore] = useState(false);
+    const showHours = useFeature('weather.hourly');
+    const showSun = useFeature('weather.sun');
     const look = describeWeather(data.code, data.isDay);
-    const hourly = data.hourly ?? [];
-    const daily = (data.daily ?? []).slice(0, Math.max(1, forecastDays || 10));
-    const nowMs = locationNowMs(data, now);
+    const daily = data.daily.slice(0, Math.max(1, forecastDays || 7));
+    const wet = rainAhead(data.hourly);
+    const aqi = showAir ? data.air?.europeanAqi : null;
+    const uv = uvBand(data.uvIndex);
+    const low = (word: string) => word.toLocaleLowerCase(t.locale);
 
-    const tabs = [
-        { id: 'now', label: t('weather.tab.now'), icon: <Gauge size={ICON.sm} /> },
-        { id: 'hourly', label: t('weather.tab.hourly'), icon: <Clock size={ICON.sm} /> },
-        { id: 'daily', label: t('weather.tab.daily'), icon: <CalendarDays size={ICON.sm} /> },
-        { id: 'sun', label: t('weather.tab.sun'), icon: <Sun size={ICON.sm} /> },
-        ...(showAir
-            ? [{ id: 'air', label: t('weather.tab.air'), icon: <Wind size={ICON.sm} /> }]
-            : []),
-    ];
-
-    const header = (
-        <div className="zenith-weather-modal__head">
-            <WeatherGlyph
-                kind={look.glyph}
-                size={64}
-                className="zenith-weather__icon"
-                label={t(look.labelKey)}
-            />
-            <div className="zenith-weather-modal__head-text zenith-weather__temp-group">
-                <span className="zenith-weather__temp zenith-serif">
-                    {temperature(data.tempC, unit)}°
-                </span>
-                <span className="zenith-weather__condition">{t(look.labelKey)}</span>
-                <span className="zenith-weather__location">
-                    <MapPin size={ICON.sm} />
-                    <span>{data.location}</span>
-                    <button
-                        className="zenith-btn zenith-btn--fine zenith-weather__refresh"
-                        onClick={onRefresh}
-                        aria-label={t('weather.refresh')}
-                        title={t('weather.refresh')}
-                    >
-                        <RotateCw size={ICON.sm} className={loading ? 'zenith-spin' : ''} />
-                    </button>
-                </span>
+    const lead = (
+        <div className="zenith-wx__lead">
+            <b>{temperature(data.tempC, unit)}°</b>
+            <div>
+                <h2>{t(look.labelKey)}</h2>
+                <p>
+                    {t('weather.feels', {
+                        place: cityOf(data),
+                        temp: temperature(data.feelsLikeC, unit),
+                    })}
+                </p>
             </div>
         </div>
     );
+    const facts: Array<[string, string]> = [
+        [
+            measured(windOf(data.windKmh, unitSystem(unit)), t),
+            t('weather.facts.wind', { dir: t(`weather.wind.${compass(data.windDir)}`) }),
+        ],
+        [`${Math.round(data.humidity)}%`, t('weather.facts.humidity')],
+        [
+            String(Math.round(data.uvIndex)),
+            t('weather.facts.uv', { band: low(t(`weather.uv.${uv}`)) }),
+        ],
+        ...(aqi !== null && aqi !== undefined
+            ? [
+                  [
+                      String(Math.round(aqi)),
+                      t('weather.facts.air', {
+                          band: low(t(`weather.aqi.${europeanAqiBand(aqi)}`)),
+                      }),
+                  ] as [string, string],
+              ]
+            : []),
+    ];
 
     return (
         <Modal
-            title={t('weather.detailsTitle')}
-            header={header}
-            size="lg"
-            className="zenith-weather-modal"
+            title={t('widget.weather')}
+            header={Platform.isPhone ? undefined : lead}
+            size="md"
+            className="zenith-wx-window"
             onClose={onClose}
         >
-            <Tabs tabs={tabs} activeTab={tab} onTabChange={(id) => setTab(id as TabId)} />
+            {Platform.isPhone && lead}
 
-            {/* Only the active tab is mounted: the sparkline maths, the arc and
-                the ten-day list are all real work, and a phone should not pay
-                for the four panels nobody is looking at. */}
-            <div className="zenith-weather-modal__body">
-                {tab === 'now' && <MetricGrid data={data} unit={unit} t={t} />}
+            <section>
+                <h3>{t(daily.length > 7 ? 'weather.week.long' : 'weather.week')}</h3>
+                <DailyForecastList daily={daily} unit={unit} t={t} />
+            </section>
 
-                {tab === 'hourly' &&
-                    (hourly.length > 0 ? (
-                        <HourlyStrip hourly={hourly} unit={unit} t={t} detailed />
-                    ) : (
-                        <p className="zenith-weather__note">{t('weather.noData')}</p>
-                    ))}
+            {showHours && data.hourly.length > 2 && (
+                <section>
+                    <h3>{t('weather.byHour')}</h3>
+                    <HourCurve hourly={data.hourly} unit={unit} t={t} />
+                    {wet && (
+                        <p className="zenith-wx__wet">
+                            {t('weather.rainFrom', {
+                                time: clockLabel(wet.time),
+                                pct: wet.precipProb,
+                            })}
+                        </p>
+                    )}
+                </section>
+            )}
 
-                {tab === 'daily' &&
-                    (daily.length > 0 ? (
-                        <DailyForecastList daily={daily} unit={unit} t={t} detailed />
-                    ) : (
-                        <p className="zenith-weather__note">{t('weather.noData')}</p>
-                    ))}
+            {showSun && data.daily[0]?.sunrise && (
+                <section>
+                    <h3>{t('weather.tab.sun')}</h3>
+                    <SunArc data={data} nowMs={locationNowMs(data, now)} t={t} />
+                </section>
+            )}
 
-                {tab === 'sun' && <SunPanel data={data} nowMs={nowMs} t={t} />}
+            <dl className="zenith-wfacts zenith-wx__facts">
+                {facts.map(([value, label]) => (
+                    <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
+            </dl>
 
-                {tab === 'air' && <AirPanel air={data.air} t={t} />}
-            </div>
+            <button
+                type="button"
+                className="zenith-btn zenith-btn--word zenith-wx__more"
+                aria-expanded={more}
+                onClick={() => setMore(!more)}
+            >
+                <ChevronRight size={ICON.sm} />
+                {t('weather.more')}
+            </button>
+            {more && (
+                <>
+                    <MetricGrid data={data} unit={unit} t={t} />
+                    {showAir && <AirPanel air={data.air} t={t} />}
+                    {showSun && <MoonCard latitude={data.place.lat} t={t} />}
+                </>
+            )}
+
+            <footer className="zenith-wx__foot">
+                <span>
+                    {t('weather.source', {
+                        time: new Date(data.fetchedAt).toLocaleTimeString(intlLocale(t.locale), {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                        }),
+                    })}
+                </span>
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon"
+                    aria-label={t('weather.refresh')}
+                    title={t('weather.refresh')}
+                    onClick={onRefresh}
+                >
+                    <RotateCw size={ICON.md} className={loading ? 'zenith-spin' : ''} />
+                </button>
+            </footer>
         </Modal>
     );
 };

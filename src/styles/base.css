@@ -146,19 +146,6 @@
     }
 }
 
-@keyframes zenith-slide-down {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-        max-height: 0;
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-        max-height: 500px;
-    }
-}
-
 @keyframes zenith-spin {
     to {
         transform: rotate(360deg);
@@ -206,16 +193,6 @@
     to {
         opacity: 1;
         transform: scale(1);
-    }
-}
-
-@keyframes zenith-pulse {
-    0%,
-    100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.6;
     }
 }
 

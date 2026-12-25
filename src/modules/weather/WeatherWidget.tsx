@@ -1,176 +1,72 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import {
-    ArrowDown,
-    ArrowUp,
-    CloudOff,
-    Droplets,
-    MapPin,
-    Maximize2,
-    RotateCw,
-    Thermometer,
-    Wind,
-} from 'lucide-react';
+import React, { useCallback, useEffect, useState, type FC } from 'react';
+import { CloudOff, MapPin } from 'lucide-react';
 import { useZenithStore } from '../../store';
-import { resolveLocale, useTranslation } from '../../core/i18n';
+import { resolveLocale, useTranslation, type Translator } from '../../core/i18n';
 import { useNow } from '../../core/useNow';
-import type { DashboardWidgetProps } from '../dashboard/widgets';
-import { ROOM_WIDE, useCardRoom } from '../dashboard/cardRoom';
-import type { WidgetSize } from '../dashboard/grid/gridTypes';
+import { useFeature } from '../../core/useFeature';
+import { useApp } from '../../context/AppContext';
+import { FailLine } from '../../components/shared/FailLine';
+import { Segmented } from '../../components/shared/Segmented';
+import { ICON } from '../../components/shared/iconSize';
+import { openZenithSettings } from '../../settings/openSettings';
 import { preferredPlace, searchPlaces } from '../../services/geocode';
+import type { DashboardWidgetProps, WidgetSettingsProps } from '../dashboard/widgets';
+import { useWidgetConfig } from '../dashboard/widgetConfig';
+import { WidgetEmpty } from '../dashboard/components/WidgetEmpty';
 import { getCachedWeather, getWeather, describeWeather, type WeatherData } from './weatherService';
 import { measured, temperature, unitSystem, wind as windOf } from './weatherFormat';
-import { WeatherGlyph } from './components/WeatherGlyph';
-import { HourlySparkline, SunLine } from './components/HourlySparkline';
-import { HourlyStrip } from './components/HourlyStrip';
-import { DailyForecastList } from './components/DailyForecastList';
-import { WeatherExpanded } from './components/WeatherExpanded';
+import { HourCurve } from './components/HourCurve';
+import { WeekColumns } from './components/WeekColumns';
+import { WeatherExpanded, cityOf } from './components/WeatherExpanded';
 
-import { ICON } from '../../components/shared/iconSize';
-import { FailLine } from '../../components/shared/FailLine';
-import { WidgetEmpty } from '../dashboard/components/WidgetEmpty';
-import { useApp } from '../../context/AppContext';
-import { openZenithSettings } from '../../settings/openSettings';
 /** How often the card re-reads the clock, for "now" markers and countdowns. */
 const TICK_MS = 60_000;
 
-// ── Shared blocks ────────────────────────────────────
+/** What the card draws under the figure. */
+const SHOWS = ['week', 'hours', 'now'] as const;
+type Shows = (typeof SHOWS)[number];
 
-/** Place name with a refresh button. */
-const LocationLine: React.FC<{
-    location: string;
-    loading: boolean;
-    label: string;
-    onRefresh: () => void;
-}> = ({ location, loading, label, onRefresh }) => (
-    <div className="zenith-weather__location">
-        <MapPin size={ICON.xs} />
-        <span>{location}</span>
-        <button
-            className="zenith-btn zenith-btn--fine zenith-weather__refresh"
-            onClick={(e) => {
-                // Never let a click on the button reach the card, which opens
-                // the expanded panel.
-                e.stopPropagation();
-                onRefresh();
-            }}
-            aria-label={label}
-            title={label}
-        >
-            <RotateCw size={ICON.xs} className={loading ? 'zenith-spin' : ''} />
-        </button>
+interface WeatherCardConfig extends Record<string, unknown> {
+    shows: Shows;
+}
+
+function normalizeWeatherCard(raw: Record<string, unknown> | undefined): WeatherCardConfig {
+    return { shows: SHOWS.find((id) => id === raw?.shows) ?? 'week' };
+}
+
+/** At this chance of rain tomorrow, the card says so instead of the day's range. */
+const LIKELY = 50;
+
+/** The one line under the weather: the place, and what to know before going out. */
+function aboutDay(data: WeatherData, unit: 'c' | 'f', t: Translator): string {
+    const place = cityOf(data);
+    const [today, tomorrow] = data.daily;
+    if (tomorrow && tomorrow.precipProb >= LIKELY && today && today.precipProb < LIKELY) {
+        return t('weather.card.rainTomorrow', { place });
+    }
+    return today
+        ? t('weather.card.range', {
+              place,
+              high: temperature(today.tempMaxC, unit),
+              low: temperature(today.tempMinC, unit),
+          })
+        : place;
+}
+
+/** The card's own shape while it waits, so the board does not jump. */
+const WeatherSkeleton: FC<{ label: string }> = ({ label }) => (
+    <div className="zenith-wx is-loading" role="status" aria-busy="true" aria-label={label}>
+        <span className="zenith-skeleton" />
+        <span className="zenith-skeleton" />
     </div>
 );
 
 /**
- * The card's detail chips — icons only, no labels, so they stay language-free
- * and fit the cell. The labelled, full set lives in the expanded panel.
+ * The weather: now as a figure, and the week as seven columns — or the hours,
+ * or nothing but now, as the card's settings say. A press opens all of it.
  */
-const DetailsRow: React.FC<{ data: WeatherData; unit: 'c' | 'f' }> = ({ data, unit }) => {
-    const t = useTranslation();
-    const w = windOf(data.windKmh, unitSystem(unit));
-    return (
-        <div className="zenith-weather__details">
-            <span className="zenith-weather__detail">
-                <Thermometer size={ICON.xs} /> {temperature(data.feelsLikeC, unit)}°
-            </span>
-            <span className="zenith-weather__detail">
-                <Droplets size={ICON.xs} /> {Math.round(data.humidity)}%
-            </span>
-            <span className="zenith-weather__detail">
-                <Wind size={ICON.xs} /> {measured(w, t)}
-            </span>
-        </div>
-    );
-};
-
-/**
- * The sm card's stat strip: today's range, plus the two numbers the detail row
- * would have carried if there were room for it.
- */
-const SmallStats: React.FC<{ data: WeatherData; unit: 'c' | 'f' }> = ({ data, unit }) => {
-    const today = data.daily?.[0];
-    return (
-        <div className="zenith-weather__sm-stats">
-            {today && (
-                <>
-                    <span className="zenith-weather__sm-stat">
-                        <ArrowUp size={ICON.xs} /> {temperature(today.tempMaxC, unit)}°
-                    </span>
-                    <span className="zenith-weather__sm-stat">
-                        <ArrowDown size={ICON.xs} /> {temperature(today.tempMinC, unit)}°
-                    </span>
-                </>
-            )}
-            <span className="zenith-weather__sm-stat">
-                <Thermometer size={ICON.xs} /> {temperature(data.feelsLikeC, unit)}°
-            </span>
-            <span className="zenith-weather__sm-stat">
-                <Droplets size={ICON.xs} /> {Math.round(data.humidity)}%
-            </span>
-        </div>
-    );
-};
-
-/**
- * The card's own shape while it waits.
- *
- * A lone spinner in an empty cell made the dashboard jump on every refresh: the
- * card lost its height, the neighbours reflowed, and the data came back into a
- * different layout than it left. Holding the shape and shimmering makes a
- * refresh look like the card thinking rather than the grid rearranging itself.
- */
-const WeatherSkeleton: React.FC<{ size: string; label: string }> = ({ size, label }) => (
-    <div
-        className={`zenith-weather zenith-weather--${size} zenith-weather--loading`}
-        role="status"
-        aria-busy="true"
-        aria-label={label}
-    >
-        <div className="zenith-weather__main">
-            <span className="zenith-skeleton zenith-weather__sk-icon" />
-            <div className="zenith-weather__sk-lines">
-                <span className="zenith-skeleton zenith-weather__sk-temp" />
-                <span className="zenith-skeleton zenith-weather__sk-cond" />
-                <span className="zenith-skeleton zenith-weather__sk-place" />
-            </div>
-        </div>
-        <span className="zenith-skeleton zenith-weather__sk-chart" />
-    </div>
-);
-
-/**
- * The card renders a different amount of detail per size preset, and each
- * variant is built to fit its cell without scrolling:
- *
- *   sm — conditions, temperature, place, the 12-hour trend and today's sun.
- *   md — plus the detail chips and the hourly strip.
- *   lg — plus the multi-day forecast.
- *
- * That's why there are no collapse toggles: the size *is* the control. For a
- * full read at any preset, clicking the card opens the expanded panel.
- */
-/** A card with this much height has room for the days ahead. */
-const DAILY_MIN_PX = 400;
-
-/** The width an hour takes on the card: its label, its glyph and its temperature. */
-const HOUR_PX = 46;
-
-export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = 'sm' }) => {
-    // What the card draws follows the room it has, not the name of its preset
-    // (see cardRoom.ts): the compact card with the day's curve where it is
-    // narrow, the wide one with the hours across it where it is not, and the
-    // days ahead under either wherever there is the height for them. A
-    // "medium" card in a phone's column used to be the wide composition
-    // squeezed into a third of the width it was drawn for.
-    const room = useCardRoom();
-    const size: WidgetSize =
-        room.width <= 0
-            ? preset
-            : room.height >= DAILY_MIN_PX
-              ? 'lg'
-              : room.width >= ROOM_WIDE
-                ? 'md'
-                : 'sm';
+export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.forecast' }) => {
+    const [{ shows }] = useWidgetConfig(instanceId, normalizeWeatherCard);
     const t = useTranslation();
     const { plugin } = useApp();
     const override = useZenithStore((s) => s.settings.weatherPlace);
@@ -182,22 +78,19 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
     const language = useZenithStore((s) => s.settings.language);
     const updateSettings = useZenithStore((s) => s.updateSettings);
     const unit = useZenithStore((s) => s.settings.weatherUnit);
-    const showHourly = useZenithStore((s) => s.settings.weatherShowHourly);
-    const showSun = useZenithStore((s) => s.settings.weatherShowSun);
+    const hoursOn = useFeature('weather.hourly');
     const forecastDays = useZenithStore((s) => s.settings.weatherForecastDays);
     const lang = resolveLocale(language);
 
     const now = useNow(TICK_MS);
     const [data, setData] = useState<WeatherData | null>(() => getCachedWeather(place));
     const [loading, setLoading] = useState(false);
-    const [refreshing, setRefreshing] = useState(false);
     const [failed, setFailed] = useState(false);
     const [expanded, setExpanded] = useState(false);
 
     const load = useCallback(
         async (force = false) => {
             setLoading(true);
-            if (force) setRefreshing(true);
             setFailed(false);
             try {
                 const result = await getWeather({ place, allowIpLookup, lang, includeAir, force });
@@ -205,7 +98,6 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
                 setFailed(result === null);
             } finally {
                 setLoading(false);
-                setRefreshing(false);
             }
         },
         [place, allowIpLookup, lang, includeAir]
@@ -237,28 +129,16 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
         };
     }, [place, legacyCity, lang, updateSettings]);
 
-    // Whether the compact card came out taller than its cell. Measured with the
-    // chart in place and marked on the element rather than kept in state: it
-    // answers to nothing but the drawing it corrects (see `is-tight`).
-    const cardRef = useRef<HTMLDivElement>(null);
-    useLayoutEffect(() => {
-        const el = cardRef.current;
-        if (!el) return;
-        el.classList.remove('is-tight');
-        if (size === 'sm' && el.scrollHeight > el.clientHeight + 1) el.classList.add('is-tight');
-    }, [size, room.width, room.height, data, loading, refreshing, showSun, unit, language]);
-
     // ── Loading takeover ─────────────────────────────
-    // On a manual refresh (or first load with no cache), hide everything and
-    // show just a centered spinner. Suppressed while the panel is open so a
-    // refresh from inside it doesn't yank the whole card out.
-    if ((refreshing || (!data && loading)) && !expanded) {
-        return <WeatherSkeleton size={size} label={t('weather.loading')} />;
+    // On the first load with no cache. Suppressed while the window is open, so
+    // a refresh from inside it doesn't yank the card out.
+    if (!data && loading) {
+        return <WeatherSkeleton label={t('weather.loading')} />;
     }
 
     if (!data) {
         return (
-            <div className="zenith-weather">
+            <div className="zenith-wx">
                 {failed && !place ? (
                     // Nothing broke: nobody has said where to look.
                     <WidgetEmpty icon={<MapPin size={ICON.sm} />}>
@@ -283,91 +163,41 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
     }
 
     const look = describeWeather(data.code, data.isDay);
-    const hourly = data.hourly ?? [];
-    const daily = (data.daily ?? []).slice(0, Math.max(0, forecastDays));
-    const today = data.daily?.[0];
-
-    const withDetails = size !== 'sm';
-    const withSpark = size === 'sm' && hourly.length >= 3;
-    const withHourly = size !== 'sm' && showHourly && hourly.length > 0;
-    const withDaily = size === 'lg' && daily.length > 0;
+    const days = data.daily.slice(0, Math.min(7, forecastDays));
 
     return (
-        <div
-            ref={cardRef}
-            className={`zenith-weather zenith-weather--${size} zenith-weather--interactive`}
-            role="button"
-            tabIndex={0}
-            aria-label={t('weather.openDetails')}
-            title={t('weather.openDetails')}
-            onClick={() => {
-                // Portals bubble through the React tree, so a click inside the
-                // open panel reaches here too — ignore it while expanded.
-                if (!expanded) setExpanded(true);
-            }}
-            onKeyDown={(e) => {
-                if (expanded) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setExpanded(true);
-                }
-            }}
-        >
-            <Maximize2 className="zenith-weather__expand-hint" size={ICON.md} aria-hidden="true" />
-
-            <div className="zenith-weather__top">
-                <div className="zenith-weather__main">
-                    <WeatherGlyph
-                        kind={look.glyph}
-                        size={size === 'sm' ? 52 : 62}
-                        className="zenith-weather__icon"
-                        label={t(look.labelKey)}
-                    />
-                    <div className="zenith-weather__temp-group">
-                        <span className="zenith-weather__temp zenith-wfig-face">
-                            {temperature(data.tempC, unit)}°
-                        </span>
-                        <span className="zenith-weather__condition">{t(look.labelKey)}</span>
-                        <LocationLine
-                            location={data.location}
-                            loading={loading}
-                            label={t('weather.refresh')}
-                            onRefresh={() => void load(true)}
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {size === 'sm' && <SmallStats data={data} unit={unit} />}
-            {withDetails && <DetailsRow data={data} unit={unit} />}
-
-            {withSpark && (
-                <HourlySparkline hourly={hourly} daily={data.daily ?? []} unit={unit} t={t} />
-            )}
-
-            {showSun && <SunLine today={today} t={t} />}
-
-            {withHourly && (
-                <div className="zenith-weather__section zenith-weather__section--hourly">
-                    <span className="zenith-weather__section-title">{t('weather.tab.hourly')}</span>
-                    <HourlyStrip
-                        hourly={hourly}
-                        unit={unit}
-                        t={t}
-                        columns={Math.max(4, Math.floor(room.width / HOUR_PX))}
-                    />
-                </div>
-            )}
-
-            {withDaily && (
-                <div className="zenith-weather__section">
-                    <span className="zenith-weather__section-title">
-                        {t('weather.forecastDays', { count: daily.length })}
+        <>
+            <button
+                type="button"
+                className="zenith-wx"
+                aria-label={t('weather.openDetails')}
+                onClick={() => setExpanded(true)}
+            >
+                <span className="zenith-wx__now">
+                    <b>{temperature(data.tempC, unit)}°</b>
+                    <span>
+                        <span>{t(look.labelKey)}</span>
+                        <small>{aboutDay(data, unit, t)}</small>
                     </span>
-                    <DailyForecastList daily={daily} unit={unit} t={t} />
-                </div>
-            )}
-
+                </span>
+                {shows === 'week' && days.length > 1 && (
+                    <WeekColumns days={days} unit={unit} t={t} />
+                )}
+                {shows === 'hours' && hoursOn && (
+                    <HourCurve hourly={data.hourly} unit={unit} t={t} />
+                )}
+                {shows === 'now' && (
+                    <span className="zenith-wx__about">
+                        {[
+                            `${t('weather.feelsLike')} ${temperature(data.feelsLikeC, unit)}°`,
+                            `${t('weather.humidity')} ${Math.round(data.humidity)}%`,
+                            `${t('weather.wind')} ${measured(windOf(data.windKmh, unitSystem(unit)), t)}`,
+                        ].map((said) => (
+                            <span key={said}>{said}</span>
+                        ))}
+                    </span>
+                )}
+            </button>
             {expanded && (
                 <WeatherExpanded
                     data={data}
@@ -381,6 +211,23 @@ export const WeatherWidget: React.FC<DashboardWidgetProps> = ({ size: preset = '
                     onClose={() => setExpanded(false)}
                 />
             )}
+        </>
+    );
+};
+
+/** What the card shows under the figure, for the card's settings. */
+export const WeatherCardSettings: FC<WidgetSettingsProps> = ({ instanceId }) => {
+    const t = useTranslation();
+    const [{ shows }, setConfig] = useWidgetConfig(instanceId, normalizeWeatherCard);
+    return (
+        <div className="zenith-widget-settings__row">
+            <span className="zenith-widget-settings__label">{t('weather.card.shows')}</span>
+            <Segmented
+                label={t('weather.card.shows')}
+                value={shows}
+                onChange={(id) => setConfig({ shows: id })}
+                options={SHOWS.map((id) => ({ id, label: t(`weather.card.shows.${id}`) }))}
+            />
         </div>
     );
 };

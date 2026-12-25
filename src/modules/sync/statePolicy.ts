@@ -95,7 +95,6 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     contentTypes: { scope: 'shared', merge: 'byId' },
 
     // ── Calendar behaviour (config, not view state) ──
-    calendarWidgetRowLabel: { scope: 'shared' },
     calendarHorizonDays: { scope: 'shared' },
     calendarShowOverdue: { scope: 'shared' },
     calendarSpanColors: { scope: 'shared' },
@@ -106,7 +105,6 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     // ── Dashboard content (not placement) ──
     dashboardHeading: { scope: 'shared' },
     dashboardHeadingText: { scope: 'shared' },
-    dashboardShowDate: { scope: 'shared' },
     dashboardPresets: { scope: 'shared', merge: 'byId' },
 
     // ── Dashboard wallpaper ──

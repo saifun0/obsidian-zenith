@@ -56,6 +56,8 @@ export interface PageTool {
     disabled?: boolean;
     /** For a mark that is a switch: whether it is on. */
     pressed?: boolean;
+    /** How many things wait behind it, in its corner; nothing at zero. */
+    count?: number;
 }
 
 /**
@@ -118,6 +120,7 @@ export const PageHead: FC<PageHeadProps> = ({
                                 hint={tool.hint}
                                 pressed={tool.pressed}
                                 disabled={tool.disabled}
+                                count={tool.count}
                                 onClick={tool.onClick}
                             />
                         ))}
@@ -154,6 +157,7 @@ interface PageHeadButtonProps {
     disabled?: boolean;
     /** For a mark that is a switch: whether it is on. */
     pressed?: boolean;
+    count?: number;
 }
 
 /** One of the marks at the end of a {@link PageHead}. */
@@ -164,6 +168,7 @@ export const PageHeadButton: FC<PageHeadButtonProps> = ({
     onClick,
     disabled,
     pressed,
+    count = 0,
 }) => (
     <button
         type="button"
@@ -175,5 +180,10 @@ export const PageHeadButton: FC<PageHeadButtonProps> = ({
         onClick={onClick}
     >
         <Icon size={ICON.md} />
+        {count > 0 && (
+            <span className="zenith-phead__count" aria-hidden="true">
+                {count > 99 ? '99+' : count}
+            </span>
+        )}
     </button>
 );

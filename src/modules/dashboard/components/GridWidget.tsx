@@ -1,5 +1,4 @@
 import React, {
-    useEffect,
     useLayoutEffect,
     useMemo,
     useRef,
@@ -7,8 +6,7 @@ import React, {
     type CSSProperties,
     type FC,
 } from 'react';
-import { MoreHorizontal, RotateCcw, Settings2, SlidersHorizontal, Trash2, X } from 'lucide-react';
-import { DynamicIcon } from '../../../components/shared/DynamicIcon';
+import { GripVertical, MoreHorizontal, RectangleHorizontal, Square, X } from 'lucide-react';
 import type { WidgetSize } from '../grid/gridTypes';
 import { widgetLabel } from '../widgets';
 import type { DashboardWidgetDefinition } from '../widgets';
@@ -17,41 +15,32 @@ import { useWidgetBodiesReady } from '../startupGate';
 import { useZenithStore } from '../../../store';
 import { useLongPress } from '../../../core/useLongPress';
 import { cardNameOf } from '../widgetConfig';
-import { MemberSettings } from './MemberSettings';
-import { CardRoomContext, useBodyBox, type CardRoom } from '../cardRoom';
+import { CardNoteContext, CardRoomContext, useBodyBox, type CardRoom } from '../cardRoom';
+import { WidgetSettingsDialog } from './WidgetSettingsDialog';
 
 import { ICON } from '../../../components/shared/iconSize';
-/** Travel that turns a tap into a drag. Below it, a press is a click. */
-const TAP_SLOP_PX = 6;
-
-/** How long the card takes to turn, and so how long its back outlives the turn. */
-const FLIP_MS = 460;
 
 interface GridWidgetProps {
     def: DashboardWidgetDefinition;
     /**
      * This card's layout id. The same as the widget's own id for the first
      * copy; `picture.frame#2` and up for the rest. It is what the widget's own
-     * settings are stored under, so it goes to both faces of the card.
+     * settings are stored under.
      */
     instanceId: string;
-    /** Absolute placement (grid mode) or plain height (stacked mode). */
+    /** Absolute placement on the board. */
     style: CSSProperties;
     editing?: boolean;
     dragging?: boolean;
     /** Pointer handlers from `useGridDrag`. */
     dragProps?: Partial<React.ComponentProps<'div'>>;
-    /** Showing its settings instead of itself. */
-    flipped?: boolean;
-    /** Just added from the gallery: marked for a moment so it can be found. */
+    /** Just added from the list: marked for a moment so it can be found. */
     fresh?: boolean;
     /**
      * The card is following its content: the height it may not pass, and where
      * to say what it needs. Null for a card drawn at the height it was given.
      */
     fit?: { ceilingPx: number; onNeeded: (instanceId: string, px: number) => void } | null;
-    /** Turn the card over, or back. */
-    onFlip?: (flipped: boolean) => void;
     /** Preset the widget is currently rendered at. */
     size: WidgetSize;
     /** Presets this widget offers, smallest first. */
@@ -62,20 +51,19 @@ interface GridWidgetProps {
     onModuleSettings?: () => void;
 }
 
+const stop = (e: React.PointerEvent) => e.stopPropagation();
+
 /**
- * A single widget positioned on the dashboard grid. The card always fills its
- * cell exactly — that's what makes neighbouring widgets line up — so the body
- * scrolls internally when the content is taller than the chosen size preset.
+ * A single widget on the dashboard: its name in the planner's hand, a note
+ * about the whole of it at the far end, and what it draws.
  *
- * The cell is a two-sided card: the widget on the front, its settings on the
- * back. While arranging, a tap turns it over; the rest of the time the ⋯ in
- * its header does — or a long press on the header, on a phone — so setting a
- * card up does not mean putting the whole board into arrange mode first. They used to live in a pill
- * floating above the card's corner, which had to stay small enough not to cover
- * the neighbours — so the width and height steppers were two-character buttons,
- * and a bundle's inspector had to grow a second, block-shaped variant of the
- * same panel to fit at all. The back of the card is exactly as wide as the
- * widget, always, and it costs the dashboard no space when it is not open.
+ * The card is as tall as its content, up to the most the widget may take. Its
+ * settings open over the board from the ⋯ in the head, or from a long press on
+ * the head where there is no pointer to bring the ⋯ up.
+ *
+ * While the board is being arranged every card is the same short height, and
+ * its head holds what can be done to it: its grip, its width, its settings and
+ * the way off the board.
  */
 export const GridWidget: FC<GridWidgetProps> = ({
     def,
@@ -84,10 +72,8 @@ export const GridWidget: FC<GridWidgetProps> = ({
     editing = false,
     dragging = false,
     dragProps,
-    flipped = false,
     fresh = false,
     fit = null,
-    onFlip,
     size,
     sizes,
     onResize,
@@ -105,23 +91,23 @@ export const GridWidget: FC<GridWidgetProps> = ({
         nameable ? cardNameOf(s.settings.widgetConfig, instanceId) : ''
     );
     const title = ownName || widgetLabel(def, t);
-
-    const front = useRef<HTMLDivElement>(null);
-    const back = useRef<HTMLDivElement>(null);
+    const [setup, setSetup] = useState(false);
+    const [note, setNote] = useState('');
+    // A card without a head gets one when it has been given a name of its own.
+    const headed = editing || !def.bare || !!ownName;
 
     /* A card that follows its content. What the widget draws sits in a wrapper
        nothing stretches, so the wrapper is exactly as tall as the content
        wants to be whatever height the card currently has — which is what makes
        this safe to feed back into the card's height: the number being read
        does not answer to the number being set. The card's own furniture (the
-       header, the body's padding, the border) is added from the card as it
+       head, the body's padding, the border) is added from the card as it
        stands, since all three follow the theme and the density setting.
        Before the first paint, so a board opens at its fitted heights rather
        than settling into them. */
     const cardEl = useRef<HTMLDivElement>(null);
     const fitEl = useRef<HTMLDivElement>(null);
     const [chromePx, setChromePx] = useState(0);
-    const [contentPx, setContentPx] = useState(0);
     const fitting = !!fit;
     const onNeeded = fit?.onNeeded;
     useLayoutEffect(() => {
@@ -130,7 +116,8 @@ export const GridWidget: FC<GridWidgetProps> = ({
         if (!fitting || !onNeeded || !card || !inner) return;
         const read = () => {
             const body = inner.parentElement;
-            if (!body) return;
+            // The head an arranged card wears is not the one it goes back to.
+            if (!body || editing) return;
             const pad = getComputedStyle(body);
             const chrome =
                 card.offsetHeight -
@@ -140,10 +127,9 @@ export const GridWidget: FC<GridWidgetProps> = ({
             setChromePx((prev) => (Math.abs(prev - chrome) < 1 ? prev : chrome));
             // Nothing drawn yet is not "needs nothing": a widget that fills
             // in a moment later — a note being read, Markdown being drawn —
-            // would have the card collapse to a row and spring back. Until
+            // would have the card collapse to a line and spring back. Until
             // there is something to measure the card keeps its full height.
             const content = inner.offsetHeight;
-            setContentPx((prev) => (Math.abs(prev - content) < 1 ? prev : content));
             if (content > 0) onNeeded(instanceId, Math.ceil(chrome + content));
         };
         read();
@@ -151,7 +137,7 @@ export const GridWidget: FC<GridWidgetProps> = ({
         const ro = new ResizeObserver(read);
         ro.observe(inner);
         return () => ro.disconnect();
-    }, [fitting, onNeeded, instanceId, ready]);
+    }, [fitting, onNeeded, instanceId, ready, editing, headed]);
     /* The room the widget lays itself out in. Its width is the body's own; its
        height is the body's too on a card held at its height, and on one that
        follows its content the ceiling — the body there is only as tall as
@@ -159,10 +145,6 @@ export const GridWidget: FC<GridWidgetProps> = ({
     const bodyEl = useRef<HTMLDivElement>(null);
     const bodyBox = useBodyBox(bodyEl, [ready]);
     const ceilingPx = fit?.ceilingPx ?? 0;
-    const openBack = useMemo(
-        () => (!editing && onFlip ? () => onFlip(true) : undefined),
-        [editing, onFlip]
-    );
     const room = useMemo<CardRoom>(
         () => ({
             width: bodyBox.width,
@@ -172,217 +154,119 @@ export const GridWidget: FC<GridWidgetProps> = ({
                     : 0
                 : bodyBox.height,
             fit: fitting,
-            openBack,
+            openBack: editing ? undefined : () => setSetup(true),
         }),
-        [fitting, ceilingPx, chromePx, bodyBox.width, bodyBox.height, openBack]
+        [fitting, ceilingPx, chromePx, bodyBox.width, bodyBox.height, editing]
     );
 
-    /* What a fitted card has to spare. Its height is rounded up to a whole
-       row of the board, so its content ends some way short of its bottom
-       edge — on average half a row short. The widget cannot be told to fill
-       that: it is what is being measured, and a widget that grew into the
-       spare room would be measured taller and given more. So the room is
-       handed to the stylesheet instead, as a length, and a card's last line
-       (`zenith-wfoot`, `zenith-wsink`) is moved down by it — moved, not laid
-       out, which changes nothing that is measured. The line then stands on
-       the card's bottom edge, where the eye expects a footer, and the spare
-       room is between the list and it, where it reads as room for more. */
-    const slackPx =
-        fitting && contentPx > 0 && bodyBox.height > 0
-            ? Math.max(0, Math.floor(bodyBox.height - contentPx))
-            : 0;
-
-    /* Turning the card is two steps, not one. The back does not exist until it
-       is asked for — a board of twelve cards should not carry twelve settings
-       forms — so it is mounted first, facing away, and only then turned;
-       mounted already turned it would simply appear. Turned back, it stays for
-       as long as the turn takes and is then let go. While arranging it is
-       always there, as it was. */
-    const [backMounted, setBackMounted] = useState(flipped);
-    const [turned, setTurned] = useState(false);
-    useEffect(() => {
-        if (flipped) {
-            setBackMounted(true);
-            return;
-        }
-        setTurned(false);
-        const timer = window.setTimeout(() => setBackMounted(false), FLIP_MS + 40);
-        return () => window.clearTimeout(timer);
-    }, [flipped]);
-    const hasBack = editing || backMounted;
-
-    /* The second step. Reading the back's width makes the browser work out
-       where it stands *now*, facing away — which is what the turn then starts
-       from. Waiting a frame would do the same on a visible page and nothing at
-       all on a hidden one, where frames do not come. */
-    useLayoutEffect(() => {
-        if (!flipped || turned || !back.current) return;
-        void back.current.offsetWidth;
-        setTurned(true);
-    }, [flipped, turned, hasBack]);
-
-    // Outside arrange mode the header is the way to the back: a right-click,
-    // or a long press where there is no pointer to hover the ⋯ with.
-    const headerPress = useLongPress(
-        () => onFlip?.(true),
+    const headPress = useLongPress(
+        () => setSetup(true),
         (e) => {
             e.preventDefault();
-            onFlip?.(true);
+            setSetup(true);
         }
     );
-
-    const press = useRef<{ x: number; y: number } | null>(null);
-
-    /* A face keeps existing while it turns away — unmounting its content on the
-       way out would empty it in full view — so whichever one is facing back is
-       taken out of the tab order and out of the pointer's reach instead. Hiding
-       it is not enough: a bundle's pips stay live on the front, and would
-       otherwise still be reachable by Tab from behind the settings. */
-    useEffect(() => {
-        const turn = (el: HTMLElement | null, away: boolean) => {
-            if (!el) return;
-            if (away) el.setAttribute('inert', '');
-            else el.removeAttribute('inert');
-        };
-        /* The focus goes round with the card. Whatever turned it was on the
-           face now turning away — the ⋯ on the front, the arrow on the back —
-           and a face must not be taken out of reach with the focus still
-           inside it: the focus would be dropped on the floor, and a keyboard
-           would have to find the card again from the top of the pane. */
-        const from = turned ? front.current : back.current;
-        const to = turned ? back.current : front.current;
-        const held = from?.ownerDocument.activeElement;
-        if (from && to && held && from.contains(held)) {
-            to.removeAttribute('inert');
-            // While arranging the front has no ⋯; the cell itself is the stop.
-            const next =
-                to.querySelector<HTMLElement>(
-                    turned ? '.zenith-widget-settings__done' : '.zenith-widget-card__more'
-                ) ?? to.closest<HTMLElement>('.zenith-grid__item');
-            next?.focus({ preventScroll: true });
-        }
-        turn(front.current, turned);
-        turn(back.current, !turned);
-    }, [turned, hasBack]);
-
-    const {
-        onPointerDown: dragDown,
-        onPointerMove: dragMove,
-        onPointerUp: dragUp,
-        onPointerCancel: dragCancel,
-        ...restDragProps
-    } = dragProps ?? {};
-
-    /* A press is a drag or a tap, and which one it was is only known on release.
-       Controls that sit on the card — the badges, a bundle's pips — stop
-       `pointerdown` from reaching here, so a press that started on one never
-       records a start and can never be read as a tap on the card. */
-    const pointerProps =
-        flipped || !editing
-            ? {}
-            : {
-                  onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
-                      press.current = { x: e.clientX, y: e.clientY };
-                      dragDown?.(e);
-                  },
-                  onPointerMove: dragMove,
-                  onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => {
-                      dragUp?.(e);
-                      const from = press.current;
-                      press.current = null;
-                      if (!from || !onFlip) return;
-                      if (Math.abs(e.clientX - from.x) > TAP_SLOP_PX) return;
-                      if (Math.abs(e.clientY - from.y) > TAP_SLOP_PX) return;
-                      onFlip(true);
-                  },
-                  onPointerCancel: (e: React.PointerEvent<HTMLDivElement>) => {
-                      press.current = null;
-                      dragCancel?.(e);
-                  },
-              };
+    const settingsName = t('dashboard.widget.settings', { name: title });
+    const more = !editing && (
+        <button
+            type="button"
+            className="zenith-btn zenith-btn--fine zenith-widget-card__more"
+            onClick={() => setSetup(true)}
+            aria-label={settingsName}
+            title={settingsName}
+        >
+            <MoreHorizontal size={ICON.md} />
+        </button>
+    );
 
     return (
         <div
             className={`zenith-grid__item ${editing ? 'is-editing' : ''} ${
                 dragging ? 'is-dragging' : ''
-            } ${turned ? 'is-flipped' : ''} ${hasBack ? 'has-back' : ''} ${fresh ? 'is-new' : ''}`}
+            } ${fresh ? 'is-new' : ''}`}
             style={style}
             data-widget-id={def.id}
             data-instance-id={instanceId}
-            {...restDragProps}
-            {...pointerProps}
+            {...dragProps}
         >
-            {/* Removing only takes the widget off the grid — it stays available
-                in the add panel, so there's nothing to confirm. */}
-            {editing && !dragging && !flipped && (
-                <button
-                    className="zenith-btn zenith-btn--float zenith-btn--icon zenith-btn--sm zenith-grid__remove"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={onRemove}
-                    aria-label={t('dashboard.widget.removeFromDashboard')}
-                    title={t('dashboard.widget.removeFromDashboard')}
-                >
-                    <X size={ICON.sm} strokeWidth={3} />
-                </button>
-            )}
-
-            {/* Tapping the card anywhere turns it over; this badge says so, and
-                is what a keyboard can reach. */}
-            {editing && !dragging && !flipped && (
-                <button
-                    className="zenith-btn zenith-btn--float zenith-btn--icon zenith-btn--sm zenith-grid__configure"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onClick={() => onFlip?.(true)}
-                    aria-label={t('dashboard.widget.settings', { name: title })}
-                    title={t('dashboard.widget.settings', { name: title })}
-                >
-                    <SlidersHorizontal size={ICON.xs} strokeWidth={2.5} />
-                </button>
-            )}
-
-            {/* Neither face says `aria-hidden`: `inert` (set above) already takes
-                the one facing away out of the accessibility tree, and unlike
-                `aria-hidden` it may be set while something inside still holds
-                the focus. */}
-            <div className="zenith-widget-flip__front" ref={front}>
-                <div className="zenith-widget-card" ref={cardEl}>
-                    {/* Every widget wears the same header. A widget that
-                            thinks its own hero line says enough still gets one,
-                            because a dashboard of cards that disagree about
-                            whether they have a title reads as unfinished rather
-                            than as minimal. */}
+            <div className={`zenith-widget-card${headed ? '' : ' is-bare'}`} ref={cardEl}>
+                {headed && (
                     <div
                         className="zenith-widget-card__header"
                         {...(editing
                             ? {}
                             : {
-                                  onContextMenu: headerPress.onContextMenu,
-                                  onPointerDown: headerPress.onPointerDown,
-                                  onPointerMove: headerPress.onPointerMove,
-                                  onPointerUp: headerPress.onPointerUp,
-                                  onPointerCancel: headerPress.onPointerCancel,
+                                  onContextMenu: headPress.onContextMenu,
+                                  onPointerDown: headPress.onPointerDown,
+                                  onPointerMove: headPress.onPointerMove,
+                                  onPointerUp: headPress.onPointerUp,
+                                  onPointerCancel: headPress.onPointerCancel,
                               })}
                     >
-                        <DynamicIcon name={def.icon} size={ICON.sm} />
-                        <span className="zenith-widget-card__title">{title}</span>
-                        {!editing && onFlip && (
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--fine zenith-widget-card__more"
-                                onClick={() => onFlip(true)}
-                                aria-label={t('dashboard.widget.settings', { name: title })}
-                                title={t('dashboard.widget.settings', { name: title })}
-                            >
-                                <MoreHorizontal size={ICON.sm} />
-                            </button>
+                        {editing && (
+                            <GripVertical
+                                size={ICON.md}
+                                className="zenith-widget-card__grip"
+                                aria-hidden="true"
+                            />
+                        )}
+                        <h2 className="zenith-widget-card__title">{title}</h2>
+                        {editing ? (
+                            <span className="zenith-widget-card__tools" onPointerDown={stop}>
+                                {sizes.length > 1 &&
+                                    sizes.map((s) => (
+                                        <button
+                                            key={s}
+                                            type="button"
+                                            className={`zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm${
+                                                s === size ? ' zenith-btn--active' : ''
+                                            }`}
+                                            onClick={() => onResize(s)}
+                                            aria-pressed={s === size}
+                                            aria-label={t(`dashboard.widget.size.${s}`)}
+                                            title={t(`dashboard.widget.size.${s}`)}
+                                        >
+                                            {s === 'sm' ? (
+                                                <Square size={ICON.sm} />
+                                            ) : (
+                                                <RectangleHorizontal size={ICON.sm} />
+                                            )}
+                                        </button>
+                                    ))}
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
+                                    onClick={() => setSetup(true)}
+                                    aria-label={settingsName}
+                                    title={settingsName}
+                                >
+                                    <MoreHorizontal size={ICON.sm} />
+                                </button>
+                                {/* Removing only takes the widget off the board;
+                                    it stays in the list, so there is nothing to
+                                    confirm. */}
+                                <button
+                                    type="button"
+                                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
+                                    onClick={onRemove}
+                                    aria-label={t('dashboard.widget.removeFromDashboard')}
+                                    title={t('dashboard.widget.removeFromDashboard')}
+                                >
+                                    <X size={ICON.sm} />
+                                </button>
+                            </span>
+                        ) : (
+                            <>
+                                {note && <span className="zenith-widget-card__note">{note}</span>}
+                                {more}
+                            </>
                         )}
                     </div>
-                    <div
-                        className={`zenith-widget-card__body${fit ? ' is-fit' : ''}`}
-                        ref={bodyEl}
-                        style={{ '--zenith-card-slack': `${slackPx}px` } as CSSProperties}
-                    >
-                        <CardRoomContext.Provider value={room}>
+                )}
+                {!headed && more}
+                <div className={`zenith-widget-card__body${fit ? ' is-fit' : ''}`} ref={bodyEl}>
+                    <CardRoomContext.Provider value={room}>
+                        <CardNoteContext.Provider value={setNote}>
                             {fit ? (
                                 <div className="zenith-widget-card__fit" ref={fitEl}>
                                     {ready && Body && <Body size={size} instanceId={instanceId} />}
@@ -390,88 +274,24 @@ export const GridWidget: FC<GridWidgetProps> = ({
                             ) : (
                                 ready && Body && <Body size={size} instanceId={instanceId} />
                             )}
-                        </CardRoomContext.Provider>
-                    </div>
+                        </CardNoteContext.Provider>
+                    </CardRoomContext.Provider>
                 </div>
             </div>
-
-            {hasBack && (
-                <div className="zenith-widget-settings" ref={back}>
-                    <div className="zenith-widget-settings__header">
-                        <DynamicIcon name={def.icon} size={ICON.sm} />
-                        <span className="zenith-widget-settings__title">{title}</span>
-                        <button
-                            className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm zenith-widget-settings__done"
-                            onClick={() => onFlip?.(false)}
-                            aria-label={t('dashboard.widget.settingsDone')}
-                            title={t('dashboard.widget.settingsDone')}
-                        >
-                            <RotateCcw size={ICON.sm} />
-                        </button>
-                    </div>
-
-                    <div className="zenith-widget-settings__body">
-                        {/* The card's name and the widget's own settings. They
-                            belong to THIS card rather than to the widget, which
-                            is why they are here and not on a module's settings
-                            page: that page has no way to say which of three
-                            pictures is being talked about. */}
-                        <MemberSettings def={def} instanceId={instanceId} />
-
-                        {/* How big the card is — on the back however it was
-                            reached. One of the widget's own sizes and nothing
-                            in between: a card is drawn for those, and a width
-                            or height set apart from them was a shape nobody had
-                            drawn it for. */}
-                        {sizes.length > 1 && (
-                            <div className="zenith-widget-settings__row">
-                                <span className="zenith-widget-settings__label">
-                                    {t('dashboard.widget.preset')}
-                                </span>
-                                <span className="zenith-widget-settings__presets">
-                                    {sizes.map((s) => (
-                                        <button
-                                            key={s}
-                                            className={s === size ? 'is-active' : ''}
-                                            onClick={() => onResize(s)}
-                                            aria-pressed={s === size}
-                                        >
-                                            {t(`dashboard.widget.size.${s}`)}
-                                        </button>
-                                    ))}
-                                </span>
-                            </div>
-                        )}
-
-                        {/* The back is reachable without arranging the board,
-                            so taking the card off it has to be as well. It only
-                            leaves the board — it stays in the gallery — so
-                            there is nothing to confirm. */}
-                        <div className="zenith-widget-settings__foot">
-                            <button
-                                type="button"
-                                className="zenith-btn zenith-btn--danger zenith-btn--sm zenith-widget-settings__remove"
-                                onClick={onRemove}
-                            >
-                                <Trash2 size={ICON.xs} />
-                                {t('dashboard.widget.removeFromDashboard')}
-                            </button>
-                            {/* What a card shows is mostly decided on its
-                                module's page — where the weather is for, which
-                                prayers are counted — and the card's back is
-                                where one goes looking for it. */}
-                            {onModuleSettings && (
-                                <button
-                                    type="button"
-                                    className="zenith-btn zenith-btn--ghost zenith-btn--sm zenith-widget-settings__module"
-                                    onClick={onModuleSettings}
-                                >
-                                    <Settings2 size={ICON.xs} />
-                                    {t('dashboard.widget.moduleSettings')}
-                                </button>
-                            )}
-                        </div>
-                    </div>
+            {setup && (
+                // In a dialog of its own, so a press there is not one on the card.
+                <div onPointerDown={stop}>
+                    <WidgetSettingsDialog
+                        def={def}
+                        instanceId={instanceId}
+                        title={title}
+                        size={size}
+                        sizes={sizes}
+                        onResize={onResize}
+                        onRemove={onRemove}
+                        onModuleSettings={onModuleSettings}
+                        onClose={() => setSetup(false)}
+                    />
                 </div>
             )}
         </div>

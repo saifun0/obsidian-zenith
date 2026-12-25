@@ -1,0 +1,1090 @@
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Zenith — the built-in cards
+   ──────────────────────────────────────────────────────
+   Each is a few lines on top of widget-kit.css: rows, bars, a figure. A card
+   is as tall as what is in it; nothing here scrolls and nothing here draws a
+   second frame inside the card.
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+/* ── What several cards share ────────────────────── */
+/* A count in whole things. */
+.zenith-dashes {
+    display: flex;
+    gap: var(--zenith-space-2);
+    width: 100%;
+}
+.zenith-dashes > i {
+    flex: 1;
+    min-width: 0;
+    height: 4px;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--zenith-w-track);
+}
+.zenith-dashes > i.is-on {
+    background: color-mix(in srgb, var(--zenith-text-normal) 68%, transparent);
+    animation: zenith-dash-in var(--zenith-dur-slow) var(--zenith-ease-standard) both;
+    animation-delay: calc(var(--at) * 25ms);
+}
+@keyframes zenith-dash-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* The end of a row written by hand: a date, an hour. */
+.zenith-wline__ink {
+    flex: none;
+    color: var(--zenith-text-muted);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-lg);
+    font-style: italic;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.zenith-wline__ink.is-overdue {
+    color: var(--zenith-danger);
+}
+.zenith-wline__ink.is-today {
+    color: var(--text-accent);
+}
+.zenith-wline > .zenith-wline__bar {
+    flex: none;
+    width: 72px;
+}
+.zenith-wline__count {
+    flex: none;
+    min-width: 36px;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-w-meta);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+/* A narrow card keeps the name whole and lets the bar go. */
+@container zenith-card (max-width: 379px) {
+    .zenith-wline > .zenith-wline__bar,
+    .zenith-wline > .zenith-wline__count {
+        display: none;
+    }
+}
+
+/* Rows in two columns, read down and then across. */
+.zenith-wcols[data-columns='2'] {
+    display: grid;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    gap: 0 var(--zenith-space-32);
+}
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-wmore {
+    align-self: flex-start;
+    margin-inline-start: calc(-1 * var(--zenith-space-6));
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+
+/* A figure and what it is of. */
+.zenith-wfact {
+    display: flex;
+    align-items: baseline;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-wfact > b {
+    color: var(--zenith-text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-none);
+}
+.zenith-wfact > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Several figures side by side, each over its own words. */
+.zenith-wfacts {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-12) var(--zenith-space-24);
+    margin: 0;
+}
+.zenith-wfacts > div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--zenith-space-4);
+    min-width: 0;
+}
+.zenith-wfacts dt {
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+}
+.zenith-wfacts dd {
+    margin: 0;
+    color: var(--zenith-text-normal);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-6xl);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-none);
+}
+
+/* ── Goals, and the year's goal ──────────────────── */
+.zenith-wgoals {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.zenith-wgoals > li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-4);
+    min-width: 0;
+    margin: 0;
+}
+.zenith-wgoals .zenith-wfact {
+    margin-bottom: var(--zenith-space-4);
+}
+.zenith-wgoals__habit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+    margin-top: var(--zenith-space-4);
+}
+
+/* ── The library ─────────────────────────────────── */
+.zenith-lib__covers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--zenith-space-12);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.zenith-lib__covers > li {
+    min-width: 0;
+    margin: 0;
+}
+.zenith-root button.zenith-lib__cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--zenith-radius-sm);
+    background: none;
+    box-shadow: none;
+    cursor: pointer;
+}
+.zenith-lib__line {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-4);
+    min-width: 0;
+    margin: 0;
+}
+/* The step in progress, under the pointer; a finger has the entry itself. */
+.zenith-root button.zenith-lib__bump {
+    display: none;
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-lib__bump {
+        display: inline-grid;
+        flex: none;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: none;
+        border-radius: var(--zenith-radius-sm);
+        background: none;
+        box-shadow: none;
+        color: var(--zenith-text-muted);
+        opacity: 0;
+        cursor: pointer;
+        transition: opacity var(--zenith-dur-fast) var(--zenith-ease-standard);
+    }
+    .zenith-root .zenith-lib__line:hover button.zenith-lib__bump,
+    .zenith-root button.zenith-lib__bump:is(:focus-visible, .is-open) {
+        opacity: 1;
+    }
+    .zenith-root button.zenith-lib__bump:hover {
+        background: var(--zenith-bg-hover);
+        color: var(--zenith-text-normal);
+    }
+}
+
+/* A cover: the picture, or the title's first letter on its type's colour; a
+   bookmark comes down it as far as it has been read. */
+.zenith-cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: var(--zenith-radius-sm);
+    --ground: color-mix(in srgb, var(--cover) 42%, #14161a);
+    background: var(--ground) center / cover no-repeat;
+    box-shadow: inset 0 0 0 1px var(--zenith-edge);
+}
+.zenith-cover__letter {
+    color: var(--zenith-on-fill);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-5xl);
+    line-height: var(--zenith-lh-none);
+}
+.zenith-cover__mark {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 12%;
+    width: 8px;
+    height: max(14px, var(--read));
+    /* A ribbon with a notch: the body, and a slanted corner on either side. */
+    --ribbon:
+        linear-gradient(#000 0 0) top / 100% calc(100% - 5px) no-repeat,
+        linear-gradient(to bottom right, #000 50%, transparent 50%) left bottom / 50% 5px no-repeat,
+        linear-gradient(to bottom left, #000 50%, transparent 50%) right bottom / 50% 5px no-repeat;
+    background: var(--zenith-on-fill);
+    -webkit-mask: var(--ribbon);
+    mask: var(--ribbon);
+    animation: zenith-bookmark-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
+}
+@keyframes zenith-bookmark-in {
+    from {
+        transform: translateY(-100%);
+    }
+}
+
+/* ── The days ahead ──────────────────────────────── */
+.zenith-root button.zenith-wdays {
+    display: grid;
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--zenith-radius-md);
+    background: none;
+    box-shadow: none;
+    color: var(--zenith-text-normal);
+    font-weight: 400;
+    cursor: pointer;
+}
+.zenith-wdays__day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+    font-size: var(--zenith-fs-sm);
+}
+.zenith-wdays__name {
+    color: var(--zenith-text-muted);
+}
+.zenith-wdays__date {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-none);
+}
+.is-today > :is(.zenith-wdays__name, .zenith-wdays__date) {
+    color: var(--text-accent);
+}
+.zenith-wdays__bar {
+    display: flex;
+    align-items: flex-end;
+    width: 18px;
+    height: 44px;
+}
+.zenith-wdays__bar > i {
+    width: 100%;
+    height: max(4px, calc(var(--full) * 100%));
+    border-radius: var(--zenith-radius-xs);
+    background: var(--zenith-w-track);
+    transform-origin: 50% 100%;
+    animation: zenith-day-up var(--zenith-dur-slow) var(--zenith-ease-settle) both;
+    animation-delay: calc(var(--at) * 40ms);
+    transition: height var(--zenith-dur-slow) var(--zenith-ease-standard);
+}
+.is-today > .zenith-wdays__bar > i {
+    background: var(--zenith-accent);
+}
+@keyframes zenith-day-up {
+    from {
+        transform: scaleY(0);
+    }
+}
+.zenith-wdays__count {
+    color: var(--zenith-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── The clock ───────────────────────────────────── */
+.zenith-clock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-32);
+}
+.zenith-clock__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+}
+.zenith-clock__time {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-8xl);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--zenith-lh-none);
+}
+.zenith-clock__date {
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-clock > .zenith-cal {
+    flex: none;
+    width: 260px;
+}
+
+/* ── How much of it is gone ──────────────────────── */
+.zenith-periods {
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+}
+.zenith-periods__row {
+    display: grid;
+    grid-template-columns: minmax(64px, auto) minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: var(--zenith-space-16);
+    min-height: 34px;
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-periods__label {
+    width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.zenith-periods__value {
+    color: var(--zenith-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+
+/* ── Countdowns ──────────────────────────────────── */
+.zenith-countdowns__lead {
+    margin-bottom: var(--zenith-space-8);
+}
+.zenith-root button.zenith-countdowns__lead {
+    width: 100%;
+    height: auto;
+    justify-content: flex-start;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    font-weight: 400;
+    cursor: pointer;
+}
+.zenith-countdowns__lead > b {
+    font-size: var(--zenith-fs-7xl);
+}
+.zenith-countdowns__lead > b.is-word {
+    font-size: var(--zenith-fs-5xl);
+}
+.zenith-countdowns__rest {
+    margin-top: var(--zenith-space-8);
+}
+.zenith-countdowns__days {
+    flex: none;
+    min-width: 72px;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-w-meta);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+/* ── A life in weeks ─────────────────────────────── */
+.zenith-life {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+.zenith-life__lived {
+    fill: color-mix(in srgb, var(--zenith-text-normal) 72%, transparent);
+}
+.zenith-life__left {
+    fill: color-mix(in srgb, var(--zenith-text-normal) 18%, transparent);
+}
+.zenith-life__now {
+    fill: var(--zenith-accent);
+}
+.zenith-life__wipe {
+    transform-origin: 0 0;
+    animation: zenith-life-fill var(--zenith-dur-draw) var(--zenith-ease-settle) both;
+}
+@keyframes zenith-life-fill {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+/* ── The journal ─────────────────────────────────── */
+.zenith-jhab {
+    --hmon-row-h: 32px;
+    --hmon-fade: #fff;
+    --hmon-band: transparent;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.zenith-jhab__row {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 9em) minmax(0, 1fr) 4.4em;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    margin: 0;
+    font-size: var(--zenith-fs-md);
+}
+.zenith-jhab__icon {
+    display: inline-flex;
+    color: var(--hmon-color);
+}
+.zenith-jhab__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.zenith-jhab__row > .zenith-hmon__track {
+    grid-column: auto;
+}
+.zenith-jhab__figure {
+    color: var(--zenith-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+}
+@container zenith-card (max-width: 379px) {
+    .zenith-jhab__row {
+        grid-template-columns: 16px minmax(0, 6em) minmax(0, 1fr) 3.6em;
+    }
+}
+
+/* ── Today ───────────────────────────────────────── */
+.zenith-today {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-12);
+}
+.zenith-today__day {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--zenith-space-12);
+}
+.zenith-today__day > span {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-2);
+    min-width: 0;
+}
+.zenith-today__day b {
+    overflow-wrap: anywhere;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-snug);
+}
+.zenith-today__day small {
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-today__ask {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+    padding-top: var(--zenith-space-8);
+    border-top: 1px solid var(--zenith-line);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-today__ask-text {
+    flex: 1;
+    min-width: 0;
+    line-height: var(--zenith-lh-snug);
+    overflow-wrap: anywhere;
+}
+.zenith-today__ask-yes {
+    flex: none;
+}
+.zenith-today__write {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 var(--zenith-space-12);
+    border-bottom: 1px solid var(--zenith-line);
+}
+.zenith-today__write:focus-within {
+    border-bottom-color: var(--zenith-text-muted);
+}
+.zenith-root input.zenith-today__input {
+    flex: 1 1 12em;
+    min-width: 0;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--zenith-text-normal);
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-root input.zenith-today__input:focus {
+    outline: none;
+    box-shadow: none;
+}
+.zenith-root input.zenith-today__input::placeholder {
+    color: var(--zenith-text-faint);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-xl);
+    font-style: italic;
+    opacity: 1;
+}
+.zenith-today__into {
+    display: flex;
+    gap: var(--zenith-space-12);
+}
+.zenith-root button.zenith-today__kind {
+    height: auto;
+    min-height: 32px;
+    padding: 0;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+    font-weight: 400;
+    cursor: pointer;
+}
+.zenith-root button.zenith-today__kind.is-on {
+    color: var(--zenith-text-normal);
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-today__kind:hover {
+        color: var(--zenith-text-normal);
+    }
+}
+@media (pointer: coarse) {
+    .zenith-root button.zenith-today__kind {
+        min-height: 40px;
+    }
+}
+
+/* The trackers as round marks: a ring until it is put, then its colour. */
+.zenith-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-12);
+}
+.zenith-root button.zenith-mark {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--mark) 80%, transparent);
+    border-radius: 50%;
+    background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--mark) 45%, transparent) var(--fill),
+        transparent var(--fill)
+    );
+    box-shadow: none;
+    color: var(--mark);
+    cursor: pointer;
+    transition:
+        color var(--zenith-dur-base) var(--zenith-ease-standard),
+        background-color var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+.zenith-root button.zenith-mark.is-full {
+    background: var(--mark);
+    --on-mark: #1c1c1c;
+    color: var(--on-mark);
+}
+@media (hover: hover) {
+    .zenith-root button.zenith-mark:not(.is-full):hover {
+        background-color: color-mix(in srgb, var(--mark) 16%, transparent);
+    }
+}
+@media (pointer: coarse) {
+    .zenith-root button.zenith-mark {
+        width: 44px;
+        height: 44px;
+    }
+}
+.zenith-mark__pop {
+    padding: var(--zenith-space-4) var(--zenith-space-16);
+}
+.zenith-mark__pop > .zenith-jmark {
+    border-bottom: none;
+}
+
+/* ── Classes ─────────────────────────────────────── */
+.zenith-lesson > .zenith-wline__ink {
+    width: 88px;
+}
+.zenith-lesson.is-narrow > .zenith-wline__ink {
+    width: 44px;
+}
+.zenith-lesson small {
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-lesson__room {
+    flex: none;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-w-meta);
+}
+.zenith-root .zenith-lesson:is(.is-past, .is-done) {
+    color: var(--zenith-text-faint);
+}
+.zenith-root .zenith-lesson:is(.is-now, .is-current) > .zenith-wline__ink {
+    color: var(--text-accent);
+}
+
+/* ── The day's tasks, on a card ──────────────────── */
+.zenith-widget-card .zenith-tlines {
+    --tl-when: 60px;
+}
+.zenith-widget-card .zenith-tline {
+    min-height: 36px;
+}
+:is(.zenith-root, .zenith-surface) .zenith-widget-card .zenith-btn.zenith-tline__name {
+    min-height: 36px;
+}
+.zenith-tline__tag {
+    flex: none;
+    max-width: 30%;
+    overflow: hidden;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@container zenith-tlines (max-width: 420px) {
+    .zenith-widget-card .zenith-tline__tag {
+        display: none;
+    }
+    .zenith-widget-card .zenith-tline__when {
+        font-size: var(--zenith-fs-lg);
+    }
+}
+
+/* ── The timer ───────────────────────────────────── */
+.zenith-utimer {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-24);
+    min-width: 0;
+}
+.zenith-utimer__ring {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 100px;
+    height: 100px;
+}
+.zenith-utimer__ring > svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+}
+.zenith-utimer__ring circle {
+    fill: none;
+    stroke: var(--zenith-w-track);
+    stroke-width: 5;
+}
+.zenith-utimer__ring circle.zenith-utimer__left {
+    stroke: var(--zenith-accent);
+    stroke-linecap: round;
+}
+.zenith-utimer.is-running .zenith-utimer__left {
+    transition: stroke-dashoffset 1s linear;
+}
+.zenith-utimer.is-held .zenith-utimer__left {
+    stroke: var(--zenith-text-faint);
+}
+.zenith-utimer__clock {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-4xl);
+    font-variant-numeric: tabular-nums;
+}
+.zenith-utimer__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--zenith-space-6);
+    min-width: 0;
+}
+.zenith-utimer__say {
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-utimer__side > .zenith-wpick {
+    flex-wrap: wrap;
+    margin-inline-start: calc(-1 * var(--zenith-space-6));
+}
+.zenith-utimer__acts {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zenith-space-6);
+}
+
+/* ── The weather ─────────────────────────────────── */
+.zenith-root div.zenith-wx,
+.zenith-root button.zenith-wx {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--zenith-space-16);
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--zenith-radius-md);
+    background: none;
+    box-shadow: none;
+    color: var(--zenith-text-normal);
+    font-weight: 400;
+    text-align: start;
+    white-space: normal;
+}
+.zenith-root button.zenith-wx {
+    cursor: pointer;
+}
+.zenith-wx.is-loading > .zenith-skeleton {
+    height: 44px;
+    border-radius: var(--zenith-radius-sm);
+}
+.zenith-wx.is-loading > .zenith-skeleton:last-child {
+    height: 120px;
+}
+.zenith-wx__now {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-20);
+}
+.zenith-wx__now > b {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-7xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-none);
+}
+.zenith-wx__now > span {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-4);
+    min-width: 0;
+    font-size: var(--zenith-fs-lg);
+}
+.zenith-wx__now small {
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-wx__about {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--zenith-space-4) var(--zenith-space-20);
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+}
+/* The week: a column a day, from its coldest to its warmest. */
+.zenith-wx__days {
+    display: grid;
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+}
+.zenith-wx__day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-width: 0;
+    color: var(--zenith-text-muted);
+}
+.zenith-wx__name {
+    font-size: var(--zenith-fs-sm);
+}
+.zenith-wx__day.is-today > .zenith-wx__name {
+    color: var(--text-accent);
+}
+.zenith-wx__range {
+    --tall: 60px;
+    position: relative;
+    width: 100%;
+    height: calc(var(--tall) + 40px);
+    font-size: var(--zenith-fs-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+.zenith-wx__range > i {
+    position: absolute;
+    inset-inline-start: calc(50% - 3px);
+    bottom: calc(20px + var(--from) * var(--tall));
+    width: 6px;
+    height: max(6px, calc((var(--to) - var(--from)) * var(--tall)));
+    border-radius: var(--zenith-radius-pill);
+    background: color-mix(in srgb, var(--zenith-text-normal) 68%, transparent);
+    transform-origin: 50% 100%;
+    animation: zenith-day-up var(--zenith-dur-slow) var(--zenith-ease-settle) both;
+    animation-delay: calc(var(--at) * 40ms);
+}
+.is-today > .zenith-wx__range > i {
+    background: var(--zenith-accent);
+}
+.zenith-wx__range > :is(b, small) {
+    position: absolute;
+    inset-inline: 0;
+    font-size: inherit;
+    line-height: 16px;
+}
+.zenith-wx__range > b {
+    bottom: calc(23px + max(var(--to) * var(--tall), var(--from) * var(--tall) + 6px));
+    color: var(--zenith-text-normal);
+    font-weight: 400;
+}
+.zenith-wx__range > small {
+    bottom: calc(1px + var(--from) * var(--tall));
+    color: var(--zenith-text-faint);
+}
+
+/* The hours: one line, the dot at now, the highest named. */
+.zenith-wx__curve {
+    display: block;
+}
+.zenith-wx__plot {
+    position: relative;
+    display: block;
+    height: 84px;
+    margin-inline: var(--zenith-space-4);
+}
+.zenith-wx__plot > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.zenith-wx__plot polyline {
+    fill: none;
+    stroke: color-mix(in srgb, var(--zenith-text-normal) 68%, transparent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    animation: zenith-curve-in var(--zenith-dur-draw) var(--zenith-ease-settle) both;
+}
+@keyframes zenith-curve-in {
+    from {
+        opacity: 0;
+    }
+}
+.zenith-wx__here {
+    position: absolute;
+    inset-inline-start: -4px;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--zenith-accent);
+}
+.zenith-wx__plot > b,
+.zenith-wx__hours > span {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: var(--zenith-fs-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+    white-space: nowrap;
+}
+.zenith-wx__plot > b {
+    margin-top: -20px;
+}
+:is(.zenith-wx__plot > b, .zenith-wx__hours > span).is-first {
+    transform: none;
+}
+:is(.zenith-wx__plot > b, .zenith-wx__hours > span).is-last {
+    transform: translateX(-100%);
+}
+.zenith-wx__hours {
+    position: relative;
+    display: block;
+    height: 20px;
+    margin: var(--zenith-space-6) var(--zenith-space-4) 0;
+    color: var(--zenith-text-faint);
+}
+
+/* The window: the same things, one under another. */
+.zenith-wx-window .zenith-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zenith-space-24);
+}
+.zenith-wx__lead {
+    display: flex;
+    align-items: center;
+    gap: var(--zenith-space-20);
+}
+.zenith-wx__lead > b {
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-8xl);
+    font-weight: 400;
+    line-height: var(--zenith-lh-none);
+}
+.zenith-wx__lead h2 {
+    margin: 0;
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-4xl);
+    font-weight: 400;
+}
+.zenith-wx__lead p,
+.zenith-wx__wet {
+    margin: var(--zenith-space-4) 0 0;
+    color: var(--zenith-text-muted);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-wx-window section > h3 {
+    margin: 0 0 var(--zenith-space-8);
+    font-family: var(--zenith-font-ink);
+    font-size: var(--zenith-fs-3xl);
+    font-weight: 400;
+}
+.zenith-wx__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.zenith-wx__list > li {
+    display: grid;
+    grid-template-columns: 72px 20px 36px 32px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: var(--zenith-space-8);
+    min-height: 38px;
+    margin: 0;
+    font-size: var(--zenith-fs-lg);
+    font-variant-numeric: tabular-nums;
+}
+.zenith-wx__list svg {
+    color: var(--zenith-text-muted);
+}
+.zenith-wx__list-wet {
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+}
+.zenith-wx__list-low {
+    color: var(--zenith-text-faint);
+    text-align: end;
+}
+.zenith-wx__list-high {
+    text-align: end;
+}
+.zenith-wx__scale {
+    position: relative;
+    height: 4px;
+    border-radius: var(--zenith-radius-pill);
+    background: var(--zenith-w-track);
+}
+.zenith-wx__scale > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--from) calc(100% - var(--to));
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--zenith-text-normal) 68%, transparent);
+    animation: zenith-dash-in var(--zenith-dur-slow) var(--zenith-ease-standard) both;
+    animation-delay: calc(var(--at) * 40ms);
+}
+.zenith-wx__sun > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+.zenith-wx__sun > svg :is(path, line) {
+    fill: none;
+    stroke: var(--zenith-w-track);
+    stroke-width: 2;
+}
+.zenith-wx__sun > svg line {
+    stroke: var(--zenith-line);
+    stroke-width: 1;
+}
+.zenith-wx__sun > svg path.is-gone {
+    stroke: var(--zenith-warning);
+    stroke-dasharray: 1;
+    animation: zenith-sun-way var(--zenith-dur-draw) var(--zenith-ease-settle) both;
+}
+@keyframes zenith-sun-way {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+.zenith-wx__sun > svg circle {
+    fill: var(--zenith-warning);
+}
+.zenith-wx__sun > p {
+    display: flex;
+    justify-content: space-between;
+    margin: var(--zenith-space-6) 3% 0;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-sm);
+    font-variant-numeric: tabular-nums;
+}
+.zenith-wx__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    padding-block: var(--zenith-space-16);
+    border-block: 1px solid var(--zenith-line);
+}
+.zenith-wx__facts dd {
+    font-size: var(--zenith-fs-4xl);
+}
+.zenith-wx__facts dt {
+    color: var(--zenith-text-faint);
+}
+:is(.zenith-root, .zenith-surface) .zenith-btn.zenith-wx__more {
+    align-self: flex-start;
+    margin-inline-start: calc(-1 * var(--zenith-space-6));
+}
+.zenith-wx__more > svg {
+    transition: transform var(--zenith-dur-base) var(--zenith-ease-standard);
+}
+.zenith-wx__more[aria-expanded='true'] > svg {
+    transform: rotate(90deg);
+}
+.zenith-wx__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+@media (max-width: 480px) {
+    .zenith-wx__list > li {
+        min-height: 44px;
+    }
+}

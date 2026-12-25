@@ -1,27 +1,27 @@
-import React, { useMemo, type FC } from 'react';
+import React, { useMemo, type CSSProperties, type FC } from 'react';
+import { Target } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
-import { getTodayString } from '../../../core/dateUtils';
+import { ICON } from '../../../components/shared/iconSize';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
+import { useCardNote } from '../../dashboard/cardRoom';
 import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
-import { buildGoals, habitsUnder, quietWeeks, type GoalNode } from '../services/goalTree';
-import { marginText } from '../services/taskMargin';
+import { buildGoals, habitsUnder, type GoalNode } from '../services/goalTree';
 import { askForGoals } from '../services/taskViewState';
 import { quotaShown } from '../services/taskHours';
-import { QuotaTally } from './QuotaTally';
 import { projectSteps } from '../../projects/services/projectGoals';
+import { goalMeasure } from '../services/goalMeasure';
+import { QuotaTally } from './QuotaTally';
 
-/** How many goals each preset shows; the rest are a tap away, in the tree. */
-/** Goals on the card at most; the card is as tall as they need, up to its rows. */
+/** Goals on the card; the rest are a press away, in the tree. */
 const SHOWN = 5;
 
 /**
- * The goals on the dashboard: each open one by name, with a line for how far
- * along it is, what is next, and the week's hours of its habits — which can
- * be put in from here, the way they can in the tree. A tap on a goal opens
- * the tree. The card is what keeps the goals in sight from day to day.
+ * The goals on the dashboard: each by name, how far along it is, and the
+ * week's hours of its habits, which can be put in from here. A press on a goal
+ * opens the tree.
  */
 export const GoalsWidget: FC<DashboardWidgetProps> = () => {
     const { plugin } = useApp();
@@ -37,34 +37,35 @@ export const GoalsWidget: FC<DashboardWidgetProps> = () => {
             ),
         [tasks, goalTag, projects]
     );
+    useCardNote(goals.length ? t.plural('tasks.goals.active', goals.length) : '');
 
     const open = () => {
         askForGoals();
         void plugin.moduleManager.get('tasks')?.activateView();
     };
 
-    if (goals.length === 0) return <WidgetEmpty>{t('tasks.goals.empty')}</WidgetEmpty>;
+    if (goals.length === 0) {
+        return <WidgetEmpty icon={<Target size={ICON.sm} />}>{t('tasks.goals.empty')}</WidgetEmpty>;
+    }
 
-    const shown = goals.slice(0, SHOWN);
-    const hidden = goals.length - shown.length;
-
+    const hidden = goals.length - SHOWN;
     return (
-        <div className="zenith-gw">
-            <ul className="zenith-wlist zenith-gw__list">
-                {shown.map((goal) => (
+        <>
+            <ul className="zenith-wgoals">
+                {goals.slice(0, SHOWN).map((goal) => (
                     <GoalLine key={goal.key} goal={goal} timerOn={timerOn} onOpen={open} />
                 ))}
             </ul>
-            <button
-                type="button"
-                className="zenith-btn zenith-btn--link zenith-gw__all zenith-wsink"
-                onClick={open}
-            >
-                {hidden > 0
-                    ? t('tasks.widget.moreN', { count: hidden })
-                    : `${t('tasks.goals.all')} →`}
-            </button>
-        </div>
+            {hidden > 0 && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--word zenith-wmore"
+                    onClick={open}
+                >
+                    {t('tasks.lines.more', { count: hidden })}
+                </button>
+            )}
+        </>
     );
 };
 
@@ -75,44 +76,32 @@ const GoalLine: FC<{ goal: GoalNode; timerOn: boolean; onOpen: () => void }> = (
     onOpen,
 }) => {
     const t = useTranslation();
-    const today = getTodayString();
-    const when = goal.task?.dueDate ? marginText(goal.task, today, t, false) : null;
-    const quiet = quietWeeks(goal, today);
-    // What is next, and how long it has waited: one faint line.
-    const after = [
-        goal.next && t('tasks.goals.nextIs', { name: goal.next.title }),
-        quiet && t.plural('tasks.goals.quiet', quiet),
-    ].filter(Boolean);
     const habits = habitsUnder(goal).filter((habit) => quotaShown(habit.target, timerOn));
-    const measured = goal.children.length > 0 || (!!goal.target && !goal.target.weekly);
-
+    const measure = goalMeasure(goal, t);
     return (
-        <li className="zenith-gw__goal">
-            <button type="button" className="zenith-gw__head" onClick={onOpen}>
-                <span className="zenith-gw__name">{goal.title}</span>
-                {when?.text && (
-                    <span className={`zenith-gw__when is-${when.tone}`}>{when.text}</span>
-                )}
+        <li>
+            <button
+                type="button"
+                className="zenith-wline"
+                title={goal.next && t('tasks.goals.nextIs', { name: goal.next.title })}
+                onClick={onOpen}
+            >
+                <span className="zenith-wline__name">{goal.title}</span>
+                {measure && <span className="zenith-wline__end">{measure}</span>}
             </button>
-            {measured && (
-                <span
-                    className="zenith-wbar zenith-gw__bar"
-                    style={{ ['--zenith-wbar' as string]: `${goal.progress * 100}%` }}
-                    role="progressbar"
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    aria-valuenow={Math.round(goal.progress * 100)}
-                >
-                    <span className="zenith-wbar__fill" />
-                </span>
-            )}
-            {after.length > 0 && (
-                <span className="zenith-wcap zenith-wcap--faint zenith-gw__next">
-                    {after.join(' · ')}
-                </span>
-            )}
+            <span
+                className="zenith-wbar"
+                style={{ '--zenith-wbar': `${goal.progress * 100}%` } as CSSProperties}
+                role="progressbar"
+                aria-label={goal.title}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(goal.progress * 100)}
+            >
+                <span className="zenith-wbar__fill" />
+            </span>
             {habits.map((habit) => (
-                <span key={habit.key} className="zenith-gw__habit">
+                <span key={habit.key} className="zenith-wgoals__habit">
                     <span className="zenith-wcap">{habit.title}</span>
                     <QuotaTally item={habit} />
                 </span>

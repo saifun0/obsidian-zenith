@@ -37,7 +37,11 @@ type Moved = Pick<Task, 'filePath' | 'lineNumber' | 'title' | 'dueDate' | 'sched
  * The end of the day: how much of it was done, what was not and where it goes,
  * the marks still missing, and a line to remember the day by.
  */
-export const RitualEvening: FC<{ onClose: () => void }> = ({ onClose }) => {
+export const RitualEvening: FC<{
+    onClose: () => void;
+    /** On a page that has said what day it is. */
+    inPage?: boolean;
+}> = ({ onClose, inPage = false }) => {
     const t = useTranslation();
     const { app } = useApp();
     const tasks = useZenithStore((s) => s.tasks);
@@ -117,7 +121,9 @@ export const RitualEvening: FC<{ onClose: () => void }> = ({ onClose }) => {
 
     return (
         <div className="zenith-ritual">
-            <p className="zenith-ritual__sub">{dayTitle(today, intlLocale(t.locale))}</p>
+            {!inPage && (
+                <p className="zenith-ritual__sub">{dayTitle(today, intlLocale(t.locale))}</p>
+            )}
 
             {shows('evening.done') && total > 0 && (
                 <div className="zenith-ritual__sum">
