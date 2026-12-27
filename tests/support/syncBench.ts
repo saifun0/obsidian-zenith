@@ -6,6 +6,10 @@ import {
     type ExpectedVersion,
     type SyncRemote,
 } from '../../src/modules/sync/services/remotes/types';
+import {
+    KeptListing,
+    type ListingChange,
+} from '../../src/modules/sync/services/remotes/keptListing';
 import { SyncEngine, type EngineOptions } from '../../src/modules/sync/services/SyncEngine';
 import type { SyncPaths } from '../../src/modules/sync/syncTypes';
 import { MemoryBaseStore } from './memoryBaseStore';
@@ -67,6 +71,8 @@ interface LocalFile {
 
 export class MemoryVault implements ModuleFs {
     readonly files = new Map<string, LocalFile>();
+    /** The vault as Obsidian's own index has it, which may be a moment behind. */
+    index: { path: string; size: number; mtime: number }[] = [];
     /** What sync sent to the trash. A person's own deletion does not go here. */
     readonly trash: { path: string; text: string }[] = [];
 
@@ -86,6 +92,13 @@ export class MemoryVault implements ModuleFs {
     }
     put(path: string, text: string): void {
         this.files.set(path, { data: encode(text), mtime: this.clock() });
+    }
+    /** Obsidian catches up with the disk. */
+    reindex(): void {
+        this.index = this.notes().map((path) => {
+            const { data, mtime } = this.files.get(path)!;
+            return { path, size: data.byteLength, mtime };
+        });
     }
     notes(): string[] {
         return [...this.files.keys()].filter((f) => !f.startsWith('.obsidian/')).sort();
@@ -139,6 +152,8 @@ export type Fault = 'refused' | 'lost-reply';
 
 export class MemoryServer {
     readonly objects = new Map<string, Stored>();
+    /** Everything that ever happened to a path, in order: what a cursor points into. */
+    private readonly journal: string[] = [];
     private rev = 0;
 
     constructor(
@@ -181,16 +196,42 @@ export class MemoryServer {
             throw new RemoteChangedError();
     }
 
-    connect(): SyncRemote {
+    /** What a server answers to "what changed since": each path once, as it is now. */
+    private since(cursor: number): ListingChange[] {
+        return [...new Set(this.journal.slice(cursor))].map((key) => {
+            const object = this.objects.get(key);
+            return object
+                ? { kind: 'file', key, file: this.entity(key, object) }
+                : { kind: 'gone', key };
+        });
+    }
+
+    /** With `kept`, a server that is asked for changes, as Dropbox is. */
+    connect(kept?: KeptListing): SyncRemote {
+        const all = () => [...this.objects].map(([key, object]) => this.entity(key, object));
+        const remote = this.whole(all);
+        if (!kept) return remote;
+        return {
+            ...remote,
+            changed: () => this.request('list', () => this.journal.length > Number(kept.cursor)),
+            list: (fresh) =>
+                this.request('list', () => {
+                    const cursor = fresh ? null : kept.cursorFor('bench', 0);
+                    const next = String(this.journal.length);
+                    if (cursor === null) kept.replace('bench', all(), next, 0);
+                    else kept.apply(this.since(Number(cursor)), next);
+                    return kept.all();
+                }),
+        };
+    }
+
+    private whole(all: () => FileEntity[]): SyncRemote {
         return {
             kind: 'dropbox',
             guardsWrites: true,
             id: 'bench',
             checkConnection: async () => ({ ok: true }),
-            list: () =>
-                this.request('list', () =>
-                    [...this.objects].map(([key, object]) => this.entity(key, object))
-                ),
+            list: () => this.request('list', all),
             stat: (key) =>
                 this.request('stat', () => {
                     const object = this.objects.get(key);
@@ -207,12 +248,14 @@ export class MemoryServer {
                     this.expect(key, expected);
                     const object = { data, rev: ++this.rev, mtimeCli, mtimeSvr: this.clock() };
                     this.objects.set(key, object);
+                    this.journal.push(key);
                     return this.entity(key, object);
                 }),
             remove: (key, expected) =>
                 this.request('remove', () => {
                     this.expect(key, expected);
                     this.objects.delete(key);
+                    this.journal.push(key);
                 }),
         };
     }
@@ -231,12 +274,21 @@ export interface WorldOptions {
     conflictAction?: EngineOptions['conflictAction'];
     /** Without the last agreed text of each note, as after the system cleared it. */
     noBases?: boolean;
+    /**
+     * Runs that ask the server only for changes and glance at Obsidian's index,
+     * which lags; a note somebody has just typed in is left alone.
+     */
+    quick?: boolean;
 }
 
 interface Device {
     name: string;
     vault: MemoryVault;
     bases?: MemoryBaseStore;
+    kept?: KeptListing;
+    walked?: boolean;
+    /** The note being typed in, and since when it is not. */
+    typing?: { path: string; until: number };
 }
 
 const PATHS = [
@@ -273,6 +325,7 @@ export class World {
             name: `dev${'ABC'[i]}`,
             vault: new MemoryVault(() => this.now),
             bases: opts.noBases ? undefined : new MemoryBaseStore(),
+            kept: opts.quick ? new KeptListing() : undefined,
         }));
         this.server = new MemoryServer(
             () => this.now,
@@ -343,6 +396,7 @@ export class World {
     private append(device: Device, path: string): void {
         const line = this.newLine();
         device.vault.put(path, `${device.vault.text(path)}\n${line}`);
+        device.typing = { path, until: this.now + 1000 };
         this.log.push(`${device.name} дописывает ${path}: ${line}`);
     }
 
@@ -353,7 +407,7 @@ export class World {
         name: string,
         vault: MemoryVault,
         remote: SyncRemote,
-        bases?: MemoryBaseStore
+        more: Partial<EngineOptions> = {}
     ): SyncEngine {
         return new SyncEngine(vault, remote, new PrevSyncStore(vault, benchPaths), name, {
             localRoot: '',
@@ -367,27 +421,42 @@ export class World {
             maxFileSize: 0,
             concurrency: 3,
             deviceLabel: name,
-            bases,
+            ...more,
         });
     }
 
     /** A run, as the plugin makes one. How many items it had to deal with. */
     async sync(device: Device, signal?: AbortSignal): Promise<number> {
         try {
-            const { name, vault, bases } = device;
-            const engine = this.engineOf(name, vault, this.server.connect(), bases);
-            const plan = await engine.plan(this.now);
+            const { name, vault, bases, kept } = device;
+            const engine = this.engineOf(name, vault, this.server.connect(kept), {
+                bases,
+                ...(kept
+                    ? {
+                          index: () => vault.index,
+                          busy: (path) =>
+                              device.typing?.path === path && this.now < device.typing.until,
+                      }
+                    : {}),
+            });
+            // Obsidian sees most edits at once, and some only later.
+            if (kept && (this.quiet || this.rng.chance(0.7))) vault.reindex();
+            const quick = !!kept && !!device.walked && this.rng.chance(0.8);
+            const plan = await engine.plan(this.now, { quick });
+            device.walked = true;
             const todo = plan.items.filter((i) => i.decision !== 'equal');
             this.log.push(
                 `${device.name} начинает: ${todo.map((i) => `${i.key} ${i.decision}`).join('; ') || 'нечего'}`
             );
-            const result = await engine.apply(plan, { force: true, signal });
+            const onlySend = !!kept && !this.quiet && this.rng.chance(0.1);
+            const result = await engine.apply(plan, { force: true, signal, onlySend });
+            if (result.failed.length > 0) kept?.forget();
             await engine.keepAgreed();
             this.merges += result.merges.filter((m) => m.outcome === 'merged').length;
             this.copies += result.merges.filter((m) => m.outcome === 'kept_both').length;
             for (const f of result.failed)
                 this.log.push(`${device.name} не вышло ${f.key}: ${f.error}`);
-            return plan.actionable + result.failed.length;
+            return plan.actionable + result.failed.length + result.pending.length;
         } catch (err) {
             this.log.push(
                 `${device.name} прервано: ${err instanceof Error ? err.message : String(err)}`

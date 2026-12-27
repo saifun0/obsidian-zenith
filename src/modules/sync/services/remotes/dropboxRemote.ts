@@ -1,6 +1,7 @@
 import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
-import { obsidianHttp, withRetry, type Http, type RetryOptions } from './http';
+import { KeptListing, type ListingChange } from './keptListing';
+import { obsidianHttp, withRetry, type Http, type HttpResponse, type RetryOptions } from './http';
 import { buildAuthUrl, exchangeCode, type PostForm } from './oauth';
 import {
     OAuthSession,
@@ -43,6 +44,13 @@ const AUTH_URL = 'https://www.dropbox.com/oauth2/authorize';
 const TOKEN_URL = 'https://api.dropboxapi.com/oauth2/token';
 const RPC = 'https://api.dropboxapi.com/2';
 const CONTENT = 'https://content.dropboxapi.com/2';
+const NOTIFY = 'https://notify.dropboxapi.com/2';
+
+/** How long Dropbox holds a question about changes; it adds up to 90 s of its own. */
+const WAIT_SECONDS = 60;
+
+/** Dropbox hashes a file in blocks of this size, then hashes the hashes. */
+const HASH_BLOCK = 4 * 1024 * 1024;
 
 /**
  * Above this, upload in pieces.
@@ -62,6 +70,8 @@ export interface DropboxDeps {
     post?: PostForm;
     http?: Http;
     retry?: Partial<RetryOptions>;
+    /** The list as last read, for a remote built anew for every run. */
+    listing?: KeptListing;
 }
 
 export class DropboxRemote implements SyncRemote {
@@ -75,11 +85,16 @@ export class DropboxRemote implements SyncRemote {
     private readonly root: string;
     private readonly session: OAuthSession;
     private readonly http: Http;
+    /** The transport with no retrying: a long wait that broke is just asked again. */
+    private readonly once: Http;
+    private readonly listing: KeptListing;
 
     constructor(config: DropboxConfig, store: TokenStore, deps: DropboxDeps = {}) {
         this.root = normalizeFolder(config.folder);
         this.id = `dropbox-${fnv1a(oauthRemoteIdSource(config.clientId, this.root, store.read()))}`;
-        this.http = withRetry(deps.http ?? obsidianHttp, deps.retry);
+        this.once = deps.http ?? obsidianHttp;
+        this.http = withRetry(this.once, deps.retry);
+        this.listing = deps.listing ?? new KeptListing();
         this.session = new OAuthSession(
             { tokenUrl: TOKEN_URL, clientId: config.clientId },
             store,
@@ -160,33 +175,94 @@ export class DropboxRemote implements SyncRemote {
 
     // ── Listing ──────────────────────────────────────
 
-    async list(): Promise<FileEntity[]> {
-        const out: FileEntity[] = [];
+    async list(fresh = false): Promise<FileEntity[]> {
+        const since = fresh ? null : this.listing.cursorFor(this.id);
+        if (since !== null) {
+            const next = await this.rpc('/files/list_folder/continue', { cursor: since });
+            // Refused, because Dropbox no longer knows this cursor or the folder
+            // is gone: what is kept is worth nothing, and the whole list either
+            // comes or says what is wrong.
+            if (next.status < 400) {
+                const { changes, cursor } = await this.readPages(next);
+                this.listing.apply(changes, cursor ?? since);
+                return this.listing.all();
+            }
+        }
 
-        let res = await this.rpc('/files/list_folder', {
+        this.listing.forget();
+        const first = await this.rpc('/files/list_folder', {
             path: this.root,
             recursive: true,
             limit: 2000,
         });
         // A folder that does not exist yet simply has nothing in it; the first
         // upload creates it.
-        if (isNotFound(res.status, res.text)) return out;
-        if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
+        if (isNotFound(first.status, first.text)) return [];
 
-        for (;;) {
+        const { changes, cursor } = await this.readPages(first);
+        const files = changes.flatMap((change) => (change.kind === 'file' ? [change.file] : []));
+        this.listing.replace(this.id, files, cursor);
+        return files;
+    }
+
+    /** Every page of an answer, from the one already here, and where it ended. */
+    private async readPages(
+        first: HttpResponse
+    ): Promise<{ changes: ListingChange[]; cursor: string | null }> {
+        const changes: ListingChange[] = [];
+        for (let res = first; ; ) {
+            if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
             const page = parseListing(safeJson(res.text));
             for (const entry of page.entries) {
                 const key = this.stripRoot(entry.path);
-                if (key === null || key === '') continue;
-                out.push(entry.entity(key));
+                if (key === null || (key === '' && !('gone' in entry))) continue;
+                if ('entity' in entry) changes.push({ kind: 'file', key, file: entry.entity(key) });
+                else changes.push({ kind: entry.gone ? 'gone' : 'folder', key });
             }
-            if (!page.hasMore || !page.cursor) break;
-
+            if (!page.hasMore || !page.cursor) return { changes, cursor: page.cursor ?? null };
             res = await this.rpc('/files/list_folder/continue', { cursor: page.cursor });
+        }
+    }
+
+    async changed(wait: boolean): Promise<boolean> {
+        const cursor = this.listing.cursorFor(this.id);
+        if (cursor === null) return true;
+
+        if (!wait) {
+            const res = await this.rpc('/files/list_folder/continue', { cursor });
+            if (res.status === 409) return true;
             if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
+            const page = parseListing(safeJson(res.text));
+            return page.entries.length > 0 || page.hasMore;
         }
 
-        return out;
+        // The one call Dropbox wants without a token: the cursor is enough.
+        const res = await this.once({
+            url: `${NOTIFY}/files/list_folder/longpoll`,
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ cursor, timeout: WAIT_SECONDS }),
+        });
+        if (res.status === 409) return true;
+        if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
+        const answer = safeJson(res.text) as { changes?: unknown; backoff?: unknown } | null;
+        // Asked to leave it alone for a while, which is for the caller to wait out.
+        if (typeof answer?.backoff === 'number' && answer.changes !== true) {
+            throw new Error(`Dropbox asked for a pause of ${answer.backoff} s.`);
+        }
+        return answer?.changes === true;
+    }
+
+    async hashOf(data: ArrayBuffer): Promise<string> {
+        const digest = async (bytes: BufferSource) =>
+            new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const blocks: Uint8Array[] = [];
+        for (let at = 0; at < data.byteLength; at += HASH_BLOCK) {
+            blocks.push(await digest(data.slice(at, at + HASH_BLOCK)));
+        }
+        const all = new Uint8Array(blocks.length * 32);
+        blocks.forEach((block, i) => all.set(block, i * 32));
+        return [...(await digest(all))].map((b) => b.toString(16).padStart(2, '0')).join('');
     }
 
     async stat(key: string): Promise<FileEntity | null> {
@@ -207,6 +283,7 @@ export class DropboxRemote implements SyncRemote {
             mtimeCli: meta.clientModified,
             mtimeSvr: meta.serverModified,
             etag: meta.rev,
+            ...(meta.hash ? { hash: meta.hash } : {}),
         };
     }
 
@@ -372,10 +449,10 @@ export class DropboxRemote implements SyncRemote {
 
 // ── Response reading ─────────────────────────────────
 
-interface ListedEntry {
-    path: string;
-    entity: (key: string) => FileEntity;
-}
+/** A file; or a path with a folder there now, or with nothing left there at all. */
+type ListedEntry =
+    | { path: string; entity: (key: string) => FileEntity }
+    | { path: string; gone: boolean };
 
 export interface DropboxListing {
     entries: ListedEntry[];
@@ -389,14 +466,15 @@ export interface DropboxMetadata {
     clientModified: number;
     serverModified: number;
     rev?: string;
+    hash?: string;
 }
 
 /**
  * Read `list_folder` output.
  *
- * Folders are dropped: Dropbox lists them as `folder` entries, and the engine
- * works in files — an empty folder carries no user data worth syncing, and
- * treating one as a file would have the plan try to download it.
+ * Folders and deletions come as entries of their own kind. The engine works in
+ * files, so they never reach it — treating a folder as a file would have the
+ * plan try to download it — but a kept listing has to hear of both.
  */
 export function parseListing(raw: unknown): DropboxListing {
     const body = (raw ?? {}) as Record<string, unknown>;
@@ -406,10 +484,13 @@ export function parseListing(raw: unknown): DropboxListing {
     for (const item of rawEntries) {
         if (!item || typeof item !== 'object') continue;
         const tag = (item as Record<string, unknown>)['.tag'];
-        if (tag !== 'file') continue;
-
         const meta = parseMetadata(item);
         if (!meta) continue;
+        if (tag === 'folder' || tag === 'deleted') {
+            entries.push({ path: meta.path, gone: tag === 'deleted' });
+        }
+        if (tag !== 'file') continue;
+
         entries.push({
             path: meta.path,
             entity: (key) => ({
@@ -418,6 +499,7 @@ export function parseListing(raw: unknown): DropboxListing {
                 mtimeCli: meta.clientModified,
                 mtimeSvr: meta.serverModified,
                 etag: meta.rev,
+                ...(meta.hash ? { hash: meta.hash } : {}),
             }),
         });
     }
@@ -451,6 +533,7 @@ export function parseMetadata(raw: unknown): DropboxMetadata | null {
         clientModified: Number.isFinite(client) ? client : Number.isFinite(server) ? server : 0,
         serverModified: Number.isFinite(server) ? server : 0,
         rev: typeof item.rev === 'string' ? item.rev : undefined,
+        ...(typeof item.content_hash === 'string' ? { hash: item.content_hash } : {}),
     };
 }
 

@@ -49,6 +49,21 @@ export interface EngineOptions {
     deviceLabel: string;
     /** Where the last agreed text of each note is kept; without it merges are two-way. */
     bases?: BaseStore;
+    /**
+     * The files Obsidian itself knows of, with their sizes and times: no
+     * reading of the disk, no hidden files, and possibly a moment out of date.
+     * Used by a `quick` plan, and only where it agrees with the record.
+     */
+    index?: () => Iterable<{ path: string; size: number; mtime: number }>;
+    /** Whether somebody is typing in this note right now. */
+    busy?: (path: string) => boolean;
+}
+
+export interface LookOptions {
+    /** Look at the disk only where Obsidian's own index says something changed. */
+    quick?: boolean;
+    /** Ask the server for its whole list, whatever is kept of it. */
+    fresh?: boolean;
 }
 
 export interface SyncProgress {
@@ -102,7 +117,12 @@ export interface SyncRunResult {
     /** Items carried out successfully. */
     applied: number;
     /** Items that threw, with the reason. The run continues past each. */
-    failed: Array<{ key: string; error: string }>;
+    failed: Array<{
+        key: string;
+        error: string;
+        /** Only that it changed between the plan and its turn: nothing is wrong with it. */
+        stale?: true;
+    }>;
     /** True when nothing was applied because the plan was blocked. */
     refused: boolean;
     /**
@@ -141,6 +161,11 @@ export interface ApplyOptions {
      * starts. Deletions, which come last, are not begun at all.
      */
     signal?: AbortSignal;
+    /**
+     * Only send: nothing is written or deleted on either side but by an upload.
+     * For the moment the app is being left, when there is time for little else.
+     */
+    onlySend?: boolean;
 }
 
 const MTIME_TOLERANCE_MS = 2000;
@@ -160,8 +185,12 @@ const CHECKPOINT_MS = 10_000;
 /** Parallel `stat` calls while listing the vault; see `listLocal`. */
 const LOCAL_STAT_CONCURRENCY = 16;
 
-/** The message a stale plan item fails with, so the UI can say it calmly. */
-const CHANGED_HERE = 'Changed on this device since the plan was made; left for the next run.';
+/** The file is no longer what the plan saw; said calmly, since the next run sorts it out. */
+class ChangedHereError extends Error {
+    constructor() {
+        super('Changed on this device since the plan was made; left for the next run.');
+    }
+}
 
 /** What `carryOut` needs besides the item. */
 interface RunContext {
@@ -189,12 +218,28 @@ export class SyncEngine {
     /**
      * Work out what a run would do. Reads both sides; writes nothing.
      */
-    async plan(now = Date.now()): Promise<SyncPlan> {
+    async plan(now = Date.now(), { quick = false, fresh = false }: LookOptions = {}): Promise<SyncPlan> {
+        const record = this.readPrev();
         const [local, listed, prev] = await Promise.all([
-            this.listLocal(),
-            this.remote.list(),
-            this.readPrev(),
+            quick ? record.then((prev) => this.glanceLocal(prev)) : this.listLocal(),
+            this.remote.list(fresh),
+            record,
         ]);
+        const plan = await this.planFrom(local, listed, prev, now);
+        // A note missing from a list put together from changes is not deleted
+        // here on that word alone: the whole list is asked for first.
+        if (this.remote.changed && !fresh && plan.stats.deleteLocal > 0) {
+            return this.planFrom(local, await this.remote.list(true), prev, now);
+        }
+        return plan;
+    }
+
+    private async planFrom(
+        local: FileEntity[],
+        listed: FileEntity[],
+        prev: PrevSyncRecord[],
+        now: number
+    ): Promise<SyncPlan> {
         const remote = this.remote.caseInsensitive ? alignCase(listed, local, prev) : listed;
 
         const opts: PlanOptions = {
@@ -233,7 +278,7 @@ export class SyncEngine {
     async forcePlan(direction: ForceDirection, now = Date.now()): Promise<SyncPlan> {
         const [local, listed, prev] = await Promise.all([
             this.listLocal(),
-            this.remote.list(),
+            this.remote.list(true),
             this.readPrev(),
         ]);
         const remote = this.remote.caseInsensitive ? alignCase(listed, local, prev) : listed;
@@ -271,7 +316,8 @@ export class SyncEngine {
             );
         }
 
-        const work = plan.items.filter((i) => ACTIONABLE_DECISIONS.has(i.decision));
+        const actionable = plan.items.filter((i) => ACTIONABLE_DECISIONS.has(i.decision));
+        const work = opts.onlySend ? actionable.filter(isSend) : actionable;
 
         if (plan.blocked && !opts.force) {
             return {
@@ -325,6 +371,8 @@ export class SyncEngine {
         };
 
         const run = async (item: SyncPlanItem) => {
+            // Not under somebody's hands: the note waits for the next run.
+            if (writesHere(item) && this.opts.busy?.(this.localPath(item.key))) return;
             attempted.add(item.key);
             try {
                 const record = await this.carryOut(item, ctx);
@@ -336,7 +384,8 @@ export class SyncEngine {
                 // One unreachable file must not abandon the rest of the run, and
                 // must not update its previous-sync record — leaving it unsettled
                 // is what makes the next run retry it.
-                failed.push({ key: item.key, error: describe(err) });
+                const stale = err instanceof ChangedHereError || err instanceof RemoteChangedError;
+                failed.push({ key: item.key, error: describe(err), ...(stale ? { stale: true } : {}) });
             } finally {
                 done++;
                 // Counted on the way out whether the item succeeded or not: the
@@ -384,7 +433,9 @@ export class SyncEngine {
             settingsArrived,
             remoteBytes,
             cancelled: opts.signal?.aborted === true,
-            pending: work.filter((item) => !attempted.has(item.key)).map((item) => item.key),
+            pending: actionable
+                .filter((item) => !attempted.has(item.key))
+                .map((item) => item.key),
         };
     }
 
@@ -473,7 +524,7 @@ export class SyncEngine {
               stat.size === planned.size &&
               stat.mtime === planned.mtimeCli
             : !planned;
-        if (!unchanged) throw new Error(CHANGED_HERE);
+        if (!unchanged) throw new ChangedHereError();
     }
 
     /**
@@ -515,7 +566,7 @@ export class SyncEngine {
      * `same` is the record that marks the path settled with nothing
      * transferred, when the copies match. Otherwise `remoteData` carries the
      * server's bytes if they were downloaded to compare, so the caller need
-     * not fetch them again.
+     * not fetch them again. A server that gives a hash is compared by it.
      */
     private async compareSides(
         item: SyncPlanItem,
@@ -524,11 +575,15 @@ export class SyncEngine {
         if (!item.local || !item.remote || item.local.size !== item.remote.size) return {};
 
         const path = this.localPath(item.key);
-        const remoteData = await this.remote.readBinary(item.key);
+        const byHash = item.remote.hash && this.remote.hashOf ? item.remote.hash : null;
+        const remoteData = byHash ? undefined : await this.remote.readBinary(item.key);
         const stat = await this.fs.stat(path);
         if (!stat || stat.type !== 'file') return { remoteData };
         const localData = await this.fs.readBinary(path);
-        if (!sameBytes(localData, remoteData)) return { remoteData };
+        const alike = remoteData
+            ? sameBytes(localData, remoteData)
+            : (await this.remote.hashOf?.(localData)) === byHash;
+        if (!alike) return { remoteData };
 
         const same = toPrevRecord(
             { key: item.key, size: stat.size, mtimeCli: stat.mtime },
@@ -675,7 +730,7 @@ export class SyncEngine {
     private async push(key: string, expected?: ExpectedVersion): Promise<PrevSyncRecord> {
         const path = this.localPath(key);
         const stat = await this.fs.stat(path);
-        if (!stat || stat.type !== 'file') throw new Error(CHANGED_HERE);
+        if (!stat || stat.type !== 'file') throw new ChangedHereError();
 
         const data = await this.fs.readBinary(path);
         const stored = await this.remote.write(key, data, stat.mtime, expected);
@@ -920,6 +975,42 @@ export class SyncEngine {
             candidates.push({ path, key });
         }
 
+        return this.statAll(candidates);
+    }
+
+    /**
+     * The local files without walking the disk.
+     *
+     * Obsidian's index is a hint and no more: a file it shows exactly as the
+     * record has it is unchanged, and everything else — changed, missing, or
+     * hidden and so never in the index — is looked at on the disk. What this
+     * cannot see is a new hidden file, and a walk finds that.
+     */
+    private async glanceLocal(prev: PrevSyncRecord[]): Promise<FileEntity[]> {
+        if (!this.opts.index) return this.listLocal();
+        const isExcluded = this.excluder();
+        const last = new Map(prev.map((record) => [record.key, record.local]));
+        const unchanged: FileEntity[] = [];
+        const look = new Map<string, string>();
+        for (const { path, size, mtime } of this.opts.index()) {
+            const key = this.toKey(path);
+            if (key === null || isExcluded(key)) continue;
+            const side = last.get(key);
+            last.delete(key);
+            if (side?.size === size && side.mtime === mtime) {
+                unchanged.push({ key, size, mtimeCli: mtime });
+            } else look.set(key, path);
+        }
+        for (const key of last.keys()) {
+            if (isSafeKey(key) && !isExcluded(key)) look.set(key, this.localPath(key));
+        }
+        const looked = await this.statAll([...look].map(([key, path]) => ({ key, path })));
+        return [...unchanged, ...looked];
+    }
+
+    private async statAll(
+        candidates: ReadonlyArray<{ path: string; key: string }>
+    ): Promise<FileEntity[]> {
         // Several at a time. One `stat` per file, one after another, is the
         // whole of a large vault's planning time on a phone — the round trips
         // to the filesystem add up long before the server is asked anything.
@@ -1305,6 +1396,23 @@ function isPull(item: SyncPlanItem): boolean {
         item.decision === 'remote_is_created_then_pull' ||
         item.decision === 'remote_is_modified_then_pull' ||
         item.decision === 'conflict_created_then_keep_remote'
+    );
+}
+
+/** Puts a file on the server and touches nothing else. */
+function isSend(item: SyncPlanItem): boolean {
+    return (
+        item.decision === 'local_is_created_then_push' ||
+        item.decision === 'local_is_modified_then_push'
+    );
+}
+
+/** Replaces or removes the note as it is on this device. */
+function writesHere(item: SyncPlanItem): boolean {
+    return (
+        isPull(item) ||
+        item.decision === 'conflict_created_then_smart_merge' ||
+        item.decision === 'remote_is_deleted_thus_also_delete_local'
     );
 }
 

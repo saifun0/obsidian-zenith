@@ -82,6 +82,7 @@ export class CryptoRemote implements SyncRemote {
     readonly nameLimit?: number;
     readonly guardsWrites?: boolean;
     readonly readVersion?: SyncRemote['readVersion'];
+    readonly changed?: SyncRemote['changed'];
 
     private keys: Promise<VaultKeys> | null = null;
 
@@ -108,6 +109,7 @@ export class CryptoRemote implements SyncRemote {
         this.kind = inner.kind;
         this.nameLimit = inner.nameLimit;
         this.guardsWrites = inner.guardsWrites;
+        if (inner.changed) this.changed = (wait) => inner.changed!(wait);
         if (inner.readVersion) {
             this.readVersion = async (key, etag) => {
                 const keys = await this.ready();
@@ -166,11 +168,11 @@ export class CryptoRemote implements SyncRemote {
 
     // ── Listing ──────────────────────────────────────
 
-    async list(): Promise<FileEntity[]> {
+    async list(fresh?: boolean): Promise<FileEntity[]> {
         const keys = await this.ready();
         const out: FileEntity[] = [];
 
-        for (const entity of await this.inner.list()) {
+        for (const entity of await this.inner.list(fresh)) {
             if (entity.key === MARKER_KEY) continue;
 
             // Anything that does not decrypt is not ours: something another
@@ -183,7 +185,8 @@ export class CryptoRemote implements SyncRemote {
             const size = plainSize(entity.size);
             if (size === null) continue;
 
-            out.push({ ...entity, key, size });
+            // Whatever hash the server has is of the encrypted file.
+            out.push({ ...entity, key, size, hash: undefined });
         }
 
         return out;
@@ -195,7 +198,7 @@ export class CryptoRemote implements SyncRemote {
         if (!stored) return null;
 
         const size = plainSize(stored.size);
-        return size === null ? null : { ...stored, key, size };
+        return size === null ? null : { ...stored, key, size, hash: undefined };
     }
 
     // ── Transfer ─────────────────────────────────────
@@ -225,7 +228,7 @@ export class CryptoRemote implements SyncRemote {
         // The caller is owed back the file it handed over, described in its own
         // terms: its path, and its size before encryption. What the server
         // stored is the server's business.
-        return { ...stored, key, size: data.byteLength };
+        return { ...stored, key, size: data.byteLength, hash: undefined };
     }
 
     async remove(key: string, expected?: ExpectedVersion): Promise<void> {
@@ -266,7 +269,7 @@ export class CryptoRemote implements SyncRemote {
             return keys;
         }
 
-        const contents = await this.inner.list();
+        const contents = await this.inner.list(true);
         if (contents.length > 0) {
             throw new Error(
                 'This remote folder already holds unencrypted files. Encrypted sync needs a folder of its own — use an empty one, or move what is there aside first.'

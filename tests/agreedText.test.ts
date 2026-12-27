@@ -18,7 +18,7 @@ function setUp(wrap: (remote: SyncRemote) => SyncRemote = (remote) => remote) {
     const device = (name: string) => {
         const vault = new MemoryVault(clock);
         const bases = new MemoryBaseStore();
-        const engine = () => world.engineOf(name, vault, wrap(server.connect()), bases);
+        const engine = () => world.engineOf(name, vault, wrap(server.connect()), { bases });
         const run = async (): Promise<SyncRunResult> => {
             const it = engine();
             return it.apply(await it.plan(clock()), { force: true });

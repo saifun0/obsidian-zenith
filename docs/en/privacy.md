@@ -37,6 +37,10 @@ author cannot see your files or your account. To check the connection Zenith ask
 account; the name and email in the answer are not shown, stored or sent anywhere. It stores the
 account's ID, to notice when a different account is connected.
 
+While Obsidian is open and automatic sync is on, Zenith asks Dropbox whether anything has changed: all
+the time on a computer, twice a minute on a phone with the app on screen. The request holds only a
+mark of how far the list has been read.
+
 The access token stays on your device: in Obsidian's secret storage from Obsidian 1.11.4, in the
 plugin's `data.json` before that. **Disconnect this device** removes the token from it; your files stay
 in Dropbox. To withdraw the access itself, remove the app in Dropbox under *Settings → Connected

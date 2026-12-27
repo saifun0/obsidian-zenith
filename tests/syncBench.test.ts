@@ -25,6 +25,14 @@ const KINDS: Record<string, Omit<WorldOptions, 'seed'>> = {
     'three devices': { devices: 3, steps: 40 },
     'runs that overlap, with somebody typing': { overlap: true },
     'everything at once': { devices: 3, steps: 40, overlap: true, faults: 0.05 },
+    'only changes asked for, one device at a time': { quick: true, devices: 3, steps: 40 },
+    'only changes asked for, and everything at once': {
+        quick: true,
+        devices: 3,
+        steps: 40,
+        overlap: true,
+        faults: 0.05,
+    },
     'no memory of what the notes were': { overlap: true, faults: 0.05, noBases: true },
     'both copies kept on a conflict': {
         overlap: true,

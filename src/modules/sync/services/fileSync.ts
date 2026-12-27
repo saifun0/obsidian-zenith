@@ -8,8 +8,15 @@ import { dropboxClientId, onedriveClientId } from './remotes/appIds';
 import { CryptoRemote } from './crypto/cryptoRemote';
 import { IndexedBaseStore } from './baseStore';
 import { PrevSyncStore } from './prevSyncStore';
-import { SyncEngine, remoteBytesAfter, type SyncProgress, type SyncRunResult } from './SyncEngine';
+import {
+    SyncEngine,
+    remoteBytesAfter,
+    type LookOptions,
+    type SyncProgress,
+    type SyncRunResult,
+} from './SyncEngine';
 import { readMemory, summarizeRun, type RunSummary, type SyncMemory } from '../runSummary';
+import { KeptListing } from './remotes/keptListing';
 import { WebdavRemote } from './remotes/webdavRemote';
 import { S3Remote } from './remotes/s3Remote';
 import { DropboxRemote } from './remotes/dropboxRemote';
@@ -53,6 +60,8 @@ export interface FileSyncStatus {
     /** What the synced files took up on the server when it was last looked at. */
     remoteBytes: number | null;
     progress: SyncProgress | null;
+    /** Nobody asked for this run: it is reported only if it takes a while. */
+    quiet?: boolean;
     error: string | null;
 }
 
@@ -72,6 +81,9 @@ const MEMORY_KEY = 'zenith-file-sync';
  * scheduler for another run to sync the files it had just brought down.
  */
 const OWN_WRITE_GRACE_MS = 10_000;
+
+/** How long after the last key a note still counts as being typed in. */
+const TYPING_MS = 4_000;
 
 const EMPTY_STATUS: FileSyncStatus = {
     configured: false,
@@ -95,9 +107,16 @@ export class FileSyncService {
     private abort: AbortController | null = null;
     /**
      * Vault paths this service wrote, with when they stop counting as its own
-     * (`Infinity` while the run that wrote them is still going). See `isOwnWrite`.
+     * (`Infinity` while the run that wrote them is still going), and the time
+     * the file had once written. See `isOwnWrite`.
      */
-    private ownWrites = new Map<string, number>();
+    private ownWrites = new Map<string, { until: number; mtime?: number }>();
+    /** The server's list between runs, where it can say what changed since. */
+    private readonly listing = new KeptListing();
+    /** What the last run could not move; see `apply`. */
+    private lastFailed = '';
+    /** When a key was last pressed in each note. */
+    private readonly typed = new Map<string, number>();
     /** The last agreed text of every note, for merges; see `BaseStore`. */
     private readonly bases: IndexedBaseStore;
     private keeping = false;
@@ -155,13 +174,49 @@ export class FileSyncService {
      * would otherwise notice its own downloads and start another run to sync
      * them. It used to stop listening for the whole of a run instead, which
      * also swallowed every real edit made while a long run went on.
+     *
+     * `mtime` is the file's time now: a note ticked a few seconds after it
+     * arrived has another one than it arrived with, and that is an edit.
      */
-    isOwnWrite(path: string): boolean {
-        const until = this.ownWrites.get(path);
-        if (until === undefined) return false;
-        if (until >= Date.now()) return true;
-        this.ownWrites.delete(path);
+    isOwnWrite(path: string, mtime?: number): boolean {
+        const own = this.ownWrites.get(path);
+        if (!own) return false;
+        if (own.until < Date.now()) {
+            this.ownWrites.delete(path);
+            return false;
+        }
+        if (mtime === undefined || own.mtime === undefined) return true;
+        return Math.abs(own.mtime - mtime) < 1;
+    }
+
+    /** Somebody is typing in this note; a run leaves it alone until they pause. */
+    typingIn(path: string): void {
+        this.typed.set(path, Date.now());
+    }
+
+    private isBusy(path: string): boolean {
+        const at = this.typed.get(path);
+        if (at === undefined) return false;
+        if (Date.now() - at < TYPING_MS) return true;
+        this.typed.delete(path);
         return false;
+    }
+
+    // ── What changed on the server ───────────────────
+
+    /** Whether the server can be asked for changes alone, so that looking is cheap. */
+    get asksForChanges(): boolean {
+        return this.baseRemote()?.changed !== undefined;
+    }
+
+    /** See `SyncRemote.changed`. */
+    async changedOnServer(wait: boolean): Promise<boolean> {
+        return (await this.baseRemote()?.changed?.(wait)) ?? false;
+    }
+
+    /** Moves whenever the server's list has been read. */
+    get readUpTo(): string | null {
+        return this.listing.cursor;
     }
 
     async checkConnection(): Promise<ConnectionResult> {
@@ -170,9 +225,14 @@ export class FileSyncService {
         return remote.checkConnection();
     }
 
-    /** Work out what a run would do. Reads both sides, writes nothing. */
-    async preview(): Promise<SyncPlan | null> {
-        return this.planWith((engine) => engine.plan());
+    /**
+     * Work out what a run would do. Reads both sides, writes nothing.
+     *
+     * Asked for by a person, it reads all of both. `look` is for the runs
+     * nobody waits for; see `LookOptions`.
+     */
+    async preview(look: LookOptions = { fresh: true }): Promise<SyncPlan | null> {
+        return this.planWith((engine) => engine.plan(Date.now(), look));
     }
 
     /**
@@ -262,20 +322,32 @@ export class FileSyncService {
      * and the thing that happened were two different plans — which is precisely
      * the gap a preview is supposed to close.
      */
-    async apply(plan: SyncPlan, force = false): Promise<SyncRunResult | null> {
+    async apply(
+        plan: SyncPlan,
+        force = false,
+        { quiet = false, onlySend = false } = {}
+    ): Promise<SyncRunResult | null> {
         if (this.status.running) return null;
         const engine = this.engine();
         if (!engine) return null;
 
         const abort = new AbortController();
         this.abort = abort;
-        this.patch({ running: true, error: null });
+        this.patch({ running: true, error: null, quiet });
         try {
             const result = await engine.apply(plan, {
                 force,
+                onlySend,
                 signal: abort.signal,
                 onProgress: (progress) => this.patch({ progress }),
             });
+            // Something was not as the list said: the next run reads all of it.
+            // The same files failing over a list just read are not the list's
+            // fault, and forgetting it every time would leave nothing to ask
+            // changes from.
+            const failed = result.failed.map((f) => f.key).sort().join('\n');
+            if (failed && failed !== this.lastFailed) this.listing.forget();
+            this.lastFailed = failed;
             const now = Date.now();
             this.patch({
                 running: false,
@@ -283,7 +355,7 @@ export class FileSyncService {
                 // A run that refused, or that finished with files it could not
                 // move, has not brought the two sides together.
                 checkedAt:
-                    !result.refused && !result.cancelled && result.failed.length === 0
+                    !result.refused && result.pending.length === 0 && result.failed.length === 0
                         ? now
                         : this.status.checkedAt,
                 lastResult: result,
@@ -303,6 +375,7 @@ export class FileSyncService {
             void this.keepAgreed(engine);
             return result;
         } catch (err) {
+            this.listing.forget();
             this.patch({ running: false, error: describe(err), progress: null });
             return null;
         } finally {
@@ -436,7 +509,8 @@ export class FileSyncService {
                     clientId: dropboxClientId(s.syncDropboxClientId),
                     folder: s.syncOauthFolder.trim(),
                 },
-                this.tokenStore('syncDropboxTokens')
+                this.tokenStore('syncDropboxTokens'),
+                { listing: this.listing }
             );
         }
 
@@ -500,6 +574,13 @@ export class FileSyncService {
             concurrency: clamp(s.syncConcurrency, 1, 16),
             deviceLabel: this.deviceLabel(),
             bases: this.bases,
+            index: () =>
+                this.plugin.app.vault.getFiles().map(({ path, stat }) => ({
+                    path,
+                    size: stat.size,
+                    mtime: stat.mtime,
+                })),
+            busy: (path) => this.isBusy(path),
         });
     }
 
@@ -510,7 +591,13 @@ export class FileSyncService {
     private recording(fs: ModuleFs): ModuleFs {
         const mark = (path: string) => {
             const clean = path.replace(/^\/+|\/+$/g, '');
-            if (clean) this.ownWrites.set(clean, Number.POSITIVE_INFINITY);
+            if (clean) this.ownWrites.set(clean, { until: Number.POSITIVE_INFINITY });
+        };
+        /** The time the file was left with; without it every event counts as ours. */
+        const written = async (path: string) => {
+            const own = this.ownWrites.get(path.replace(/^\/+|\/+$/g, ''));
+            const stat = await fs.stat(path).catch(() => null);
+            if (own && stat) own.mtime = stat.mtime;
         };
         const markTree = (path: string) => {
             // `mkdirp` raises a create for every folder it makes on the way.
@@ -519,13 +606,15 @@ export class FileSyncService {
         };
         return {
             ...fs,
-            write: (path, data) => {
+            write: async (path, data) => {
                 mark(path);
-                return fs.write(path, data);
+                await fs.write(path, data);
+                await written(path);
             },
-            writeBinary: (path, data) => {
+            writeBinary: async (path, data) => {
                 mark(path);
-                return fs.writeBinary(path, data);
+                await fs.writeBinary(path, data);
+                await written(path);
             },
             mkdirp: (path) => {
                 markTree(path);
@@ -551,9 +640,9 @@ export class FileSyncService {
     /** The run is over: its writes stay ours for the grace period, then lapse. */
     private releaseOwnWrites(): void {
         const until = Date.now() + OWN_WRITE_GRACE_MS;
-        for (const [path, current] of this.ownWrites) {
-            if (current === Number.POSITIVE_INFINITY) this.ownWrites.set(path, until);
-            else if (current < Date.now()) this.ownWrites.delete(path);
+        for (const [path, own] of this.ownWrites) {
+            if (own.until === Number.POSITIVE_INFINITY) own.until = until;
+            else if (own.until < Date.now()) this.ownWrites.delete(path);
         }
     }
 

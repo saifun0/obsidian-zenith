@@ -1282,7 +1282,7 @@ export const ZH: Record<string, string> = {
     'sync.settings.filesGroup': '笔记存储',
     'sync.settings.filesGroup.desc': '将仓库中的笔记与你自己的存储同步。',
     'sync.settings.auto': '自动保持同步',
-    'sync.settings.auto.desc': '按计时、返回窗口时以及编辑后不久运行。',
+    'sync.settings.auto.desc': '按计时、返回窗口时以及编辑后不久运行。使用 Dropbox 时，在其他设备上编辑后也会运行。',
     'sync.settings.auto.note': '首次与服务器同步，以及超出删除上限的同步，都需要你确认。',
     'sync.settings.autoInterval': '检查服务器的间隔',
     'sync.settings.minutesUnit': '分钟',

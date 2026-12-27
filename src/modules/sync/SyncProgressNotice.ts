@@ -40,6 +40,11 @@ const ERROR_LINGER_MS = 12000;
  * hundreds of times a second to say the same thing.
  */
 const FRAME_MS = 120;
+/**
+ * A run nobody asked for is not worth a notice until it has lasted this long:
+ * most of them carry one note and are over within a second.
+ */
+const QUIET_MS = 5000;
 
 export class SyncProgressNotice {
     private notice: ZenithNotice | null = null;
@@ -80,6 +85,8 @@ export class SyncProgressNotice {
         }
 
         if (status.running && status.progress) {
+            const { startedAt } = status.progress;
+            if (status.quiet && !this.notice && Date.now() - startedAt < QUIET_MS) return;
             this.last = status.progress;
             this.draw(status.progress);
             this.wasRunning = true;

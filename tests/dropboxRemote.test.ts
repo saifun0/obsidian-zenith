@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, it, expect } from 'vitest';
 import {
     asciiJson,
@@ -61,23 +62,25 @@ describe('parseListing', () => {
     it('reads the files in a page', () => {
         const listing = parseListing({ entries: [file(), file({ path_display: '/Vault/b.md' })] });
         expect(listing.entries).toHaveLength(2);
-        expect(listing.entries[0].entity('day.md')).toMatchObject({ key: 'day.md', size: 42 });
+        const [first] = listing.entries;
+        expect('entity' in first && first.entity('day.md')).toMatchObject({ key: 'day.md', size: 42 });
     });
 
-    it('drops folder entries', () => {
+    it('tells folders and deletions from files', () => {
         // The engine works in files; treating a folder as one would have the
-        // plan try to download it.
+        // plan try to download it. A kept listing has to hear of both.
         const listing = parseListing({
-            entries: [file(), { '.tag': 'folder', path_display: '/Vault/sub' }],
+            entries: [
+                file(),
+                { '.tag': 'folder', path_display: '/Vault/sub' },
+                { '.tag': 'deleted', path_display: '/Vault/gone.md' },
+            ],
         });
-        expect(listing.entries).toHaveLength(1);
-    });
-
-    it('drops deleted entries', () => {
-        const listing = parseListing({
-            entries: [{ '.tag': 'deleted', path_display: '/Vault/gone.md' }],
-        });
-        expect(listing.entries).toEqual([]);
+        expect(listing.entries.map((e) => ('entity' in e ? 'file' : e.gone))).toEqual([
+            'file',
+            false,
+            true,
+        ]);
     });
 
     it('reports the cursor when there is more to fetch', () => {
@@ -103,7 +106,9 @@ describe('parseListing', () => {
         // This is the property that makes Dropbox the best remote here: the
         // user's own edit time survives, so the same edit synced twice is
         // recognisable rather than a conflict.
-        const entity = parseListing({ entries: [file()] }).entries[0].entity('day.md');
+        const [entry] = parseListing({ entries: [file()] }).entries;
+        if (!('entity' in entry)) throw new Error('not a file');
+        const entity = entry.entity('day.md');
         expect(entity.mtimeCli).toBe(Date.parse('2026-08-22T10:00:00Z'));
         expect(entity.mtimeSvr).toBe(Date.parse('2026-08-22T10:00:05Z'));
         expect(entity.mtimeCli).not.toBe(entity.mtimeSvr);
@@ -430,6 +435,137 @@ describe('a Dropbox app that was not given a permission', () => {
             expect(describeScope(scope)).not.toContain(scope);
         }
         expect(describeScope('sharing.write')).toContain('sharing.write');
+    });
+});
+
+describe('DropboxRemote, asking only for what changed', () => {
+    const at = (path: string, over: Record<string, unknown> = {}) =>
+        file({ path_display: path, path_lower: path.toLowerCase(), ...over });
+    const page = (entries: unknown[], cursor: string, has_more = false) => ({
+        status: 200,
+        body: { entries, cursor, has_more },
+    });
+    const keys = async (remote: DropboxRemote, fresh = false) =>
+        (await remote.list(fresh)).map((f) => f.key).sort();
+
+    it('reads the whole list once, then only the changes', async () => {
+        const fake = fakeHttp([
+            page([at('/vault/a.md'), at('/vault/Sub/b.md'), at('/vault/Sub/c.md')], 'C1'),
+            page(
+                [
+                    at('/vault/a.md', { rev: 'new' }),
+                    { '.tag': 'deleted', path_display: '/vault/sub' },
+                    at('/vault/Sub/d.md'),
+                ],
+                'C2'
+            ),
+            page([], 'C3'),
+        ]);
+        const remote = remoteWith(fake);
+        expect(await keys(remote)).toEqual(['Sub/b.md', 'Sub/c.md', 'a.md']);
+        const second = await remote.list();
+        // A deleted folder takes what was in it; what came after it stays.
+        expect(second.map((f) => f.key).sort()).toEqual(['Sub/d.md', 'a.md']);
+        expect(second.find((f) => f.key === 'a.md')?.etag).toBe('new');
+        expect(await keys(remote)).toEqual(['Sub/d.md', 'a.md']);
+        expect(fake.sent.map((r) => (r.json as { cursor?: string }).cursor)).toEqual([
+            undefined,
+            'C1',
+            'C2',
+        ]);
+    });
+
+    it('takes a file for gone when a folder stands in its place', async () => {
+        const fake = fakeHttp([
+            page([at('/vault/plan')], 'C1'),
+            page([{ '.tag': 'folder', path_display: '/vault/plan' }, at('/vault/plan/a.md')], 'C2'),
+        ]);
+        const remote = remoteWith(fake);
+        await remote.list();
+        expect(await keys(remote)).toEqual(['plan/a.md']);
+    });
+
+    it('starts over when asked to, and when Dropbox lost the thread', async () => {
+        const fake = fakeHttp([
+            page([at('/vault/a.md')], 'C1'),
+            page([at('/vault/b.md')], 'C2'),
+            { status: 409, body: { error_summary: 'reset/', error: { '.tag': 'reset' } } },
+            page([at('/vault/c.md')], 'C3'),
+        ]);
+        const remote = remoteWith(fake);
+        expect(await keys(remote)).toEqual(['a.md']);
+        expect(await keys(remote, true)).toEqual(['b.md']);
+        expect(await keys(remote)).toEqual(['c.md']);
+        expect(fake.sent.map((r) => r.url.split('/2/')[1])).toEqual([
+            'files/list_folder',
+            'files/list_folder',
+            'files/list_folder/continue',
+            'files/list_folder',
+        ]);
+    });
+
+    it('starts over when the mark itself is refused', async () => {
+        const fake = fakeHttp([
+            page([at('/vault/a.md')], 'C1'),
+            { status: 400, text: 'cursor: unsupported cursor type' },
+            page([at('/vault/b.md')], 'C2'),
+        ]);
+        const remote = remoteWith(fake);
+        await remote.list();
+        expect(await keys(remote)).toEqual(['b.md']);
+    });
+
+    it('keeps what it had when an answer breaks off in the middle', async () => {
+        const fake = fakeHttp([
+            page([at('/vault/a.md')], 'C1'),
+            page([{ '.tag': 'deleted', path_display: '/vault/a.md' }], 'C2', true),
+            { status: 400, text: 'no' },
+            page([], 'C4'),
+        ]);
+        const remote = remoteWith(fake);
+        await remote.list();
+        await expect(remote.list()).rejects.toThrow();
+        await keys(remote);
+        // Asked again from where it stood, not from the page that was lost.
+        expect((fake.sent[3].json as { cursor: string }).cursor).toBe('C1');
+    });
+
+    it('asks whether anything changed, and can be held until it does', async () => {
+        const fake = fakeHttp([
+            page([at('/vault/a.md')], 'C1'),
+            page([], 'C2'),
+            page([at('/vault/a.md')], 'C2'),
+            { status: 200, body: { changes: false } },
+            { status: 200, body: { changes: true } },
+            { status: 200, body: { changes: false, backoff: 60 } },
+        ]);
+        const remote = remoteWith(fake);
+        expect(await remote.changed(false)).toBe(true);
+        await remote.list();
+        expect(await remote.changed(false)).toBe(false);
+        expect(await remote.changed(false)).toBe(true);
+        expect(await remote.changed(true)).toBe(false);
+        expect(await remote.changed(true)).toBe(true);
+        await expect(remote.changed(true)).rejects.toThrow('pause');
+
+        const wait = fake.sent[3];
+        expect(wait.url).toBe('https://notify.dropboxapi.com/2/files/list_folder/longpoll');
+        expect(wait.json).toEqual({ cursor: 'C1', timeout: 60 });
+        // Asking moved nothing: the next run still hears of the change.
+        expect(fake.sent.slice(1).every((r) => (r.json as { cursor: string }).cursor === 'C1')).toBe(
+            true
+        );
+    });
+
+    it('hashes a file the way Dropbox does', async () => {
+        const sha = (data: Uint8Array) => createHash('sha256').update(data).digest();
+        const remote = remoteWith(fakeHttp([]));
+        const block = 4 * 1024 * 1024;
+        const big = new Uint8Array(block + 5).fill(7);
+        const expected = sha(Buffer.concat([sha(big.subarray(0, block)), sha(big.subarray(block))]));
+        expect(await remote.hashOf(big.buffer)).toBe(expected.toString('hex'));
+        expect(await remote.hashOf(new ArrayBuffer(0))).toBe(sha(new Uint8Array(0)).toString('hex'));
+        expect(parseMetadata(file({ content_hash: 'abc' }))?.hash).toBe('abc');
     });
 });
 

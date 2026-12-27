@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModuleFs } from '../src/core/moduleFs';
 import type { FileEntity } from '../src/modules/sync/fileSyncTypes';
+import type { KeptListing } from '../src/modules/sync/services/remotes/keptListing';
 import type ZenithPlugin from '../src/main';
 
 /**
@@ -11,6 +12,8 @@ import type ZenithPlugin from '../src/main';
 const world = vi.hoisted(() => ({
     vault: {} as Record<string, { data: string; mtime: number }>,
     server: {} as Record<string, { data: string; mtime: number }>,
+    /** A file the server will not hand over. */
+    refused: null as string | null,
 }));
 
 vi.mock('../src/modules/sync/services/remotes/webdavRemote', () => ({
@@ -34,6 +37,7 @@ vi.mock('../src/modules/sync/services/remotes/webdavRemote', () => ({
             return Promise.resolve(this.entity(key));
         }
         readBinary(key: string) {
+            if (key === world.refused) return Promise.reject(new Error('refused'));
             return Promise.resolve(new TextEncoder().encode(world.server[key]?.data ?? '').buffer);
         }
         write(key: string, data: ArrayBuffer, mtimeCli: number) {
@@ -118,6 +122,7 @@ beforeEach(() => {
     resetZenithStore();
     for (const k of Object.keys(world.vault)) delete world.vault[k];
     for (const k of Object.keys(world.server)) delete world.server[k];
+    world.refused = null;
     configure('https://dav.example/one');
 });
 
@@ -138,6 +143,11 @@ describe('the files a run wrote itself', () => {
 
         expect(service.isOwnWrite('notes/from-phone.md')).toBe(true);
         expect(service.isOwnWrite('notes/typed-here.md')).toBe(false);
+
+        // Ticked a moment after it arrived: another time on the file, an edit.
+        const { mtime } = world.vault['notes/from-phone.md'];
+        expect(service.isOwnWrite('notes/from-phone.md', mtime)).toBe(true);
+        expect(service.isOwnWrite('notes/from-phone.md', mtime + 900)).toBe(false);
 
         const later = Date.now() + 11_000;
         vi.spyOn(Date, 'now').mockReturnValue(later);
@@ -180,5 +190,28 @@ describe('a plan waiting for review', () => {
         expect(result).toBeNull();
         expect(service.getStatus().error).toMatch(/different server/);
         expect(world.server['a.md']).toBeUndefined();
+    });
+});
+
+describe('the list kept between runs', () => {
+    it('is read afresh after a new failure, and kept when the same file fails again', async () => {
+        const service = new FileSyncService(fakePlugin(), 'dev1', () => 'desktop');
+        const { listing } = service as unknown as { listing: KeptListing };
+        const run = async () => {
+            listing.replace('server', [], 'C1', Date.now());
+            await service.apply((await service.preview())!, true);
+            return service.readUpTo;
+        };
+        world.server['a.md'] = { data: 'hello', mtime: 1000 };
+        world.refused = 'a.md';
+        expect(await run()).toBeNull();
+        expect(await run()).toBe('C1');
+        world.refused = null;
+        expect(await run()).toBe('C1');
+        expect(world.vault['a.md']?.data).toBe('hello');
+        // It went through in between, so this failure is news again.
+        world.server['a.md'] = { data: 'hello again', mtime: 900_000 };
+        world.refused = 'a.md';
+        expect(await run()).toBeNull();
     });
 });

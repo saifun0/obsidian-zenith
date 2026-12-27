@@ -27,6 +27,8 @@ export interface FileEntity {
     mtimeSvr?: number;
     /** Opaque server version, when the remote offers one. */
     etag?: string;
+    /** The server's own hash of the contents; `SyncRemote.hashOf` makes the same one here. */
+    hash?: string;
 }
 
 /**

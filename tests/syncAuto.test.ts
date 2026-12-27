@@ -20,13 +20,21 @@ function fakePlugin() {
                 },
                 offref: () => undefined,
             },
-            workspace: { onLayoutReady: (fn: () => void) => fn() },
+            workspace: {
+                onLayoutReady: (fn: () => void) => fn(),
+                on: (name: string, fn: Handler) => {
+                    (handlers[name] ??= []).push(fn);
+                    return { name, fn };
+                },
+            },
         },
         registerInterval: (id: number) => id,
         moduleManager: { get: () => null },
     };
     const emit = (name: string, path: string) => handlers[name]?.forEach((fn) => fn({ path }));
-    return { plugin: plugin as unknown as ZenithPlugin, emit };
+    const type = (path: string) =>
+        handlers['editor-change']?.forEach((fn) => fn({ path: '' }, { file: { path } } as never));
+    return { plugin: plugin as unknown as ZenithPlugin, emit, type };
 }
 
 const EMPTY_PLAN: SyncPlan = {
@@ -51,9 +59,25 @@ function fakeService() {
         error: null,
     };
     const own = new Set<string>();
+    const typed: string[] = [];
     let fail = false;
     const service = {
         previews: 0,
+        looks: [] as unknown[],
+        applied: [] as unknown[],
+        plan: EMPTY_PLAN,
+        result: null as unknown,
+        /** A server that can be asked for changes, and what it says. */
+        asksForChanges: false,
+        readUpTo: null as string | null,
+        questions: 0,
+        answers: [] as boolean[],
+        changedOnServer: async () => {
+            service.questions++;
+            return service.answers.shift() ?? false;
+        },
+        typed,
+        typingIn: (path: string) => typed.push(path),
         status,
         own,
         failNext: (value: boolean) => {
@@ -61,13 +85,17 @@ function fakeService() {
         },
         getStatus: () => status,
         isOwnWrite: (path: string) => own.has(path),
-        preview: async () => {
+        preview: async (look: unknown) => {
             service.previews++;
+            service.looks.push(look);
             status.error = fail ? 'The server answered 503.' : null;
-            return fail ? null : EMPTY_PLAN;
+            return fail ? null : service.plan;
         },
         discard: () => undefined,
-        apply: async () => null,
+        apply: async (_plan: SyncPlan, _force: boolean, how: unknown) => {
+            service.applied.push(how);
+            return service.result;
+        },
     };
     return service;
 }
@@ -86,12 +114,13 @@ describe('the automatic scheduler', () => {
         vi.useRealTimers();
     });
 
-    function start() {
-        const { plugin, emit } = fakePlugin();
+    function start(changesOnly = false) {
+        const { plugin, emit, type } = fakePlugin();
         const service = fakeService();
+        if (changesOnly) Object.assign(service, { asksForChanges: true, readUpTo: 'C1' });
         auto = new FileSyncAuto(plugin, service as unknown as FileSyncService);
         auto.start();
-        return { service, emit };
+        return { service, emit, type };
     }
 
     it('ignores the files a run itself wrote', async () => {
@@ -99,7 +128,8 @@ describe('the automatic scheduler', () => {
         service.own.add('notes/pulled.md');
 
         emit('modify', 'notes/pulled.md');
-        await vi.advanceTimersByTimeAsync(0);
+        emit('modify', 'notes/pulled.md');
+        await vi.advanceTimersByTimeAsync(7_000);
 
         expect(service.previews).toBe(0);
     });
@@ -109,7 +139,7 @@ describe('the automatic scheduler', () => {
         service.status.running = true;
 
         emit('modify', 'notes/typed.md');
-        await vi.advanceTimersByTimeAsync(0);
+        await vi.advanceTimersByTimeAsync(20_000);
         expect(service.previews).toBe(0);
 
         service.status.running = false;
@@ -154,5 +184,146 @@ describe('the automatic scheduler', () => {
         await vi.advanceTimersByTimeAsync(61_000);
         await auto.run(false, 'timer');
         expect(service.previews).toBe(4);
+    });
+
+    describe('with a server that says what changed', () => {
+        const PLAN: SyncPlan = { ...EMPTY_PLAN, actionable: 1 };
+        const done = (over: object = {}) => ({
+            failed: [],
+            pending: [],
+            cancelled: false,
+            ...over,
+        });
+        /** Past the first run, which reads everything. */
+        async function settled() {
+            const world = start(true);
+            await vi.advanceTimersByTimeAsync(8_000);
+            expect(world.service.looks).toEqual([{ quick: false }]);
+            await vi.advanceTimersByTimeAsync(6_000);
+            return world;
+        }
+
+        it('sends an edit five seconds after the last one, at a glance', async () => {
+            const { service, emit } = await settled();
+            emit('modify', 'a.md');
+            await vi.advanceTimersByTimeAsync(3_000);
+            emit('modify', 'a.md');
+            await vi.advanceTimersByTimeAsync(4_900);
+            expect(service.previews).toBe(1);
+            await vi.advanceTimersByTimeAsync(200);
+            expect(service.looks[1]).toEqual({ quick: true });
+        });
+
+        it('sends once a minute while the typing goes on', async () => {
+            const { service, emit } = await settled();
+            for (let second = 0; second < 118; second += 2) {
+                emit('modify', 'a.md');
+                await vi.advanceTimersByTimeAsync(2_000);
+            }
+            expect(service.previews).toBe(2);
+        });
+
+        it('says nothing on screen, and leaves alone a note being typed in', async () => {
+            const { service, emit, type } = await settled();
+            type('a.md');
+            expect(service.typed).toEqual(['a.md']);
+            service.plan = PLAN;
+            service.result = done({ pending: ['a.md'] });
+            emit('modify', 'b.md');
+            await vi.advanceTimersByTimeAsync(5_000);
+            expect(service.applied).toEqual([{ quiet: true, onlySend: false }]);
+            // It comes back for that note by itself.
+            service.result = done();
+            await vi.advanceTimersByTimeAsync(5_000);
+            expect(service.applied).toHaveLength(2);
+        });
+
+        it('comes back to a file that changed under it, less and less often', async () => {
+            const { service, emit } = await settled();
+            service.plan = PLAN;
+            service.result = done({ failed: [{ key: 'a.md', error: '', stale: true }] });
+            emit('modify', 'a.md');
+            await vi.advanceTimersByTimeAsync(5_000);
+            await vi.advanceTimersByTimeAsync(5_000);
+            expect(service.applied).toHaveLength(2);
+            // From the disk itself this time.
+            expect(service.looks[2]).toEqual({ quick: false });
+            await vi.advanceTimersByTimeAsync(60_000);
+            expect(service.applied.length).toBeLessThan(6);
+        });
+
+        it('tries a file that will not go up once a minute, not after every pause', async () => {
+            const { service, emit } = await settled();
+            service.plan = PLAN;
+            service.result = done({ failed: [{ key: 'big.pdf', error: 'no space' }] });
+            for (let second = 0; second < 58; second += 8) {
+                emit('modify', 'a.md');
+                await vi.advanceTimersByTimeAsync(8_000);
+            }
+            expect(service.applied).toHaveLength(1);
+            await vi.advanceTimersByTimeAsync(10_000);
+            expect(service.applied).toHaveLength(2);
+        });
+
+        it('sends what is not sent when the app is left, and nothing else', async () => {
+            const { service, emit } = await settled();
+            const show = (state: string) => {
+                Object.defineProperty(document, 'visibilityState', {
+                    value: state,
+                    configurable: true,
+                });
+                document.dispatchEvent(new Event('visibilitychange'));
+            };
+            show('hidden');
+            await vi.advanceTimersByTimeAsync(0);
+            expect(service.previews).toBe(1);
+
+            service.plan = PLAN;
+            service.result = done();
+            emit('modify', 'a.md');
+            show('hidden');
+            await vi.advanceTimersByTimeAsync(0);
+            expect(service.applied).toEqual([{ quiet: true, onlySend: true }]);
+            show('visible');
+        });
+
+        it('sends what was typed without a network once there is one', async () => {
+            const { service, emit } = await settled();
+            const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+            emit('modify', 'a.md');
+            await vi.advanceTimersByTimeAsync(20_000);
+            expect(service.previews).toBe(1);
+            online.mockReturnValue(true);
+            window.dispatchEvent(new Event('online'));
+            await vi.advanceTimersByTimeAsync(0);
+            expect(service.previews).toBe(2);
+            online.mockRestore();
+        });
+
+        it('hears of an edit elsewhere within half a minute, and does not ask in a loop', async () => {
+            const { service } = await settled();
+            const asked = service.questions;
+            service.answers = [true];
+            await vi.advanceTimersByTimeAsync(31_000);
+            expect(service.previews).toBe(2);
+            expect(service.looks[1]).toEqual({ quick: true });
+            // The server keeps saying yes, and no run reads any further.
+            service.answers = Array.from({ length: 100 }, () => true);
+            await vi.advanceTimersByTimeAsync(120_000);
+            expect(service.questions - asked).toBeLessThan(8);
+        });
+
+        it('asks nothing while a plan waits for a person, or once stopped', async () => {
+            const { service } = await settled();
+            service.status.plan = PLAN;
+            await vi.advanceTimersByTimeAsync(31_000);
+            const asked = service.questions;
+            await vi.advanceTimersByTimeAsync(120_000);
+            expect(service.questions).toBe(asked);
+            service.status.plan = null;
+            auto.stop();
+            await vi.advanceTimersByTimeAsync(120_000);
+            expect(service.questions).toBe(asked);
+        });
     });
 });

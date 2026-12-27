@@ -49,6 +49,19 @@ Then in Obsidian, under **Settings → Zenith → Sync**:
 12. Press **Test connection**, then **Preview** — and read the plan before applying it. The
     first run always asks, whatever it contains.
 
+## When it syncs
+
+While Obsidian is open, edits travel by themselves:
+
+- **Your edit** goes five seconds after you stop typing, or once a minute while you do not stop.
+- **An edit on another device** reaches a computer within a few seconds, and a phone within a minute.
+- **A note you are typing in** is left alone until you pause.
+- **When you leave the app,** what has not been sent goes at once, as far as there is time: a phone
+  may stop it at any moment. The rest follows when you come back.
+
+With Obsidian closed nothing syncs: plugins cannot do that. With OneDrive, S3 and WebDAV edits
+arrive less often — on a timer and on returning to the window.
+
 ## Why a client id can ship at all
 
 An OAuth `client_id` is not a secret. RFC 8252 starts from the position that a native app

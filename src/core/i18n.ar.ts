@@ -2053,7 +2053,7 @@ export const AR: Record<string, string> = {
     'sync.settings.filesGroup': 'تخزين الملاحظات',
     'sync.settings.filesGroup.desc': 'مزامنة ملاحظات الخزنة مع وحدة التخزين الخاصة بك.',
     'sync.settings.auto': 'المزامنة التلقائية',
-    'sync.settings.auto.desc': 'حسب المؤقت وعند العودة إلى النافذة وبعد التعديل بقليل.',
+    'sync.settings.auto.desc': 'حسب المؤقت وعند العودة إلى النافذة وبعد التعديل بقليل. ومع Dropbox أيضاً بعد التعديل على جهاز آخر.',
     'sync.settings.auto.note': 'التشغيل الأول مع الخادم والتشغيل الذي يتجاوز حد الحذف ينتظران تأكيدك.',
     'sync.settings.autoInterval': 'فحص الخادم كل',
     'sync.settings.minutesUnit': 'دقيقة',

@@ -144,7 +144,7 @@ function forcedVerdict(
     // Present on both, and the same file. Saying `equal` rather than
     // transferring it is what keeps "force push a vault that was already in
     // step" a cheap no-op instead of a full re-upload.
-    if (local && remote && sameContent(local, remote, opts.mtimeToleranceMs)) {
+    if (same(local, remote, opts.mtimeToleranceMs)) {
         return { decision: 'equal', reason: 'already identical on both sides' };
     }
 
@@ -170,19 +170,6 @@ function forcedVerdict(
               decision: 'remote_is_deleted_thus_also_delete_local',
               reason: 'forced: not on the server',
           };
-}
-
-/**
- * Whether two sides hold what is almost certainly the same bytes.
- *
- * Deliberately weaker than the ordinary path's reasoning, which has `prev` to
- * compare each side against its own past. Here there is no past, so this is
- * size plus a timestamp within tolerance — enough to skip the obvious no-ops,
- * and never used to decide that something should be deleted.
- */
-function sameContent(local: FileEntity, remote: FileEntity, tol: number): boolean {
-    if (local.size !== remote.size) return false;
-    return Math.abs(local.mtimeCli - remote.mtimeCli) <= tol;
 }
 
 // ── One path ─────────────────────────────────────────
@@ -275,8 +262,9 @@ function decide(
         }
         // Size and time are taken for proof on a first run only, where the same
         // vault is often on both sides and the proof would be downloading it.
-        // Later such a file is rare, and worth reading: see `lookalikes`.
-        if (opts.firstRun && same(local, remote, tol)) {
+        // A server that gave its hash proves it for free, and later such a file
+        // is rare and worth reading: see `lookalikes`.
+        if (opts.firstRun && !remote?.hash && same(local, remote, tol)) {
             return { decision: 'equal', reason: 'appeared on both sides, identical' };
         }
         return settle(local as FileEntity, remote as FileEntity, opts, key, 'appeared on both sides');
@@ -505,7 +493,8 @@ export function toPrevRecord(local: FileEntity, remote: FileEntity): PrevSyncRec
 }
 
 /**
- * Conflicts between two files of one size and one time.
+ * Conflicts between two files of one size and one time — of one size alone
+ * where the server gave its hash, and comparing costs no download.
  *
  * Usually one edit seen twice: a run that uploaded a note and was cut short
  * before writing that down. But a line of the same length typed on two devices
@@ -515,7 +504,9 @@ export function toPrevRecord(local: FileEntity, remote: FileEntity): PrevSyncRec
  */
 export function lookalikes(plan: SyncPlan, toleranceMs: number): SyncPlanItem[] {
     return plan.items.filter(
-        (item) => isConflict(item.decision) && same(item.local, item.remote, toleranceMs)
+        ({ decision, local, remote }) =>
+            isConflict(decision) &&
+            (same(local, remote, toleranceMs) || (!!remote?.hash && local?.size === remote.size))
     );
 }
 

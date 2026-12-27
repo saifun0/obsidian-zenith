@@ -152,8 +152,26 @@ export interface SyncRemote {
 
     checkConnection(): Promise<ConnectionResult>;
 
-    /** Every file under the configured folder. Folders are not returned. */
-    list(): Promise<FileEntity[]>;
+    /**
+     * Every file under the configured folder. Folders are not returned.
+     *
+     * A remote that has `changed` may answer from the list it read last, brought
+     * up to date with what changed since. `fresh` asks the server for all of it.
+     */
+    list(fresh?: boolean): Promise<FileEntity[]>;
+
+    /**
+     * Whether anything changed on the server since the last `list`, this
+     * device's own uploads included. True when there is no telling.
+     *
+     * With `wait`, the server holds the answer back until something does
+     * change, for a minute or two at most. Absent where a server cannot say,
+     * and the only way to know is to read the whole list.
+     */
+    changed?(wait: boolean): Promise<boolean>;
+
+    /** What the server would give as `FileEntity#hash` for these bytes. */
+    hashOf?(data: ArrayBuffer): Promise<string>;
 
     /**
      * One file as the server reports it now, or null when it is not there.
