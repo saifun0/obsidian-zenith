@@ -81,6 +81,7 @@ export class CryptoRemote implements SyncRemote {
     readonly record: RemoteRecordName;
     readonly nameLimit?: number;
     readonly guardsWrites?: boolean;
+    readonly readVersion?: SyncRemote['readVersion'];
 
     private keys: Promise<VaultKeys> | null = null;
 
@@ -107,6 +108,13 @@ export class CryptoRemote implements SyncRemote {
         this.kind = inner.kind;
         this.nameLimit = inner.nameLimit;
         this.guardsWrites = inner.guardsWrites;
+        if (inner.readVersion) {
+            this.readVersion = async (key, etag) => {
+                const keys = await this.ready();
+                const data = await inner.readVersion!(await encryptPath(keys, key), etag);
+                return decryptContent(keys, key, data);
+            };
+        }
         // Tells a plan made under one password from a remote opened with
         // another. It holds a weak hash of the password, so it lives in memory
         // only and is never written down: a filename with it would let a short

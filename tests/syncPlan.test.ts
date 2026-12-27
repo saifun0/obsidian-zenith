@@ -106,6 +106,15 @@ describe('no previous record', () => {
         expect(decisionFor(...alike, { identical: new Set(['a.md']) })).toBe('equal');
     });
 
+    it('does not take two exact times a second apart for one', () => {
+        const at = 1_700_000_000_123;
+        const first = { firstRun: true };
+        const here = f('a.md', 10, at);
+        expect(decisionFor(here, f('a.md', 10, at + 900), null, first)).toMatch(/^conflict_created/);
+        // A server that keeps whole seconds still has the same file.
+        expect(decisionFor(here, f('a.md', 10, at - 123), null, first)).toBe('equal');
+    });
+
     it('treats a disagreement as a conflict rather than guessing', () => {
         expect(decisionFor(f('a.md', 10, 100), f('a.md', 20, 500), null)).toBe(
             'conflict_created_then_keep_remote'

@@ -25,6 +25,7 @@ const KINDS: Record<string, Omit<WorldOptions, 'seed'>> = {
     'three devices': { devices: 3, steps: 40 },
     'runs that overlap, with somebody typing': { overlap: true },
     'everything at once': { devices: 3, steps: 40, overlap: true, faults: 0.05 },
+    'no memory of what the notes were': { overlap: true, faults: 0.05, noBases: true },
     'both copies kept on a conflict': {
         overlap: true,
         faults: 0.05,
@@ -44,6 +45,20 @@ describe('whatever happens, devices agree and nothing is lost', () => {
             30_000
         );
     }
+});
+
+describe('knowing what a note was', () => {
+    it('leaves far fewer notes in two copies', async () => {
+        const copies = { with: 0, without: 0 };
+        for (let seed = 1; seed <= 40; seed++) {
+            for (const noBases of [false, true]) {
+                const world = new World({ seed, overlap: true, noBases });
+                await world.live();
+                copies[noBases ? 'without' : 'with'] += world.copies;
+            }
+        }
+        expect(copies.with).toBeLessThan(copies.without / 2);
+    });
 });
 
 describe('the bench itself', () => {

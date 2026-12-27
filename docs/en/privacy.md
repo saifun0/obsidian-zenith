@@ -21,6 +21,11 @@ anything leaves the device (see [Encrypted sync](encryption.md)). Settings sync 
 network requests of its own: it writes per-device files inside the plugin folder so your
 existing vault sync (or Zenith's file sync) carries them.
 
+To join edits made on two devices, Zenith keeps on each of them a copy of the text of your notes and
+canvases as it was after the last sync. It lives in Obsidian's own data rather than in the vault, is
+never sent anywhere, and is not encrypted — as the notes on your disk are not. Turn file sync off and
+the copy is deleted.
+
 ### Dropbox
 
 You connect Dropbox yourself, on Dropbox's own page; Zenith never sees your password. With **App

@@ -89,6 +89,8 @@ export interface CanvasData {
      * to discard just because we cannot match it up.
      */
     preserved?: { nodes: PreservedEntry[]; edges: PreservedEntry[] };
+    /** Whatever the file holds besides its nodes and edges: a newer Obsidian's metadata. */
+    rest?: Record<string, unknown>;
 }
 
 class CanvasParseError extends Error {
@@ -127,6 +129,8 @@ export function parseCanvas(raw: string): CanvasData {
     }
     if (!isRecord(parsed)) throw new CanvasParseError('expected a JSON object at the top level');
 
+    const { nodes: _nodes, edges: _edges, ...others } = parsed;
+    const rest = Object.keys(others).length > 0 ? { rest: others } : {};
     const rawNodes: unknown[] = Array.isArray(parsed.nodes) ? parsed.nodes : [];
     const rawEdges = Array.isArray(parsed.edges) ? parsed.edges : [];
 
@@ -169,8 +173,8 @@ export function parseCanvas(raw: string): CanvasData {
         }
     }
 
-    if (!heldNodes.length && !heldEdges.length) return { nodes, edges };
-    return { nodes, edges, preserved: { nodes: heldNodes, edges: heldEdges } };
+    if (!heldNodes.length && !heldEdges.length) return { nodes, edges, ...rest };
+    return { nodes, edges, preserved: { nodes: heldNodes, edges: heldEdges }, ...rest };
 }
 
 /** Everything the merge knows how to match up and write back. */
@@ -184,7 +188,7 @@ function isKnownNode(candidate: unknown): candidate is CanvasNode {
 }
 
 /** Put the untouched entries back into the slots they came from. */
-function reinsert(kept: readonly unknown[], held: readonly PreservedEntry[]): unknown[] {
+export function reinsert(kept: readonly unknown[], held: readonly PreservedEntry[]): unknown[] {
     if (!held.length) return kept as unknown[];
     const bySlot = new Map(held.map((h) => [h.at, h.value]));
     const out: unknown[] = [];
@@ -205,6 +209,7 @@ export function serializeCanvas(data: CanvasData): string {
         {
             nodes: reinsert(data.nodes, data.preserved?.nodes ?? []),
             edges: reinsert(data.edges, data.preserved?.edges ?? []),
+            ...data.rest,
         },
         null,
         '\t'

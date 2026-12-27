@@ -444,7 +444,18 @@ export function same(
 ): boolean {
     if (!a || !b) return false;
     if (a.size !== b.size) return false;
-    return Math.abs(a.mtimeCli - b.mtimeCli) <= toleranceMs;
+    return sameTime(a.mtimeCli, b.mtimeCli, toleranceMs);
+}
+
+/**
+ * The tolerance is for a time somebody rounded to whole seconds. Two exact
+ * times half a second apart are two different moments: two notes of one size
+ * made on two devices then passed for one, and one of them was lost.
+ */
+function sameTime(a: number, b: number, toleranceMs: number): boolean {
+    if (Math.abs(a - b) < 1) return true;
+    const rounded = a % 1000 === 0 || b % 1000 === 0;
+    return rounded && Math.abs(a - b) <= toleranceMs;
 }
 
 /** Has the local file moved since we last recorded it? */
@@ -455,14 +466,9 @@ export function sameLocal(
 ): boolean {
     if (!entity || !prev) return false;
     if (entity.size !== prev.size) return false;
-    const gap = Math.abs(entity.mtimeCli - prev.mtime);
-    if (gap === 0) return true;
-    // Both times are this device's own, so the tolerance is only for a
-    // filesystem that keeps whole seconds and rounded what was recorded.
-    // Where the times carry milliseconds, any gap is an edit: ticking a box
-    // keeps the size, and a second later used to read as "unchanged".
-    const coarse = entity.mtimeCli % 1000 === 0 || prev.mtime % 1000 === 0;
-    return coarse && gap <= toleranceMs;
+    // Ticking a box keeps the size, and only the time tells: with milliseconds
+    // in it, any gap is an edit.
+    return sameTime(entity.mtimeCli, prev.mtime, toleranceMs);
 }
 
 /**

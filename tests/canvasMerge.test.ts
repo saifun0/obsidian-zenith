@@ -153,3 +153,87 @@ describe('mergeCanvas', () => {
         expect(ids(forward).sort()).toEqual(ids(backward).sort());
     });
 });
+
+describe('mergeCanvas, knowing the version both came from', () => {
+    const arrow = (id: string, fromNode: string, toNode: string, label?: string) =>
+        ({ id, fromNode, toNode, ...(label ? { label } : {}) }) as CanvasData['edges'][number];
+    const of = (data: CanvasData, id: string) => data.nodes.find((n) => n.id === id)!;
+    const base = doc([node('a'), node('b', 300), node('c', 600)], [arrow('ab', 'a', 'b')]);
+    const with3 = (mine: string, theirs: string, prefer: 'local' | 'remote' = 'local') =>
+        mergeCanvas(mine, theirs, { prefer, base });
+
+    it('keeps both moves when each side moved a different card', () => {
+        const mine = doc([node('a', 50), node('b', 300), node('c', 600)], [arrow('ab', 'a', 'b')]);
+        const theirs = doc([node('a'), node('b', 350), node('c', 600)], [arrow('ab', 'a', 'b')]);
+        const out = merged(with3(mine, theirs));
+        expect([of(out, 'a').x, of(out, 'b').x, of(out, 'c').x]).toEqual([50, 350, 600]);
+    });
+
+    it('joins a move here with new words and a colour there', () => {
+        const mine = doc([node('a', 50), node('b', 300), node('c', 600)]);
+        const theirs = doc([{ ...node('a', 0, 0, 'new'), color: '3' }, node('b', 300), node('c', 600)]);
+        expect(of(merged(with3(mine, theirs)), 'a')).toMatchObject({ x: 50, text: 'new', color: '3' });
+    });
+
+    it('takes a place whole, from the later side', () => {
+        const mine = doc([node('a', 50, 0), node('b', 300), node('c', 600)]);
+        const theirs = doc([node('a', 0, 70), node('b', 300), node('c', 600)]);
+        const out = with3(mine, theirs, 'remote');
+        expect(of(merged(out), 'a')).toMatchObject({ x: 0, y: 70 });
+        expect(out.kind === 'merged' && out.notes).toHaveLength(1);
+    });
+
+    it('lets a card go when it was deleted here and not touched there', () => {
+        const mine = doc([node('b', 300), node('c', 600)]);
+        const theirs = doc([node('a'), node('b', 300), node('c', 650)], [arrow('ab', 'a', 'b')]);
+        const out = merged(with3(mine, theirs));
+        expect(ids(out)).toEqual(['b', 'c']);
+        expect(out.edges).toEqual([]);
+    });
+
+    it('keeps a deleted card that was edited, or tied to a new arrow, elsewhere', () => {
+        const mine = doc([node('c', 600)]);
+        const theirs = doc(
+            [node('a', 0, 0, 'edited'), node('b', 300), node('c', 600)],
+            [arrow('ab', 'a', 'b'), arrow('bc', 'b', 'c')]
+        );
+        const out = merged(with3(mine, theirs));
+        expect(ids(out).sort()).toEqual(['a', 'b', 'c']);
+        expect(out.edges.map((e) => e.id)).toEqual(['bc']);
+    });
+
+    it('joins two edits of one card, and refuses two wordings of one line', () => {
+        const long = doc([node('a', 0, 0, 'one\n\ntwo')]);
+        const card = (text: string) => doc([node('a', 0, 0, text)]);
+        const join = (mine: string, theirs: string) =>
+            mergeCanvas(card(mine), card(theirs), { prefer: 'local', base: long });
+        expect(of(merged(join('one here\n\ntwo', 'one\n\ntwo there')), 'a')).toMatchObject({
+            text: 'one here\n\ntwo there',
+        });
+        expect(join('one here\n\ntwo', 'one there\n\ntwo').kind).toBe('unmergeable');
+    });
+
+    it('writes the same file on both devices', () => {
+        const mine = doc([node('c', 600), node('a'), node('b', 300), node('m')]);
+        const theirs = doc([node('a', 5), node('b', 300), node('c', 600), node('t')]);
+        expect(with3(mine, theirs, 'local')).toEqual(with3(theirs, mine, 'remote'));
+    });
+
+    it('carries what it does not know: other nodes, and the metadata of the file', () => {
+        const odd = { id: 'x', type: 'mind-map', data: 1 };
+        const file = (x: number, extra: object) =>
+            JSON.stringify({ nodes: [node('a', x), extra], edges: [], metadata: { version: '1.0' } });
+        const was = file(0, odd);
+        const out = mergeCanvas(file(9, odd), file(0, { ...odd, data: 2 }), {
+            prefer: 'local',
+            base: was,
+        });
+        expect(out.kind === 'merged' && JSON.parse(out.text)).toEqual({
+            nodes: [node('a', 9), { ...odd, data: 2 }],
+            edges: [],
+            metadata: { version: '1.0' },
+        });
+        const two = mergeCanvas(file(9, odd), file(0, odd), local);
+        expect(two.kind === 'merged' && JSON.parse(two.text).metadata).toEqual({ version: '1.0' });
+    });
+});

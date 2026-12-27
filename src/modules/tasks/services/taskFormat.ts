@@ -758,6 +758,90 @@ export function applyTaskPatch(body: string, patch: TaskPatch): string {
     return writeLine(line, patch.blockLink);
 }
 
+/** The words of a task's line, without its markers, tags and block link. */
+export const taskTitle = (body: string): string => titleOf(readLine(body).items);
+
+/**
+ * One task changed in two places, as one line — or null when its words were
+ * changed in both, which is not for a program to settle.
+ *
+ * Each part is judged against `base`, the task before either change: a date
+ * moved here and a tag added there are two edits, not a disagreement. Where
+ * both changed the same part, time and counts add up — an hour tracked on each
+ * device is two hours — and for the rest `prefer` decides; a part removed in
+ * one and changed in the other stays changed.
+ *
+ * `done` and `cancelled` say what the merged task is, so a line never carries
+ * the stamp of the other ending.
+ */
+export function mergeTaskBodies(
+    base: string,
+    mine: string,
+    theirs: string,
+    prefer: 'mine' | 'theirs',
+    status: { done: boolean; cancelled: boolean }
+): string | null {
+    const was = readLine(base);
+    const [a, b] = [readLine(mine), readLine(theirs)];
+    const [words, mineWords, theirWords] = [was, a, b].map((line) => titleOf(line.items));
+    if (mineWords !== words && theirWords !== words && mineWords !== theirWords) return null;
+
+    // Written over the line whose words changed: the rest is moved onto it.
+    const flip = mineWords === words && theirWords !== words;
+    const [onto, from] = flip ? [b, a] : [a, b];
+    const ontoWins = (prefer === 'theirs') === flip;
+    const rawOf = (line: Line, kind: ItemKind) =>
+        line.items.find((item) => item.kind === kind)?.raw ?? null;
+
+    for (const { kind } of MARKERS) {
+        const [old, here, there] = [was, onto, from].map((line) => rawOf(line, kind));
+        if (there === old || there === here) continue;
+        if (here === old) setField(onto.items, kind, there);
+        else {
+            const sum = addedUp(kind, old, here, there);
+            if (sum) setField(onto.items, kind, sum);
+            else if (there !== null && (here === null || !ontoWins)) {
+                setField(onto.items, kind, there);
+            }
+        }
+    }
+    if (status.done) setField(onto.items, 'cancelledDate', null);
+    if (status.cancelled) setField(onto.items, 'doneDate', null);
+
+    const [oldTags, here, there] = [was, onto, from].map(
+        (line) => new Set(line.items.filter((i) => i.kind === 'tag').map((i) => i.value))
+    );
+    for (let i = onto.items.length - 1; i >= 0; i--) {
+        const { kind, value } = onto.items[i];
+        if (kind === 'tag' && oldTags.has(value) && !there.has(value)) removeItem(onto.items, i);
+    }
+    for (const tag of there) {
+        if (!oldTags.has(tag) && !here.has(tag)) {
+            insertItem(onto.items, onto.items.length, 'tag', `#${tag}`);
+        }
+    }
+
+    if (onto.blockLink === was.blockLink) onto.blockLink = from.blockLink;
+    return writeLine(onto);
+}
+
+/** Time spent and things counted on two devices, together. */
+function addedUp(
+    kind: FieldKind,
+    old: string | null,
+    here: string | null,
+    there: string | null
+): string | null {
+    if ((kind !== 'spent' && kind !== 'tally') || !here || !there) return null;
+    const read = (raw: string | null) => {
+        const value = raw?.replace(/^[^\d]+/u, '') ?? '';
+        return (kind === 'spent' ? parseDuration(value) : Number(value)) || 0;
+    };
+    const total = read(here) + read(there) - read(old);
+    if (total <= 0) return null;
+    return kind === 'spent' ? `⏱ ${formatDuration(total)}` : `🔢 ${total}`;
+}
+
 /** The fields a form holds as text, compared trimmed so `''` means empty. */
 const TEXT_FIELDS = [
     'recurrence',

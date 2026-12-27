@@ -6,6 +6,7 @@ import type { ForceDirection, SyncPlan } from '../fileSyncTypes';
 import { syncPaths } from '../syncTypes';
 import { dropboxClientId, onedriveClientId } from './remotes/appIds';
 import { CryptoRemote } from './crypto/cryptoRemote';
+import { IndexedBaseStore } from './baseStore';
 import { PrevSyncStore } from './prevSyncStore';
 import { SyncEngine, remoteBytesAfter, type SyncProgress, type SyncRunResult } from './SyncEngine';
 import { readMemory, summarizeRun, type RunSummary, type SyncMemory } from '../runSummary';
@@ -97,12 +98,16 @@ export class FileSyncService {
      * (`Infinity` while the run that wrote them is still going). See `isOwnWrite`.
      */
     private ownWrites = new Map<string, number>();
+    /** The last agreed text of every note, for merges; see `BaseStore`. */
+    private readonly bases: IndexedBaseStore;
+    private keeping = false;
 
     constructor(
         private readonly plugin: ZenithPlugin,
         private readonly deviceId: string,
         private readonly deviceLabel: () => string
     ) {
+        this.bases = new IndexedBaseStore(`zenith-sync-${deviceId}`);
         this.status.configured = this.isConfigured();
         const memory = readMemory(plugin.app.loadLocalStorage(MEMORY_KEY));
         this.status = { ...this.status, ...memory };
@@ -125,6 +130,8 @@ export class FileSyncService {
      * of changes to a server nobody is pointing at is not worth reading.
      */
     refresh(): void {
+        // Copies of the notes, kept for merging: with nothing to merge, no copies.
+        if (!useZenithStore.getState().settings.syncFilesEnabled) void this.bases.clear();
         const configured = this.isConfigured();
         const plan = this.status.plan;
         const stale = !!plan && plan.remoteId !== undefined && plan.remoteId !== this.remote()?.id;
@@ -210,6 +217,7 @@ export class FileSyncService {
             });
             this.remember();
             this.announceLongNames(plan);
+            if (plan.actionable === 0) void this.keepAgreed(engine);
             return plan;
         } catch (err) {
             this.patch({ running: false, error: describe(err) });
@@ -292,6 +300,7 @@ export class FileSyncService {
             // them at its next poll; merged now, they are in place before the
             // user looks for them.
             if (result.settingsArrived) await this.plugin.settingsSync?.pull();
+            void this.keepAgreed(engine);
             return result;
         } catch (err) {
             this.patch({ running: false, error: describe(err), progress: null });
@@ -300,6 +309,25 @@ export class FileSyncService {
             if (this.abort === abort) this.abort = null;
             this.releaseOwnWrites();
         }
+    }
+
+    /** In the background, once a run is over and there is nothing better to do. */
+    private async keepAgreed(engine: SyncEngine): Promise<void> {
+        if (this.keeping) return;
+        this.keeping = true;
+        try {
+            await engine.keepAgreed();
+        } catch {
+            // Only makes the next merge a more careful one.
+        } finally {
+            this.keeping = false;
+        }
+    }
+
+    /** The plugin is being unloaded. */
+    dispose(): void {
+        this.cancel();
+        this.bases.close();
     }
 
     /** Drop the previewed plan without acting on it. */
@@ -471,6 +499,7 @@ export class FileSyncService {
             maxFileSize: Math.max(0, s.syncMaxFileMb) * 1024 * 1024,
             concurrency: clamp(s.syncConcurrency, 1, 16),
             deviceLabel: this.deviceLabel(),
+            bases: this.bases,
         });
     }
 

@@ -169,6 +169,12 @@ export interface SyncRemote {
     readBinary(key: string): Promise<ArrayBuffer>;
 
     /**
+     * A file as it was at a version seen before, on a server that keeps old
+     * versions and lets one be asked for by its etag. Throws once it is gone.
+     */
+    readVersion?(key: string, etag: string): Promise<ArrayBuffer>;
+
+    /**
      * Upload, creating any missing parent folders.
      *
      * Returns the entity as the server now reports it, so the caller can record

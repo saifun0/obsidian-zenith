@@ -216,6 +216,7 @@ export class SyncModule extends BaseModule {
         this.auto = null;
         this.service?.stop();
         this.service = null;
+        this.files?.dispose();
         this.files = null;
         this.plugin.settingsSync = null;
         this.plugin.fileSync = null;

@@ -1,4 +1,6 @@
 import { CHECKBOX_RE } from '../../../services/vaultService';
+import { diffLines } from '../noteDiff';
+import { mergeNotes } from './noteMerge';
 
 /**
  * Merge two versions of one Markdown note by what they mean, not by their lines.
@@ -11,13 +13,14 @@ import { CHECKBOX_RE } from '../../../services/vaultService';
  * hunk. Understanding that the note is frontmatter plus task lines turns most
  * "conflicts" back into what they are — two independent edits.
  *
- * ── Two-way, not three ──
+ * ── With the common version, and without ──
  *
- * There is no common ancestor available. The previous-sync record stores sizes
- * and timestamps, not contents, and keeping a copy of every synced file just to
- * enable this would cost more than the feature is worth. So this reasons from
- * the two versions alone, which sets a hard limit: where both sides could
- * plausibly have written the same thing, it refuses rather than guesses.
+ * Where the version both sides last agreed on is known (`MergeOptions#base`,
+ * see `baseStore`), `noteMerge` does the work. This file is what is left when
+ * it is not: a first sync, storage the system cleared, copies another tool
+ * made. It reasons from the two versions alone, which sets a hard limit: where
+ * both sides could plausibly have written the same thing, it refuses rather
+ * than guesses.
  *
  * Refusing is cheap — the caller falls back to keeping both copies, and the user
  * sorts it out with everything still in front of them. Guessing wrong destroys
@@ -51,11 +54,13 @@ export interface MergeOptions {
      * frontmatter value, say. Anything that can hold both does.
      */
     prefer: 'local' | 'remote';
+    /** The version both sides last agreed on, where it is known. */
+    base?: string | null;
 }
 
 // ── Document shape ───────────────────────────────────
 
-interface Doc {
+export interface Doc {
     /** Frontmatter lines in order, parsed where they are `key: value`. */
     front: FrontLine[];
     /** True when the note actually opened with a `---` block. */
@@ -63,7 +68,7 @@ interface Doc {
     body: string[];
 }
 
-interface FrontLine {
+export interface FrontLine {
     raw: string;
     key: string | null;
     value: string;
@@ -122,7 +127,7 @@ function toFrontLine(raw: string): FrontLine {
     return { raw, key: match[1], value: match[2].trim() };
 }
 
-function joinDoc(doc: Doc): string {
+export function joinDoc(doc: Doc): string {
     if (!doc.hasFront) return doc.body.join('\n');
     return ['---', ...doc.front.map((f) => f.raw), '---', ...doc.body].join('\n');
 }
@@ -155,7 +160,7 @@ export function taskIdentity(line: string): string | null {
 }
 
 /** How far along a task is, for settling two different checkbox characters. */
-function statusRank(char: string): number {
+export function statusRank(char: string): number {
     switch (char.toLowerCase()) {
         case 'x':
             return 3;
@@ -212,6 +217,17 @@ export function mergeMarkdown(local: string, remote: string, opts: MergeOptions)
     const localLf = local.replace(/\r\n/g, '\n');
     const remoteLf = remote.replace(/\r\n/g, '\n');
     if (localLf === remoteLf) return { kind: 'identical' };
+
+    if (typeof opts.base === 'string') {
+        const said: MergeNote[] = [];
+        const base = opts.base.replace(/\r\n/g, '\n');
+        const whole = mergeNotes(base, localLf, remoteLf, opts.prefer, said);
+        // Known and still not settled: one place written two ways, which the
+        // guesswork below would only settle by not noticing.
+        return whole === null
+            ? { kind: 'unmergeable', reason: 'prose_diverged' }
+            : { kind: 'merged', text: whole.replace(/\n/g, eol), notes: said };
+    }
 
     const l = splitDoc(localLf);
     const r = splitDoc(remoteLf);
@@ -317,7 +333,8 @@ function mergeBody(
             canvas = remoteBody;
             other = l;
         } else if (!isBlank(r.skeleton)) {
-            return { reason: 'prose_diverged' };
+            const whole = fuller(localBody, remoteBody);
+            return whole ? { lines: whole } : { reason: 'prose_diverged' };
         }
     }
 
@@ -410,6 +427,13 @@ function mergeTaskLine(
     // A task someone finished is not un-finished by the other device's stale
     // copy: the further-along status wins whichever side it is on.
     return lr > rr ? local : remote;
+}
+
+/** The version that holds every line of the other, in order, if one does. */
+export function fuller(a: string[], b: string[]): string[] | null {
+    const parts = diffLines(a, b).flatMap((hunk) => (hunk.kind === 'differ' ? [hunk] : []));
+    if (parts.every((hunk) => hunk.theirs.length === 0)) return a;
+    return parts.every((hunk) => hunk.mine.length === 0) ? b : null;
 }
 
 function sameLines(a: string[], b: string[]): boolean {

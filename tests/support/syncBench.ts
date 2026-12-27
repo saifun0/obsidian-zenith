@@ -8,6 +8,7 @@ import {
 } from '../../src/modules/sync/services/remotes/types';
 import { SyncEngine, type EngineOptions } from '../../src/modules/sync/services/SyncEngine';
 import type { SyncPaths } from '../../src/modules/sync/syncTypes';
+import { MemoryBaseStore } from './memoryBaseStore';
 
 /**
  * A bench for the sync engine: a server in memory, a few devices with vaults of
@@ -228,11 +229,14 @@ export interface WorldOptions {
     /** How often a request fails. */
     faults?: number;
     conflictAction?: EngineOptions['conflictAction'];
+    /** Without the last agreed text of each note, as after the system cleared it. */
+    noBases?: boolean;
 }
 
 interface Device {
     name: string;
     vault: MemoryVault;
+    bases?: MemoryBaseStore;
 }
 
 const PATHS = [
@@ -247,6 +251,9 @@ export class World {
     readonly devices: Device[];
     readonly server: MemoryServer;
     readonly log: string[] = [];
+    /** Notes merged into one, and notes left as two. */
+    merges = 0;
+    copies = 0;
     now = Date.UTC(2026, 8, 24, 9, 0, 0);
 
     private readonly rng: Rng;
@@ -265,6 +272,7 @@ export class World {
         this.devices = Array.from({ length: opts.devices ?? 2 }, (_, i) => ({
             name: `dev${'ABC'[i]}`,
             vault: new MemoryVault(() => this.now),
+            bases: opts.noBases ? undefined : new MemoryBaseStore(),
         }));
         this.server = new MemoryServer(
             () => this.now,
@@ -341,7 +349,12 @@ export class World {
     // ── Runs ─────────────────────────────────────────
 
     /** The real engine, set up the way the plugin does it. */
-    engineOf(name: string, vault: MemoryVault, remote: SyncRemote): SyncEngine {
+    engineOf(
+        name: string,
+        vault: MemoryVault,
+        remote: SyncRemote,
+        bases?: MemoryBaseStore
+    ): SyncEngine {
         return new SyncEngine(vault, remote, new PrevSyncStore(vault, benchPaths), name, {
             localRoot: '',
             includeConfigDir: false,
@@ -354,19 +367,24 @@ export class World {
             maxFileSize: 0,
             concurrency: 3,
             deviceLabel: name,
+            bases,
         });
     }
 
     /** A run, as the plugin makes one. How many items it had to deal with. */
     async sync(device: Device, signal?: AbortSignal): Promise<number> {
         try {
-            const engine = this.engineOf(device.name, device.vault, this.server.connect());
+            const { name, vault, bases } = device;
+            const engine = this.engineOf(name, vault, this.server.connect(), bases);
             const plan = await engine.plan(this.now);
             const todo = plan.items.filter((i) => i.decision !== 'equal');
             this.log.push(
                 `${device.name} начинает: ${todo.map((i) => `${i.key} ${i.decision}`).join('; ') || 'нечего'}`
             );
             const result = await engine.apply(plan, { force: true, signal });
+            await engine.keepAgreed();
+            this.merges += result.merges.filter((m) => m.outcome === 'merged').length;
+            this.copies += result.merges.filter((m) => m.outcome === 'kept_both').length;
             for (const f of result.failed)
                 this.log.push(`${device.name} не вышло ${f.key}: ${f.error}`);
             return plan.actionable + result.failed.length;

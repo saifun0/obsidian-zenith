@@ -433,6 +433,20 @@ describe('a Dropbox app that was not given a permission', () => {
     });
 });
 
+describe('DropboxRemote.readVersion', () => {
+    it('asks for the revision itself, not for the path', async () => {
+        const calls: string[] = [];
+        const remote = new DropboxRemote({ kind: 'dropbox', clientId: 'app', folder: 'v' }, TOKENS, {
+            http: async (request) => {
+                calls.push(request.headers?.['Dropbox-API-Arg'] ?? '');
+                return { status: 200, text: '', headers: {}, arrayBuffer: new ArrayBuffer(3) };
+            },
+        });
+        expect((await remote.readVersion('a.md', '0159abc')).byteLength).toBe(3);
+        expect(calls).toEqual(['{"path":"rev:0159abc"}']);
+    });
+});
+
 describe('DropboxRemote.id', () => {
     const storeWith = (accountId?: string): TokenStore => ({
         read: () => ({ accessToken: 'tok', refreshToken: 'ref', expiresAt: 0, accountId }),

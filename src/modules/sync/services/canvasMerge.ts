@@ -1,6 +1,6 @@
-import { parseCanvas, serializeCanvas } from './canvasFormat';
+import { parseCanvas, reinsert, serializeCanvas } from './canvasFormat';
 import type { CanvasData, CanvasEdge, CanvasNode, PreservedEntry } from './canvasFormat';
-import type { MergeNote, MergeOptions, MergeOutcome } from './conflictResolve';
+import { mergeMarkdown, type MergeNote, type MergeOptions, type MergeOutcome } from './conflictResolve';
 
 /**
  * Reconcile two versions of a `.canvas` file by structure rather than by line.
@@ -14,9 +14,11 @@ import type { MergeNote, MergeOptions, MergeOutcome } from './conflictResolve';
  * Nodes and edges carry stable ids, which is what makes a real merge possible:
  * work can be matched up instead of guessed at from position in the file.
  *
- * WHAT THIS CANNOT DO. The engine keeps no copy of the last agreed version —
- * `PrevSide` records size, mtime and etag, nothing else — so this is a two-way
- * merge with no common ancestor, and two facts follow from that.
+ * With the version both sides last agreed on (`MergeOptions#base`) every card
+ * is judged against what it was: see {@link mergeWithBase}.
+ *
+ * WHAT IT CANNOT DO WITHOUT ONE — a first sync, storage the system cleared.
+ * That is a two-way merge, and two facts follow from it.
  *
  * A node on one side only is ambiguous: added here, or deleted there. It is
  * kept. Restoring a card someone deleted is visible and one keystroke to undo;
@@ -95,6 +97,157 @@ function mergePreserved(
     return out;
 }
 
+// ── Knowing the common version ───────────────────────
+
+type Item = Record<string, unknown>;
+
+/** One card or arrow in the end, and whether it is still there. */
+interface Settled {
+    value: unknown;
+    kept: boolean;
+}
+
+/** Moved or resized is one change: half of it from each side is neither's. */
+const PLACE = ['x', 'y', 'width', 'height'];
+
+/**
+ * Every card and arrow against what it was, field by field: one moved here and
+ * recoloured there is two edits. What was deleted on one side and not touched
+ * on the other is gone; what was touched stays, and so does a card some arrow
+ * that stays is tied to — Obsidian refuses a whole canvas over a loose arrow.
+ *
+ * Null when a card's text, or a label, was written two ways.
+ */
+function mergeWithBase(
+    base: CanvasData,
+    mine: CanvasData,
+    theirs: CanvasData,
+    prefer: Side,
+    notes: MergeNote[]
+): CanvasData | null {
+    const all = [base, mine, theirs];
+    const nodesOf = all.map((data) => byKey(reinsert(data.nodes, data.preserved?.nodes ?? [])));
+    const edgesOf = all.map((data) => byKey(reinsert(data.edges, data.preserved?.edges ?? [])));
+    const nodes = settleItems(nodesOf, 'node', prefer, notes);
+    const edges = nodes && settleItems(edgesOf, 'edge', prefer, notes);
+    const rest = edges && mergeFields(base.rest, mine.rest ?? {}, theirs.rest ?? {}, prefer);
+    if (!rest) return null;
+
+    for (const { value, kept } of edges.values()) {
+        if (!kept || !isItem(value)) continue;
+        for (const end of [value.fromNode, value.toNode]) {
+            const node = nodes.get(end as string);
+            if (node) node.kept = true;
+        }
+    }
+    return {
+        // Read by the parser on both sides, known or not, and written as read.
+        nodes: inOrder(nodes, nodesOf, prefer) as CanvasNode[],
+        edges: inOrder(edges, edgesOf, prefer) as CanvasEdge[],
+        rest: rest.value,
+    };
+}
+
+const isItem = (value: unknown): value is Item =>
+    typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const byKey = (items: readonly unknown[]): Map<string, unknown> =>
+    new Map(
+        items.map((item) => [
+            isItem(item) && typeof item.id === 'string' ? item.id : JSON.stringify(item),
+            item,
+        ])
+    );
+
+function settleItems(
+    [base, mine, theirs]: Array<Map<string, unknown>>,
+    kind: 'node' | 'edge',
+    prefer: Side,
+    notes: MergeNote[]
+): Map<string, Settled> | null {
+    const out = new Map<string, Settled>();
+    for (const key of new Set([...mine.keys(), ...theirs.keys()])) {
+        const [b, l, r] = [base.get(key), mine.get(key), theirs.get(key)];
+        if (l === undefined || r === undefined) {
+            const value = l ?? r;
+            out.set(key, { value, kept: b === undefined || !sameShape(value, b) });
+            continue;
+        }
+        if (!isItem(l) || !isItem(r)) {
+            out.set(key, { value: l, kept: true });
+            continue;
+        }
+        const merged = mergeFields(isItem(b) ? b : undefined, l, r, prefer);
+        if (!merged) return null;
+        if (merged.clash) notes.push({ kind, key, detail: describe(l, kind) });
+        out.set(key, { value: merged.value, kept: true });
+    }
+    return out;
+}
+
+function mergeFields(
+    base: Item | undefined,
+    mine: Item,
+    theirs: Item,
+    prefer: Side
+): { value: Item; clash: boolean } | null {
+    if (base && sameShape(theirs, base)) return { value: mine, clash: false };
+    if (base && sameShape(mine, base)) return { value: theirs, clash: false };
+    // Turned into a note on one side and edited on the other: the edit has
+    // nowhere to go in what the card has become.
+    if (mine.type !== theirs.type) return null;
+
+    const value: Item = {};
+    let clash = false;
+    const place = (item: Item | undefined) => item && PLACE.map((key) => item[key]);
+    for (const key of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+        const placed = PLACE.includes(key);
+        const [b, l, r] = [base, mine, theirs].map((item) => (placed ? place(item) : item?.[key]));
+        let side: Item;
+        if (sameShape(l, r) || sameShape(r, b)) side = mine;
+        else if (sameShape(l, b)) side = theirs;
+        else if (l === undefined || r === undefined) side = l === undefined ? theirs : mine;
+        else if (key === 'label') return null;
+        else if (key === 'text' && typeof l === 'string' && typeof r === 'string') {
+            const text = mergeMarkdown(l, r, { base: typeof b === 'string' ? b : null, prefer });
+            if (text.kind === 'unmergeable') return null;
+            value[key] = text.kind === 'merged' ? text.text : l;
+            continue;
+        } else {
+            side = prefer === 'local' ? mine : theirs;
+            clash = true;
+        }
+        if (side[key] !== undefined) value[key] = side[key];
+    }
+    return { value, clash };
+}
+
+/**
+ * File order is what lies on top of what. The side that changed it leads; when
+ * neither or both did, the earlier edit, so both devices write the same file.
+ */
+function inOrder(
+    settled: Map<string, Settled>,
+    [base, mine, theirs]: Array<Map<string, unknown>>,
+    prefer: Side
+): unknown[] {
+    const shared = (side: Map<string, unknown>) =>
+        [...side.keys()].filter((key) => base.has(key) && mine.has(key) && theirs.has(key)).join();
+    const [mineMoved, theirsMoved] = [mine, theirs].map((side) => shared(side) !== shared(base));
+    const mineLeads = mineMoved === theirsMoved ? prefer === 'remote' : mineMoved;
+    const [first, second] = mineLeads ? [mine, theirs] : [theirs, mine];
+    return [...new Set([...first.keys(), ...second.keys()])].flatMap((key) => {
+        const item = settled.get(key);
+        return item?.kept ? [item.value] : [];
+    });
+}
+
+const describe = (item: Item, kind: 'node' | 'edge'): string => {
+    const named = [item.text, item.file, item.url, item.label].find((v) => typeof v === 'string');
+    const line = named?.trim().split(/\r?\n/)[0].slice(0, 60);
+    return line || (kind === 'edge' ? 'arrow' : 'card');
+};
+
 function describeNode(node: CanvasNode): string {
     if (node.type === 'text') return node.text.trim().split(/\r?\n/)[0].slice(0, 60) || 'card';
     if (node.type === 'file') return node.file;
@@ -116,6 +269,13 @@ export function mergeCanvas(local: string, remote: string, opts: MergeOptions): 
     if (serializeCanvas(mine) === serializeCanvas(theirs)) return { kind: 'identical' };
 
     const notes: MergeNote[] = [];
+    const base = typeof opts.base === 'string' ? readBase(opts.base) : null;
+    if (base) {
+        const whole = mergeWithBase(base, mine, theirs, opts.prefer, notes);
+        return whole
+            ? { kind: 'merged', text: serializeCanvas(whole), notes }
+            : { kind: 'unmergeable', reason: 'prose_diverged' };
+    }
     const nodes = mergeById<CanvasNode>(mine.nodes, theirs.nodes, opts.prefer, (node) =>
         notes.push({ kind: 'node', key: node.id, detail: describeNode(node) })
     );
@@ -137,5 +297,17 @@ export function mergeCanvas(local: string, remote: string, opts: MergeOptions): 
         nodes: mergePreserved(mine.preserved?.nodes ?? [], theirs.preserved?.nodes ?? [], nodes.length),
         edges: mergePreserved(mine.preserved?.edges ?? [], theirs.preserved?.edges ?? [], edges.length),
     };
-    return { kind: 'merged', text: serializeCanvas({ nodes, edges, preserved }), notes };
+    const rest =
+        opts.prefer === 'local'
+            ? { ...theirs.rest, ...mine.rest }
+            : { ...mine.rest, ...theirs.rest };
+    return { kind: 'merged', text: serializeCanvas({ nodes, edges, preserved, rest }), notes };
+}
+
+function readBase(text: string): CanvasData | null {
+    try {
+        return parseCanvas(text);
+    } catch {
+        return null;
+    }
 }

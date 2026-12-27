@@ -85,6 +85,10 @@ once means it has less to wait out.
 
 ## Two versions of one note
 
-When a note was changed on two devices, Zenith keeps both versions. The window **Two versions of a
-note** sets them side by side and asks only where they differ: one, the other or both. Until you
+When different places of one note were changed on two devices — different paragraphs, tasks or
+properties — Zenith joins the edits into one note. On a canvas it does the same with cards and arrows.
+Two versions are left only when the same paragraph was rewritten in two ways, or when a note of one
+name was made on both devices before they first synced.
+
+Then both are kept. The window **Two versions of a note** sets them side by side and asks only where they differ: one, the other or both. Until you
 press **Join**, nothing changes.

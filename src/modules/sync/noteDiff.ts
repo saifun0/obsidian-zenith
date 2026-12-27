@@ -22,10 +22,10 @@ const MAX_CELLS = 4_000_000;
 
 const linesOf = (text: string) => text.replace(/\r\n/g, '\n').split('\n');
 
-export function diffNotes(mine: string, theirs: string): NoteHunk[] {
-    const a = linesOf(mine);
-    const b = linesOf(theirs);
+export const diffNotes = (mine: string, theirs: string): NoteHunk[] =>
+    diffLines(linesOf(mine), linesOf(theirs));
 
+export function diffLines(a: string[], b: string[]): NoteHunk[] {
     let start = 0;
     while (start < a.length && start < b.length && a[start] === b[start]) start++;
     let end = 0;

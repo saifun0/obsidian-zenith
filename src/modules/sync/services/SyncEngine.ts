@@ -11,6 +11,7 @@ import {
 import { buildForcedPlan, buildSyncPlan, lookalikes, toPrevRecord } from './syncPlan';
 import { mergeMarkdown, type MergeNote, type MergeOptions } from './conflictResolve';
 import { mergeCanvas } from './canvasMerge';
+import { MAX_BASE_BYTES, stampOf, type BaseStore } from './baseStore';
 import { PrevSyncStore } from './prevSyncStore';
 import { RemoteChangedError, type ExpectedVersion, type SyncRemote } from './remotes/types';
 
@@ -46,6 +47,8 @@ export interface EngineOptions {
     /** Parallel transfers. */
     concurrency: number;
     deviceLabel: string;
+    /** Where the last agreed text of each note is kept; without it merges are two-way. */
+    bases?: BaseStore;
 }
 
 export interface SyncProgress {
@@ -515,7 +518,8 @@ export class SyncEngine {
      * not fetch them again.
      */
     private async compareSides(
-        item: SyncPlanItem
+        item: SyncPlanItem,
+        planning = false
     ): Promise<{ same?: PrevSyncRecord; remoteData?: ArrayBuffer }> {
         if (!item.local || !item.remote || item.local.size !== item.remote.size) return {};
 
@@ -526,12 +530,13 @@ export class SyncEngine {
         const localData = await this.fs.readBinary(path);
         if (!sameBytes(localData, remoteData)) return { remoteData };
 
-        return {
-            same: toPrevRecord(
-                { key: item.key, size: stat.size, mtimeCli: stat.mtime },
-                item.remote
-            ),
-        };
+        const same = toPrevRecord(
+            { key: item.key, size: stat.size, mtimeCli: stat.mtime },
+            item.remote
+        );
+        // While planning the record is not rewritten, and the text it speaks of
+        // has to stay the one that is kept.
+        return { same: planning ? same : await this.agreed(same, localData) };
     }
 
     /** The paths among these whose two copies really are the same bytes. */
@@ -539,7 +544,7 @@ export class SyncEngine {
         const identical = new Set<string>();
         await this.pool(items, async (item) => {
             try {
-                if ((await this.compareSides(item)).same) identical.add(item.key);
+                if ((await this.compareSides(item, true)).same) identical.add(item.key);
             } catch {
                 // Not read, so not known to be the same: it stays a conflict.
             }
@@ -565,6 +570,7 @@ export class SyncEngine {
         // between reading it and writing the merge back.
         const expected = await this.expectRemoteAsPlanned(item);
         const remoteData = await this.remote.readBinary(item.key);
+        const base = await this.agreedText(item);
         const localData = await this.fs.readBinary(path);
 
         // The same bytes on both sides: nothing to merge and nothing to send.
@@ -572,9 +578,12 @@ export class SyncEngine {
             const stat = await this.fs.stat(path);
             if (stat && stat.type === 'file') {
                 ctx.merges.push({ key: item.key, outcome: 'merged', notes: [] });
-                return toPrevRecord(
-                    { key: item.key, size: stat.size, mtimeCli: stat.mtime },
-                    item.remote
+                return this.agreed(
+                    toPrevRecord(
+                        { key: item.key, size: stat.size, mtimeCli: stat.mtime },
+                        item.remote
+                    ),
+                    localData
                 );
             }
         }
@@ -595,6 +604,7 @@ export class SyncEngine {
             // The same rule the other conflict actions use, so switching to
             // `smart` does not silently change who wins a tie.
             prefer: pickNewer(item) === 'remote' ? 'remote' : 'local',
+            base,
         };
         // A canvas is JSON, and the line-oriented merger sees JSON as prose: it
         // would refuse the moment both sides were touched, however unrelated
@@ -669,7 +679,10 @@ export class SyncEngine {
 
         const data = await this.fs.readBinary(path);
         const stored = await this.remote.write(key, data, stat.mtime, expected);
-        return toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, stored);
+        return this.agreed(
+            toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, stored),
+            data
+        );
     }
 
     /**
@@ -701,7 +714,11 @@ export class SyncEngine {
         if (!stat || stat.type !== 'file') throw new Error(`"${key}" did not arrive on disk.`);
 
         const remote = now ?? planned;
-        return remote ? toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, remote) : null;
+        if (!remote) return null;
+        return this.agreed(
+            toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, remote),
+            bytes
+        );
     }
 
     /** Write bytes to a key's place in the vault, making its folder. */
@@ -813,6 +830,80 @@ export class SyncEngine {
             await this.prevStore.forgetAll(this.deviceId, this.remote.record.prefix);
         } else {
             await this.prevStore.forget(this.deviceId, this.remote.id);
+        }
+        await this.opts.bases?.clear(this.remote.record?.prefix ?? this.remote.id);
+    }
+
+    // ── What both sides last agreed on ───────────────
+
+    /** Both sides now hold these bytes: keep them beside the record that says so. */
+    private async agreed(record: PrevSyncRecord, data: ArrayBuffer): Promise<PrevSyncRecord> {
+        const { bases } = this.opts;
+        if (!bases || !keepsBase(record.key, data.byteLength)) return record;
+        const id = await this.recordId();
+        const text = decodeText(data);
+        if (id !== null && text !== null) await bases.put(id, record.key, record.local, text);
+        return record;
+    }
+
+    /**
+     * The text a note had when this device and the server last agreed on it.
+     *
+     * Null when it is not kept, or when what is kept is not that version: a
+     * merge against the wrong one would take somebody's line for a deletion.
+     * Then the server is asked, if it is one that keeps old versions by name.
+     */
+    private async agreedText({ key, prev }: SyncPlanItem): Promise<string | null> {
+        const { bases } = this.opts;
+        if (!prev || !bases) return null;
+        const id = await this.recordId();
+        const kept = id === null ? null : await bases.get(id, key, prev.local);
+        if (kept !== null || !prev.remote.etag || !this.remote.readVersion) return kept;
+        try {
+            return decodeText(await this.remote.readVersion(key, prev.remote.etag));
+        } catch {
+            return null;
+        }
+    }
+
+    /**
+     * Keep the texts of notes that agree but were never carried by a run: the
+     * whole vault, for somebody who was in step before texts were kept at all.
+     *
+     * Only a file that is still exactly the one on record: it has not been
+     * touched since the two sides agreed, so its text is what they agreed on.
+     * A part of the vault at a time, and nothing here can fail a run.
+     */
+    async keepAgreed(limit = 500): Promise<void> {
+        const { bases } = this.opts;
+        const id = bases ? await this.recordId() : null;
+        if (!bases || id === null) return;
+        const records = await this.prevStore.read(this.deviceId, id);
+        if (records.length === 0) return;
+
+        const known = await bases.known(id);
+        const current = new Set(records.map((record) => record.key));
+        await bases.remove(
+            id,
+            [...known.keys()].filter((key) => !current.has(key))
+        );
+
+        const missing = records.filter(
+            ({ key, local }) => keepsBase(key, local.size) && known.get(key) !== stampOf(local)
+        );
+        for (const record of missing.slice(0, limit)) {
+            const path = this.localPath(record.key);
+            const untouched = async () => {
+                const stat = await this.fs.stat(path);
+                return stat?.size === record.local.size && stat.mtime === record.local.mtime;
+            };
+            try {
+                if (!(await untouched())) continue;
+                const data = await this.fs.readBinary(path);
+                if (await untouched()) await this.agreed(record, data);
+            } catch {
+                // Gone or unreadable: the next run has its own view of that.
+            }
         }
     }
 
@@ -1158,6 +1249,10 @@ export function isMergeableKey(key: string): boolean {
     const lower = key.toLowerCase();
     return lower.endsWith('.md') || lower.endsWith('.canvas');
 }
+
+/** Whether a file's text is worth keeping: only what a merge could use. */
+const keepsBase = (key: string, size: number): boolean =>
+    isMergeableKey(key) && size <= MAX_BASE_BYTES;
 
 /** Byte-for-byte equality. */
 function sameBytes(a: ArrayBuffer, b: ArrayBuffer): boolean {

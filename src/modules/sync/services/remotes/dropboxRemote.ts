@@ -213,7 +213,16 @@ export class DropboxRemote implements SyncRemote {
     // ── Transfer ─────────────────────────────────────
 
     async readBinary(key: string): Promise<ArrayBuffer> {
-        const res = await this.content('/files/download', { path: this.fullPath(key) });
+        return this.download(this.fullPath(key));
+    }
+
+    /** The etag is Dropbox's own revision, and it keeps them for a month. */
+    async readVersion(_key: string, etag: string): Promise<ArrayBuffer> {
+        return this.download(`rev:${etag}`);
+    }
+
+    private async download(path: string): Promise<ArrayBuffer> {
+        const res = await this.content('/files/download', { path });
         if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
         return res.arrayBuffer;
     }
