@@ -21,6 +21,27 @@ anything leaves the device (see [Encrypted sync](encryption.md)). Settings sync 
 network requests of its own: it writes per-device files inside the plugin folder so your
 existing vault sync (or Zenith's file sync) carries them.
 
+### Dropbox
+
+You connect Dropbox yourself, on Dropbox's own page; Zenith never sees your password. With **App
+folder** access it reaches only its own folder in `Apps` and nothing else in your Dropbox. There it
+lists, downloads, uploads and deletes files, and only to keep your vault the same on your devices.
+
+Files travel straight between your device and Dropbox. Zenith has no server in between, and its
+author cannot see your files or your account. To check the connection Zenith asks Dropbox for your
+account; the name and email in the answer are not shown, stored or sent anywhere. It stores the
+account's ID, to notice when a different account is connected.
+
+The access token stays on your device: in Obsidian's secret storage from Obsidian 1.11.4, in the
+plugin's `data.json` before that. **Disconnect this device** removes the token from it; your files stay
+in Dropbox. To withdraw the access itself, remove the app in Dropbox under *Settings → Connected
+apps*.
+
+If you connect through Zenith's own Dropbox app rather than one you registered, Dropbox shows the
+author usage statistics for the app: how many people use it and how much.
+
+### Updates and feedback
+
 When Obsidian starts, Zenith reads its own `manifest.json` from `raw.githubusercontent.com`,
 the file Obsidian's plugin directory reads, to see whether a newer version is out. The request
 carries nothing about you or your vault. *Check for updates* switches it off.
