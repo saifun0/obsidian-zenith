@@ -260,6 +260,10 @@ function decide(
         return { decision: 'equal', reason: 'already gone from both sides' };
     }
 
+    if (local && remote && opts.identical?.has(key)) {
+        return { decision: 'equal', reason: 'the same contents on both sides' };
+    }
+
     // ── No previous record: everything present is new ──
     // Never a deletion. See the rule in the file comment.
     if (!prev) {
@@ -269,7 +273,10 @@ function decide(
         if (!local && remote) {
             return { decision: 'remote_is_created_then_pull', reason: 'new remotely, unknown here' };
         }
-        if (same(local, remote, tol)) {
+        // Size and time are taken for proof on a first run only, where the same
+        // vault is often on both sides and the proof would be downloading it.
+        // Later such a file is rare, and worth reading: see `lookalikes`.
+        if (opts.firstRun && same(local, remote, tol)) {
             return { decision: 'equal', reason: 'appeared on both sides, identical' };
         }
         return settle(local as FileEntity, remote as FileEntity, opts, key, 'appeared on both sides');
@@ -320,11 +327,6 @@ function decide(
     }
     if (!localMoved && remoteMoved) {
         return { decision: 'remote_is_modified_then_pull', reason: 'edited remotely' };
-    }
-    if (same(l, r, tol)) {
-        // Both edited, both arrived at the same bytes. Nothing to reconcile —
-        // this is common when the same change is made twice deliberately.
-        return { decision: 'equal', reason: 'edited on both sides to the same result' };
     }
     return settle(l, r, opts, key, 'edited on both sides');
 }
@@ -496,6 +498,25 @@ export function toPrevRecord(local: FileEntity, remote: FileEntity): PrevSyncRec
     };
 }
 
+/**
+ * Conflicts between two files of one size and one time.
+ *
+ * Usually one edit seen twice: a run that uploaded a note and was cut short
+ * before writing that down. But a line of the same length typed on two devices
+ * within two seconds looks exactly like it, and taking that for one edit lost
+ * the other for good. Only the contents tell; the engine reads them and plans
+ * again with `identical`.
+ */
+export function lookalikes(plan: SyncPlan, toleranceMs: number): SyncPlanItem[] {
+    return plan.items.filter(
+        (item) => isConflict(item.decision) && same(item.local, item.remote, toleranceMs)
+    );
+}
+
+function isConflict(decision: SyncDecision): boolean {
+    return decision.startsWith('conflict_created');
+}
+
 // ── Aggregates ───────────────────────────────────────
 
 /**
@@ -589,13 +610,20 @@ function block(
         return { kind: 'first_run_requires_review', actionable, known };
     }
 
-    if (known >= opts.protectMinFiles) {
+    // A server that answers "nothing here" to a device that remembers files on
+    // it is more often a wrong folder or a failed answer than somebody clearing
+    // out the last note, so there is no vault too small to ask about.
+    const emptied =
+        items.every((i) => !i.remote) &&
+        items.some((i) => i.decision === 'remote_is_deleted_thus_also_delete_local');
+
+    if (emptied || known >= opts.protectMinFiles) {
         const destructive = items.filter((i) => DESTRUCTIVE_DECISIONS.has(i.decision)).length;
         // Measured on deletions rather than on all activity: pushing a hundred
         // new notes is a normal Tuesday, and blocking it would teach the user
         // to dismiss the warning that matters.
         const ratio = destructive / known;
-        if (ratio > opts.protectModifyRatio) {
+        if (emptied || ratio > opts.protectModifyRatio) {
             return {
                 kind: 'too_many_changes',
                 ratio,

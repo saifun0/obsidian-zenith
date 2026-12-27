@@ -121,6 +121,10 @@ const RETRYABLE = new Set([408, 429, 500, 502, 503, 504]);
  * idempotent: uploads overwrite, deletes tolerate an already-missing target,
  * listings and downloads read. A remote that grew a non-idempotent call would
  * have to opt out of this, which is a thing to remember when adding one.
+ *
+ * A conditional upload whose first answer was lost is refused the second time,
+ * by the version it stored itself. That is reported as a change on the server,
+ * and the next run finds the same bytes on both sides and settles it.
  */
 export function withRetry(http: Http, options: Partial<RetryOptions> = {}): Http {
     const opts = { ...DEFAULT_RETRY, ...options };

@@ -247,6 +247,8 @@ export interface PlanOptions {
     now: number;
     /** True when there is no previous sync record at all. */
     firstRun: boolean;
+    /** Paths whose two copies were read and hold the same bytes; see `lookalikes`. */
+    identical?: ReadonlySet<string>;
     /**
      * Which side writes this path, for files only one device ever writes —
      * each device's settings outbox. When both copies moved, the writer's copy

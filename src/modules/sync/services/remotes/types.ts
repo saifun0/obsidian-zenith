@@ -81,6 +81,30 @@ export interface ConnectionResult {
     error?: string;
 }
 
+/** What the caller saw at a path: that version, or nothing there at all. */
+export type ExpectedVersion = { etag: string } | 'absent';
+
+/** The server holds something else than was expected, and was left as it is. */
+export class RemoteChangedError extends Error {
+    constructor() {
+        super('Changed on the server since the plan was made; left for the next run.');
+    }
+}
+
+/**
+ * The name a remote's previous-sync record is filed under, where that is not
+ * simply its `id`.
+ *
+ * Encryption needs this: what tells one encrypted folder from another is its
+ * salt, which is on the server and so is not known until the server was asked.
+ */
+export interface RemoteRecordName {
+    /** What every such name starts with: enough to forget them all offline. */
+    readonly prefix: string;
+    /** Null while the folder is unclaimed: there is nothing to remember yet. */
+    id(): Promise<string | null>;
+}
+
 export interface SyncRemote {
     readonly kind: RemoteKind;
     /**
@@ -92,6 +116,9 @@ export interface SyncRemote {
      * existed here and licence deletions that make no sense.
      */
     readonly id: string;
+
+    /** Absent where the record is filed under `id`. */
+    readonly record?: RemoteRecordName;
 
     /**
      * The longest single name — one folder or file, not the whole path — the
@@ -106,6 +133,13 @@ export interface SyncRemote {
      * casing it was made with — see `alignCase`.
      */
     readonly caseInsensitive?: boolean;
+
+    /**
+     * Every write and removal that names an `expected` version is refused by the
+     * server itself when something else is there. Absent where that depends on
+     * whose server it is, and the engine has to look first.
+     */
+    readonly guardsWrites?: boolean;
 
     /**
      * Whether this path can be stored here at all. Absent means always.
@@ -138,9 +172,19 @@ export interface SyncRemote {
      * Upload, creating any missing parent folders.
      *
      * Returns the entity as the server now reports it, so the caller can record
-     * the server's own timestamp rather than guessing what it stored.
+     * the server's own timestamp rather than guessing what it stored. It must be
+     * the entity of THIS upload: another device's version, recorded as the one
+     * we have, would never be fetched and would be overwritten by our next edit.
+     *
+     * With `expected`, throws `RemoteChangedError` when something else is there.
      */
-    write(key: string, data: ArrayBuffer, mtimeCli: number): Promise<FileEntity>;
+    write(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ): Promise<FileEntity>;
 
-    remove(key: string): Promise<void>;
+    /** Already gone is fine. `expected` as for `write`. */
+    remove(key: string, expected?: ExpectedVersion): Promise<void>;
 }

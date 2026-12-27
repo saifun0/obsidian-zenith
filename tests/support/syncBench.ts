@@ -1,0 +1,467 @@
+import type { ModuleFs } from '../../src/core/moduleFs';
+import type { FileEntity } from '../../src/modules/sync/fileSyncTypes';
+import { PrevSyncStore } from '../../src/modules/sync/services/prevSyncStore';
+import {
+    RemoteChangedError,
+    type ExpectedVersion,
+    type SyncRemote,
+} from '../../src/modules/sync/services/remotes/types';
+import { SyncEngine, type EngineOptions } from '../../src/modules/sync/services/SyncEngine';
+import type { SyncPaths } from '../../src/modules/sync/syncTypes';
+
+/**
+ * A bench for the sync engine: a server in memory, a few devices with vaults of
+ * their own, and a random but repeatable life for all of them.
+ *
+ * A mistake in sync deletes notes, and it hides in the order things happen, not
+ * in any one function. So the bench runs the real engine and checks what a
+ * person would: see `World.verify`.
+ *
+ * Every line typed is unique, which is what makes "nothing was lost" checkable:
+ * a line that nobody deleted must be somewhere when it is all over.
+ */
+
+const PLUGIN_DIR = '.obsidian/plugins/zenith';
+
+export const benchPaths: SyncPaths = {
+    root: `${PLUGIN_DIR}/sync`,
+    outboxDir: `${PLUGIN_DIR}/sync/outbox`,
+    outbox: (id) => `${PLUGIN_DIR}/sync/outbox/${id}.json`,
+    baseDir: (self) => `${PLUGIN_DIR}/sync/base/${self}`,
+    base: (self, peer) => `${PLUGIN_DIR}/sync/base/${self}/${peer}.json`,
+    local: (id) => `${PLUGIN_DIR}/sync/local/${id}.json`,
+    prev: (device, remote) => `${PLUGIN_DIR}/sync/prev/${device}/${remote}.json`,
+    journal: (id) => `${PLUGIN_DIR}/sync/journal/${id}.jsonl`,
+};
+
+const encode = (text: string) => new TextEncoder().encode(text).buffer as ArrayBuffer;
+const decode = (data: ArrayBuffer) => new TextDecoder().decode(data);
+
+/** mulberry32: small, and the same run for the same seed everywhere. */
+export class Rng {
+    constructor(private state: number) {}
+    next(): number {
+        this.state = (this.state + 0x6d2b79f5) | 0;
+        let t = Math.imul(this.state ^ (this.state >>> 15), 1 | this.state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    int(limit: number): number {
+        return Math.floor(this.next() * limit);
+    }
+    chance(p: number): boolean {
+        return this.next() < p;
+    }
+    pick<T>(from: readonly T[]): T {
+        return from[this.int(from.length)];
+    }
+}
+
+// ── A vault ──────────────────────────────────────────
+
+interface LocalFile {
+    data: ArrayBuffer;
+    mtime: number;
+}
+
+export class MemoryVault implements ModuleFs {
+    readonly files = new Map<string, LocalFile>();
+    /** What sync sent to the trash. A person's own deletion does not go here. */
+    readonly trash: { path: string; text: string }[] = [];
+
+    constructor(private readonly clock: () => number) {}
+
+    private clean = (path: string) => path.replace(/^\/+|\/+$/g, '');
+    private under(path: string): string[] {
+        const root = this.clean(path);
+        return [...this.files.keys()].filter(
+            (f) => !root || f === root || f.startsWith(`${root}/`)
+        );
+    }
+
+    text(path: string): string {
+        const file = this.files.get(path);
+        return file ? decode(file.data) : '';
+    }
+    put(path: string, text: string): void {
+        this.files.set(path, { data: encode(text), mtime: this.clock() });
+    }
+    notes(): string[] {
+        return [...this.files.keys()].filter((f) => !f.startsWith('.obsidian/')).sort();
+    }
+
+    exists = async (path: string) => this.under(path).length > 0;
+    read = async (path: string) => this.text(this.clean(path));
+    write = async (path: string, data: string) => this.put(this.clean(path), data);
+    listFolders = async () => [];
+    listFiles = async (path: string) => {
+        const root = `${this.clean(path)}/`;
+        return this.under(path)
+            .filter((f) => f.startsWith(root) && !f.slice(root.length).includes('/'))
+            .map((f) => f.slice(root.length));
+    };
+    mkdirp = async () => undefined;
+    removeDir = async () => undefined;
+    removeFile = async (path: string) => void this.files.delete(this.clean(path));
+    stat = async (path: string) => {
+        const file = this.files.get(this.clean(path));
+        if (!file) return null;
+        return { type: 'file' as const, ctime: 0, mtime: file.mtime, size: file.data.byteLength };
+    };
+    readBinary = async (path: string) => {
+        const file = this.files.get(this.clean(path));
+        if (!file) throw new Error(`no such file: ${path}`);
+        return file.data;
+    };
+    writeBinary = async (path: string, data: ArrayBuffer) =>
+        void this.files.set(this.clean(path), { data, mtime: this.clock() });
+    trashFile = async (path: string) => {
+        const key = this.clean(path);
+        if (!this.files.has(key)) return;
+        this.trash.push({ path: key, text: this.text(key) });
+        this.files.delete(key);
+    };
+    walk = async (path: string) => this.under(path);
+}
+
+// ── A server ─────────────────────────────────────────
+
+interface Stored {
+    data: ArrayBuffer;
+    rev: number;
+    mtimeCli: number;
+    mtimeSvr: number;
+}
+
+/** What can go wrong with a request. `lost-reply`: done, but we never heard. */
+export type Fault = 'refused' | 'lost-reply';
+
+export class MemoryServer {
+    readonly objects = new Map<string, Stored>();
+    private rev = 0;
+
+    constructor(
+        private readonly clock: () => number,
+        /** Waited on before every request: where other devices get to act. */
+        private readonly turn: () => Promise<void>,
+        private readonly fault: (op: string) => Fault | null
+    ) {}
+
+    text(key: string): string {
+        const object = this.objects.get(key);
+        return object ? decode(object.data) : '';
+    }
+
+    private entity(key: string, o: Stored): FileEntity {
+        return {
+            key,
+            size: o.data.byteLength,
+            mtimeCli: o.mtimeCli,
+            mtimeSvr: o.mtimeSvr,
+            etag: `r${o.rev}`,
+        };
+    }
+
+    /** One request: its turn, what it does, and what may go wrong around it. */
+    private async request<T>(op: string, act: () => T): Promise<T> {
+        await this.turn();
+        const fault = this.fault(op);
+        if (fault === 'refused') throw new Error('429 too many requests');
+        const result = act();
+        if (fault === 'lost-reply') throw new Error('connection reset');
+        return result;
+    }
+
+    /** As Dropbox does it: the condition is judged when the write lands. */
+    private expect(key: string, expected?: ExpectedVersion): void {
+        const object = this.objects.get(key);
+        if (!expected || !object) return;
+        if (expected === 'absent' || expected.etag !== `r${object.rev}`)
+            throw new RemoteChangedError();
+    }
+
+    connect(): SyncRemote {
+        return {
+            kind: 'dropbox',
+            guardsWrites: true,
+            id: 'bench',
+            checkConnection: async () => ({ ok: true }),
+            list: () =>
+                this.request('list', () =>
+                    [...this.objects].map(([key, object]) => this.entity(key, object))
+                ),
+            stat: (key) =>
+                this.request('stat', () => {
+                    const object = this.objects.get(key);
+                    return object ? this.entity(key, object) : null;
+                }),
+            readBinary: (key) =>
+                this.request('read', () => {
+                    const object = this.objects.get(key);
+                    if (!object) throw new Error(`409 not_found: ${key}`);
+                    return object.data;
+                }),
+            write: (key, data, mtimeCli, expected) =>
+                this.request('write', () => {
+                    this.expect(key, expected);
+                    const object = { data, rev: ++this.rev, mtimeCli, mtimeSvr: this.clock() };
+                    this.objects.set(key, object);
+                    return this.entity(key, object);
+                }),
+            remove: (key, expected) =>
+                this.request('remove', () => {
+                    this.expect(key, expected);
+                    this.objects.delete(key);
+                }),
+        };
+    }
+}
+
+// ── A world with a few devices in it ─────────────────
+
+export interface WorldOptions {
+    seed: number;
+    devices?: number;
+    steps?: number;
+    /** Runs overlap, and people type while they go on. */
+    overlap?: boolean;
+    /** How often a request fails. */
+    faults?: number;
+    conflictAction?: EngineOptions['conflictAction'];
+}
+
+interface Device {
+    name: string;
+    vault: MemoryVault;
+}
+
+const PATHS = [
+    'Inbox.md',
+    'Journal/2026-09-24.md',
+    'Journal/2026-09-25.md',
+    'Projects/Move.md',
+    'a.txt',
+];
+
+export class World {
+    readonly devices: Device[];
+    readonly server: MemoryServer;
+    readonly log: string[] = [];
+    now = Date.UTC(2026, 8, 24, 9, 0, 0);
+
+    private readonly rng: Rng;
+    private readonly waiting: (() => void)[] = [];
+    private readonly typed = new Set<string>();
+    /** Lines a person removed, by an edit or along with their note. */
+    private readonly dropped = new Set<string>();
+    /** Paths a person deleted or renamed away, on any device. */
+    private readonly removed = new Set<string>();
+    private readonly created = new Set<string>();
+    private quiet = false;
+    private lines = 0;
+
+    constructor(private readonly opts: WorldOptions) {
+        this.rng = new Rng(opts.seed);
+        this.devices = Array.from({ length: opts.devices ?? 2 }, (_, i) => ({
+            name: `dev${'ABC'[i]}`,
+            vault: new MemoryVault(() => this.now),
+        }));
+        this.server = new MemoryServer(
+            () => this.now,
+            () => new Promise((resolve) => this.waiting.push(resolve)),
+            (op) => {
+                if (this.quiet || !this.rng.chance(opts.faults ?? 0)) return null;
+                const writes = op === 'write' || op === 'remove';
+                return writes && this.rng.chance(0.5) ? 'lost-reply' : 'refused';
+            }
+        );
+    }
+
+    // ── What people do ───────────────────────────────
+
+    private newLine(): string {
+        const line = `line-${++this.lines}`;
+        this.typed.add(line);
+        return line;
+    }
+
+    private drop(text: string, except = ''): void {
+        const kept = new Set(except.split('\n'));
+        for (const line of text.split('\n')) if (!kept.has(line)) this.dropped.add(line);
+    }
+
+    /** One thing one person does on one device. */
+    act(device: Device): void {
+        this.now += 1000 + this.rng.int(60_000);
+        const { vault, name } = device;
+        const have = vault.notes();
+        const what = have.length === 0 ? 0 : this.rng.int(10);
+
+        if (what < 3) {
+            const path = this.rng.pick(PATHS);
+            if (vault.files.has(path)) return this.append(device, path);
+            vault.put(path, [this.newLine(), this.newLine()].join('\n'));
+            this.created.add(path);
+            this.log.push(`${name} создаёт ${path}: ${vault.text(path).replace('\n', ', ')}`);
+        } else if (what < 7) {
+            this.append(device, this.rng.pick(have));
+        } else if (what < 8) {
+            const path = this.rng.pick(have);
+            const before = vault.text(path);
+            const lines = before.split('\n');
+            lines[this.rng.int(lines.length)] = this.newLine();
+            vault.put(path, lines.join('\n'));
+            this.drop(before, vault.text(path));
+            this.log.push(`${name} правит ${path}: ${lines.join(', ')}`);
+        } else if (what < 9) {
+            const path = this.rng.pick(have);
+            this.drop(vault.text(path));
+            this.removed.add(path);
+            vault.files.delete(path);
+            this.log.push(`${name} удаляет ${path}`);
+        } else {
+            const from = this.rng.pick(have);
+            const to = from.replace(/(\.\w+)$/, ` ${this.rng.int(3)}$1`);
+            const file = vault.files.get(from);
+            if (!file || vault.files.has(to)) return;
+            vault.files.delete(from);
+            vault.files.set(to, file);
+            this.removed.add(from);
+            this.created.add(to);
+            this.log.push(`${name} переименовывает ${from} в ${to}`);
+        }
+    }
+
+    private append(device: Device, path: string): void {
+        const line = this.newLine();
+        device.vault.put(path, `${device.vault.text(path)}\n${line}`);
+        this.log.push(`${device.name} дописывает ${path}: ${line}`);
+    }
+
+    // ── Runs ─────────────────────────────────────────
+
+    /** The real engine, set up the way the plugin does it. */
+    engineOf(name: string, vault: MemoryVault, remote: SyncRemote): SyncEngine {
+        return new SyncEngine(vault, remote, new PrevSyncStore(vault, benchPaths), name, {
+            localRoot: '',
+            includeConfigDir: false,
+            configDir: '.obsidian',
+            userExcludes: [],
+            pluginDir: PLUGIN_DIR,
+            carrySettings: false,
+            conflictAction: this.opts.conflictAction ?? 'smart',
+            protectModifyRatio: 1,
+            maxFileSize: 0,
+            concurrency: 3,
+            deviceLabel: name,
+        });
+    }
+
+    /** A run, as the plugin makes one. How many items it had to deal with. */
+    async sync(device: Device, signal?: AbortSignal): Promise<number> {
+        try {
+            const engine = this.engineOf(device.name, device.vault, this.server.connect());
+            const plan = await engine.plan(this.now);
+            const todo = plan.items.filter((i) => i.decision !== 'equal');
+            this.log.push(
+                `${device.name} начинает: ${todo.map((i) => `${i.key} ${i.decision}`).join('; ') || 'нечего'}`
+            );
+            const result = await engine.apply(plan, { force: true, signal });
+            for (const f of result.failed)
+                this.log.push(`${device.name} не вышло ${f.key}: ${f.error}`);
+            return plan.actionable + result.failed.length;
+        } catch (err) {
+            this.log.push(
+                `${device.name} прервано: ${err instanceof Error ? err.message : String(err)}`
+            );
+            return 1;
+        }
+    }
+
+    /** Let requests through one at a time, in an order the seed decides. */
+    private async drive(runs: Promise<unknown>[]): Promise<void> {
+        let going = runs.length;
+        for (const run of runs) void run.finally(() => going--);
+        while (going > 0) {
+            await new Promise((resolve) => setImmediate(resolve));
+            if (this.waiting.length === 0) continue;
+            const at = this.opts.overlap ? this.rng.int(this.waiting.length) : 0;
+            this.waiting.splice(at, 1)[0]();
+            this.now += 200;
+            if (this.opts.overlap && !this.quiet && this.rng.chance(0.15)) {
+                this.act(this.rng.pick(this.devices));
+            }
+        }
+    }
+
+    /** The whole life, then peace: runs until a round of them changes nothing. */
+    async live(): Promise<void> {
+        for (let step = 0; step < (this.opts.steps ?? 25); step++) {
+            if (this.rng.chance(0.65)) {
+                this.act(this.rng.pick(this.devices));
+                continue;
+            }
+            const who = this.opts.overlap ? this.devices : [this.rng.pick(this.devices)];
+            const abort = new AbortController();
+            if (this.rng.chance(0.15)) abort.abort();
+            await this.drive(who.map((device) => this.sync(device, abort.signal)));
+        }
+
+        this.quiet = true;
+        this.log.push('— правки кончились —');
+        for (let round = 0; round < 12; round++) {
+            let work = 0;
+            for (const device of this.devices) {
+                this.now += 60_000;
+                const run = this.sync(device);
+                await this.drive([run]);
+                work += await run;
+            }
+            if (work === 0) return;
+        }
+        throw new Error('Не сходится: и через двенадцать кругов есть что передавать.');
+    }
+
+    // ── What has to be true afterwards ───────────────
+
+    /** What is wrong, in words; empty when all is well. */
+    verify(): string[] {
+        const wrong: string[] = [];
+        const onServer = [...this.server.objects.keys()].sort();
+
+        for (const { name, vault } of this.devices) {
+            const notes = vault.notes();
+            for (const path of new Set([...notes, ...onServer])) {
+                if (!vault.files.has(path)) wrong.push(`${name}: нет ${path}, а на сервере есть`);
+                else if (!this.server.objects.has(path))
+                    wrong.push(`${name}: ${path} нет на сервере`);
+                else if (vault.text(path) !== this.server.text(path))
+                    wrong.push(`${name}: ${path} отличается`);
+            }
+        }
+
+        const kept = new Set(onServer.flatMap((key) => this.server.text(key).split('\n')));
+        for (const line of this.typed) {
+            if (!kept.has(line) && !this.dropped.has(line)) wrong.push(`пропала ${line}`);
+        }
+        for (const path of this.created) {
+            if (!this.removed.has(path) && !this.server.objects.has(path))
+                wrong.push(`пропал ${path}`);
+        }
+        return wrong;
+    }
+}
+
+/** One life, from its seed. What went wrong comes with everything that led to it. */
+export async function runWorld(opts: WorldOptions): Promise<string | null> {
+    const world = new World(opts);
+    let wrong: string[];
+    try {
+        await world.live();
+        wrong = world.verify();
+    } catch (err) {
+        wrong = [err instanceof Error ? err.message : String(err)];
+    }
+    if (wrong.length === 0) return null;
+    return `зерно ${opts.seed}: ${wrong.join('; ')}\n  ${world.log.join('\n  ')}`;
+}

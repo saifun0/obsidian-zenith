@@ -15,7 +15,13 @@ import {
     safeJson,
     type TokenStore,
 } from './oauthSession';
-import type { ConnectionResult, OneDriveConfig, SyncRemote } from './types';
+import {
+    RemoteChangedError,
+    type ConnectionResult,
+    type ExpectedVersion,
+    type OneDriveConfig,
+    type SyncRemote,
+} from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
 import { walkFolders } from './walkFolders';
 
@@ -58,6 +64,7 @@ export const CHUNK_SIZE = 5 * 1024 * 1024;
 
 export class OneDriveRemote implements SyncRemote {
     readonly kind = 'onedrive' as const;
+    readonly guardsWrites = true;
     readonly caseInsensitive = true;
     /** OneDrive refuses a name longer than this. */
     readonly nameLimit = 255;
@@ -238,11 +245,16 @@ export class OneDriveRemote implements SyncRemote {
         return res.arrayBuffer;
     }
 
-    async write(key: string, data: ArrayBuffer, mtimeCli: number): Promise<FileEntity> {
+    async write(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ): Promise<FileEntity> {
         const stored =
             data.byteLength > SIMPLE_UPLOAD_LIMIT
-                ? await this.uploadSession(key, data, mtimeCli)
-                : await this.uploadSimple(key, data, mtimeCli);
+                ? await this.uploadSession(key, data, mtimeCli, expected)
+                : await this.uploadSimple(key, data, mtimeCli, expected);
 
         return {
             key,
@@ -253,19 +265,28 @@ export class OneDriveRemote implements SyncRemote {
         };
     }
 
-    async remove(key: string): Promise<void> {
-        const res = await this.graph('DELETE', this.itemPath(key));
+    async remove(key: string, expected?: ExpectedVersion): Promise<void> {
+        const res = await this.graph('DELETE', this.itemPath(key), undefined, ifMatch(expected));
         // Already gone is the outcome we wanted.
         if (res.status === 404) return;
+        if (isConflict(res.status, res.text)) throw new RemoteChangedError();
         if (res.status >= 400) throw new Error(describeGraphError(res.text, res.status));
     }
 
     // ── Uploading ────────────────────────────────────
 
-    private async uploadSimple(key: string, data: ArrayBuffer, mtimeCli: number) {
-        const res = await this.graph('PUT', `${this.itemPath(key)}/content`, data, {
+    private async uploadSimple(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ) {
+        const onlyNew = expected === 'absent' ? '?@microsoft.graph.conflictBehavior=fail' : '';
+        const res = await this.graph('PUT', `${this.itemPath(key)}/content${onlyNew}`, data, {
             'Content-Type': 'application/octet-stream',
+            ...ifMatch(expected),
         });
+        if (isConflict(res.status, res.text)) throw new RemoteChangedError();
         if (res.status >= 400) throw new Error(describeGraphError(res.text, res.status));
 
         // A one-shot upload cannot carry `fileSystemInfo`, so the edit time is
@@ -277,8 +298,11 @@ export class OneDriveRemote implements SyncRemote {
         // What the PATCH answers is therefore what the server now holds; the
         // PUT's answer is out of date the moment the stamp lands, and keeping
         // it made every uploaded file look changed remotely at the next run.
-        const stamped = await this.stampMtime(key, mtimeCli);
-        return stamped ?? parseItem(safeJson(res.text));
+        //
+        // Only our own upload is stamped. If another device replaced it in
+        // between, the PUT's answer stands, and the next run sees the change.
+        const uploaded = parseItem(safeJson(res.text));
+        return (await this.stampMtime(key, mtimeCli, uploaded?.etag)) ?? uploaded;
     }
 
     /**
@@ -287,14 +311,25 @@ export class OneDriveRemote implements SyncRemote {
      * The session URL is pre-authorized, so the chunks deliberately carry no
      * Authorization header — Graph rejects the request if one is present.
      */
-    private async uploadSession(key: string, data: ArrayBuffer, mtimeCli: number) {
-        const create = await this.graph('POST', `${this.itemPath(key)}/createUploadSession`, {
-            item: {
-                '@microsoft.graph.conflictBehavior': 'replace',
-                // Here the edit time CAN travel with the upload itself.
-                fileSystemInfo: { lastModifiedDateTime: new Date(mtimeCli).toISOString() },
+    private async uploadSession(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ) {
+        const create = await this.graph(
+            'POST',
+            `${this.itemPath(key)}/createUploadSession`,
+            {
+                item: {
+                    '@microsoft.graph.conflictBehavior': expected === 'absent' ? 'fail' : 'replace',
+                    // Here the edit time CAN travel with the upload itself.
+                    fileSystemInfo: { lastModifiedDateTime: new Date(mtimeCli).toISOString() },
+                },
             },
-        });
+            ifMatch(expected)
+        );
+        if (isConflict(create.status, create.text)) throw new RemoteChangedError();
         if (create.status >= 400) throw new Error(describeGraphError(create.text, create.status));
 
         const uploadUrl = (safeJson(create.text) as Record<string, unknown>).uploadUrl;
@@ -315,6 +350,7 @@ export class OneDriveRemote implements SyncRemote {
             });
             // 202 means "chunk accepted, send the next"; 200/201 comes with the
             // finished item on the last one.
+            if (isConflict(res.status, res.text)) throw new RemoteChangedError();
             if (res.status >= 400) throw new Error(describeGraphError(res.text, res.status));
             if (res.status < 300) last = parseItem(safeJson(res.text));
         }
@@ -322,11 +358,18 @@ export class OneDriveRemote implements SyncRemote {
     }
 
     /** Set the item's edit time; the item as it stands afterwards, or null. */
-    private async stampMtime(key: string, mtimeCli: number): Promise<GraphItem | null> {
+    private async stampMtime(
+        key: string,
+        mtimeCli: number,
+        etag: string | undefined
+    ): Promise<GraphItem | null> {
         try {
-            const res = await this.graph('PATCH', this.itemPath(key), {
-                fileSystemInfo: { lastModifiedDateTime: new Date(mtimeCli).toISOString() },
-            });
+            const res = await this.graph(
+                'PATCH',
+                this.itemPath(key),
+                { fileSystemInfo: { lastModifiedDateTime: new Date(mtimeCli).toISOString() } },
+                etag ? ifMatch({ etag }) : {}
+            );
             return res.status < 300 ? parseItem(safeJson(res.text)) : null;
         } catch {
             // See the note at the call site: losing the stamp costs fidelity,
@@ -385,6 +428,16 @@ export class OneDriveRemote implements SyncRemote {
         const full = [this.root, key].filter(Boolean).join('/');
         return `/me/drive/root:/${encodeGraphPath(full)}:`;
     }
+}
+
+/** Graph's etags are sent back exactly as they came, quotes included. */
+function ifMatch(expected: ExpectedVersion | undefined): Record<string, string> {
+    return expected && expected !== 'absent' ? { 'If-Match': expected.etag } : {};
+}
+
+/** 412: not the version we named. 409 with this code: the name is taken. */
+function isConflict(status: number, body: string): boolean {
+    return status === 412 || (status === 409 && String(body).includes('nameAlreadyExists'));
 }
 
 // ── Response reading ─────────────────────────────────

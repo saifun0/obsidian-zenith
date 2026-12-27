@@ -262,6 +262,37 @@ describe('the previous-sync identity', () => {
     });
 });
 
+describe('the name the previous-sync record is kept under', () => {
+    it('is the same for everyone in the folder, and says nothing of the password', async () => {
+        const inner = fakeRemote();
+        const first = new CryptoRemote(inner, PASSWORD);
+        expect(await first.record.id()).toBeNull();
+        await first.write('a.md', bytes('hello'), 1000);
+
+        const name = await first.record.id();
+        expect(await new CryptoRemote(inner, PASSWORD).record.id()).toBe(name);
+        expect(name).toMatch(/^fake-1-enc-[0-9a-f]{32}$/);
+        expect(first.id).not.toBe(name);
+    });
+
+    it('is another one in a folder set up anew, whatever the password', async () => {
+        const names = await Promise.all(
+            [fakeRemote(), fakeRemote()].map(async (inner) => {
+                const remote = new CryptoRemote(inner, PASSWORD);
+                await remote.write('a.md', bytes('hello'), 1000);
+                return remote.record.id();
+            })
+        );
+        expect(names[0]).not.toBe(names[1]);
+    });
+
+    it('is not given out for a wrong password', async () => {
+        const inner = fakeRemote();
+        await new CryptoRemote(inner, PASSWORD).write('a.md', bytes('hello'), 1000);
+        await expect(new CryptoRemote(inner, 'wrong').record.id()).rejects.toThrow(/not the password/);
+    });
+});
+
 describe('two devices claiming the same empty folder', () => {
     it('lets exactly one of them win, and tells the other', async () => {
         // Both see an empty folder and derive a salt of their own; whichever

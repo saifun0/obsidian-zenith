@@ -1,12 +1,20 @@
 import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
-import type { ConnectionResult, RemoteKind, SyncRemote } from '../remotes/types';
+import {
+    RemoteChangedError,
+    type ConnectionResult,
+    type ExpectedVersion,
+    type RemoteKind,
+    type RemoteRecordName,
+    type SyncRemote,
+} from '../remotes/types';
 import {
     decryptContent,
     decryptPath,
     encryptContent,
     encryptedNameLength,
     encryptPath,
+    fromBase64,
     keysForMarker,
     markerAccepts,
     MARKER_KEY,
@@ -14,6 +22,7 @@ import {
     newMarker,
     parseMarker,
     plainSize,
+    SALT_BYTES,
     serializeMarker,
     type VaultKeys,
 } from './vaultCrypto';
@@ -69,7 +78,9 @@ export function clearKeyCache(): void {
 export class CryptoRemote implements SyncRemote {
     readonly kind: RemoteKind;
     readonly id: string;
+    readonly record: RemoteRecordName;
     readonly nameLimit?: number;
+    readonly guardsWrites?: boolean;
 
     private keys: Promise<VaultKeys> | null = null;
 
@@ -86,6 +97,8 @@ export class CryptoRemote implements SyncRemote {
      */
     private pendingMarker: CryptoMarker | null = null;
     private claiming: Promise<void> | null = null;
+    /** The salt of the folder as the server has it; null until it has one. */
+    private salt: string | null = null;
 
     constructor(
         private readonly inner: SyncRemote,
@@ -93,18 +106,28 @@ export class CryptoRemote implements SyncRemote {
     ) {
         this.kind = inner.kind;
         this.nameLimit = inner.nameLimit;
+        this.guardsWrites = inner.guardsWrites;
+        // Tells a plan made under one password from a remote opened with
+        // another. It holds a weak hash of the password, so it lives in memory
+        // only and is never written down: a filename with it would let a short
+        // password be guessed without paying for PBKDF2.
+        this.id = `${inner.id}-enc-${fnv1a(`${password}|${inner.id}`)}`;
+
         // The previous-sync record has to be invalidated by turning encryption
         // on, and by changing the password — after either, every file on the
         // remote sits at a path this device has never seen, and a record saying
-        // otherwise would read as "the remote deleted everything". Folding the
-        // password in makes the next run a reviewed first run instead.
-        //
-        // A weak hash of the password ends up in that record's filename. It is
-        // acceptable only because the password itself already sits in the same
-        // vault in `data.json` — so this tells nobody anything they could not
-        // already read — and because the engine excludes both from sync, so
-        // neither leaves the device.
-        this.id = `${inner.id}-enc-${fnv1a(`${password}|${inner.id}`)}`;
+        // otherwise would read as "the remote deleted everything". The salt
+        // does both: a folder has one from the day it is encrypted, a new
+        // password needs a folder set up anew, and a salt is no secret.
+        const prefix = `${inner.id}-enc-`;
+        this.record = {
+            prefix,
+            id: async () => {
+                await this.ready();
+                const salt = this.salt === null ? null : fromBase64(this.salt);
+                return salt && prefix + hex(salt.subarray(0, SALT_BYTES));
+            },
+        };
     }
 
     /**
@@ -175,14 +198,20 @@ export class CryptoRemote implements SyncRemote {
         return decryptContent(keys, key, data);
     }
 
-    async write(key: string, data: ArrayBuffer, mtimeCli: number): Promise<FileEntity> {
+    async write(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ): Promise<FileEntity> {
         const keys = await this.ready();
         await this.claim();
 
         const stored = await this.inner.write(
             await encryptPath(keys, key),
             await encryptContent(keys, key, data),
-            mtimeCli
+            mtimeCli,
+            expected
         );
 
         // The caller is owed back the file it handed over, described in its own
@@ -191,9 +220,9 @@ export class CryptoRemote implements SyncRemote {
         return { ...stored, key, size: data.byteLength };
     }
 
-    async remove(key: string): Promise<void> {
+    async remove(key: string, expected?: ExpectedVersion): Promise<void> {
         const keys = await this.ready();
-        await this.inner.remove(await encryptPath(keys, key));
+        await this.inner.remove(await encryptPath(keys, key), expected);
     }
 
     // ── Setting up ───────────────────────────────────
@@ -225,6 +254,7 @@ export class CryptoRemote implements SyncRemote {
                     'That is not the password this remote folder was encrypted with. Correct the password, or point encrypted sync at an empty folder.'
                 );
             }
+            this.salt = existing.salt;
             return keys;
         }
 
@@ -258,7 +288,13 @@ export class CryptoRemote implements SyncRemote {
 
         this.claiming ??= (async () => {
             const marker = this.pendingMarker as CryptoMarker;
-            await this.inner.write(MARKER_KEY, serializeMarker(marker), Date.now());
+            try {
+                await this.inner.write(MARKER_KEY, serializeMarker(marker), Date.now(), 'absent');
+            } catch (err) {
+                // Somebody's marker is there. Whose, the reading below tells:
+                // it is our own when only the answer to this upload was lost.
+                if (!(err instanceof RemoteChangedError)) throw err;
+            }
 
             const settled = parseMarker(await this.inner.readBinary(MARKER_KEY));
             if (!settled || settled.salt !== marker.salt) {
@@ -267,6 +303,7 @@ export class CryptoRemote implements SyncRemote {
                 );
             }
             this.pendingMarker = null;
+            this.salt = marker.salt;
         })();
         return this.claiming;
     }
@@ -310,6 +347,11 @@ function derive(
         KEY_CACHE.set(cacheKey, pending);
     }
     return pending;
+}
+
+/** Hex rather than base64: this becomes a filename, on disks that ignore case. */
+function hex(bytes: Uint8Array): string {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function describe(err: unknown): string {

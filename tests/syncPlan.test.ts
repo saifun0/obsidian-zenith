@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
     buildSyncPlan,
     conflictCopyName,
+    lookalikes,
     same,
     sameRemote,
     toPrevRecord,
@@ -97,8 +98,12 @@ describe('no previous record', () => {
         expect(decisionFor(null, f('a.md', 10, 100), null)).toBe('remote_is_created_then_pull');
     });
 
-    it('does nothing when both sides already agree', () => {
-        expect(decisionFor(f('a.md', 10, 100), f('a.md', 10, 100), null)).toBe('equal');
+    it('takes two alike files for one on a first run, without reading them', () => {
+        const alike = [f('a.md', 10, 100), f('a.md', 10, 100), null] as const;
+        expect(decisionFor(...alike, { firstRun: true })).toBe('equal');
+        // Later there are few of them, and the contents are asked instead.
+        expect(decisionFor(...alike)).toMatch(/^conflict_created/);
+        expect(decisionFor(...alike, { identical: new Set(['a.md']) })).toBe('equal');
     });
 
     it('treats a disagreement as a conflict rather than guessing', () => {
@@ -172,8 +177,21 @@ describe('modifications', () => {
         );
     });
 
-    it('does nothing when both moved to the same result', () => {
-        expect(decisionFor(f('a.md', 20, 500), f('a.md', 20, 500), prev)).toBe('equal');
+    it('does not take one size and one time for one edit', () => {
+        // A line of the same length typed on two devices within two seconds.
+        const alike = [f('a.md', 20, 500), f('a.md', 20, 1500), prev] as const;
+        expect(decisionFor(...alike)).toMatch(/^conflict_created/);
+        expect(decisionFor(...alike, { identical: new Set(['a.md']) })).toBe('equal');
+    });
+
+    it('names the conflicts that only the contents can settle', () => {
+        const plan = buildSyncPlan(
+            [f('alike.md', 20, 500), f('other.md', 20, 500), f('mine.md', 20, 500)],
+            [f('alike.md', 20, 500), f('other.md', 30, 500)],
+            [prev, p('other.md', 10, 100)],
+            opts()
+        );
+        expect(lookalikes(plan, 2000).map((i) => i.key)).toEqual(['alike.md']);
     });
 
     it('calls it a conflict when both moved and disagree', () => {
@@ -295,10 +313,21 @@ describe('safety rails', () => {
         expect(plan.stats.deleteLocal).toBe(40);
     });
 
+    it('asks before emptying even the smallest vault', () => {
+        const local = [f('a.md', 10, 100), f('b.md', 10, 100)];
+        const prev = local.map((x) => p(x.key, 10, 100));
+        expect(buildSyncPlan(local, [], prev, opts()).blocked?.kind).toBe('too_many_changes');
+        // One of two deleted elsewhere is an ordinary deletion.
+        expect(buildSyncPlan(local, [local[0]], prev, opts()).blocked).toBeNull();
+    });
+
     it('does not apply the ratio rail to a handful of files', () => {
         // With three files every change is 33%, and a rail that fires constantly
         // trains the user to click through it.
-        const plan = massDeletion(3);
+        const local = ['a.md', 'b.md', 'c.md'].map((key) => f(key, 10, 100));
+        const prev = local.map((x) => p(x.key, 10, 100));
+        const plan = buildSyncPlan(local, [local[0]], prev, opts());
+        expect(plan.stats.deleteLocal).toBe(2);
         expect(plan.blocked).toBeNull();
     });
 
@@ -348,7 +377,7 @@ describe('the plan as a whole', () => {
             [f('push.md', 1, 1), f('same.md', 1, 1)],
             [f('pull.md', 1, 1), f('same.md', 1, 1)],
             [],
-            opts()
+            opts({ firstRun: true })
         );
 
         const expected = plan.items.filter((i) => ACTIONABLE_DECISIONS.has(i.decision)).length;

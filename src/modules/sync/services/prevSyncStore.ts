@@ -21,6 +21,9 @@ import type { PrevSyncRecord } from '../fileSyncTypes';
 /** Bumped when the record shape changes; an older file is discarded, not migrated. */
 export const PREV_SYNC_VERSION = 1;
 
+/** The old name: eight hex digits of FNV-1a. A salt is four times as long. */
+const HASHED_ID = /-enc-[0-9a-f]{8}$/;
+
 interface PrevSyncFile {
     version: number;
     remoteId: string;
@@ -86,6 +89,51 @@ export class PrevSyncStore {
      */
     async forget(deviceId: string, remoteId: string): Promise<void> {
         await this.fs.removeFile(this.paths.prev(deviceId, remoteId));
+    }
+
+    /** `forget`, for every record whose name starts this way. Asks no server. */
+    async forgetAll(deviceId: string, prefix: string): Promise<void> {
+        for (const id of await this.ids(deviceId)) {
+            if (id.startsWith(prefix)) await this.forget(deviceId, id);
+        }
+    }
+
+    /**
+     * Move a record kept under a name from before 0.10 to the one it has now.
+     *
+     * Until then an encrypted folder's record was filed under a weak hash of
+     * its password. The new file is written before the old one goes, so being
+     * interrupted costs nothing; a record already under the new name wins.
+     */
+    async adopt(deviceId: string, remoteId: string, oldId: string): Promise<void> {
+        if (!isSafeDeviceId(deviceId) || !isSafeRemoteId(remoteId)) return;
+        if (await this.fs.exists(this.paths.prev(deviceId, remoteId))) return;
+        const records = await this.read(deviceId, oldId);
+        if (records.length > 0) await this.write(deviceId, remoteId, records);
+    }
+
+    /**
+     * Delete every record still filed under a hash of a password.
+     *
+     * All of them, and whichever server is in use now: one left by a password
+     * since changed, or by encryption since switched off, gives the password
+     * away just the same. The worst it costs is a first run to look through.
+     */
+    async dropHashed(deviceId: string): Promise<void> {
+        for (const id of await this.ids(deviceId)) {
+            if (HASHED_ID.test(id)) await this.forget(deviceId, id);
+        }
+    }
+
+    /** Every remote this device keeps a record of. */
+    private async ids(deviceId: string): Promise<string[]> {
+        if (!isSafeDeviceId(deviceId)) return [];
+        const sample = this.paths.prev(deviceId, 'x');
+        const names = await this.fs.listFiles(sample.slice(0, sample.lastIndexOf('/')));
+        return names
+            .filter((name) => name.endsWith('.json'))
+            .map((name) => name.slice(0, -'.json'.length))
+            .filter(isSafeRemoteId);
     }
 }
 

@@ -9,7 +9,13 @@ import {
     safeJson,
     type TokenStore,
 } from './oauthSession';
-import type { ConnectionResult, DropboxConfig, SyncRemote } from './types';
+import {
+    RemoteChangedError,
+    type ConnectionResult,
+    type DropboxConfig,
+    type ExpectedVersion,
+    type SyncRemote,
+} from './types';
 
 /**
  * Dropbox backend.
@@ -61,6 +67,7 @@ export interface DropboxDeps {
 export class DropboxRemote implements SyncRemote {
     readonly kind = 'dropbox' as const;
     readonly caseInsensitive = true;
+    readonly guardsWrites = true;
     /** Dropbox refuses a name longer than this. */
     readonly nameLimit = 255;
     readonly id: string;
@@ -211,10 +218,15 @@ export class DropboxRemote implements SyncRemote {
         return res.arrayBuffer;
     }
 
-    async write(key: string, data: ArrayBuffer, mtimeCli: number): Promise<FileEntity> {
+    async write(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ): Promise<FileEntity> {
         const commit = {
             path: this.fullPath(key),
-            mode: 'overwrite',
+            mode: writeMode(expected),
             // The whole reason Dropbox is the best remote here: the user's own
             // edit time survives the round trip.
             client_modified: dropboxTime(mtimeCli),
@@ -238,10 +250,14 @@ export class DropboxRemote implements SyncRemote {
         };
     }
 
-    async remove(key: string): Promise<void> {
-        const res = await this.rpc('/files/delete_v2', { path: this.fullPath(key) });
+    async remove(key: string, expected?: ExpectedVersion): Promise<void> {
+        const res = await this.rpc('/files/delete_v2', {
+            path: this.fullPath(key),
+            ...(expected && expected !== 'absent' ? { parent_rev: expected.etag } : {}),
+        });
         // Already gone is the outcome we wanted.
         if (isNotFound(res.status, res.text)) return;
+        if (isConflict(res.status, res.text)) throw new RemoteChangedError();
         if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
     }
 
@@ -249,6 +265,7 @@ export class DropboxRemote implements SyncRemote {
 
     private async uploadSimple(data: ArrayBuffer, commit: Record<string, unknown>) {
         const res = await this.content('/files/upload', commit, data);
+        if (isConflict(res.status, res.text)) throw new RemoteChangedError();
         if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
         return parseMetadata(safeJson(res.text));
     }
@@ -286,6 +303,7 @@ export class DropboxRemote implements SyncRemote {
             cursor: { session_id: sessionId, offset: data.byteLength },
             commit,
         });
+        if (isConflict(finish.status, finish.text)) throw new RemoteChangedError();
         if (finish.status >= 400) throw new Error(describeDropboxError(finish.text, finish.status));
         return parseMetadata(safeJson(finish.text));
     }
@@ -466,6 +484,20 @@ export function describeScope(scope: string): string {
  */
 export function isNotFound(status: number, body: string): boolean {
     return status === 409 && String(body).includes('not_found');
+}
+
+/**
+ * Another version of the file is there. A FOLDER of that name is a conflict to
+ * Dropbox too, and stays an error: waiting for the next run does not help it.
+ */
+function isConflict(status: number, body: string): boolean {
+    return status === 409 && String(body).includes('conflict/file');
+}
+
+/** Both forms let an upload of the very same bytes through, which suits us. */
+function writeMode(expected: ExpectedVersion | undefined) {
+    if (!expected) return 'overwrite';
+    return expected === 'absent' ? 'add' : { '.tag': 'update', update: expected.etag };
 }
 
 /** Dropbox wants whole seconds and rejects milliseconds outright. */

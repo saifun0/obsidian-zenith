@@ -1,6 +1,7 @@
 import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
-import type { ConnectionResult, SyncRemote, WebdavConfig } from './types';
+import { guarded } from './guarded';
+import type { ConnectionResult, ExpectedVersion, SyncRemote, WebdavConfig } from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
 import { walkFolders } from './walkFolders';
 
@@ -126,33 +127,48 @@ export class WebdavRemote implements SyncRemote {
         return res.arrayBuffer;
     }
 
-    async write(key: string, data: ArrayBuffer, mtimeCli: number): Promise<FileEntity> {
+    async write(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ): Promise<FileEntity> {
         await this.ensureParents(key);
 
-        const res = await this.dav('PUT', this.fileUrl(key), {
-            body: data,
-            headers: {
-                // Seconds, not milliseconds — the header is defined that way.
-                'X-OC-Mtime': String(Math.floor(mtimeCli / 1000)),
-            },
-        });
+        const res = await guarded(
+            expected,
+            (condition) =>
+                this.dav('PUT', this.fileUrl(key), {
+                    body: data,
+                    headers: {
+                        // Seconds, not milliseconds — the header is defined that way.
+                        'X-OC-Mtime': String(Math.floor(mtimeCli / 1000)),
+                        ...condition,
+                    },
+                }),
+            () => this.stat(key)
+        );
         if (res.status >= 400) throw new Error(`PUT ${key} answered ${res.status}`);
 
         // Ask what the server actually stored rather than assuming it took what
         // we sent; the answer is what goes into the previous-sync record.
+        // Unless another device has replaced it already: then it is described
+        // from what we sent, and the next run sees the change.
         const stored = await this.stat(key);
-        return (
-            stored ?? {
-                key,
-                size: data.byteLength,
-                mtimeCli,
-                mtimeSvr: Date.now(),
-            }
-        );
+        const etag = bareEtag(res.headers.etag ?? '');
+        const ours =
+            stored?.size === data.byteLength && (!etag || !stored.etag || etag === stored.etag);
+        return stored && ours
+            ? stored
+            : { key, size: data.byteLength, mtimeCli, mtimeSvr: Date.now(), etag };
     }
 
-    async remove(key: string): Promise<void> {
-        const res = await this.dav('DELETE', this.fileUrl(key));
+    async remove(key: string, expected?: ExpectedVersion): Promise<void> {
+        const res = await guarded(
+            expected === 'absent' ? undefined : expected,
+            (condition) => this.dav('DELETE', this.fileUrl(key), { headers: condition }),
+            () => this.stat(key)
+        );
         // Already gone is the outcome we wanted.
         if (res.status === 404) return;
         if (res.status >= 400) throw new Error(`DELETE ${key} answered ${res.status}`);
@@ -316,7 +332,7 @@ export function parsePropfind(xml: string, basePath: string, root: string): Pars
         const lastModified = textOf(response, 'getlastmodified');
         const mtimeSvr = lastModified ? Date.parse(lastModified) : NaN;
         const svr = Number.isFinite(mtimeSvr) ? mtimeSvr : 0;
-        const etag = (textOf(response, 'getetag') ?? '').replace(/^(W\/)?"|"$/g, '') || undefined;
+        const etag = bareEtag(textOf(response, 'getetag') ?? '');
 
         out.push({
             key,
@@ -366,6 +382,10 @@ export function hrefToKey(href: string, basePath: string, root: string): string 
 }
 
 // ── Small helpers ────────────────────────────────────
+
+function bareEtag(raw: string): string | undefined {
+    return raw.trim().replace(/^(W\/)?"|"$/g, '') || undefined;
+}
 
 function stripTrailingSlash(s: string): string {
     return s.replace(/\/+$/, '');

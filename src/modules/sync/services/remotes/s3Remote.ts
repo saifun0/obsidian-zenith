@@ -1,7 +1,14 @@
 import { fnv1a } from '../../../../core/hash';
 import type { FileEntity } from '../../fileSyncTypes';
 import { EMPTY_SHA256, sha256Hex, signRequest, uriEncode } from './sigv4';
-import type { ConnectionResult, S3Config, SyncRemote } from './types';
+import { guarded } from './guarded';
+import {
+    RemoteChangedError,
+    type ConnectionResult,
+    type ExpectedVersion,
+    type S3Config,
+    type SyncRemote,
+} from './types';
 import { obsidianHttp, withRetry, type Http, type HttpDeps } from './http';
 
 /**
@@ -159,10 +166,23 @@ export class S3Remote implements SyncRemote {
         return res.arrayBuffer;
     }
 
-    async write(key: string, data: ArrayBuffer, mtimeCli: number): Promise<FileEntity> {
-        const res = await this.send('PUT', this.objectPath(key), {}, data, {
-            [MTIME_META]: String(mtimeCli),
-        });
+    async write(
+        key: string,
+        data: ArrayBuffer,
+        mtimeCli: number,
+        expected?: ExpectedVersion
+    ): Promise<FileEntity> {
+        const res = await guarded(
+            expected,
+            (condition) =>
+                this.send('PUT', this.objectPath(key), {}, data, {
+                    [MTIME_META]: String(mtimeCli),
+                    ...condition,
+                }),
+            () => this.stat(key)
+        );
+        // Two uploads of one key met on the server, and this one lost.
+        if (res.status === 409) throw new RemoteChangedError();
         if (res.status >= 400) throw new Error(describeS3Error(res.text, res.status));
 
         // The etag comes straight back on the PUT, so there is no need to list
@@ -181,6 +201,10 @@ export class S3Remote implements SyncRemote {
         };
     }
 
+    /**
+     * Without a condition, whatever was expected: only some S3 servers take one
+     * on a DELETE. The engine looks before it asks.
+     */
     async remove(key: string): Promise<void> {
         const res = await this.send('DELETE', this.objectPath(key));
         // S3 answers 204 for a key that was not there, which is the outcome we

@@ -8,11 +8,11 @@ import {
     type SyncPlan,
     type SyncPlanItem,
 } from '../fileSyncTypes';
-import { buildForcedPlan, buildSyncPlan, toPrevRecord } from './syncPlan';
+import { buildForcedPlan, buildSyncPlan, lookalikes, toPrevRecord } from './syncPlan';
 import { mergeMarkdown, type MergeNote, type MergeOptions } from './conflictResolve';
 import { mergeCanvas } from './canvasMerge';
 import { PrevSyncStore } from './prevSyncStore';
-import type { SyncRemote } from './remotes/types';
+import { RemoteChangedError, type ExpectedVersion, type SyncRemote } from './remotes/types';
 
 /**
  * Runs a file sync: gather, plan, and — only if asked — apply.
@@ -159,7 +159,6 @@ const LOCAL_STAT_CONCURRENCY = 16;
 
 /** The message a stale plan item fails with, so the UI can say it calmly. */
 const CHANGED_HERE = 'Changed on this device since the plan was made; left for the next run.';
-const CHANGED_THERE = 'Changed on the server since the plan was made; left for the next run.';
 
 /** What `carryOut` needs besides the item. */
 interface RunContext {
@@ -191,11 +190,11 @@ export class SyncEngine {
         const [local, listed, prev] = await Promise.all([
             this.listLocal(),
             this.remote.list(),
-            this.prevStore.read(this.deviceId, this.remote.id),
+            this.readPrev(),
         ]);
         const remote = this.remote.caseInsensitive ? alignCase(listed, local, prev) : listed;
 
-        const plan = buildSyncPlan(local, remote, prev, {
+        const opts: PlanOptions = {
             conflictAction: this.opts.conflictAction,
             protectModifyRatio: this.opts.protectModifyRatio,
             protectMinFiles: PROTECT_MIN_FILES,
@@ -208,7 +207,14 @@ export class SyncEngine {
             now,
             firstRun: prev.length === 0,
             ownerOf: this.owner(),
-        });
+        };
+        let plan = buildSyncPlan(local, remote, prev, opts);
+
+        const alike = lookalikes(plan, MTIME_TOLERANCE_MS);
+        if (alike.length > 0) {
+            const identical = await this.identicalAmong(alike);
+            plan = buildSyncPlan(local, remote, prev, { ...opts, identical });
+        }
         return { ...plan, remoteId: this.remote.id };
     }
 
@@ -225,7 +231,7 @@ export class SyncEngine {
         const [local, listed, prev] = await Promise.all([
             this.listLocal(),
             this.remote.list(),
-            this.prevStore.read(this.deviceId, this.remote.id),
+            this.readPrev(),
         ]);
         const remote = this.remote.caseInsensitive ? alignCase(listed, local, prev) : listed;
 
@@ -388,32 +394,34 @@ export class SyncEngine {
     private async carryOut(item: SyncPlanItem, ctx: RunContext): Promise<PrevSyncRecord | null> {
         switch (item.decision) {
             case 'local_is_created_then_push':
-                return this.push(item.key);
+                // Another device may have made a note of the same name since
+                // the listing. A server that checks for itself needs no asking,
+                // which on a first run is a request saved per file.
+                return this.push(
+                    item.key,
+                    this.remote.guardsWrites ? 'absent' : await this.expectRemoteAsPlanned(item)
+                );
 
             case 'local_is_modified_then_push':
-                // Overwriting a version on the server: make sure it is still
-                // the version the plan decided to overwrite. See
-                // `expectRemoteAsPlanned`.
-                await this.expectRemoteAsPlanned(item);
-                return this.push(item.key);
+                return this.push(item.key, await this.expectRemoteAsPlanned(item));
 
             case 'remote_is_created_then_pull':
             case 'remote_is_modified_then_pull':
                 await this.expectLocalAsPlanned(item);
-                return this.pull(item.key, { planned: item.remote });
+                return this.pull(item);
 
             case 'conflict_created_then_keep_local': {
-                await this.expectRemoteAsPlanned(item);
+                const expected = await this.expectRemoteAsPlanned(item);
                 const sides = await this.compareSides(item);
                 if (sides.same) return sides.same;
-                return this.push(item.key);
+                return this.push(item.key, expected);
             }
 
             case 'conflict_created_then_keep_remote': {
                 await this.expectLocalAsPlanned(item);
                 const sides = await this.compareSides(item);
                 if (sides.same) return sides.same;
-                return this.pull(item.key, { planned: item.remote, data: sides.remoteData });
+                return this.pull(item, sides.remoteData);
             }
 
             case 'conflict_created_then_smart_merge':
@@ -426,8 +434,7 @@ export class SyncEngine {
             }
 
             case 'local_is_deleted_thus_also_delete_remote':
-                await this.expectRemoteAsPlanned(item);
-                await this.remote.remove(item.key);
+                await this.remote.remove(item.key, await this.expectRemoteAsPlanned(item));
                 return null;
 
             case 'remote_is_deleted_thus_also_delete_local':
@@ -473,18 +480,22 @@ export class SyncEngine {
      * Another device may have written a new version since the listing — two
      * devices syncing on the same edit is the ordinary case once automatic
      * sync is on — and replacing or deleting that version would throw away
-     * its edit, not the file this device decided about. One `stat`, paid by
-     * the decisions that destroy a remote version and by nothing else: a
-     * creation has nothing there to lose.
+     * its edit, not the file this device decided about.
      *
      * Already gone is accepted either way: a deletion wanted exactly that, and
      * an upload simply puts the file back.
+     *
+     * The answer is what was seen, to be handed on with the write: a server
+     * that can compares it once more at the moment of writing, which closes
+     * the gap between this look and that write.
      */
-    private async expectRemoteAsPlanned(item: SyncPlanItem): Promise<void> {
+    private async expectRemoteAsPlanned(
+        item: SyncPlanItem
+    ): Promise<ExpectedVersion | undefined> {
         const now = await this.remote.stat(item.key);
-        if (!now) return;
-        if (item.remote && sameRemoteVersion(item.remote, now)) return;
-        throw new Error(CHANGED_THERE);
+        if (!now) return 'absent';
+        if (!item.remote || !sameRemoteVersion(item.remote, now)) throw new RemoteChangedError();
+        return now.etag ? { etag: now.etag } : undefined;
     }
 
     /**
@@ -523,6 +534,18 @@ export class SyncEngine {
         };
     }
 
+    /** The paths among these whose two copies really are the same bytes. */
+    private async identicalAmong(items: SyncPlanItem[]): Promise<ReadonlySet<string>> {
+        const identical = new Set<string>();
+        await this.pool(items, async (item) => {
+            try {
+                if ((await this.compareSides(item)).same) identical.add(item.key);
+            } catch {
+                // Not read, so not known to be the same: it stays a conflict.
+            }
+        });
+        return identical;
+    }
 
     /**
      * Read both versions, reconcile them, and put the result on both sides.
@@ -540,6 +563,7 @@ export class SyncEngine {
         // to arrive by the time the merge overwrites it — long enough to type
         // into. Read last, it is the note as it stands, and nothing awaits
         // between reading it and writing the merge back.
+        const expected = await this.expectRemoteAsPlanned(item);
         const remoteData = await this.remote.readBinary(item.key);
         const localData = await this.fs.readBinary(path);
 
@@ -583,12 +607,12 @@ export class SyncEngine {
         if (outcome.kind === 'unmergeable') return keepBoth(outcome.reason);
         if (outcome.kind === 'identical') {
             ctx.merges.push({ key: item.key, outcome: 'merged', notes: [] });
-            return this.push(item.key);
+            return this.push(item.key, expected);
         }
 
         await this.fs.write(path, outcome.text);
         ctx.merges.push({ key: item.key, outcome: 'merged', notes: outcome.notes });
-        return this.push(item.key);
+        return this.push(item.key, expected);
     }
 
     /**
@@ -611,19 +635,22 @@ export class SyncEngine {
         remoteData?: ArrayBuffer
     ): Promise<PrevSyncRecord | null> {
         const copy = item.conflictCopyKey;
+        const data = remoteData ?? (await this.remote.readBinary(item.key));
+        // After the download, before the copy is made: a server that has moved
+        // on is a conflict for the next run, which would make its own copy.
+        const expected = await this.expectRemoteAsPlanned(item);
         if (copy) {
-            const data = remoteData ?? (await this.remote.readBinary(item.key));
             await this.writeLocal(copy, data);
             if (this.remote.keyFits?.(copy) ?? true) {
                 try {
-                    const record = await this.push(copy);
+                    const record = await this.push(copy, 'absent');
                     if (record) ctx.extra(record);
                 } catch {
                     // Kept here; see above.
                 }
             }
         }
-        return this.push(item.key);
+        return this.push(item.key, expected);
     }
 
     /**
@@ -635,48 +662,46 @@ export class SyncEngine {
      * had. Dropping that record made the next run meet the server's copy with
      * no history — a new file — and bring the deleted note back.
      */
-    private async push(key: string): Promise<PrevSyncRecord> {
+    private async push(key: string, expected?: ExpectedVersion): Promise<PrevSyncRecord> {
         const path = this.localPath(key);
         const stat = await this.fs.stat(path);
         if (!stat || stat.type !== 'file') throw new Error(CHANGED_HERE);
 
         const data = await this.fs.readBinary(path);
-        const stored = await this.remote.write(key, data, stat.mtime);
+        const stored = await this.remote.write(key, data, stat.mtime, expected);
         return toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, stored);
     }
 
     /**
-     * Download `key` from the remote and write it to the same path here.
+     * Download a file from the remote and write it to the same path here.
      *
-     * `planned` is the server's entity as the plan listed it: the record falls
-     * back to it when the server cannot describe the file a moment after
-     * handing it over (a listing that lags, a deletion in between). Dropping
-     * the record instead made the next run meet the file with no history, and
-     * re-upload a note the server had just deleted.
+     * One `stat` after the download, rather than the listing again: enough to
+     * know that what arrived is the version the plan listed. If the server has
+     * moved on, there is no telling which version these bytes are — and
+     * recording the new one against the old bytes would hide its edit from this
+     * device until it was overwritten. A server that cannot describe the file
+     * (a listing that lags, a deletion in between) leaves the plan's own entity
+     * for the record; with no record, the next run would re-upload a note the
+     * server had just deleted.
+     *
+     * The local file is looked at again last, right before it is replaced: the
+     * download took a while, and somebody may have been typing.
      *
      * `data` is the file's contents, when the caller already downloaded them.
      */
-    private async pull(
-        key: string,
-        opts: { planned?: FileEntity; data?: ArrayBuffer } = {}
-    ): Promise<PrevSyncRecord | null> {
-        const data = opts.data ?? (await this.remote.readBinary(key));
-        const path = await this.writeLocal(key, data);
+    private async pull(item: SyncPlanItem, data?: ArrayBuffer): Promise<PrevSyncRecord | null> {
+        const { key, remote: planned } = item;
+        const bytes = data ?? (await this.remote.readBinary(key));
+        const now = await this.remote.stat(key);
+        if (now && planned && !sameRemoteVersion(planned, now)) throw new RemoteChangedError();
 
+        await this.expectLocalAsPlanned(item);
+        const path = await this.writeLocal(key, bytes);
         const stat = await this.fs.stat(path);
         if (!stat || stat.type !== 'file') throw new Error(`"${key}" did not arrive on disk.`);
-        // Re-read rather than assume: the remote entity we planned against may
-        // be stale, and the record has to describe what is there now.
-        //
-        // One object, not the whole listing. This used to walk the entire remote
-        // tree once per downloaded file, which on a run that pulls a few hundred
-        // notes is a few hundred complete recursive listings — slow against any
-        // server and enough on its own to get the device throttled by Dropbox
-        // before the run finished.
-        const remoteNow = (await this.remote.stat(key)) ?? opts.planned ?? null;
-        if (!remoteNow) return null;
 
-        return toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, remoteNow);
+        const remote = now ?? planned;
+        return remote ? toPrevRecord({ key, size: stat.size, mtimeCli: stat.mtime }, remote) : null;
     }
 
     /** Write bytes to a key's place in the vault, making its folder. */
@@ -761,12 +786,34 @@ export class SyncEngine {
             if (!onPlan.has(key)) out.push(record);
         }
 
-        await this.prevStore.write(this.deviceId, this.remote.id, out);
+        const id = await this.recordId();
+        if (id !== null) await this.prevStore.write(this.deviceId, id, out);
+    }
+
+    /** What the record is filed under; see `RemoteRecordName`. */
+    private async recordId(): Promise<string | null> {
+        return this.remote.record ? this.remote.record.id() : this.remote.id;
+    }
+
+    /** The record of the last run, moved off its old name if it still has one. */
+    private async readPrev(): Promise<PrevSyncRecord[]> {
+        const id = await this.recordId();
+        if (id !== null && this.remote.record) {
+            await this.prevStore.adopt(this.deviceId, id, this.remote.id);
+        }
+        await this.prevStore.dropHashed(this.deviceId);
+        return id === null ? [] : this.prevStore.read(this.deviceId, id);
     }
 
     /** Forget this remote entirely; the next run is a reviewed first run. */
     async forgetHistory(): Promise<void> {
-        await this.prevStore.forget(this.deviceId, this.remote.id);
+        // By its beginning where the full name is the server's to tell: this is
+        // pressed when things have gone wrong, and may well be pressed offline.
+        if (this.remote.record) {
+            await this.prevStore.forgetAll(this.deviceId, this.remote.record.prefix);
+        } else {
+            await this.prevStore.forget(this.deviceId, this.remote.id);
+        }
     }
 
     // ── Local side ───────────────────────────────────
