@@ -9,6 +9,7 @@ import { groupHistory, type HistoryGroup } from './historyGroups';
 import type { SyncStatus } from '../services/settingsSync';
 import type { DevicePlatform, JournalEntry } from '../syncTypes';
 import { detectPlatform } from '../services/deviceRegistry';
+import { isNewer } from '../../../core/updateCheck';
 
 import { ICON } from '../../../components/shared/iconSize';
 /**
@@ -49,6 +50,23 @@ function relative(t: Translator, at: number): string {
     if (hours < 24) return t.plural('sync.time.hours', hours);
     return t.plural('sync.time.days', Math.round(hours / 24));
 }
+
+/**
+ * A word about a device on another version, and only then. The older of the
+ * two is the one to update: it is the one that cannot read the other in full.
+ */
+const PeerVersion: React.FC<{ theirs: string }> = ({ theirs }) => {
+    const { plugin } = useApp();
+    const t = useTranslation();
+    const ours = plugin.manifest.version;
+    const said = isNewer(theirs, ours) ? 'newer' : isNewer(ours, theirs) ? 'older' : null;
+    if (!said) return null;
+    return (
+        <span className="zenith-sync__peerNote">
+            {t(`sync.peers.${said}`, { version: theirs })}
+        </span>
+    );
+};
 
 const PlatformIcon: React.FC<{ platform: DevicePlatform; size?: number }> = ({
     platform,
@@ -149,6 +167,7 @@ export const SyncApp: React.FC = () => {
                             <span className="zenith-sync__peerMeta">
                                 {t('sync.peers.lastSeen', { when: relative(t, peer.lastSeenAt) })}
                             </span>
+                            <PeerVersion theirs={peer.pluginVersion} />
                         </li>
                     ))}
                 </ul>

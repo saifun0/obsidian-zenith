@@ -216,6 +216,20 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         [defsById, plugin]
     );
 
+    /** Where each card's name leads, for the cards that lead somewhere. */
+    const openById = useMemo(() => {
+        const ways = new Map<string, () => void>();
+        for (const [id, def] of defsById) {
+            const to = def.opens;
+            if (!to) continue;
+            ways.set(id, () => {
+                to.before?.();
+                void plugin.moduleManager.get(to.module)?.activateView();
+            });
+        }
+        return ways;
+    }, [defsById, plugin]);
+
     /** Widths, the starting one and the height, per placed item. */
     const sizesById = useMemo(
         // One row each: see above.
@@ -420,11 +434,17 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
         const def = defsById.get(id);
         return pxHeight(def ? widgetSizes(def).rows : 2);
     };
-    /** As tall as its content, or the whole height of one that has none to measure. */
+    /**
+     * As tall as its content, or the whole height of one that has none to
+     * measure. In one column there is no ceiling: the board is as wide as the
+     * screen there, and a card that scrolled inside it would take the finger
+     * meant for the page.
+     */
     const heightPx = (item: WidgetLayoutItem): number => {
         const ceiling = ceilingPx(item.id);
         if (!defsById.get(item.id)?.autoHeight) return ceiling;
-        return Math.min(ceiling, needed.get(item.id) ?? ceiling);
+        const wants = needed.get(item.id) ?? ceiling;
+        return stacked ? wants : Math.min(ceiling, wants);
     };
     // Outside arranging the board flows; while arranging it is a plain grid,
     // so what is dragged is what was saved.
@@ -540,7 +560,11 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                 fresh={freshId === item.id}
                                 fit={
                                     def.autoHeight
-                                        ? { ceilingPx: ceilingPx(item.id), onNeeded: reportNeeded }
+                                        ? {
+                                              ceilingPx: ceilingPx(item.id),
+                                              grows: stacked,
+                                              onNeeded: reportNeeded,
+                                          }
                                         : null
                                 }
                                 dragProps={{
@@ -563,6 +587,7 @@ export const DashboardGrid: FC<DashboardGridProps> = ({ editing, onEditingChange
                                     commitLayout(resizeItem(layout, item.id, next, cfg.columns))
                                 }
                                 onRemove={() => removeWidget(item.id)}
+                                onOpen={openById.get(item.id)}
                                 onModuleSettings={moduleSettingsOf(item.id)}
                             />
                         );

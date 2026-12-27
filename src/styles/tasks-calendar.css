@@ -995,13 +995,6 @@ body.zenith-tcal-carrying {
     font-size: var(--zenith-fs-2xl);
 }
 
-/* What happened, and the word that answers it (core/undoNotice). */
-.zenith-action-notice {
-    display: flex;
-    align-items: baseline;
-    gap: var(--zenith-space-12);
-}
-
 /* ── A task in a cell ────────────────────────────────
    Its words, two lines of them at most, and its hour before them. No band
    behind: a tint per task made a week of errands as loud as a week of

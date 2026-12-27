@@ -1402,8 +1402,8 @@
         width: 44px;
     }
     .zenith-root .zenith-btn.zenith-resume__step {
-        width: 44px;
-        height: 44px;
+        width: var(--zenith-ctl-lg);
+        height: var(--zenith-ctl-lg);
     }
     .zenith-cstats__months {
         gap: var(--zenith-space-4);

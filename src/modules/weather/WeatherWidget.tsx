@@ -9,6 +9,7 @@ import { Segmented } from '../../components/shared/Segmented';
 import { ICON } from '../../components/shared/iconSize';
 import { openZenithSettings } from '../../settings/openSettings';
 import { preferredPlace, searchPlaces } from '../../services/geocode';
+import { useCardOpen } from '../dashboard/cardRoom';
 import type { DashboardWidgetProps, WidgetSettingsProps } from '../dashboard/widgets';
 import { useWidgetConfig } from '../dashboard/widgetConfig';
 import { WidgetEmpty } from '../dashboard/components/WidgetEmpty';
@@ -92,6 +93,8 @@ export const WeatherWidget: FC<DashboardWidgetProps> = ({ instanceId = 'weather.
     const [loading, setLoading] = useState(false);
     const [failed, setFailed] = useState(false);
     const [expanded, setExpanded] = useState(false);
+    // The forecast in full is a window of this card's, not a view.
+    useCardOpen(() => setExpanded(true), data !== null);
 
     const load = useCallback(
         async (force = false) => {

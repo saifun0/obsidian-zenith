@@ -1,15 +1,14 @@
 import React, { useMemo, type CSSProperties, type FC } from 'react';
 import { Target } from 'lucide-react';
-import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
 import { ICON } from '../../../components/shared/iconSize';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
-import { useCardNote } from '../../dashboard/cardRoom';
+import { useCardNote, useCardRoom } from '../../dashboard/cardRoom';
+import { CardMore } from '../../dashboard/components/CardMore';
 import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 import { buildGoals, habitsUnder, type GoalNode } from '../services/goalTree';
-import { askForGoals } from '../services/taskViewState';
 import { quotaShown } from '../services/taskHours';
 import { projectSteps } from '../../projects/services/projectGoals';
 import { goalMeasure } from '../services/goalMeasure';
@@ -24,7 +23,6 @@ const SHOWN = 5;
  * opens the tree.
  */
 export const GoalsWidget: FC<DashboardWidgetProps> = () => {
-    const { plugin } = useApp();
     const t = useTranslation();
     const tasks = useZenithStore((s) => s.tasks);
     const goalTag = useZenithStore((s) => s.settings.tasksGoalTag);
@@ -39,32 +37,25 @@ export const GoalsWidget: FC<DashboardWidgetProps> = () => {
     );
     useCardNote(goals.length ? t.plural('tasks.goals.active', goals.length) : '');
 
-    const open = () => {
-        askForGoals();
-        void plugin.moduleManager.get('tasks')?.activateView();
-    };
+    const { open } = useCardRoom();
 
     if (goals.length === 0) {
         return <WidgetEmpty icon={<Target size={ICON.sm} />}>{t('tasks.goals.empty')}</WidgetEmpty>;
     }
 
-    const hidden = goals.length - SHOWN;
     return (
         <>
             <ul className="zenith-wgoals">
                 {goals.slice(0, SHOWN).map((goal) => (
-                    <GoalLine key={goal.key} goal={goal} timerOn={timerOn} onOpen={open} />
+                    <GoalLine
+                        key={goal.key}
+                        goal={goal}
+                        timerOn={timerOn}
+                        onOpen={() => open?.()}
+                    />
                 ))}
             </ul>
-            {hidden > 0 && (
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--word zenith-wmore"
-                    onClick={open}
-                >
-                    {t('tasks.lines.more', { count: hidden })}
-                </button>
-            )}
+            <CardMore count={goals.length - SHOWN} />
         </>
     );
 };

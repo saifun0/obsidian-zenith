@@ -141,6 +141,9 @@ export interface TaskSlice {
     /** The goals' tree, asked for by its command: the list turns to it and clears this. */
     goalsAsked: boolean;
     setGoalsAsked: (on: boolean) => void;
+    /** A day the calendar has been asked to turn to, from a card on the board; it clears this. */
+    calendarDay: string | null;
+    setCalendarDay: (day: string | null) => void;
 }
 
 export const createTaskSlice: ZenithSliceCreator<TaskSlice> = (set) => ({
@@ -197,4 +200,7 @@ export const createTaskSlice: ZenithSliceCreator<TaskSlice> = (set) => ({
 
     goalsAsked: false,
     setGoalsAsked: (on) => set(() => ({ goalsAsked: on })),
+
+    calendarDay: null,
+    setCalendarDay: (day) => set(() => ({ calendarDay: day })),
 });

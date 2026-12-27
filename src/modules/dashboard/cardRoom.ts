@@ -3,6 +3,7 @@ import {
     useContext,
     useEffect,
     useLayoutEffect,
+    useRef,
     useState,
     type RefObject,
 } from 'react';
@@ -35,6 +36,18 @@ export interface CardRoom {
     /** The card follows its content, so `height` is a limit rather than a size. */
     fit: boolean;
     /**
+     * The board is one column, and the card is as tall as what is in it: a
+     * phone has no room for a page that scrolls inside a page. `height` is then
+     * the most a widget should take of its own accord — a long text folds at it.
+     */
+    grows: boolean;
+    /**
+     * Go where the card's name goes: the module's own view, or the card's
+     * window. Absent on a card that is the whole of itself — a clock, a
+     * picture — and while the board is being arranged.
+     */
+    open?: () => void;
+    /**
      * Open the card's settings. Absent where they cannot be opened from inside:
      * a board being arranged.
      *
@@ -45,7 +58,7 @@ export interface CardRoom {
     openBack?: () => void;
 }
 
-const UNMEASURED: CardRoom = { width: 0, height: 0, fit: false };
+const UNMEASURED: CardRoom = { width: 0, height: 0, fit: false, grows: false };
 
 export const CardRoomContext = createContext<CardRoom>(UNMEASURED);
 
@@ -67,6 +80,25 @@ export function useCardNote(note: string | null | undefined): void {
     useEffect(() => {
         set?.(said);
     }, [set, said]);
+}
+
+/** Where a widget says what its card's name opens, when that is not a module's view. */
+export const CardOpenContext = createContext<((open: (() => void) | null) => void) | null>(null);
+
+/**
+ * What a press on the card's name does, for a widget that opens a window of its
+ * own — the forecast. A widget that leads to its module's view says so in its
+ * definition (`opens`) instead. `ready` false leaves the name a name.
+ */
+export function useCardOpen(open: () => void, ready = true): void {
+    const set = useContext(CardOpenContext);
+    const latest = useRef(open);
+    latest.current = open;
+    useEffect(() => {
+        if (!set || !ready) return;
+        set(() => latest.current());
+        return () => set(null);
+    }, [set, ready]);
 }
 
 /**

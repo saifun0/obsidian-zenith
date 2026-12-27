@@ -75,6 +75,9 @@
     overflow-y: auto;
     scrollbar-width: none;
 }
+.zenith-utext__scroll.is-still {
+    overflow: hidden;
+}
 .zenith-utext__scroll::-webkit-scrollbar {
     display: none;
 }

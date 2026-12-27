@@ -5,7 +5,7 @@ import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { useFeature } from '../../../core/useFeature';
 import { NotificationCenterModal } from '../../../core/notifications/NotificationCenterModal';
-import { unreadCount } from '../../../core/notifications/notificationState';
+import { useWaiting } from '../../../core/notifications/useWaiting';
 import { DashboardGrid } from './DashboardGrid';
 import { GRID_STACK_BREAKPOINT } from '../grid/gridTypes';
 import { useElementWidth } from '../grid/useElementWidth';
@@ -28,9 +28,6 @@ const EVENING_KEY = 'zenith-dashboard-evening';
 export const DashboardApp: React.FC = () => {
     const { app, plugin } = useApp();
     const centerOn = useFeature('notify.center');
-    const notifications = useZenithStore((s) => s.notifications);
-    const bell = centerOn && notifications.records.length > 0;
-    const unread = unreadCount(notifications, Date.now());
 
     const t = useTranslation();
     const [editing, setEditing] = useState(false);
@@ -49,6 +46,11 @@ export const DashboardApp: React.FC = () => {
     const eveningHour = useZenithStore((s) => s.settings.ritualEveningHour);
     const clock = useNow();
     const today = toLocalIsoDate(clock);
+
+    // A bell only while something waits: what is over leaves by itself.
+    const waiting = useWaiting(plugin.notifications, clock.getTime());
+    const bell = centerOn && waiting.length > 0;
+    const unread = waiting.filter((r) => !r.readAt).length;
     const [ended, setEnded] = useState(() => app.loadLocalStorage(EVENING_KEY) as string | null);
     const evening =
         eveningOn && ritualsOn && ended !== today && clock.getHours() >= eveningHour && !editing;

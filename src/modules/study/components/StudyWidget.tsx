@@ -1,5 +1,4 @@
 import React, { useState, type FC } from 'react';
-import { useApp } from '../../../context/AppContext';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { addDays, isoToDate } from '../../../core/calendarDates';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
@@ -18,12 +17,11 @@ import { EditorDialog } from './EditorDialog';
  */
 export const StudyWidget: FC<DashboardWidgetProps> = () => {
     const t = useTranslation();
-    const { plugin } = useApp();
     const schedule = useStudySchedule();
     const opts = useStudyOptions();
     const { today, now, preview } = useStudyNow();
     const [dialog, setDialog] = useState<'import' | 'edit' | null>(null);
-    const { width } = useCardRoom();
+    const { width, open } = useCardRoom();
     const narrow = width > 0 && width < ROOM_MEDIUM;
 
     const lessons = lessonsOn(schedule, today, opts);
@@ -84,7 +82,6 @@ export const StudyWidget: FC<DashboardWidgetProps> = () => {
                   upcoming.date
               ).toLocaleDateString(intlLocale(t.locale), { day: 'numeric', month: 'long' })}`);
 
-    const open = () => void plugin.moduleManager.get('study')?.activateView();
     const row = (item: DayLesson) => {
         const { lesson } = item;
         const when = narrow

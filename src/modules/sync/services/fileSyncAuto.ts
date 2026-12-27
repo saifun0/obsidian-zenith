@@ -1,6 +1,7 @@
-import { Notice, debounce, type EventRef, type TAbstractFile } from 'obsidian';
+import { debounce, type EventRef, type TAbstractFile } from 'obsidian';
 import { useZenithStore } from '../../../store';
 import { translateNow } from '../../../core/i18n';
+import { ZenithNotice } from '../../../core/zenithNotice';
 import { autoHold, planSignature, type AutoHold } from '../autoPolicy';
 import type { FileSyncService } from './fileSync';
 import type ZenithPlugin from '../../../main';
@@ -324,27 +325,17 @@ export class FileSyncAuto {
         if (this.announced === signature) return;
         this.announced = signature;
 
-        const fragment = createFragment();
-        const root = fragment.createDiv({ cls: 'zenith-syncnotice' });
-        root.createDiv({
-            cls: 'zenith-syncnotice__title',
-            text: translateNow('sync.auto.held'),
+        const open = () => void this.plugin.moduleManager.get('sync')?.activateView();
+        new ZenithNotice({
+            mark: { icon: 'triangle-alert', tone: 'warn' },
+            title: translateNow('sync.auto.held'),
+            body: translateNow(`sync.auto.held.${reason}`, { count: String(actionable) }),
+            action: { label: translateNow('notify.show'), run: open },
+            onPress: open,
+            // Nothing is touched until it is answered, so it waits for that.
+            timeout: 0,
+            alert: true,
         });
-        root.createDiv({
-            cls: 'zenith-syncnotice__rate',
-            text: translateNow(`sync.auto.held.${reason}`, { count: String(actionable) }),
-        });
-        const link = root.createDiv({
-            cls: 'zenith-syncnotice__link',
-            text: translateNow('sync.auto.held.open'),
-        });
-        link.addEventListener('click', () => {
-            void this.plugin.moduleManager.get('sync')?.activateView();
-        });
-
-        const notice = new Notice(fragment, 15_000);
-        notice.containerEl.addClass('zenith-notice');
-        notice.messageEl.addClass('zenith-syncnotice-host');
     }
 }
 

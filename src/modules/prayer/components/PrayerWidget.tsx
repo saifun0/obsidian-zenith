@@ -1,12 +1,12 @@
 import { useFeature } from '../../../core/useFeature';
 import React, { type FC } from 'react';
-import { Maximize2 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { useCardRoom } from '../../dashboard/cardRoom';
+import { CardMore } from '../../dashboard/components/CardMore';
 import {
     EXTRA_PRAYERS,
     PRAYERS,
@@ -68,7 +68,7 @@ const WEEK_MIN_PX = 330;
  */
 export const PrayerWidget: FC<DashboardWidgetProps> = () => {
     const t = useTranslation();
-    const { app, plugin } = useApp();
+    const { app } = useApp();
     const settings = useZenithStore((s) => s.settings);
 
     const today = getTodayString();
@@ -111,25 +111,9 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
 
     const enabledExtras = EXTRA_PRAYERS.filter((id) => extras.includes(id));
 
-    // The way into the full tracker. It rides on the "n of five" line rather
-    // than floating in a corner: that line is already the widget's summary of
-    // the day, and "0 of 5" is the thing that makes you want the rest.
-    //
-    // Until a method is chosen it carries a dot and says so: the full view is
-    // where the question is asked, and the widget has no room to ask it.
-    const chosen = settings.prayerMethodChosen;
-    const openLabel = t(chosen ? 'prayer.openFull' : 'prayer.choose.widget');
-    const openFull = (
-        <button
-            type="button"
-            className={`zenith-btn zenith-btn--fine zenith-prayer__open${chosen ? '' : ' is-attention'}`}
-            onClick={() => void plugin.moduleManager.get('prayer')?.activateView()}
-            title={openLabel}
-            aria-label={openLabel}
-        >
-            <Maximize2 size={ICON.xs} />
-        </button>
-    );
+    // The full view is where the method is chosen, and the card has no room to
+    // ask: until it is, one line under the times says so and leads there.
+    const choose = !settings.prayerMethodChosen && <CardMore>{t('prayer.choose.widget')}</CardMore>;
 
     // Before the first measurement the middle composition is the guess: it
     // is the one that is wrong by least whichever way the card turns out.
@@ -195,9 +179,9 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
                     <span className="zenith-prayer__counter">
                         {t('prayer.done', { done, total: PRAYERS.length })}
                     </span>
-                    {openFull}
                 </div>
                 <div className="zenith-prayer__rows">{tiles('row', 12)}</div>
+                {choose}
             </div>
         );
     }
@@ -217,7 +201,6 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
             <div className="zenith-prayer__marked">
                 {marks}
                 <span>{t('prayer.doneMarked', { done, total: PRAYERS.length })}</span>
-                {openFull}
             </div>
         </div>
     );
@@ -243,9 +226,9 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
                 <div className="zenith-prayer__marked">
                     {marks}
                     <span>{t('prayer.done', { done, total: PRAYERS.length })}</span>
-                    {openFull}
                 </div>
                 <div className="zenith-prayer__tiles">{tiles('tile', 11)}</div>
+                {choose}
             </div>
         );
     }
@@ -296,6 +279,7 @@ export const PrayerWidget: FC<DashboardWidgetProps> = () => {
                     </div>
                 </>
             )}
+            {choose}
         </div>
     );
 };

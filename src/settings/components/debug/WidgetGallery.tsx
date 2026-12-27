@@ -109,10 +109,10 @@ const Specimen: FC<SpecimenProps> = ({ def, size, cfg, pane, phone, scale }) => 
     const width = phone ? pane : Math.round(dims.w * column + (dims.w - 1) * cfg.gap);
     const ceiling = pxHeight(dims.h, cfg.rowHeight, cfg.gap);
     const fitted = needed === null ? ceiling : Math.max(needed, 1);
-    const height = def.autoHeight ? Math.min(ceiling, fitted) : ceiling;
+    const height = !def.autoHeight ? ceiling : phone ? fitted : Math.min(ceiling, fitted);
     const fit = useMemo(
-        () => (def.autoHeight ? { ceilingPx: ceiling, onNeeded } : null),
-        [def.autoHeight, ceiling, onNeeded]
+        () => (def.autoHeight ? { ceilingPx: ceiling, grows: phone, onNeeded } : null),
+        [def.autoHeight, ceiling, onNeeded, phone]
     );
 
     return (

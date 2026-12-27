@@ -1,6 +1,6 @@
 import type ZenithPlugin from '../../../main';
 import type { EventSource, SourceEvent } from '../../../core/scheduler';
-import type { NotificationRecord } from '../../../core/notifications/notificationState';
+import { HISTORY_MS, type NotificationRecord } from '../../../core/notifications/notificationState';
 import { useZenithStore } from '../../../store';
 import type { Task } from '../../../store/taskSlice';
 import { featureEnabled } from '../../../core/features';
@@ -133,6 +133,7 @@ export class TaskReminderService implements EventSource<TaskEvent> {
         this.disposers.push(
             this.plugin.notifications.registerActions(TASK_SOURCE, {
                 complete: (record) => this.complete(record),
+                settled: (record) => this.settled(record),
             })
         );
         const reschedule = () => this.plugin.scheduler.reschedule();
@@ -188,6 +189,8 @@ export class TaskReminderService implements EventSource<TaskEvent> {
                     body: parts.join(' · '),
                     at: event.at,
                     open: { module: 'tasks' },
+                    // The Tasks card says the same all day.
+                    passing: true,
                 },
                 false
             );
@@ -211,14 +214,30 @@ export class TaskReminderService implements EventSource<TaskEvent> {
                               time: event.time,
                           })
                         : translate(locale, 'tasks.remind.at', { time: event.time }),
+                kept: { body: translate(locale, 'tasks.remind.at', { time: event.time }) },
                 at: event.at,
                 // The editor counts lines from 0, a task from 1: passed as it
                 // was, the notice opened the line under the task.
                 open: { path: task.filePath, line: task.lineNumber - 1 },
                 completable: true,
+                // It leaves by itself once the task is ticked or moved.
+                until: event.at + HISTORY_MS,
             },
             late
         );
+    }
+
+    /** Ticked, moved to another hour or gone: the reminder is about nothing now. */
+    private settled(record: NotificationRecord): boolean {
+        const due = /^task:(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}):/.exec(record.key);
+        if (!due) return false;
+        const path = record.open && 'path' in record.open ? record.open.path : undefined;
+        return !findTask(useZenithStore.getState().tasks, {
+            filePath: path,
+            title: record.title,
+            date: due[1],
+            time: due[2],
+        });
     }
 
     /** "Done" from a notice: the task as the notes have it now, ticked through the writer. */

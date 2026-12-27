@@ -4,7 +4,7 @@ import { useTranslation } from '../../../core/i18n';
 import { getTodayString } from '../../../core/dateUtils';
 import { ICON } from '../../../components/shared/iconSize';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
-import { useCardNote } from '../../dashboard/cardRoom';
+import { useCardNote, useCardRoom } from '../../dashboard/cardRoom';
 import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 import { isClosingOf, useClosingTasks } from '../services/closingTasks';
 import { dayTasks } from '../services/widgetTasks';
@@ -23,6 +23,7 @@ export const TasksWidget: FC<DashboardWidgetProps> = () => {
     const t = useTranslation();
     const tasks = useListedTasks();
     const closings = useClosingTasks((s) => s.items);
+    const { open } = useCardRoom();
     const today = getTodayString();
     const day = useMemo(() => {
         const held = Object.values(closings).filter((c) => c.phase === 'held');
@@ -46,6 +47,13 @@ export const TasksWidget: FC<DashboardWidgetProps> = () => {
         );
     }
     return (
-        <TaskLines tasks={[...day.open, ...day.done]} day={today} limit={SHOWN} asGiven tagged />
+        <TaskLines
+            tasks={[...day.open, ...day.done]}
+            day={today}
+            limit={SHOWN}
+            onMore={open}
+            asGiven
+            tagged
+        />
     );
 };

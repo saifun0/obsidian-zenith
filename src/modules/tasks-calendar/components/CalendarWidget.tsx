@@ -1,5 +1,4 @@
 import React, { useMemo, type CSSProperties, type FC } from 'react';
-import { useApp } from '../../../context/AppContext';
 import { useZenithStore } from '../../../store';
 import { intlLocale, useTranslation } from '../../../core/i18n';
 import { toLocalIsoDate } from '../../../core/dateUtils';
@@ -9,7 +8,7 @@ import { isoToDate } from '../../../core/calendarDates';
 import { Rolling } from '../../../components/shared/Rolling';
 import { buildDateMatcher, relativeNotePath } from '../../journal/services/journalDates';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
-import { useCardNote } from '../../dashboard/cardRoom';
+import { useCardNote, useCardRoom } from '../../dashboard/cardRoom';
 import { buildCalendar } from '../services/calendarTasks';
 import { weekAhead } from '../services/weekAhead';
 
@@ -22,7 +21,8 @@ const HORIZONS = [7, 14] as const;
  */
 export const CalendarWidget: FC<DashboardWidgetProps> = () => {
     const t = useTranslation();
-    const { plugin } = useApp();
+    const { open } = useCardRoom();
+    const askForDay = useZenithStore((s) => s.setCalendarDay);
     const locale = intlLocale(t.locale);
     const tasks = useZenithStore((s) => s.tasks);
     const settings = useZenithStore((s) => s.settings);
@@ -79,20 +79,21 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
         month: 'long',
     });
     return (
-        <button
-            type="button"
-            className="zenith-wdays"
-            style={{ '--days': horizon } as CSSProperties}
-            aria-label={t('calendar.widget.open')}
-            onClick={() => void plugin.moduleManager.get('tasks-calendar')?.activateView()}
-        >
+        <div className="zenith-wdays" style={{ '--days': horizon } as CSSProperties}>
             {days.map((day, i) => {
                 const date = isoToDate(day.date);
+                const said = `${full.format(date)} · ${t.plural('calendar.widget.taskCount', day.count)}`;
                 return (
-                    <span
+                    <button
                         key={day.date}
+                        type="button"
                         className={`zenith-wdays__day${i === 0 ? ' is-today' : ''}`}
-                        title={`${full.format(date)} · ${t.plural('calendar.widget.taskCount', day.count)}`}
+                        aria-label={said}
+                        title={said}
+                        onClick={() => {
+                            askForDay(day.date);
+                            open?.();
+                        }}
                     >
                         <span className="zenith-wdays__name">
                             {weekday.format(date).replace('.', '')}
@@ -109,9 +110,9 @@ export const CalendarWidget: FC<DashboardWidgetProps> = () => {
                             />
                         </span>
                         <Rolling className="zenith-wdays__count" value={day.count} />
-                    </span>
+                    </button>
                 );
             })}
-        </button>
+        </div>
     );
 };

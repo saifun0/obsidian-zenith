@@ -37,6 +37,8 @@ export interface SharedState {
     values: Partial<ZenithSettings>;
     /** Encoded HLC per key — see `hlc.encode`. */
     stamps: Record<string, string>;
+    /** The settings version its values are written in — see `sharedForm`. */
+    schema?: number;
 }
 
 export function emptyState(): SharedState {
@@ -106,7 +108,7 @@ interface Identified {
     id: string;
 }
 
-function isIdentifiedArray(v: unknown): v is Identified[] {
+export function isIdentifiedArray(v: unknown): v is Identified[] {
     return (
         Array.isArray(v) &&
         v.every((item) => !!item && typeof item === 'object' && typeof (item as Identified).id === 'string')
@@ -126,7 +128,7 @@ function isIdentifiedArray(v: unknown): v is Identified[] {
  * whereas an edit silently discarded is work they cannot get back and may not
  * notice.
  */
-function mergeById(
+export function mergeById(
     base: Identified[] | undefined,
     local: Identified[],
     remote: Identified[],
@@ -180,7 +182,7 @@ function mergeById(
 }
 
 /** Merge `Record<string, …>` key by key, with the same three-way reasoning. */
-function mergeRecord(
+export function mergeRecord(
     base: Record<string, unknown> | undefined,
     local: Record<string, unknown>,
     remote: Record<string, unknown>,
@@ -220,7 +222,7 @@ function mergeRecord(
 }
 
 /** Merge a string array as a set: additions union, removals honoured. */
-function mergeSet(base: string[] | undefined, local: string[], remote: string[]): string[] {
+export function mergeSet(base: string[] | undefined, local: string[], remote: string[]): string[] {
     const baseSet = new Set(base ?? []);
     const localSet = new Set(local);
     const remoteSet = new Set(remote);
@@ -384,10 +386,10 @@ export function mergeSharedState(
     return { state: merged, changedKeys, conflicts };
 }
 
-function isPlainRecord(v: unknown): v is Record<string, unknown> {
+export function isPlainRecord(v: unknown): v is Record<string, unknown> {
     return !!v && typeof v === 'object' && !Array.isArray(v);
 }
 
-function isStringArray(v: unknown): v is string[] {
+export function isStringArray(v: unknown): v is string[] {
     return Array.isArray(v) && v.every((i) => typeof i === 'string');
 }

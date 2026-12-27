@@ -212,3 +212,74 @@ describe('exchanging settings', () => {
         expect(useZenithStore.getState().settings.tasksFolderPath).toBe('From peer');
     });
 });
+
+describe('a device on a newer version', () => {
+    const ahead = (key: string) => ({
+        [key]: encode({ wall: Date.now() + 1000, counter: 0, node: PEER }),
+    });
+    const outbox = (files: Map<string, string>) =>
+        JSON.parse(files.get(`${ROOT}/outbox/${SELF}.json`)!) as {
+            schema: number;
+            values: Record<string, unknown>;
+            stamps: Record<string, string>;
+        };
+
+    it('gets its value back whole, though only part of it is read here', async () => {
+        const files = new Map<string, string>();
+        const { plugin } = fakePlugin(files);
+        service = new SettingsSyncService(plugin);
+        await service.start();
+        await settle();
+
+        // A session with a field from the future: reading drops it.
+        const session = {
+            taskId: 'a.md:3',
+            filePath: 'a.md',
+            lineNumber: 3,
+            title: 'Write',
+            startedAt: 1000,
+            countdownMinutes: 0,
+            baseMinutes: 0,
+            notified: false,
+            pauses: [[1, 2]],
+        };
+        const stamps = ahead('activeTimer');
+        files.set(`${ROOT}/outbox/${PEER}.json`, peerDoc({ activeTimer: session }, stamps));
+        await service.pull();
+        await settle();
+        expect(useZenithStore.getState().settings.activeTimer).not.toHaveProperty('pauses');
+        expect(useZenithStore.getState().settings.activeTimer?.title).toBe('Write');
+
+        // Whatever is edited here next, the reading is not taken for an edit.
+        useZenithStore.getState().updateSettings({ tasksFolderPath: 'Mine' });
+        await service.publish();
+        expect(outbox(files).values.activeTimer).toEqual(session);
+        expect(outbox(files).stamps.activeTimer).toBe(stamps.activeTimer);
+        expect(outbox(files).values.tasksFolderPath).toBe('Mine');
+    });
+
+    it('is listed but not merged with when its file is of an unknown format', async () => {
+        const files = new Map<string, string>();
+        const { plugin } = fakePlugin(files);
+        service = new SettingsSyncService(plugin);
+        await service.start();
+        await settle();
+        const before = useZenithStore.getState().settings.tasksFolderPath;
+
+        files.set(
+            `${ROOT}/outbox/${PEER}.json`,
+            JSON.stringify({
+                ...(JSON.parse(
+                    peerDoc({ tasksFolderPath: 'Other' }, ahead('tasksFolderPath'))
+                ) as object),
+                version: DEVICE_DOC_VERSION + 1,
+            })
+        );
+        const outcome = await service.pull();
+        expect(outcome).toMatchObject({ peers: 1, received: 0 });
+        expect(service.getStatus().peers.map((p) => p.id)).toEqual([PEER]);
+        expect(useZenithStore.getState().settings.tasksFolderPath).toBe(before);
+        // No record of having merged it, so after the update it is read afresh.
+        expect(files.has(`${ROOT}/base/${SELF}/${PEER}.json`)).toBe(false);
+    });
+});

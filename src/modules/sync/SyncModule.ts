@@ -72,7 +72,7 @@ export class SyncModule extends BaseModule {
 
         // A transfer takes minutes and the page it was started from is the one
         // page nobody stays on. The notice is how the run follows them out.
-        this.progress = new SyncProgressNotice(this.files);
+        this.progress = new SyncProgressNotice(this.files, () => void this.activateView());
 
         await this.applyEnabledState();
 

@@ -53,6 +53,7 @@ export class TasksCalendarModule extends BaseModule {
                 rows: 4,
                 autoHeight: true,
                 order: 35,
+                opens: { module: 'tasks-calendar' },
                 component: CalendarWidget,
             })
         );

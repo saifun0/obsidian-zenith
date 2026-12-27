@@ -29,7 +29,7 @@ import { useReorder } from './useReorder';
 import { Rolling } from '../../../components/shared/Rolling';
 import { Switch } from '../../../components/shared/Switch';
 import { NotificationCenterModal } from '../../../core/notifications/NotificationCenterModal';
-import { unreadCount } from '../../../core/notifications/notificationState';
+import { useWaiting } from '../../../core/notifications/useWaiting';
 import { useFeature } from '../../../core/useFeature';
 import { useNow } from '../../../core/useNow';
 
@@ -160,8 +160,8 @@ export const NavPanel: React.FC = () => {
     const figures = usePanelFigures();
     const clock = useNow();
     const centerOn = useFeature('notify.center');
-    const notifications = useZenithStore((x) => x.notifications);
-    const unread = unreadCount(notifications, clock.getTime());
+    const waiting = useWaiting(plugin.notifications, clock.getTime());
+    const unread = waiting.filter((r) => !r.readAt).length;
 
     // On a phone the panel is a drawer over the screen; what was tapped opens
     // under it, so it gets out of the way.
@@ -278,7 +278,7 @@ export const NavPanel: React.FC = () => {
                                 month: 'long',
                             })}
                         </span>
-                        {centerOn && notifications.records.length > 0 && (
+                        {centerOn && waiting.length > 0 && (
                             <button
                                 type="button"
                                 className={`clickable-icon zenith-panel__bell ${unread > 0 ? 'has-unread' : ''}`}

@@ -87,6 +87,7 @@ export class StudyReminderService implements EventSource<StudyEvent> {
                           }),
                 at: event.at,
                 open: { module: 'study' },
+                passing: true,
             },
             false
         );

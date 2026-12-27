@@ -33,6 +33,8 @@ interface TaskLinesProps {
     empty?: string;
     /** The tasks stand as they were given, not by the clock. */
     asGiven?: boolean;
+    /** What "3 more" does, where the rest is in another place. Without it the rest unfolds here. */
+    onMore?: () => void;
     /** Each line ends in what it belongs to: its first tag, or the hours it asks for. */
     tagged?: boolean;
 }
@@ -45,7 +47,15 @@ interface TaskLinesProps {
  * margin, the ink circle, the words. One that is closed waits where it was
  * with "undo" beside it, then goes down under "Done".
  */
-export const TaskLines: FC<TaskLinesProps> = ({ tasks, day, limit, empty, asGiven, tagged }) => {
+export const TaskLines: FC<TaskLinesProps> = ({
+    tasks,
+    day,
+    limit,
+    empty,
+    asGiven,
+    tagged,
+    onMore,
+}) => {
     const t = useTranslation();
     const closings = useClosingTasks((s) => s.items);
     const [all, setAll] = useState(false);
@@ -96,7 +106,7 @@ export const TaskLines: FC<TaskLinesProps> = ({ tasks, day, limit, empty, asGive
                     type="button"
                     className="zenith-btn zenith-btn--word zenith-tlines__more"
                     data-row="more"
-                    onClick={() => setAll(true)}
+                    onClick={onMore ?? (() => setAll(true))}
                 >
                     {t('tasks.lines.more', { count: more })}
                 </button>

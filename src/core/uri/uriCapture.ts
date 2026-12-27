@@ -4,6 +4,7 @@ import { useZenithStore } from '../../store';
 import { featureEnabled } from '../features';
 import { resolveLocale, translate, type Locale } from '../i18n';
 import { getTodayString } from '../dateUtils';
+import { actionNotice } from '../undoNotice';
 import { activeTrackers } from '../journalConfig';
 import { quickParse } from '../../modules/tasks/services/quickParse';
 import { TaskWriter } from '../../modules/tasks/services/taskWriter';
@@ -45,21 +46,16 @@ function once(key: string, ms: number, say: () => void): void {
 }
 
 function noticeWithUndo(message: string, locale: Locale, undo: () => Promise<boolean>): void {
-    let notice: Notice | null = null;
-    const fragment = createFragment((frag) => {
-        frag.createSpan({ text: message });
-        const button = frag.createEl('button', {
-            text: translate(locale, 'uri.undo'),
-            cls: 'zenith-notice-undo',
-        });
-        button.onclick = () => {
-            notice?.hide();
+    actionNotice(
+        message,
+        translate(locale, 'uri.undo'),
+        () =>
             void undo().then(
                 (ok) => new Notice(translate(locale, ok ? 'uri.undone' : 'uri.undoFailed'))
-            );
-        };
-    });
-    notice = new Notice(fragment, 10_000);
+            ),
+        10_000,
+        { fading: 10_000, icon: 'link' }
+    );
 }
 
 async function addTask(plugin: ZenithPlugin, text: string, locale: Locale): Promise<void> {

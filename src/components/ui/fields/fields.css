@@ -39,8 +39,10 @@ body {
 
 @media (pointer: coarse) {
     body {
-        --zenith-field-h: 44px;
-        --zenith-field-h-sm: 40px;
+        /* As tall as the button beside it (ui.css, "Target sizes"); the text
+           stays 16px, below which an iPhone zooms the page into the field. */
+        --zenith-field-h: 36px;
+        --zenith-field-h-sm: 32px;
         --zenith-field-px: 12px;
         --zenith-field-px-sm: 10px;
         --zenith-field-font: 16px;
@@ -222,8 +224,8 @@ div.zenith-input button.zenith-field-btn {
 
 @media (pointer: coarse) {
     div.zenith-input button.zenith-field-btn {
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
     }
 }
 

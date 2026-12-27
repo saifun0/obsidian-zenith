@@ -111,6 +111,7 @@ export class TasksModule extends BaseModule {
                 order: 4,
                 // Three tasks in a cell four rows tall is mostly an empty cell.
                 autoHeight: true,
+                opens: { module: 'tasks' },
                 component: TasksWidget,
             })
         );
@@ -129,6 +130,7 @@ export class TasksModule extends BaseModule {
                 rows: 4,
                 order: 31,
                 autoHeight: true,
+                opens: { module: 'tasks', before: askForGoals },
                 component: GoalsWidget,
             })
         );

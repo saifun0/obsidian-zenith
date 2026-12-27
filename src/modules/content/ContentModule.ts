@@ -73,6 +73,7 @@ export class ContentModule extends BaseModule {
                 rows: 4,
                 autoHeight: true,
                 order: 12,
+                opens: { module: 'content' },
                 component: ContentWidget,
             }),
             this.plugin.registerDashboardWidget({
@@ -87,6 +88,7 @@ export class ContentModule extends BaseModule {
                 rows: 2,
                 autoHeight: true,
                 order: 41,
+                opens: { module: 'content' },
                 component: ChallengeWidget,
             })
         );

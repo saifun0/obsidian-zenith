@@ -1,11 +1,15 @@
 import { useZenithStore } from '../../store';
 import { resolveLocale, translate } from '../../core/i18n';
 import { featureEnabled } from '../../core/features';
+import { isoToDate } from '../../core/calendarDates';
 import { toLocalIsoDate } from '../../core/dateUtils';
+import type { NotificationRecord } from '../../core/notifications/notificationState';
 import type { EventSource, SourceEvent } from '../../core/scheduler';
 import type ZenithPlugin from '../../main';
 import { PRAYERS, type PrayerId } from './prayerConfig';
+import { setPrayerStatus, statusForTap } from './prayerActions';
 import { prayerPlaceOf } from './prayerOptions';
+import { dayOf, prayerDaysByDate } from './prayerStats';
 import { subscribeTables } from './prayerTable';
 import { dayTimesFor, ensurePrayerDay } from './prayerSource';
 import { dateAtMinutes, formatClock } from './prayerTimes';
@@ -14,6 +18,13 @@ interface PrayerEvent extends SourceEvent {
     prayer: PrayerId;
     /** When the prayer itself comes in — `at` is that, less the warning. */
     time: number;
+}
+
+/** The day and the prayer in an event's key, `prayer:2026-12-27:asr`. */
+function prayerOf(key: string): { date: string; prayer: PrayerId } | null {
+    const [kind, date, prayer] = key.split(':');
+    const id = PRAYERS.find((p) => p === prayer);
+    return kind === 'prayer' && date && id ? { date, prayer: id } : null;
 }
 
 /**
@@ -30,8 +41,8 @@ const MAX_DAYS = 10;
  * a sleeping phone, and pretending otherwise would be a promise the user
  * relies on and it breaks. What moved to the scheduler is the timer, and with
  * it the part that used to be missing: a prayer that came while Obsidian was
- * closed now waits in the notification center as missed, where before it was
- * dropped without a word.
+ * closed waits in the notification center as missed, for as long as its time
+ * lasts.
  */
 export class PrayerReminderService implements EventSource<PrayerEvent> {
     readonly id = 'prayer';
@@ -40,7 +51,24 @@ export class PrayerReminderService implements EventSource<PrayerEvent> {
     constructor(private readonly plugin: ZenithPlugin) {}
 
     start(): void {
-        this.disposers.push(this.plugin.scheduler.register(this));
+        this.disposers.push(
+            this.plugin.scheduler.register(this),
+            this.plugin.notifications.registerActions(this.id, {
+                ready: (record) => {
+                    const time = this.timeOf(record.key);
+                    return time !== null && time <= Date.now();
+                },
+                complete: (record) => this.mark(record),
+                settled: (record) => {
+                    const at = prayerOf(record.key);
+                    if (!at) return false;
+                    const day = useZenithStore
+                        .getState()
+                        .journalEntries.filter((e) => e.date === at.date);
+                    return !!dayOf(prayerDaysByDate(day), at.date).statuses[at.prayer];
+                },
+            })
+        );
         const reschedule = () => this.plugin.scheduler.reschedule();
         // A year arriving can move the next prayer by a minute or two, and the
         // timer was aimed with the calculated value — so it is re-aimed.
@@ -125,6 +153,58 @@ export class PrayerReminderService implements EventSource<PrayerEvent> {
         return out;
     }
 
+    /** The day's times, or null with nowhere to compute them for. */
+    private timesOn(date: Date) {
+        const { settings } = useZenithStore.getState();
+        const place = prayerPlaceOf(settings);
+        return place ? dayTimesFor(place, date, settings).times : null;
+    }
+
+    /** When the prayer a record is about comes in. */
+    private timeOf(key: string): number | null {
+        const at = prayerOf(key);
+        if (!at) return null;
+        const day = isoToDate(at.date);
+        const minutes = this.timesOn(day)?.[at.prayer];
+        return minutes === undefined || !Number.isFinite(minutes)
+            ? null
+            : dateAtMinutes(day, minutes).getTime();
+    }
+
+    /** When the prayer after `time` comes in. */
+    private nextAfter(time: number): number {
+        const first = new Date(time);
+        for (let i = 0; i < 2; i++) {
+            const day = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
+            const times = this.timesOn(day);
+            if (!times) break;
+            for (const prayer of PRAYERS) {
+                if (!Number.isFinite(times[prayer])) continue;
+                const at = dateAtMinutes(day, times[prayer]).getTime();
+                if (at > time) return at;
+            }
+        }
+        return time + 6 * 3_600_000;
+    }
+
+    /** Marked from the notice or the list, as a tap on the prayer card marks it. */
+    private async mark(record: NotificationRecord): Promise<boolean> {
+        const at = prayerOf(record.key);
+        const times = at && this.timesOn(isoToDate(at.date));
+        if (!at || !times) return false;
+        const now = new Date();
+        const today = at.date === toLocalIsoDate(now);
+        return setPrayerStatus(
+            this.plugin.app,
+            useZenithStore.getState().settings,
+            at.date,
+            at.prayer,
+            today
+                ? statusForTap(times, at.prayer, now.getHours() * 60 + now.getMinutes())
+                : 'late'
+        );
+    }
+
     deliver(event: PrayerEvent, late: boolean): void {
         const locale = resolveLocale(useZenithStore.getState().settings.language);
         const prayer = translate(locale, `prayer.${event.prayer}`);
@@ -134,15 +214,27 @@ export class PrayerReminderService implements EventSource<PrayerEvent> {
 
         // Missed, it is a record of when the prayer was rather than a
         // countdown to a moment already gone.
-        const title =
-            !late && minutesLeft > 0
-                ? translate(locale, 'prayer.notice.soon', { prayer, time, count: minutesLeft })
-                : late
-                  ? translate(locale, 'prayer.notice.at', { prayer, time })
-                  : translate(locale, 'prayer.notice.now', { prayer, time });
+        const plain = translate(locale, 'prayer.notice.at', { prayer, time });
+        const title = late
+            ? plain
+            : minutesLeft > 0
+              ? translate(locale, 'prayer.notice.soon', { prayer, time, count: minutesLeft })
+              : translate(locale, 'prayer.notice.now', { prayer, time });
 
         this.plugin.notifications.notify(
-            { key: event.key, source: this.id, title, at: event.at, open: { module: 'prayer' } },
+            {
+                key: event.key,
+                source: this.id,
+                title,
+                kept: { title: plain },
+                at: event.at,
+                open: { module: 'prayer' },
+                completable: true,
+                // One prayer is asked about at a time: when the next comes in,
+                // this one is a matter for the prayer page, not for a bell.
+                group: this.id,
+                until: this.nextAfter(event.time),
+            },
             late
         );
     }

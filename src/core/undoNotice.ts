@@ -1,32 +1,28 @@
-import { Notice } from 'obsidian';
 import { translateNow } from './i18n';
+import { ZenithNotice, type NoticeMark } from './zenithNotice';
 
-/**
- * A notice that can be answered: what happened, and one word to press.
- *
- * `zenith-surface`: a notice is outside every root, and the word is from the
- * button vocabulary all the same.
- */
+const capital = (word: string): string => word.charAt(0).toLocaleUpperCase() + word.slice(1);
+
+/** A notice that can be answered: what happened, and one word to press. */
 export function actionNotice(
     message: string,
     action: string,
     run: () => void,
-    timeout = 10_000
-): Notice {
-    const fragment = createFragment((frag) => {
-        const box = frag.createDiv({ cls: 'zenith-surface zenith-action-notice' });
-        box.createSpan({ text: message });
-        const button = box.createEl('button', { cls: 'zenith-btn zenith-btn--link', text: action });
-        button.addEventListener('click', () => {
-            notice.hide();
-            run();
-        });
+    timeout = 10_000,
+    mark: NoticeMark = { icon: 'check', tone: 'good' }
+): ZenithNotice {
+    return new ZenithNotice({
+        mark,
+        title: message,
+        action: { label: capital(action), run },
+        timeout,
     });
-    const notice = new Notice(fragment, timeout);
-    return notice;
 }
 
-/** What was just done, and the way back. */
-export function undoNotice(message: string, undo: () => void, timeout = 6000): Notice {
-    return actionNotice(message, translateNow('tasks.undo'), undo, timeout);
+/** What was just done, and the way back, for as long as the ring runs. */
+export function undoNotice(message: string, undo: () => void, timeout = 6000): ZenithNotice {
+    return actionNotice(message, translateNow('tasks.undo'), undo, timeout, {
+        fading: timeout,
+        icon: 'check',
+    });
 }

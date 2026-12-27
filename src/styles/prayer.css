@@ -401,10 +401,6 @@
 }
 
 /* The way into the full tracker, at the end of the summary line. */
-.zenith-prayer__open {
-    margin-left: auto;
-}
-
 /* ── Widget frame ────────────────────────────────── */
 /* As tall as the card where the card is held at its height; as tall as what is
    on it where the card follows its content. */
@@ -560,12 +556,6 @@
     font-size: var(--zenith-fs-sm);
     color: var(--zenith-text-muted);
     font-variant-numeric: tabular-nums;
-}
-
-/* The counter already claims the free space on this line; a second `auto`
-   would split it between them and strand the counter mid-row. */
-.zenith-prayer__oneline .zenith-prayer__open {
-    margin-left: 0;
 }
 
 /* Under the line, not at the foot of the card: pushed down, the five rows of a
@@ -1096,17 +1086,17 @@ body.is-phone .zenith-prayer-view {
 
 @media (pointer: coarse) {
     .zenith-prayer__row {
-        min-height: 56px;
+        min-height: 50px;
     }
     .zenith-prayer__row.is-marker {
         min-height: 32px;
     }
     .zenith-prayer__row-actions > .zenith-btn {
-        width: 44px;
-        height: 44px;
+        width: 36px;
+        height: 36px;
     }
     .zenith-prayer button.zenith-prayer__extra.is-compact {
-        height: 32px;
+        height: 30px;
         border-radius: var(--zenith-radius-pill);
     }
 }
@@ -1295,21 +1285,4 @@ body.is-phone .zenith-prayer-view {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--zenith-space-8);
-}
-
-/* The widget's way into the view, marked while the question is open. */
-/* `::before`: under a finger `::after` is the control's touch box. */
-.zenith-prayer__open.is-attention {
-    position: relative;
-}
-
-.zenith-prayer__open.is-attention::before {
-    content: '';
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--zenith-accent);
 }

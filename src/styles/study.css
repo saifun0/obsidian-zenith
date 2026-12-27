@@ -171,7 +171,7 @@ body.is-phone .zenith-study-now h2 {
     font-size: var(--zenith-fs-5xl);
 }
 body.is-phone .zenith-study-now > .zenith-btn {
-    height: 44px;
+    height: 36px;
 }
 
 /* ── The week ────────────────────────────────────── */

@@ -78,16 +78,27 @@ function useNoteBody(path: string, onRenamed: (path: string) => void): string | 
 }
 
 /**
- * The text, in as much of the card as it may have.
+ * The text, in as much of the card as it may have, and what stands under it.
  *
  * A text longer than its card is still a text someone wants to read, so this
  * is the one widget that can be scrolled — but not with a scrollbar down the
  * side of a card. The last lines fade out where there is more below, which
  * says "this goes on" without drawing a control, and stop fading at the end.
+ *
+ * On a board of one column nothing scrolls inside the page: there the text is
+ * folded at the same height, and a word under it unfolds the card.
  */
-const TextScroll: FC<{ children: ReactNode }> = ({ children }) => {
+const TextCard: FC<{ className: string; foot?: ReactNode; children: ReactNode }> = ({
+    className,
+    foot,
+    children,
+}) => {
+    const t = useTranslation();
+    const { height, grows } = useCardRoom();
     const ref = useRef<HTMLDivElement>(null);
     const [more, setMore] = useState(false);
+    const [unfolded, setUnfolded] = useState(false);
+    const open = grows && unfolded;
     useLayoutEffect(() => {
         const el = ref.current;
         if (!el) return;
@@ -106,8 +117,26 @@ const TextScroll: FC<{ children: ReactNode }> = ({ children }) => {
         };
     }, []);
     return (
-        <div className={`zenith-utext__scroll${more ? ' has-more' : ''}`} ref={ref}>
-            {children}
+        <div className={className} style={height > 0 && !open ? { maxHeight: height } : undefined}>
+            <div
+                className={`zenith-utext__scroll${more ? ' has-more' : ''}${
+                    grows ? ' is-still' : ''
+                }`}
+                ref={ref}
+            >
+                {children}
+            </div>
+            {grows && (more || unfolded) && (
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--word zenith-wmore"
+                    aria-expanded={unfolded}
+                    onClick={() => setUnfolded(!unfolded)}
+                >
+                    {t(unfolded ? 'common.showLess' : 'common.showMore')}
+                </button>
+            )}
+            {foot}
         </div>
     );
 };
@@ -120,8 +149,6 @@ const NoteText: FC<{ path: string; className: string; onRenamed: (path: string) 
     const { app } = useApp();
     const t = useTranslation();
     const body = useNoteBody(path, onRenamed);
-    const room = useCardRoom();
-    const ceiling = room.height > 0 ? { maxHeight: room.height } : undefined;
 
     if (body === undefined) return null;
     if (body === null) {
@@ -133,25 +160,27 @@ const NoteText: FC<{ path: string; className: string; onRenamed: (path: string) 
     }
 
     return (
-        <div className={className} style={ceiling}>
-            <TextScroll>
-                {body ? (
-                    <Markdown markdown={body} sourcePath={path} />
-                ) : (
-                    <p className="zenith-wempty">{t('utilities.text.blank')}</p>
-                )}
-            </TextScroll>
-            {/* The one way from the card to the note it is showing. */}
-            <button
-                type="button"
-                className="zenith-utext__source"
-                title={path}
-                onClick={() => void app.workspace.openLinkText(path, '', false)}
-            >
-                <FileText size={ICON.xs} />
-                <span>{noteName(path)}</span>
-            </button>
-        </div>
+        <TextCard
+            className={className}
+            foot={
+                /* The one way from the card to the note it is showing. */
+                <button
+                    type="button"
+                    className="zenith-utext__source"
+                    title={path}
+                    onClick={() => void app.workspace.openLinkText(path, '', false)}
+                >
+                    <FileText size={ICON.xs} />
+                    <span>{noteName(path)}</span>
+                </button>
+            }
+        >
+            {body ? (
+                <Markdown markdown={body} sourcePath={path} />
+            ) : (
+                <p className="zenith-wempty">{t('utilities.text.blank')}</p>
+            )}
+        </TextCard>
     );
 };
 
@@ -168,7 +197,6 @@ export const TextWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.tex
     const [config, setConfig] = useWidgetConfig(instanceId, normalizeTextSettings);
     const onRenamed = useCallback((path: string) => setConfig({ textPath: path }), [setConfig]);
 
-    const room = useCardRoom();
     const state = textState(config);
     const className = `zenith-utext is-${config.textSize} is-${config.textAlign} is-face-${config.textFace}`;
 
@@ -179,11 +207,9 @@ export const TextWidget: FC<DashboardWidgetProps> = ({ instanceId = 'picture.tex
         return <NoteText path={state.path} className={className} onRenamed={onRenamed} />;
     }
     return (
-        <div className={className} style={room.height > 0 ? { maxHeight: room.height } : undefined}>
-            <TextScroll>
-                <Markdown markdown={state.markdown} sourcePath="" />
-            </TextScroll>
-        </div>
+        <TextCard className={className}>
+            <Markdown markdown={state.markdown} sourcePath="" />
+        </TextCard>
     );
 };
 

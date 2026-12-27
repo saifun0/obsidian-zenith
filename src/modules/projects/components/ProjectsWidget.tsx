@@ -8,7 +8,9 @@ import { DynamicIcon } from '../../../components/shared/DynamicIcon';
 import { ICON } from '../../../components/shared/iconSize';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { ROOM_GRAND, useCardNote, useCardRoom } from '../../dashboard/cardRoom';
+import { CardMore } from '../../dashboard/components/CardMore';
 import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
+import { openProjectSheet } from '../openProjectSheet';
 import { dueLabel } from '../services/projectStats';
 
 /** Projects in a column before the card says how many more there are. */
@@ -21,7 +23,7 @@ const ROWS = 6;
 export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
     const t = useTranslation();
     const linksOn = useFeature('projects.taskLinks');
-    const { app, plugin } = useApp();
+    const { plugin } = useApp();
     const projects = useZenithStore((s) => s.projects);
     const room = useCardRoom();
 
@@ -53,7 +55,6 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
 
     const columns = room.width >= ROOM_GRAND ? 2 : 1;
     const shown = active.slice(0, ROWS * columns);
-    const hidden = active.length - shown.length;
 
     return (
         <>
@@ -71,9 +72,7 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
                                 type="button"
                                 className="zenith-wline"
                                 title={p.title}
-                                onClick={() =>
-                                    void app.workspace.openLinkText(p.filePath, '', false)
-                                }
+                                onClick={() => openProjectSheet(plugin, p)}
                             >
                                 <span
                                     className="zenith-wline__icon"
@@ -117,15 +116,7 @@ export const ProjectsWidget: FC<DashboardWidgetProps> = () => {
                     );
                 })}
             </ul>
-            {hidden > 0 && (
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--word zenith-wmore"
-                    onClick={() => void plugin.moduleManager.get('projects')?.activateView()}
-                >
-                    {t('tasks.lines.more', { count: hidden })}
-                </button>
-            )}
+            <CardMore count={active.length - shown.length} />
         </>
     );
 };

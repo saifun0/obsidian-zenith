@@ -693,13 +693,13 @@
 }
 @media (pointer: coarse) {
     .zenith-psheet button.zenith-psheet__icon {
-        width: 40px;
-        height: 40px;
+        width: 36px;
+        height: 36px;
     }
     .zenith-psheet button.zenith-psheet__swatch,
     .zenith-psheet .zenith-psheet__swatches .zenith-psheet__own {
-        width: 30px;
-        height: 30px;
+        width: 28px;
+        height: 28px;
     }
 }
 

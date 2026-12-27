@@ -156,6 +156,7 @@ export class JournalModule extends BaseModule {
                 rows: 4,
                 autoHeight: true,
                 order: 41,
+                opens: { module: 'journal' },
                 component: JournalStatsWidget,
             }),
             // The id is the ritual card's, so the boards it was on keep it.
@@ -172,6 +173,7 @@ export class JournalModule extends BaseModule {
                 rows: 4,
                 autoHeight: true,
                 order: 8,
+                opens: { module: 'journal' },
                 component: TodayWidget,
             })
         );

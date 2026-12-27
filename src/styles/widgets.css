@@ -77,7 +77,11 @@
 }
 :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-wmore {
     align-self: flex-start;
-    margin-inline-start: calc(-1 * var(--zenith-space-6));
+    margin-top: var(--zenith-space-4);
+    color: var(--zenith-text-faint);
+    font-size: var(--zenith-fs-md);
+}
+.zenith-wmore.is-still {
     color: var(--zenith-text-faint);
     font-size: var(--zenith-fs-md);
 }
@@ -224,10 +228,19 @@
 }
 
 /* ── The days ahead ──────────────────────────────── */
-.zenith-root button.zenith-wdays {
+.zenith-wdays {
     display: grid;
     grid-template-columns: repeat(var(--days), minmax(0, 1fr));
     width: 100%;
+}
+/* A day is what is pressed: the calendar opens on it. */
+.zenith-root button.zenith-wdays__day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--zenith-space-8);
+    min-width: 0;
     height: auto;
     padding: 0;
     border: none;
@@ -235,16 +248,14 @@
     background: none;
     box-shadow: none;
     color: var(--zenith-text-normal);
+    font-size: var(--zenith-fs-sm);
     font-weight: 400;
     cursor: pointer;
 }
-.zenith-wdays__day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--zenith-space-8);
-    min-width: 0;
-    font-size: var(--zenith-fs-sm);
+@media (hover: hover) {
+    .zenith-root button.zenith-wdays__day:hover {
+        background: var(--zenith-bg-hover);
+    }
 }
 .zenith-wdays__name {
     color: var(--zenith-text-muted);
@@ -548,7 +559,7 @@
 }
 @media (pointer: coarse) {
     .zenith-root button.zenith-today__kind {
-        min-height: 40px;
+        min-height: 32px;
     }
 }
 
@@ -593,8 +604,8 @@
 }
 @media (pointer: coarse) {
     .zenith-root button.zenith-mark {
-        width: 44px;
-        height: 44px;
+        width: 38px;
+        height: 38px;
     }
 }
 .zenith-mark__pop {

@@ -33,14 +33,33 @@ body.zenith-no-motion .zenith-grid__item {
     animation: none; /* placement is animated by the item, not the card */
 }
 
-/* What passes the most a card may be scrolls inside it. */
+/* What passes the most a card may be scrolls inside it, and at its end the
+   page goes on. Never `overscroll-behavior: contain` here: an engine applies
+   it to a card with nothing to scroll as well, and the page then stands still
+   under every card the pointer is over.
+
+   No scrollbar, because it would take its width from the content: the widget
+   lays itself out again in what is left, needs no scrollbar, gets its width
+   back and starts over — many times a second. What says there is more is the
+   last lines fading, as on a long text. */
 .zenith-grid__item .zenith-widget-card__body {
     flex: 1;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+}
+.zenith-grid__item .zenith-widget-card__body::-webkit-scrollbar {
+    display: none;
+}
+/* A card as tall as its content has nothing to scroll, not even while it is
+   still growing to that height. */
+.zenith-grid__item .zenith-widget-card__body.is-fit:not(.is-over) {
+    overflow: clip;
+}
+.zenith-grid__item .zenith-widget-card__body.has-more {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
 }
 
 /* A card that has just been added says where it landed. */
@@ -277,7 +296,7 @@ body.zenith-no-motion .zenith-order__list li {
 }
 @media (pointer: coarse) {
     .zenith-root .zenith-widget-settings__presets button {
-        min-height: 40px;
+        min-height: 34px;
     }
 }
 .zenith-root input.zenith-widget-settings__name {

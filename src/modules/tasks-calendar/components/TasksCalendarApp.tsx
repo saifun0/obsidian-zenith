@@ -220,6 +220,13 @@ export const TasksCalendarApp: FC = () => {
         [goalsOn, stored, goalTag, today, weekStart]
     );
     const [selected, setSelected] = useState(today);
+    const askedDay = useZenithStore((s) => s.calendarDay);
+    const setAskedDay = useZenithStore((s) => s.setCalendarDay);
+    useEffect(() => {
+        if (!askedDay) return;
+        setSelected(askedDay);
+        setAskedDay(null);
+    }, [askedDay, setAskedDay]);
     const [focus, setFocus] = useState<EntryKind | null>(null);
     /** Tasks waiting for the day they go to, picked next on the month. */
     const [picking, setPicking] = useState<CalendarEntry[] | null>(null);

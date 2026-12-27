@@ -19,20 +19,30 @@ up at all. Neither loses anything — see below.
 
 ## The center
 
-With the **notification center** on (it is by default), every reminder is recorded, whether
-it popped up or not. A bell appears on the dashboard once there is something in it, with the
-number you haven't read; the *Open notifications* command opens the same list from anywhere.
+The **notification center** (on by default) holds what still waits for you, not a history. A
+bell appears on the dashboard while there is something in it, with the number you haven't read;
+the *Open notifications* command opens the same list from anywhere.
 
-Each entry can be **opened** (the note or view it is about), **snoozed** for ten minutes, an
-hour or until the same time tomorrow — it disappears and comes back unread — **marked done**
-when its source knows how (task reminders will), or **removed**. Closing the center counts
-as having read what was in it. Entries are kept for 30 days.
+Entries leave by themselves:
+
+- **a task** — once it is ticked, moved or deleted, wherever that was done, or after a week;
+- **a prayer** — once it is marked, or when the next one comes in;
+- **the morning plan and the evening review** — in the afternoon and at midnight;
+- **anything from another plugin** — after three days.
+
+The morning summary of tasks, a finished timer and an upcoming class pop up and are not kept.
+If quiet hours or *Only in the center* held one back, it stays in the list for three hours.
+
+The ring on the left marks a task done or a prayer prayed. Pressing the words opens what the
+entry is about. The **⋯** on the right **snoozes** it for ten minutes, an hour or until the same
+time tomorrow — it disappears and comes back unread — or **removes** it. Closing the center
+counts as having read what was in it.
 
 ## Nothing is lost
 
 When a reminder's moment passes with nobody there — Obsidian was closed, the computer was
-asleep — it is not dropped. The next time Zenith runs, it goes into the center marked
-**missed**, without popping up: "it's time for maghrib" two hours after maghrib would be a
+asleep — it is not dropped. If it still matters the next time Zenith runs, it goes into the
+center marked **missed**, without popping up: "it's time for maghrib" two hours after maghrib would be a
 wrong statement about the present. Zenith looks back up to three days for these.
 
 A reminder that a change moved into the past — you set it for ten minutes ago — was never

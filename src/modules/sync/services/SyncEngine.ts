@@ -933,6 +933,13 @@ export interface ExcluderOptions {
     carrySettings?: boolean;
 }
 
+/**
+ * Zenith itself. Each device gets its version from Obsidian: carried as files,
+ * one device's build landed in another's folder while that one was running, and
+ * a run cut short left the code of one version beside the styles of another.
+ */
+const OWN_CODE = ['main.js', 'manifest.json', 'styles.css'] as const;
+
 /** The parts of Zenith's `sync/` folder that travel, when settings sync is on. */
 const CARRIED_SETTINGS = ['outbox', 'journal'] as const;
 
@@ -970,7 +977,7 @@ export function buildExcluder(opts: ExcluderOptions): (key: string) => boolean {
     const ownState =
         pluginRel === null
             ? []
-            : [`${pluginRel}/sync`, `${pluginRel}/data.json`, `${pluginRel}/cache`];
+            : ['sync', 'data.json', 'cache', ...OWN_CODE].map((name) => `${pluginRel}/${name}`);
     const carried =
         opts.carrySettings && pluginRel
             ? CARRIED_SETTINGS.map((part) => `${pluginRel}/sync/${part}`)

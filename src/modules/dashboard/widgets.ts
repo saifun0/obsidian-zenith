@@ -54,6 +54,14 @@ export interface WidgetSettingsProps {
     instanceId: string;
 }
 
+/** Where a card leads. */
+export interface WidgetTarget {
+    /** The module whose view opens. */
+    module: string;
+    /** Said to the view before it opens: which of its pages to turn to. */
+    before?: () => void;
+}
+
 export interface DashboardWidgetDefinition {
     /** Unique id, e.g. "tasks.overview". Namespaced by module by convention. */
     id: string;
@@ -133,6 +141,12 @@ export interface DashboardWidgetDefinition {
      * Off by default: a picture and a chart fill the cell they are given.
      */
     autoHeight?: boolean;
+    /**
+     * The view the card is a corner of. Its name is then the way there — the
+     * one way, the same on every card — and "3 more" under its list leads to
+     * the same place. A widget draws no "open" button of its own.
+     */
+    opens?: WidgetTarget;
     /**
      * The card has no head: what it draws says what it is. A clock, a picture,
      * a line of text.

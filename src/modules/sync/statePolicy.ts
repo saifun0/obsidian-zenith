@@ -320,6 +320,7 @@ export const STATE_POLICY: Record<keyof ZenithSettings, KeyPolicy> = {
     // version number arriving from elsewhere would claim migrations had run
     // here that have not.
     settingsVersion: { scope: 'never' },
+    settingsMigratedTo: { scope: 'never' },
 };
 
 export type SettingsKey = keyof ZenithSettings;

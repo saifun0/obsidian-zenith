@@ -1,4 +1,6 @@
 import type { ModuleFs } from '../../../core/moduleFs';
+import { CURRENT_SETTINGS_VERSION } from '../../../store/settingsSlice';
+import { takeIn } from '../sharedForm';
 import { emptyState, type SharedState } from '../stateMerge';
 import {
     DEVICE_DOC_VERSION,
@@ -73,14 +75,21 @@ export class SyncStore {
 
     async readBase(selfId: string, peerId: string): Promise<SharedState | null> {
         const raw = await this.readJson(this.paths.base(selfId, peerId));
-        return raw ? toSharedState(raw) : null;
+        const state = raw ? toSharedState(raw) : null;
+        return state && takeIn(state);
     }
 
     async writeBase(selfId: string, peerId: string, state: SharedState): Promise<void> {
         await this.fs.mkdirp(this.paths.baseDir(selfId));
         await this.fs.write(
             this.paths.base(selfId, peerId),
-            JSON.stringify({ version: state.version, values: state.values, stamps: state.stamps })
+            JSON.stringify({
+                version: state.version,
+                // Taken in before it was merged, so in this version's form.
+                schema: Math.max(state.schema ?? 0, CURRENT_SETTINGS_VERSION),
+                values: state.values,
+                stamps: state.stamps,
+            })
         );
     }
 
@@ -173,11 +182,15 @@ export class SyncStore {
         const d = device as Record<string, unknown>;
         if (!isSafeDeviceId(d.id)) return null;
 
-        const state = toSharedState(raw);
+        // A format from after this version is known by its number alone: the
+        // device is there, and what it says waits for the update.
+        const state = isBeyondUs(raw.version)
+            ? { ...emptyState(), version: raw.version }
+            : toSharedState(raw);
         if (!state) return null;
 
         return {
-            ...state,
+            ...takeIn(state),
             device: {
                 id: d.id,
                 name: typeof d.name === 'string' && d.name.trim() ? d.name : d.id,
@@ -209,6 +222,10 @@ export class SyncStore {
     }
 }
 
+/** Whether a document is of a format this version cannot read. */
+export const isBeyondUs = (version: unknown): version is number =>
+    typeof version === 'number' && version > DEVICE_DOC_VERSION;
+
 /**
  * Coerce a parsed object into a `SharedState`, or null if it is not one.
  *
@@ -224,6 +241,7 @@ function toSharedState(raw: Record<string, unknown>): SharedState | null {
 
     const state = emptyState();
     state.version = typeof raw.version === 'number' ? raw.version : DEVICE_DOC_VERSION;
+    if (typeof raw.schema === 'number') state.schema = raw.schema;
     state.values = values;
     // Drop non-string stamps rather than the whole document: an unstamped key
     // reads as "never set here" and simply loses, which is recoverable.

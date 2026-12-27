@@ -156,6 +156,14 @@
     font-size: var(--zenith-fs-sm);
 }
 
+.zenith-sync__peerNote {
+    flex: 1 0 100%;
+    /* Under the name, past the icon. */
+    padding-inline-start: calc(16px + var(--zenith-space-8));
+    color: var(--zenith-warning-ink);
+    font-size: var(--zenith-fs-sm);
+}
+
 .zenith-sync__key {
     padding: 0.1em 0.4em;
     border-radius: var(--zenith-radius-xs);
@@ -453,159 +461,6 @@
     font-weight: 600;
     letter-spacing: var(--zenith-track-wide);
     user-select: all;
-}
-
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   The run notice
-
-   Obsidian's notices live in their own container at the top of the workspace,
-   outside `.zenith-root` — so none of the `--zenith-*` tokens resolve here and
-   these rules speak the theme's own variables instead. Getting that wrong is
-   invisible in a screenshot of the sync page and produces a black-on-black
-   notice on somebody else's theme.
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.zenith-syncnotice {
-    display: flex;
-    flex-direction: column;
-    gap: var(--zenith-space-6);
-    /* Wide enough for a rate and an estimate on one line, and no wider: the
-       notice sits over the user's notes for the length of a transfer. */
-    min-width: 15rem;
-    max-width: 22rem;
-}
-
-/* On a phone Obsidian stretches a notice across the screen and lays out what
-   is in it as a row, so this block came out only as wide as its own minimum:
-   the bar stopped two thirds of the way across, and the count sat beside the
-   title instead of at the end. There it takes the notice's whole width. */
-.is-phone .notice-message.zenith-syncnotice-host {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-.is-phone .zenith-syncnotice {
-    min-width: 0;
-    max-width: none;
-}
-
-.zenith-syncnotice__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--zenith-space-12);
-}
-
-.zenith-syncnotice__title {
-    font-weight: 600;
-}
-
-.zenith-syncnotice__count {
-    color: var(--text-muted);
-    font-size: 0.8em;
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-syncnotice__bar {
-    height: 5px;
-    border-radius: var(--zenith-radius-pill);
-    background: var(--background-modifier-border);
-    overflow: hidden;
-}
-
-.zenith-syncnotice__fill {
-    width: 0;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--interactive-accent);
-    transition: width var(--zenith-dur-base) var(--zenith-ease-standard);
-}
-
-.zenith-syncnotice__foot {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--zenith-space-12);
-}
-
-.zenith-syncnotice__rate {
-    min-width: 0;
-    color: var(--text-muted);
-    font-size: 0.8em;
-    font-variant-numeric: tabular-nums;
-}
-
-/* What the synced files take up on the server, once the run is over. */
-.zenith-syncnotice__stored {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--zenith-space-4);
-    flex: none;
-    color: var(--text-muted);
-    font-size: 0.8em;
-    font-variant-numeric: tabular-nums;
-}
-
-.zenith-syncnotice__stored:empty {
-    display: none;
-}
-
-.zenith-syncnotice__storedIcon {
-    display: inline-flex;
-}
-
-.zenith-syncnotice__storedIcon svg {
-    width: 12px;
-    height: 12px;
-}
-
-.zenith-syncnotice__rate.is-error {
-    color: var(--text-error);
-    font-variant-numeric: normal;
-}
-
-/* The way out of a notice that is reporting a plan rather than a transfer.
-   A held run has somewhere to go — the sync page, where the plan is waiting —
-   and a notice that named the problem without offering that would be telling
-   the user about a page they then have to go and find. */
-.zenith-syncnotice__link {
-    margin-top: var(--zenith-space-6);
-    color: var(--text-accent, var(--interactive-accent));
-    font-size: 0.85em;
-    cursor: pointer;
-}
-
-@media (hover: hover) {
-    .zenith-syncnotice__link:hover {
-        text-decoration: underline;
-    }
-}
-
-/* Pressed: the run finishes the files in flight, so the word stays a moment. */
-.zenith-syncnotice__stop.is-pending {
-    color: var(--text-muted);
-    cursor: default;
-    text-decoration: none;
-}
-
-/* The file in flight. Ellipsised from the left, because the end of a path is
-   the part that says which file this is. */
-.zenith-syncnotice__file {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    /* See `zenith-sync__progressFile`: the direction is for the ellipsis, and
-       the `<bdi>` inside is what stops it reordering the path. */
-    direction: rtl;
-    text-align: left;
-    color: var(--zenith-text-faint);
-    font-family: var(--font-monospace);
-    font-size: 0.72em;
-}
-
-/* Motion off means off — the bar jumps to each new share instead of easing to
-   it. `.zenith-root` is not an ancestor here, so this is matched on the body. */
-body.zenith-no-motion .zenith-syncnotice__fill {
-    transition: none;
 }
 
 /* ── The sync window, and the two versions of a note ──

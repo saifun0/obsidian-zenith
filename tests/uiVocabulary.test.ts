@@ -131,13 +131,16 @@ describe('one meter, not fourteen', () => {
 });
 
 describe('one target scale', () => {
-    it('states the sizes once and grows them for a finger', () => {
+    it('states the sizes once and grows what a finger can hit', () => {
         const ui = read(join(SRC, 'styles', 'ui.css'));
         // WCAG 2.2 SC 2.5.8 sets the floor at 24; 2.5.5 and Apple's HIG ask 44
-        // once the pointer is coarse. Both numbers live here and nowhere else.
+        // once the pointer is coarse. That is the box a finger hits, not the
+        // one that is drawn: drawn at 44, every button shouted. The numbers
+        // live here and nowhere else.
         expect(ui).toContain('--zenith-ctl-sm: 24px');
         const coarse = ui.slice(ui.indexOf('@media (pointer: coarse)'));
-        expect(coarse).toContain('--zenith-ctl-lg: 44px');
+        expect(coarse).toContain('--zenith-ctl-lg: 36px');
+        expect(coarse).toContain('--zenith-touch: 44px');
     });
 });
 

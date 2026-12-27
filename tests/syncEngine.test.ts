@@ -188,7 +188,9 @@ describe('buildExcluder', () => {
     it('lets the config folder through when asked, minus our own files', () => {
         const ex = buildExcluder({ ...base, includeConfigDir: true });
         expect(ex('.obsidian/workspace.json')).toBe(false);
-        expect(ex('.obsidian/plugins/zenith/main.js')).toBe(false);
+        expect(ex('.obsidian/plugins/dataview/main.js')).toBe(false);
+        // Each device has its Zenith from Obsidian, not from another device.
+        expect(ex('.obsidian/plugins/zenith/main.js')).toBe(true);
         expect(ex('.obsidian/plugins/zenith/data.json')).toBe(true);
     });
 

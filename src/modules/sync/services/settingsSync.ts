@@ -1,5 +1,6 @@
 import { debounce } from 'obsidian';
 import { useZenithStore } from '../../../store';
+import { CURRENT_SETTINGS_VERSION, type ZenithSettings } from '../../../store/settingsSlice';
 import { vaultModuleFs } from '../../../core/moduleFs';
 import { encode, next as nextStamp, parse, receive, zero, compare, type Hlc } from '../hlc';
 import {
@@ -16,6 +17,7 @@ import {
     type KeyConflict,
     type SharedState,
 } from '../stateMerge';
+import { keepUnread, readShared } from '../sharedForm';
 import {
     DEVICE_DOC_VERSION,
     syncPaths,
@@ -24,7 +26,7 @@ import {
     type JournalEntry,
 } from '../syncTypes';
 import { DeviceRegistry } from './deviceRegistry';
-import { SyncStore } from './syncStore';
+import { isBeyondUs, SyncStore } from './syncStore';
 import type ZenithPlugin from '../../../main';
 
 /**
@@ -294,17 +296,9 @@ export class SettingsSyncService {
         if (!this.store) return null;
         const settings = useZenithStore.getState().settings;
 
-        const values: Record<string, unknown> = {};
         const stamps: Record<string, string> = { ...this.published.stamps };
-        const moved: SettingsKey[] = [];
         const now = Date.now();
-
-        for (const key of SHARED_KEYS) {
-            if (settings[key] === undefined) continue;
-            const value = shareableValue(key, settings[key]);
-            values[key] = value;
-            if (!deepEqual(value, shareableValue(key, this.published.values[key]))) moved.push(key);
-        }
+        const { values, moved } = this.edits(settings);
 
         for (const key of moved) {
             this.clock = nextStamp(this.clock, now, this.registry.id);
@@ -313,7 +307,8 @@ export class SettingsSyncService {
 
         const state: SharedState = {
             version: DEVICE_DOC_VERSION,
-            values: values,
+            schema: CURRENT_SETTINGS_VERSION,
+            values,
             stamps,
         };
         const doc: DeviceDoc = { ...state, device: this.registry.record(now) };
@@ -349,6 +344,38 @@ export class SettingsSyncService {
     }
 
     /**
+     * The shared values as they go out, and which of them were edited here.
+     *
+     * A value that differs from the last publish only by having been read —
+     * a newer version's field dropped, a default filled in — was not edited:
+     * it goes out as it came, with the stamp it had. Without this, a device on
+     * an older version announced its poorer reading as its own newest choice,
+     * and the newer ones took it.
+     */
+    private edits(settings: ZenithSettings): {
+        values: Record<string, unknown>;
+        moved: SettingsKey[];
+    } {
+        const full = this.published.values;
+        const read = readShared(full);
+        const values: Record<string, unknown> = {};
+        const moved: SettingsKey[] = [];
+        for (const key of SHARED_KEYS) {
+            if (settings[key] === undefined) continue;
+            const value = shareableValue(key, settings[key]);
+            const was = shareableValue(key, full[key]);
+            const known = shareableValue(key, read[key]);
+            if (deepEqual(value, was)) values[key] = value;
+            else if (was !== undefined && deepEqual(value, known)) values[key] = was;
+            else {
+                values[key] = was === undefined ? value : keepUnread(key, known, value, was);
+                moved.push(key);
+            }
+        }
+        return { values, moved };
+    }
+
+    /**
      * Publish now if the store holds shared values we have not stamped yet.
      *
      * Cancels the pending debounce rather than racing it, so the flush and the
@@ -356,15 +383,7 @@ export class SettingsSyncService {
      */
     private async flushPending(): Promise<void> {
         const settings = useZenithStore.getState().settings;
-        const dirty = SHARED_KEYS.some(
-            (key) =>
-                settings[key] !== undefined &&
-                !deepEqual(
-                    shareableValue(key, settings[key]),
-                    shareableValue(key, this.published.values[key])
-                )
-        );
-        if (!dirty) return;
+        if (this.edits(settings).moved.length === 0) return;
         this.publishDebounced.cancel();
         await this.publish();
     }
@@ -514,8 +533,11 @@ export class SettingsSyncService {
             const seen: Array<{ peer: string; state: SharedState }> = [];
 
             for (const peer of peers) {
+                // Listed among the devices, but not to be merged with yet.
+                if (isBeyondUs(peer.version)) continue;
                 const peerState: SharedState = {
                     version: peer.version,
+                    schema: peer.schema,
                     values: peer.values,
                     stamps: peer.stamps,
                 };
@@ -576,9 +598,11 @@ export class SettingsSyncService {
         const patch: Record<string, unknown> = {};
         const before: Record<string, unknown> = {};
 
+        // What another version wrote is applied as this one reads it.
+        const read = readShared(merged.values);
         for (const key of changed) {
-            if (merged.values[key] === undefined) continue;
-            const value = withDeviceParts(key, merged.values[key], settings[key]);
+            if (read[key] === undefined) continue;
+            const value = withDeviceParts(key, read[key], settings[key]);
             if (deepEqual(value, settings[key])) continue;
             patch[key] = value;
             before[key] = settings[key];

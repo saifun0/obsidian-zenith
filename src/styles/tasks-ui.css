@@ -1493,7 +1493,7 @@ body.zenith-rtl .zenith-steps__foldbtn[aria-expanded='false'] > svg {
    pointer to come by. A long press is the menu. */
 @media (pointer: coarse) {
     .zenith-step__line {
-        --step-h: 48px;
+        --step-h: 44px;
     }
     .zenith-step__name {
         -webkit-touch-callout: none;
@@ -1507,8 +1507,8 @@ body.zenith-rtl .zenith-steps__foldbtn[aria-expanded='false'] > svg {
         display: none;
     }
     .zenith-step .zenith-status__btn {
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         margin-inline: -8px;
     }
     .zenith-step .zenith-step__undo {
@@ -1516,18 +1516,18 @@ body.zenith-rtl .zenith-steps__foldbtn[aria-expanded='false'] > svg {
     }
     .zenith-dialog .zenith-step input.zenith-step__rename,
     .zenith-dialog .zenith-step input.zenith-step__input {
-        height: 44px;
-        margin-block: calc((var(--step-h) - 44px) / 2);
+        height: 38px;
+        margin-block: calc((var(--step-h) - 38px) / 2);
         font-size: 16px;
     }
     .zenith-dialog .zenith-step textarea.zenith-step__notefield {
         font-size: 16px;
     }
     .zenith-step__props > .zenith-tsheet__prop.zenith-tsheet__prop.zenith-tsheet__prop {
-        min-height: 44px;
+        min-height: 36px;
     }
     .zenith-dialog .zenith-steps__fold > .zenith-steps__foldbtn {
-        min-height: 44px;
+        min-height: 36px;
     }
 }
 
@@ -1668,16 +1668,16 @@ body.zenith-rtl .zenith-steps__foldbtn[aria-expanded='false'] > svg {
         order: 4;
     }
     :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tline__name {
-        min-height: 48px;
+        min-height: 44px;
         font-size: var(--zenith-fs-2xl);
     }
     :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tlines__more {
-        min-height: 44px;
+        min-height: 36px;
         margin-inline-start: calc(19px + var(--zenith-space-8));
         font-size: var(--zenith-fs-xl);
     }
     :is(.zenith-root, .zenith-surface) .zenith-btn.zenith-tlines__fold {
-        min-height: 44px;
+        min-height: 36px;
         margin-inline-start: 0;
         font-size: var(--zenith-fs-xl);
     }

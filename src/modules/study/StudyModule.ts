@@ -96,6 +96,7 @@ export class StudyModule extends BaseModule {
                 rows: 4,
                 autoHeight: true,
                 order: 10,
+                opens: { module: 'study' },
                 component: StudyWidget,
             }),
             this.plugin.registerNavAction({

@@ -1,21 +1,23 @@
-import React, { useMemo, useState, type FC } from 'react';
-import { Check, Clock, X, type LucideIcon } from 'lucide-react';
+import React, { useState, type FC } from 'react';
+import {
+    Bell,
+    Check,
+    CircleCheck,
+    MoonStar,
+    MoreHorizontal,
+    NotebookPen,
+    type LucideIcon,
+} from 'lucide-react';
 import { useZenithStore } from '../../store';
 import { intlLocale, useTranslation, type Translator } from '../i18n';
 import { useNow } from '../useNow';
 import type { NotificationCenter } from './NotificationCenter';
-import {
-    clearRead,
-    markAllRead,
-    splitByDay,
-    visibleRecords,
-    type NotificationRecord,
-    type SnoozeChoice,
-} from './notificationState';
+import { removeRecord, type NotificationRecord, type SnoozeChoice } from './notificationState';
+import { useWaiting } from './useWaiting';
 import { commaList } from '../commaList';
-
 import { ICON } from '../../components/shared/iconSize';
 import { PageEmpty } from '../../components/shared/PageEmpty';
+
 const SNOOZES: SnoozeChoice[] = ['10m', '1h', 'tomorrow'];
 
 /**
@@ -44,76 +46,90 @@ function displayTitle(record: NotificationRecord, t: Translator): string {
     return t('prayer.notice.now', { prayer, time });
 }
 
-function when(record: NotificationRecord, today: boolean, t: Translator): string {
+/**
+ * When it was, less what the words say already: a task's own line names its
+ * hour, and "due at 16:00, 16:00" is the same thing twice.
+ */
+function when(record: NotificationRecord, now: number, t: Translator): string {
     const locale = intlLocale(t.locale);
     const date = new Date(record.at);
-    const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-    if (today) return time;
-    return `${date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}, ${time}`;
+    const today = date.toDateString() === new Date(now).toDateString();
+    const told = /\d{1,2}[:.]\d{2}/.test(`${record.title} ${record.body ?? ''}`);
+    return commaList(t, [
+        !today && date.toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+        !told && date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+    ]);
 }
 
+/** What a source is drawn as where there is nothing to tick. */
+const MARKS: Record<string, LucideIcon> = {
+    prayer: MoonStar,
+    tasks: CircleCheck,
+    rituals: NotebookPen,
+};
+
 /**
- * The center's list: today, then earlier.
+ * What still waits for something, newest first.
  *
- * A row opens what it is about. Its buttons are always there rather than
- * revealed on hover, because this is read on a phone as often as anywhere, and
- * a phone has no hover; "later" asks how much later right under the row.
+ * One list with no days over it: what is over leaves by itself, so there is
+ * seldom more here than fits a glance. A row is the state on the left — a ring
+ * to tick where it can be ticked from here — the words, which open what they
+ * are about, and one mark on the right with the rest of what can be done.
  */
 export const NotificationList: FC<{ center: NotificationCenter }> = ({ center }) => {
     const t = useTranslation();
-    const state = useZenithStore((s) => s.notifications);
     const update = useZenithStore((s) => s.updateNotifications);
     const now = useNow(60_000).getTime();
+    const waiting = useWaiting(center, now);
 
-    const { today, earlier } = useMemo(
-        () => splitByDay(visibleRecords(state, now), now),
-        [state, now]
-    );
-
-    const settings = useZenithStore((s) => s.settings);
-    /** The one whose "remind me in…" stands open under it. */
+    const from = useZenithStore((s) => s.settings.notifyQuietFrom);
+    const to = useZenithStore((s) => s.settings.notifyQuietTo);
+    /** The one whose choices stand open under it. */
     const [asking, setAsking] = useState<string | null>(null);
 
-    // Seen by being on screen, so "Clear" takes everything the list shows.
-    const clear = () => update((s) => clearRead(markAllRead(s, Date.now()), Date.now()));
+    const clear = () => update((s) => waiting.reduce((state, r) => removeRecord(state, r.id), s));
 
-    const row = (record: NotificationRecord, isToday: boolean) => {
+    const row = (record: NotificationRecord) => {
         const source = `notify.from.${record.source}`;
+        const title = displayTitle(record, t);
         const about = commaList(t, [
             t.has(source) && t(source),
             record.body,
-            when(record, isToday, t),
+            when(record, now, t),
             record.missed && t('notify.missed'),
         ]);
         const words = (
             <>
-                <span className="zenith-notify__title">{displayTitle(record, t)}</span>
+                <span className="zenith-notify__title">{title}</span>
                 <span className="zenith-notify__meta">{about}</span>
             </>
         );
-        const act = (key: string, Icon: LucideIcon, run: () => void, on = false) => (
-            <button
-                type="button"
-                className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--md"
-                aria-label={t(key)}
-                aria-expanded={key === 'notify.snooze' ? on : undefined}
-                title={t(key)}
-                onClick={run}
-            >
-                <Icon size={ICON.md} />
-            </button>
-        );
+        const Mark = MARKS[record.source] ?? Bell;
+        const open = asking === record.id;
         return (
             <li
                 key={record.id}
-                className={`zenith-notify__item ${record.readAt ? '' : 'is-unread'}`}
-                data-row={record.id}
+                className={`zenith-notify__item${record.readAt ? '' : ' is-unread'}`}
             >
+                {center.canComplete(record) ? (
+                    <button
+                        type="button"
+                        className="zenith-btn zenith-btn--icon zenith-btn--sm zenith-notify__tick"
+                        aria-label={`${t('notify.complete')}: ${title}`}
+                        title={t('notify.complete')}
+                        onClick={() => void center.complete(record)}
+                    >
+                        <Check size={ICON.sm} />
+                    </button>
+                ) : (
+                    <span className="zenith-notify__mark" aria-hidden="true">
+                        <Mark size={ICON.md} />
+                    </span>
+                )}
                 {record.open ? (
                     <button
                         type="button"
-                        className="zenith-notify__text is-link"
-                        title={t('notify.open')}
+                        className="zenith-notify__text"
                         onClick={() => void center.open(record)}
                     >
                         {words}
@@ -121,19 +137,19 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                 ) : (
                     <div className="zenith-notify__text">{words}</div>
                 )}
-                <div className="zenith-notify__actions">
-                    {act(
-                        'notify.snooze',
-                        Clock,
-                        () => setAsking((id) => (id === record.id ? null : record.id)),
-                        asking === record.id
-                    )}
-                    {center.canComplete(record) &&
-                        act('notify.complete', Check, () => void center.complete(record))}
-                    {act('notify.dismiss', X, () => center.dismiss(record))}
-                </div>
-                {asking === record.id && (
-                    <div className="zenith-notify__snooze">
+                <button
+                    type="button"
+                    className="zenith-btn zenith-btn--ghost zenith-btn--icon zenith-btn--sm"
+                    aria-label={t('notify.more')}
+                    aria-expanded={open}
+                    title={t('notify.more')}
+                    onClick={() => setAsking(open ? null : record.id)}
+                >
+                    <MoreHorizontal size={ICON.md} />
+                </button>
+                {open && (
+                    <div className="zenith-notify__choices">
+                        <span>{t('notify.snooze')}</span>
                         {SNOOZES.map((choice) => (
                             <button
                                 key={choice}
@@ -147,38 +163,35 @@ export const NotificationList: FC<{ center: NotificationCenter }> = ({ center })
                                 {t(`notify.snooze.${choice}`)}
                             </button>
                         ))}
+                        <button
+                            type="button"
+                            className="zenith-btn zenith-btn--word"
+                            onClick={() => center.dismiss(record)}
+                        >
+                            {t('notify.dismiss')}
+                        </button>
                     </div>
                 )}
             </li>
         );
     };
 
-    const { notifyQuietFrom: from, notifyQuietTo: to } = settings;
     const quiet = from >= 0 && from !== to;
-    const empty = today.length === 0 && earlier.length === 0;
     const hour = (h: number) => `${h}:00`;
 
     return (
         <div className="zenith-notify">
-            {empty && <PageEmpty lead={t('notify.empty')} />}
-            {today.length > 0 && (
-                <section>
-                    <h3 className="zenith-notify__day">{t('notify.today')}</h3>
-                    <ul className="zenith-notify__list">{today.map((r) => row(r, true))}</ul>
-                </section>
+            {waiting.length === 0 ? (
+                <PageEmpty lead={t('notify.empty')} />
+            ) : (
+                <ul className="zenith-notify__list">{waiting.map(row)}</ul>
             )}
-            {earlier.length > 0 && (
-                <section>
-                    <h3 className="zenith-notify__day">{t('notify.earlier')}</h3>
-                    <ul className="zenith-notify__list">{earlier.map((r) => row(r, false))}</ul>
-                </section>
-            )}
-            {(quiet || !empty) && (
+            {(quiet || waiting.length > 1) && (
                 <footer className="zenith-window__foot">
                     <span>
                         {quiet && t('notify.quietHours', { from: hour(from), to: hour(to) })}
                     </span>
-                    {!empty && (
+                    {waiting.length > 1 && (
                         <button
                             type="button"
                             className="zenith-btn zenith-btn--ghost"

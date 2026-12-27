@@ -52,6 +52,7 @@ export class TimerReminderService implements EventSource<TimerEvent> {
                 body: translatePlural(locale, 'utilities.timer.notify.body', event.minutes),
                 at: event.at,
                 open: { view: VIEW_TYPE_DASHBOARD },
+                passing: true,
             },
             false
         );

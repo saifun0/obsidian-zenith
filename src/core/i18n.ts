@@ -524,6 +524,7 @@ const EN: Dict = {
     'settings.about.version': 'version {version}',
     'update.available': 'Zenith {version} is out',
     'update.open': 'Update',
+    'update.have': 'You have {version}',
 
     // ── Common ──────────────────────────────────────
     'common.items.one': '{count} item',
@@ -794,7 +795,6 @@ const EN: Dict = {
     'tasks.goals.of': '{done} of {total}',
     'tasks.goals.ofHours': '{done} of {total} h',
     'projects.widget.active': '{count} in progress',
-    'calendar.widget.open': 'Open the calendar',
     'today.marked': '{count} of {total}',
     'journal.fact.streak.one': 'day in a row',
     'journal.fact.streak.other': 'days in a row',
@@ -863,6 +863,7 @@ const EN: Dict = {
     'dashboard.widget.removeFromDashboard': 'Remove from dashboard',
     'dashboard.widget.arrangeHint': '{name} — arrow keys to move',
     'dashboard.widget.settings': '{name} settings',
+    'dashboard.widget.open': 'Open',
     'dashboard.widget.preset': 'Width',
     'dashboard.widget.size.sm': 'Half',
     'dashboard.widget.size.md': 'Full',
@@ -971,7 +972,6 @@ const EN: Dict = {
     'prayer.tomorrow': 'tomorrow',
     'prayer.prevDay': 'Previous day',
     'prayer.nextDay': 'Next day',
-    'prayer.openFull': 'Open the full tracker',
     'prayer.mark': 'Mark',
     'prayer.doneMarked': '{done} of {total} marked',
     'prayer.band': 'The line of the day with the five prayers',
@@ -1511,6 +1511,8 @@ const EN: Dict = {
     'sync.peers.empty':
         'No other device has published yet. Open Zenith on another device to see it here.',
     'sync.peers.lastSeen': 'last seen {when}',
+    'sync.peers.older': 'Has the older {version}: update Zenith there',
+    'sync.peers.newer': 'Has the newer {version}: update Zenith here',
     'sync.result.alone':
         'Settings published. No other device has checked in yet, so there was nothing to merge.',
     'sync.result.agreed':
@@ -1554,7 +1556,6 @@ const EN: Dict = {
     'sync.undo': 'Undo',
     'sync.undone': 'Change undone.',
     'sync.auto.held': 'Sync is waiting for you',
-    'sync.auto.held.open': 'Open sync',
     'sync.auto.held.first_run_requires_review':
         'Nothing has been synced against this server yet, so the first run — {count} files — is for you to look over.',
     'sync.auto.held.too_many_changes':
@@ -2468,6 +2469,7 @@ const RU: Dict = {
     'settings.about.version': 'версия {version}',
     'update.available': 'Вышел Zenith {version}',
     'update.open': 'Обновить',
+    'update.have': 'У вас {version}',
 
     // ── Общее ───────────────────────────────────────
     'common.items.one': '{count} элемент',
@@ -2746,7 +2748,6 @@ const RU: Dict = {
     'tasks.goals.of': '{done} из {total}',
     'tasks.goals.ofHours': '{done} из {total} ч',
     'projects.widget.active': '{count} в работе',
-    'calendar.widget.open': 'Открыть календарь',
     'today.marked': '{count} из {total}',
     'journal.fact.streak.one': 'день подряд',
     'journal.fact.streak.few': 'дня подряд',
@@ -2826,6 +2827,7 @@ const RU: Dict = {
     'dashboard.widget.removeFromDashboard': 'Убрать с дашборда',
     'dashboard.widget.arrangeHint': '{name} — двигайте стрелками',
     'dashboard.widget.settings': 'Настройки: {name}',
+    'dashboard.widget.open': 'Открыть',
     'dashboard.widget.preset': 'Ширина',
     'dashboard.widget.size.sm': 'Половина',
     'dashboard.widget.size.md': 'Целиком',
@@ -2932,7 +2934,6 @@ const RU: Dict = {
     'prayer.tomorrow': 'завтра',
     'prayer.prevDay': 'Предыдущий день',
     'prayer.nextDay': 'Следующий день',
-    'prayer.openFull': 'Открыть полный трекер',
     'prayer.mark': 'Отметить',
     'prayer.doneMarked': '{done} из {total} отмечено',
     'prayer.band': 'Линия дня с пятью намазами',
@@ -3487,6 +3488,8 @@ const RU: Dict = {
     'sync.peers.empty':
         'Пока никто больше не отметился. Откройте Zenith на другом устройстве — оно появится здесь.',
     'sync.peers.lastSeen': 'был(о) {when}',
+    'sync.peers.older': 'Там старая версия {version}, обновите на нём Zenith',
+    'sync.peers.newer': 'Там версия новее, {version}: обновите Zenith здесь',
     'sync.result.alone': 'Настройки опубликованы. Других устройств пока не видно, сливать нечего.',
     'sync.result.agreed': 'Настройки опубликованы. Другие устройства уже согласны — менять нечего.',
     'sync.result.received.one': 'Получена {count} настройка с других устройств.',
@@ -3526,7 +3529,6 @@ const RU: Dict = {
     'sync.undo': 'Откатить',
     'sync.undone': 'Изменение откачено.',
     'sync.auto.held': 'Синхронизация ждёт вас',
-    'sync.auto.held.open': 'Открыть синхронизацию',
     'sync.auto.held.first_run_requires_review':
         'С этим сервером ещё ничего не синхронизировалось, поэтому первый запуск нужно подтвердить. Файлов: {count}.',
     'sync.auto.held.too_many_changes':

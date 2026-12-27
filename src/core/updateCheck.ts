@@ -1,7 +1,9 @@
-import { apiVersion, Notice, requestUrl } from 'obsidian';
+import { apiVersion, requestUrl } from 'obsidian';
+import { ZENITH_ICON } from './brandIcon';
 import { translateNow } from './i18n';
 import { GITHUB_REPO } from './links';
 import { isFeatureOn } from './useFeature';
+import { ZenithNotice } from './zenithNotice';
 
 /**
  * Telling you, once Obsidian has started, that a newer Zenith is out.
@@ -87,7 +89,7 @@ async function checkForUpdate(
     if (!isFeatureOn('core.updateCheck')) return;
     const status = await checkUpdateStatus(current);
     if (cancelled()) return;
-    if (status.kind === 'available') showNotice(pluginId, status.version);
+    if (status.kind === 'available') showNotice(pluginId, status.version, current);
 }
 
 /** The two fields read from the published manifest; anything else is no answer. */
@@ -125,27 +127,21 @@ function parseVersion(version: string): [number, number, number] | null {
     return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
 }
 
-function showNotice(pluginId: string, version: string): void {
-    const fragment = createFragment();
-    const root = fragment.createDiv({ cls: 'zenith-update-notice' });
-    root.createDiv({
-        cls: 'zenith-update-notice__title',
-        text: translateNow('update.available', { version }),
-    });
-    const link = root.createDiv({
-        cls: 'zenith-update-notice__link',
-        text: translateNow('update.open'),
-    });
-
-    // Until it is dealt with: pressed, it opens the update; anywhere else on
-    // the notice, Obsidian closes it until the next start.
-    const notice = new Notice(fragment, 0);
-    notice.containerEl.addClass('zenith-notice');
-    link.addEventListener('click', (e) => {
-        e.stopPropagation();
-        notice.hide();
-        // Obsidian's own link for a plugin's page in its browser, opened the
-        // way Obsidian opens one found in a note.
-        window.open(`obsidian://show-plugin?id=${encodeURIComponent(pluginId)}`);
+function showNotice(pluginId: string, version: string, current: string): void {
+    // Until it is dealt with: pressed, it opens the update; closed, it is gone
+    // until the next start.
+    new ZenithNotice({
+        mark: { icon: ZENITH_ICON },
+        title: translateNow('update.available', { version }),
+        body: translateNow('update.have', { version: current }),
+        action: {
+            label: translateNow('update.open'),
+            primary: true,
+            // Obsidian's own link for a plugin's page in its browser, opened
+            // the way Obsidian opens one found in a note.
+            run: () =>
+                window.open(`obsidian://show-plugin?id=${encodeURIComponent(pluginId)}`),
+        },
+        timeout: 0,
     });
 }

@@ -7,6 +7,13 @@ import { ritualEvents, type RitualEvent } from './rituals';
 
 export const RITUAL_SOURCE = 'rituals';
 
+/** When there is nothing left to offer: the day is half gone, or gone. */
+function endOfPart(event: RitualEvent): number {
+    const end = new Date(event.at);
+    end.setHours(event.kind === 'morning' ? Math.max(14, end.getHours() + 3) : 24, 0, 0, 0);
+    return end.getTime();
+}
+
 /**
  * The rituals' reminders, through the notification center: at the morning and
  * evening hours, while the rituals are on and their reminders asked for —
@@ -58,6 +65,9 @@ export class RitualReminderService implements EventSource<RitualEvent> {
                 title: translate(locale, `ritual.${event.kind}.title`),
                 body: translate(locale, `ritual.${event.kind}.remind`),
                 at: event.at,
+                group: RITUAL_SOURCE,
+                // The morning's is over by the afternoon, the evening's by midnight.
+                until: endOfPart(event),
                 open: { command: `${this.plugin.manifest.id}:ritual-${event.kind}` },
             },
             false

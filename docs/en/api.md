@@ -139,7 +139,7 @@ z.notifications.registerReminders({
 z.notifications.reschedule();       // after your data changes
 ```
 
-Notifications go to the center and pop up, like Zenith's own. Quiet hours apply to them, and the
+Notifications pop up and stay in the center for three days, unless opened or removed before. Quiet hours apply to them, and the
 user can keep your plugin to the center only: it is listed by name under *Settings → Zenith →
 Notifications → Only in the center*. A key is one occurrence, so the same key is never told
 twice. `open` can name a note (`path`), a view (`view`) or a command (`command`).

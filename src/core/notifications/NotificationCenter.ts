@@ -2,10 +2,13 @@ import { Notice, Platform } from 'obsidian';
 import { useZenithStore } from '../../store';
 import { featureEnabled } from '../features';
 import { openFileAtLine } from '../openInVault';
-import { resolveLocale, translate } from '../i18n';
+import { resolveLocale, translate, translateNow } from '../i18n';
+import { ZenithNotice } from '../zenithNotice';
 import type { EventSource, Scheduler, SourceEvent } from '../scheduler';
 import {
     addRecord,
+    DEFAULT_LIFE_MS,
+    isOver,
     isQuiet,
     markRead,
     removeRecord,
@@ -19,6 +22,18 @@ import {
 } from './notificationState';
 import type ZenithPlugin from '../../main';
 
+/** How long a passing word that could not be shown is still news. */
+const PASSING_LIFE_MS = 3 * 3_600_000;
+
+/** What a source is known by, on its notices and in the list. */
+export const SOURCE_ICONS: Readonly<Record<string, string>> = {
+    prayer: 'moon-star',
+    tasks: 'circle-check',
+    rituals: 'notebook-pen',
+    study: 'graduation-cap',
+    timer: 'timer',
+};
+
 /** What a source hands over to be told. */
 export interface NotificationDraft {
     /** The scheduler event's key — one occurrence, one record. */
@@ -30,12 +45,30 @@ export interface NotificationDraft {
     open?: OpenTarget;
     /** The source registered a way to mark this done. */
     completable?: boolean;
+    /** From when on it says nothing any more. Three days, unless said. */
+    until?: number;
+    /** Of these only the newest stands in the center. */
+    group?: string;
+    /**
+     * Shown and gone, never recorded: "your timer is up", or the morning's
+     * count of tasks, which the board shows all day anyway.
+     */
+    passing?: boolean;
+    /**
+     * How the center words it, where the notice counts down: "in 10 min" is
+     * no longer true by the time the list is opened.
+     */
+    kept?: { title?: string; body?: string };
 }
 
 /** What a source can do with its own notifications beyond opening them. */
 export interface SourceActions {
     /** Mark the thing done. Resolves false when it could not be. */
     complete?: (record: NotificationRecord) => Promise<boolean>;
+    /** Whether marking it done makes sense yet: a prayer's time has come in. */
+    ready?: (record: NotificationRecord) => boolean;
+    /** The thing was dealt with elsewhere, so the center has nothing to ask. */
+    settled?: (record: NotificationRecord) => boolean;
 }
 
 interface SnoozeEvent extends SourceEvent {
@@ -89,7 +122,12 @@ export class NotificationCenter implements EventSource<SnoozeEvent> {
     }
 
     canComplete(record: NotificationRecord): boolean {
-        return !!record.completable && !!this.actions.get(record.source)?.complete;
+        const actions = this.actions.get(record.source);
+        return !!record.completable && !!actions?.complete && (actions.ready?.(record) ?? true);
+    }
+
+    settled(record: NotificationRecord): boolean {
+        return this.actions.get(record.source)?.settled?.(record) ?? false;
     }
 
     // ── Telling ─────────────────────────────────────
@@ -108,34 +146,59 @@ export class NotificationCenter implements EventSource<SnoozeEvent> {
             id: `${draft.key}@${now}`,
             key: draft.key,
             source: draft.source,
-            title: draft.title,
-            body: draft.body,
+            title: draft.kept?.title ?? draft.title,
+            body: draft.kept?.body ?? draft.body,
             at: draft.at,
             createdAt: now,
             open: draft.open,
             completable: draft.completable,
+            until: draft.until ?? draft.at + DEFAULT_LIFE_MS,
+            ...(draft.group ? { group: draft.group } : {}),
             ...(late ? { missed: true } : {}),
         };
-        if (this.recording) this.update((s) => addRecord(s, record, now));
-        if (!late) this.popup(record);
+        const shows = !late && this.mayShow(record.source, now);
+        // A passing word is not kept once it has been shown, nor when it is
+        // late. Held back by quiet hours or by "only in the center", the list
+        // is the one place it can be read, for as long as it is still news.
+        if (draft.passing && !shows) record.until = draft.at + PASSING_LIFE_MS;
+        const keeps = !draft.passing || (!shows && !late);
+        // Missed and over already — yesterday's maghrib — is not worth a line.
+        if (this.recording && keeps && !isOver(record, now)) {
+            this.update((s) => addRecord(s, record, now));
+        }
+        if (!late) this.popup({ ...record, title: draft.title, body: draft.body });
+    }
+
+    /** Whether the hour and the source let anything pop up. */
+    private mayShow(source: string, now: number): boolean {
+        const { settings } = useZenithStore.getState();
+        return (
+            !settings.notifyMuted.includes(source) &&
+            !isQuiet(now, settings.notifyQuietFrom, settings.notifyQuietTo)
+        );
     }
 
     /** Show it, if the hour and the source allow. */
     private popup(record: NotificationRecord): void {
         const { settings } = useZenithStore.getState();
-        if (settings.notifyMuted.includes(record.source)) return;
-        if (isQuiet(Date.now(), settings.notifyQuietFrom, settings.notifyQuietTo)) return;
+        if (!this.mayShow(record.source, Date.now())) return;
 
-        const fragment = createFragment((frag) => {
-            const box = frag.createDiv({ cls: 'zenith-notice' });
-            box.createDiv({ cls: 'zenith-notice__title', text: record.title });
-            if (record.body) box.createDiv({ cls: 'zenith-notice__body', text: record.body });
-            if (record.open) {
-                box.addClass('is-clickable');
-                box.addEventListener('click', () => void this.open(record));
-            }
+        // One thing to press. Marking it done, where that can be done from
+        // here; putting it off, where it is in the center to come back from.
+        const kept = this.state.records.some((r) => r.id === record.id);
+        const action = this.canComplete(record)
+            ? { label: translateNow('notify.done'), run: () => void this.complete(record) }
+            : kept
+              ? { label: translateNow('notify.later'), run: () => this.snooze(record, '10m') }
+              : undefined;
+        new ZenithNotice({
+            mark: { icon: SOURCE_ICONS[record.source] ?? 'bell', tone: 'accent' },
+            title: record.title,
+            body: record.body,
+            action,
+            onPress: record.open && (() => void this.open(record)),
+            timeout: 10_000,
         });
-        new Notice(fragment, 10_000);
 
         if (settings.notifySystem && Platform.isDesktopApp) this.system(record);
     }
@@ -166,7 +229,11 @@ export class NotificationCenter implements EventSource<SnoozeEvent> {
     // ── Acting on a record ──────────────────────────
 
     async open(record: NotificationRecord): Promise<void> {
-        this.update((s) => markRead(s, record.id, Date.now()));
+        // Opened is dealt with, unless there is something to be done there: a
+        // task stays until it is ticked.
+        this.update((s) =>
+            record.completable ? markRead(s, record.id, Date.now()) : removeRecord(s, record.id)
+        );
         const target = record.open;
         if (!target) return;
         if ('path' in target) {
@@ -228,7 +295,11 @@ export class NotificationCenter implements EventSource<SnoozeEvent> {
     deliver(event: SnoozeEvent, late: boolean): void {
         const record = this.state.records.find((r) => r.id === event.id);
         if (!record) return;
-        this.update((s) => wakeRecord(s, record.id));
+        if (this.settled(record)) {
+            this.update((s) => removeRecord(s, record.id));
+            return;
+        }
+        this.update((s) => wakeRecord(s, record.id, Date.now()));
         if (!late) this.popup(record);
     }
 }

@@ -95,6 +95,7 @@ export class PrayerModule extends BaseModule {
                 rows: 4,
                 autoHeight: true,
                 order: 25,
+                opens: { module: 'prayer' },
                 component: PrayerWidget,
             }),
             this.plugin.registerNavAction({

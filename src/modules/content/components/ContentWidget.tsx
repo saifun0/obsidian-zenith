@@ -10,6 +10,7 @@ import type { ContentItem } from '../../../store/contentSlice';
 import type { ContentTypeConfig } from '../../../core/contentTypes';
 import type { DashboardWidgetProps } from '../../dashboard/widgets';
 import { ROOM_MEDIUM, ROOM_WIDE, useCardNote, useCardRoom } from '../../dashboard/cardRoom';
+import { CardMore } from '../../dashboard/components/CardMore';
 import { WidgetEmpty } from '../../dashboard/components/WidgetEmpty';
 import { useLibraryItems } from '../useContentTypes';
 import { bumpProgress } from '../services/contentActions';
@@ -50,15 +51,12 @@ export const ContentWidget: FC<DashboardWidgetProps> = () => {
             : ''
     );
 
-    const openLibrary = useCallback(() => {
-        void plugin.moduleManager.get('content')?.activateView();
-    }, [plugin]);
     const open = useCallback(
         (item: ContentItem) => {
             setFocusContentId(item.id);
-            openLibrary();
+            void plugin.moduleManager.get('content')?.activateView();
         },
-        [openLibrary, setFocusContentId]
+        [plugin, setFocusContentId]
     );
     const bump = useCallback(
         async (item: ContentItem, delta: number) => {
@@ -83,16 +81,19 @@ export const ContentWidget: FC<DashboardWidgetProps> = () => {
 
     if (room.width < ROOM_MEDIUM) {
         return (
-            <ul className="zenith-lib__covers">
-                {from.slice(0, COVERS).map((item) => (
-                    <LibraryCover
-                        key={item.id}
-                        item={item}
-                        type={types.typeOf(item.type)}
-                        onOpen={open}
-                    />
-                ))}
-            </ul>
+            <>
+                <ul className="zenith-lib__covers">
+                    {from.slice(0, COVERS).map((item) => (
+                        <LibraryCover
+                            key={item.id}
+                            item={item}
+                            type={types.typeOf(item.type)}
+                            onOpen={open}
+                        />
+                    ))}
+                </ul>
+                <CardMore count={from.length - COVERS} />
+            </>
         );
     }
 
@@ -115,15 +116,7 @@ export const ContentWidget: FC<DashboardWidgetProps> = () => {
                     />
                 ))}
             </ul>
-            {from.length > shown.length && (
-                <button
-                    type="button"
-                    className="zenith-btn zenith-btn--word zenith-wmore"
-                    onClick={openLibrary}
-                >
-                    {t('tasks.lines.more', { count: from.length - shown.length })}
-                </button>
-            )}
+            <CardMore count={from.length - shown.length} />
         </>
     );
 };

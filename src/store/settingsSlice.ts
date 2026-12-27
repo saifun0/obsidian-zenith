@@ -462,6 +462,15 @@ export interface ZenithSettings {
      * versioning" — see `loadSettings`.
      */
     settingsVersion: number;
+    /**
+     * The newest version these settings have been through, which going back
+     * does not lower. An older Zenith writes its own number into
+     * `settingsVersion` — on a device not updated yet, or after a downgrade —
+     * and the next start on this one would run its one-time steps again, over
+     * whatever was chosen since. It keeps keys it does not know, so this one
+     * comes back as it was.
+     */
+    settingsMigratedTo: number;
     /** Temperature unit for the weather widget */
     weatherUnit: WeatherUnit;
     /** Show the hourly forecast section in the weather widget */
@@ -930,6 +939,7 @@ export const DEFAULT_SETTINGS: ZenithSettings = {
     studyTermEnd: '',
     studyRemindBefore: 10,
     settingsVersion: CURRENT_SETTINGS_VERSION,
+    settingsMigratedTo: CURRENT_SETTINGS_VERSION,
     weatherUnit: 'c',
     weatherShowHourly: true,
     weatherShowSun: true,
@@ -1058,8 +1068,12 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
     // the five sentinel-based migrations below still apply to it — they
     // are deliberately left exactly as written. Anything newer skips
     // them and takes ordered `from < N` migrations instead.
-    const from = saved.settingsVersion ?? 1;
+    const from = Math.max(
+        versionOf(saved.settingsVersion) ?? 1,
+        versionOf(saved.settingsMigratedTo) ?? 1
+    );
     merged.settingsVersion = CURRENT_SETTINGS_VERSION;
+    merged.settingsMigratedTo = Math.max(from, CURRENT_SETTINGS_VERSION);
     if (from <= 1) applyLegacyMigrations(saved, merged);
 
     // ── v2 → v3 ──
@@ -1218,6 +1232,10 @@ export function normalizeSettings(rawSaved: Partial<ZenithSettings>): ZenithSett
 
     return merged;
 }
+
+/** A version as `data.json` holds it, or null for what is not one. */
+const versionOf = (raw: unknown): number | null =>
+    typeof raw === 'number' && Number.isFinite(raw) ? raw : null;
 
 /**
  * Migrations for a config written before settings were versioned.

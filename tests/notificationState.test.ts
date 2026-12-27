@@ -12,7 +12,6 @@ import {
     removeRecord,
     snoozeRecord,
     snoozeUntil,
-    splitByDay,
     unreadCount,
     visibleRecords,
     wakeRecord,
@@ -92,7 +91,7 @@ describe('snoozing', () => {
         // Snoozed ones are not read by "read all" — they are not showing.
         expect(markAllRead(s, NOW)).toBe(s);
 
-        s = wakeRecord(s, 'a');
+        s = wakeRecord(s, 'a', NOW);
         expect(visibleRecords(s, NOW + HOUR)).toHaveLength(1);
         expect(unreadCount(s, NOW + HOUR)).toBe(1);
         expect(s.records[0].snoozedUntil).toBeUndefined();
@@ -129,14 +128,32 @@ describe('quiet hours', () => {
 });
 
 describe('the list', () => {
-    it('splits today from earlier', () => {
-        const yesterday = NOW - 24 * HOUR;
-        const { today, earlier } = splitByDay(
-            [record('now'), record('then', { at: yesterday })],
-            NOW
-        );
-        expect(today.map((r) => r.id)).toEqual(['now']);
-        expect(earlier.map((r) => r.id)).toEqual(['then']);
+    const ids = (list: NotificationRecord[]) => list.map((r) => r.id);
+
+    it('lets go of a record once its moment has passed', () => {
+        const s = addRecord(EMPTY_NOTIFICATIONS, record('asr', { until: NOW + HOUR }), NOW);
+        expect(ids(visibleRecords(s, NOW))).toEqual(['asr']);
+        expect(unreadCount(s, NOW)).toBe(1);
+        // Not even the bell is lit by it, before anything clears it away.
+        expect(visibleRecords(s, NOW + HOUR)).toEqual([]);
+        expect(unreadCount(s, NOW + HOUR)).toBe(0);
+    });
+
+    it('keeps one record of a group, the newest', () => {
+        let s = addRecord(EMPTY_NOTIFICATIONS, record('dhuhr', { group: 'prayer' }), NOW);
+        s = addRecord(s, record('task'), NOW);
+        s = addRecord(s, record('asr', { group: 'prayer' }), NOW);
+        expect(ids(visibleRecords(s, NOW))).toEqual(['asr', 'task']);
+    });
+
+    it('brings back what was put off, over or not', () => {
+        let s = addRecord(EMPTY_NOTIFICATIONS, record('a', { until: NOW + HOUR }), NOW);
+        s = snoozeRecord(s, 'a', NOW + 5 * HOUR);
+        const later = NOW + 5 * HOUR + 1;
+        s = addRecord(s, record('b', { createdAt: later, at: later }), NOW + 2 * HOUR);
+        expect(ids(s.records)).toContain('a');
+        s = wakeRecord(s, 'a', later);
+        expect(ids(visibleRecords(s, later))).toContain('a');
     });
 });
 
@@ -150,5 +167,20 @@ describe('what data.json holds', () => {
         });
         expect(s.records.map((r) => r.id)).toEqual(['good']);
         expect(s.watermark).toBeNull();
+    });
+
+    it('does not open on the month of reminders 0.9.0 kept', () => {
+        const at = NOW - 20 * 24 * HOUR;
+        const s = normalizeNotifications({
+            records: [
+                record('prayer', { at, createdAt: at }),
+                record('digest', { source: 'tasks', key: 'tasks-digest:2026-09-23' }),
+                record('timer', { source: 'timer' }),
+                record('task', { source: 'tasks', key: 'task:2026-09-23T11:30:a.md:x' }),
+                record('theirs', { source: 'zenith-ecampus' }),
+            ],
+        });
+        const shown = visibleRecords(s, NOW + 1).map((r) => r.id);
+        expect(shown).toEqual(['task', 'theirs']);
     });
 });

@@ -65,6 +65,7 @@ export class ProjectsModule extends BaseModule {
                 order: 14,
                 // Two projects in a cell four rows tall is mostly an empty cell.
                 autoHeight: true,
+                opens: { module: 'projects' },
                 component: ProjectsWidget,
             })
         );

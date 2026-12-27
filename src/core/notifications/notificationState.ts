@@ -38,6 +38,10 @@ export interface NotificationRecord {
     open?: OpenTarget;
     /** The source can mark the thing it is about as done. */
     completable?: boolean;
+    /** From then on it says nothing any more: the next prayer has come in. */
+    until?: number;
+    /** Of these only the newest stands: one prayer, one evening review. */
+    group?: string;
 }
 
 export interface NotificationState {
@@ -48,31 +52,44 @@ export interface NotificationState {
 
 export const EMPTY_NOTIFICATIONS: NotificationState = { records: [], watermark: null };
 
-/** How long a record is kept. */
-export const HISTORY_MS = 30 * 86_400_000;
+const DAY_MS = 86_400_000;
 
 /**
- * How many records are kept at most, oldest going first. A month of five
- * prayer reminders a day is a hundred and fifty; the rest is room.
+ * How long a record is kept at most. The center holds what still waits for
+ * something, not a history: it used to keep a month of everything, and a bell
+ * that is lit by last Tuesday's prayer is a bell nobody looks at.
  */
-export const MAX_RECORDS = 300;
+export const HISTORY_MS = 7 * DAY_MS;
 
-/** Records past their month, and past the limit, dropped. Newest first. */
+/** How long a record stands whose source did not say: another plugin's. */
+export const DEFAULT_LIFE_MS = 3 * DAY_MS;
+
+/** How many records are kept at most, oldest going first. */
+export const MAX_RECORDS = 100;
+
+/** Its moment has passed; one put off is waiting for the time it was put off to. */
+export const isOver = (r: NotificationRecord, now: number): boolean =>
+    r.until !== undefined && r.until <= now && !isSnoozed(r, now);
+
+/** Records past their time, and past the limit, dropped. Newest first. */
 function trimmed(records: NotificationRecord[], now: number): NotificationRecord[] {
     return records
-        .filter((r) => now - r.createdAt <= HISTORY_MS || (r.snoozedUntil ?? 0) > now)
+        .filter((r) => isSnoozed(r, now) || (now - r.createdAt <= HISTORY_MS && !isOver(r, now)))
         .sort((a, b) => b.at - a.at)
         .slice(0, MAX_RECORDS);
 }
 
-/** Add a record, unless its occurrence is already there. */
+/** Add a record, unless its occurrence is already there. It takes its group's place. */
 export function addRecord(
     state: NotificationState,
     record: NotificationRecord,
     now: number
 ): NotificationState {
     if (state.records.some((r) => r.key === record.key)) return state;
-    return { ...state, records: trimmed([record, ...state.records], now) };
+    const others = record.group
+        ? state.records.filter((r) => r.group !== record.group || isSnoozed(r, now))
+        : state.records;
+    return { ...state, records: trimmed([record, ...others], now) };
 }
 
 function update(
@@ -121,9 +138,11 @@ export function snoozeRecord(
 }
 
 /** A snooze that has come round: showing again, and unread. */
-export function wakeRecord(state: NotificationState, id: string): NotificationState {
+export function wakeRecord(state: NotificationState, id: string, now: number): NotificationState {
     return update(state, id, (r) => {
         const woken = { ...r };
+        // Asked for again by hand, it has a day of its own from here.
+        woken.until = now + DAY_MS;
         delete woken.snoozedUntil;
         delete woken.readAt;
         return woken;
@@ -133,13 +152,13 @@ export function wakeRecord(state: NotificationState, id: string): NotificationSt
 export const isSnoozed = (r: NotificationRecord, now: number): boolean =>
     (r.snoozedUntil ?? 0) > now;
 
-/** Records to show, newest first — the snoozed ones wait out of sight. */
+/** Records to show, newest first: neither put off nor over. */
 export function visibleRecords(state: NotificationState, now: number): NotificationRecord[] {
-    return state.records.filter((r) => !isSnoozed(r, now));
+    return state.records.filter((r) => !isSnoozed(r, now) && !isOver(r, now));
 }
 
 export function unreadCount(state: NotificationState, now: number): number {
-    return state.records.filter((r) => !r.readAt && !isSnoozed(r, now)).length;
+    return visibleRecords(state, now).filter((r) => !r.readAt).length;
 }
 
 export type SnoozeChoice = '10m' | '1h' | 'tomorrow';
@@ -164,17 +183,17 @@ export function isQuiet(now: number, from: number, to: number): boolean {
     return from < to ? hour >= from && hour < to : hour >= from || hour < to;
 }
 
-/** Records from today, and the rest. */
-export function splitByDay(
-    records: NotificationRecord[],
-    now: number
-): { today: NotificationRecord[]; earlier: NotificationRecord[] } {
-    const start = new Date(now);
-    start.setHours(0, 0, 0, 0);
-    const today: NotificationRecord[] = [];
-    const earlier: NotificationRecord[] = [];
-    for (const r of records) (r.at >= start.getTime() ? today : earlier).push(r);
-    return { today, earlier };
+/**
+ * How long a record written before `until` existed has left. Up to 0.9.0 every
+ * reminder was kept for a month, so the first start after the update would
+ * otherwise open on all of them.
+ */
+function untilOf(r: NotificationRecord): number {
+    if (r.until !== undefined) return r.until;
+    if (r.source === 'tasks') return r.key.startsWith('tasks-digest:') ? r.at : r.at + HISTORY_MS;
+    if (r.source === 'prayer' || r.source === 'rituals') return r.at + 3 * 3_600_000;
+    if (r.source === 'study' || r.source === 'timer') return r.at;
+    return r.at + DEFAULT_LIFE_MS;
 }
 
 /**
@@ -186,7 +205,8 @@ export function normalizeNotifications(raw: unknown): NotificationState {
     if (!raw || typeof raw !== 'object') return EMPTY_NOTIFICATIONS;
     const obj = raw as { records?: unknown; watermark?: unknown };
     const records = Array.isArray(obj.records)
-        ? obj.records.filter(
+        ? obj.records
+              .filter(
               (r): r is NotificationRecord =>
                   !!r &&
                   typeof r === 'object' &&
@@ -196,7 +216,8 @@ export function normalizeNotifications(raw: unknown): NotificationState {
                   typeof (r as NotificationRecord).title === 'string' &&
                   typeof (r as NotificationRecord).at === 'number' &&
                   typeof (r as NotificationRecord).createdAt === 'number'
-          )
+              )
+              .map((r) => (r.until === undefined ? { ...r, until: untilOf(r) } : r))
         : [];
     const watermark = typeof obj.watermark === 'number' ? obj.watermark : null;
     return { records, watermark };
