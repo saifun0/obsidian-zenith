@@ -44,7 +44,7 @@ export function summarizeRun(result: SyncRunResult): RunSummary {
 function kindOf(decision: SyncDecision): Exclude<keyof RunSummary, 'failed'> {
     if (decision.startsWith('conflict_')) return 'conflicts';
     if (decision.endsWith('_delete_remote') || decision.endsWith('_delete_local')) return 'deleted';
-    return decision.endsWith('_push') ? 'sent' : 'received';
+    return decision.endsWith('_push') || decision.endsWith('_move_remote') ? 'sent' : 'received';
 }
 
 /** What a device remembers of its sync between starts. */

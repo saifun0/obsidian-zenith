@@ -21,7 +21,8 @@ vi.mock('../src/modules/sync/services/remotes/webdavRemote', () => ({
         readonly kind = 'webdav';
         readonly id: string;
         constructor(config: { url: string }) {
-            this.id = `webdav-${config.url}`;
+            // As the real one is: fit for a file name, or nothing is remembered.
+            this.id = `webdav-${config.url.replace(/\W+/g, '-')}`;
         }
         checkConnection() {
             return Promise.resolve({ ok: true });
@@ -213,5 +214,42 @@ describe('the list kept between runs', () => {
         world.server['a.md'] = { data: 'hello again', mtime: 900_000 };
         world.refused = 'a.md';
         expect(await run()).toBeNull();
+    });
+});
+
+describe('files renamed here', () => {
+    const changes = (service: object) =>
+        (service as { pathChanges: { from: string; to: string }[] }).pathChanges;
+    const run = async (service: InstanceType<typeof FileSyncService>) =>
+        service.apply((await service.preview())!, true);
+
+    it('are remembered until a run has carried them, and no longer', async () => {
+        const service = new FileSyncService(fakePlugin(), 'dev1', () => 'desktop');
+        world.vault['a.md'] = { data: 'hello', mtime: 1000 };
+        await run(service);
+        world.vault['b.md'] = { data: 'hello, edited', mtime: 2000 };
+        delete world.vault['a.md'];
+        service.renamed('a.md', 'b.md');
+        // The server cannot rename, and somebody edited the note there.
+        world.server['a.md'] = { data: 'hello there', mtime: 900_000 };
+        world.refused = 'a.md';
+        await run(service);
+        expect(changes(service)).toHaveLength(1);
+        world.refused = null;
+        await run(service);
+        expect(changes(service)).toEqual([]);
+        expect(Object.keys(world.server)).toContain('b.md');
+        expect(world.server['a.md']).toBeUndefined();
+    });
+
+    it('do not include the ones a run renamed', async () => {
+        const service = new FileSyncService(fakePlugin(), 'dev1', () => 'desktop');
+        world.server['a.md'] = { data: 'hello', mtime: 1000 };
+        world.server['b.md'] = { data: 'other', mtime: 1000 };
+        await run(service);
+        service.renamed('a.md', 'b.md');
+        expect(changes(service)).toEqual([]);
+        service.renamed('a.md', 'by hand.md');
+        expect(changes(service)).toHaveLength(1);
     });
 });

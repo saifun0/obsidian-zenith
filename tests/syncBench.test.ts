@@ -33,6 +33,16 @@ const KINDS: Record<string, Omit<WorldOptions, 'seed'>> = {
         overlap: true,
         faults: 0.05,
     },
+    'renames, and a server that knows a file by its id': {
+        renames: 'id',
+        quick: true,
+        devices: 3,
+        steps: 40,
+        overlap: true,
+        faults: 0.05,
+    },
+    'renames, and a server that has hashes': { renames: 'hash', overlap: true, faults: 0.05 },
+    'renames, and a server that knows nothing of them': { renames: 'nothing', overlap: true },
     'no memory of what the notes were': { overlap: true, faults: 0.05, noBases: true },
     'both copies kept on a conflict': {
         overlap: true,

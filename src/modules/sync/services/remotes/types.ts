@@ -142,6 +142,12 @@ export interface SyncRemote {
     readonly guardsWrites?: boolean;
 
     /**
+     * Two files here with one etag hold the same bytes. Not so where an etag
+     * numbers versions, or is made of a size and a time.
+     */
+    readonly etagIsHash?: boolean;
+
+    /**
      * Whether this path can be stored here at all. Absent means always.
      *
      * Asked before planning rather than discovered on upload, because the
@@ -211,4 +217,12 @@ export interface SyncRemote {
 
     /** Already gone is fine. `expected` as for `write`. */
     remove(key: string, expected?: ExpectedVersion): Promise<void>;
+
+    /**
+     * Give a file another path, contents and all, and answer with it as it is
+     * there. Throws `RemoteChangedError` when it is not where it was, or when
+     * something else is where it should go. Null when the server would not do
+     * it, and it has to be done by hand; absent where it never can be.
+     */
+    move?(from: string, to: string): Promise<FileEntity | null>;
 }

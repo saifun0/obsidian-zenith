@@ -7,6 +7,7 @@ import {
     FileX,
     Folder,
     GitMerge,
+    PenLine,
     Trash2,
     type LucideIcon,
 } from 'lucide-react';
@@ -235,6 +236,7 @@ export const SyncQuickWindow: FC<{ onClose: () => void }> = ({ onClose }) => {
                                 key={item.key}
                                 icon={act?.icon ?? GitMerge}
                                 name={item.key}
+                                note={renamedFrom(item, t)}
                                 warn={act ? act.warn : true}
                             >
                                 {t(act?.key ?? 'sync.act.merge')}
@@ -367,6 +369,8 @@ const ACTS: Partial<Record<SyncDecision, { icon: LucideIcon; key: string; warn?:
     local_is_modified_then_push: { icon: ArrowUp, key: 'sync.act.send' },
     remote_is_created_then_pull: { icon: ArrowDown, key: 'sync.act.get' },
     remote_is_modified_then_pull: { icon: ArrowDown, key: 'sync.act.get' },
+    local_is_renamed_then_move_remote: { icon: PenLine, key: 'sync.act.rename' },
+    remote_is_renamed_then_move_local: { icon: PenLine, key: 'sync.act.rename' },
     local_is_deleted_thus_also_delete_remote: {
         icon: Trash2,
         key: 'sync.act.dropThere',
@@ -378,6 +382,16 @@ const ACTS: Partial<Record<SyncDecision, { icon: LucideIcon; key: string; warn?:
         warn: true,
     },
 };
+
+/** The name a file is about to lose, on whichever side still has it. */
+function renamedFrom(
+    { key, renamed }: SyncPlanItem,
+    t: (key: string, vars?: Record<string, string>) => string
+): string | undefined {
+    if (!renamed) return undefined;
+    const old = renamed.local === key ? renamed.remote : renamed.local;
+    return old === key ? undefined : t('sync.act.renamedFrom', { name: old });
+}
 
 /**
  * Deletions first, then what has to be settled, then the rest: a short list

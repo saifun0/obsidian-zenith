@@ -40,9 +40,11 @@ describe('what a run did', () => {
                 ['e', 'remote_is_deleted_thus_also_delete_local'],
                 ['f', 'conflict_created_then_keep_both'],
                 ['g', 'equal'],
+                ['h', 'local_is_renamed_then_move_remote'],
+                ['i', 'remote_is_renamed_then_move_local'],
             ])
         );
-        expect(summary).toEqual({ sent: 2, received: 1, deleted: 2, conflicts: 1, failed: 0 });
+        expect(summary).toEqual({ sent: 3, received: 2, deleted: 2, conflicts: 1, failed: 0 });
     });
 
     it('counts a failed file as failed, not as moved', () => {

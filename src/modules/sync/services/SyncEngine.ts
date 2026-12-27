@@ -5,10 +5,19 @@ import {
     type ForceDirection,
     type PlanOptions,
     type PrevSyncRecord,
+    type Rename,
     type SyncPlan,
     type SyncPlanItem,
 } from '../fileSyncTypes';
-import { buildForcedPlan, buildSyncPlan, lookalikes, toPrevRecord } from './syncPlan';
+import {
+    buildForcedPlan,
+    buildSyncPlan,
+    lookalikes,
+    remoteSide,
+    sameRemote,
+    toPrevRecord,
+} from './syncPlan';
+import { findRenames, originOf, type PathChange } from './renames';
 import { mergeMarkdown, type MergeNote, type MergeOptions } from './conflictResolve';
 import { mergeCanvas } from './canvasMerge';
 import { MAX_BASE_BYTES, stampOf, type BaseStore } from './baseStore';
@@ -57,6 +66,8 @@ export interface EngineOptions {
     index?: () => Iterable<{ path: string; size: number; mtime: number }>;
     /** Whether somebody is typing in this note right now. */
     busy?: (path: string) => boolean;
+    /** What Obsidian has renamed, oldest first, in vault paths; see `originOf`. */
+    pathChanges?: () => readonly PathChange[];
 }
 
 export interface LookOptions {
@@ -98,7 +109,7 @@ export interface SyncProgress {
  * old size would make a run that frees space look like a run that spends it.
  */
 function itemBytes(item: SyncPlanItem): number {
-    if (isDeletion(item)) return 0;
+    if (isDeletion(item) || isRename(item)) return 0;
     return Math.max(item.local?.size ?? 0, item.remote?.size ?? 0);
 }
 
@@ -200,6 +211,8 @@ interface RunContext {
      * conflict copy uploaded beside the note it came from.
      */
     extra: (record: PrevSyncRecord) => void;
+    /** A file has its new name on both sides, whatever becomes of the rest of its item. */
+    renamed: (record: PrevSyncRecord, was: Rename) => void;
 }
 
 export class SyncEngine {
@@ -256,6 +269,7 @@ export class SyncEngine {
             firstRun: prev.length === 0,
             ownerOf: this.owner(),
         };
+        opts.renames = await this.renamesAmong(local, remote, prev, opts);
         let plan = buildSyncPlan(local, remote, prev, opts);
 
         const alike = lookalikes(plan, MTIME_TOLERANCE_MS);
@@ -264,6 +278,56 @@ export class SyncEngine {
             plan = buildSyncPlan(local, remote, prev, { ...opts, identical });
         }
         return { ...plan, remoteId: this.remote.id };
+    }
+
+    /** Which files are old ones under another name; see `findRenames`. */
+    private renamesAmong(
+        local: FileEntity[],
+        remote: FileEntity[],
+        prev: PrevSyncRecord[],
+        opts: PlanOptions
+    ): Promise<Rename[]> {
+        const changes = this.opts.pathChanges?.() ?? [];
+        return findRenames(local, remote, prev, {
+            originOf: (key, known) => {
+                const inVault = (path: string) => {
+                    const at = this.toKey(path);
+                    return at !== null && known(at);
+                };
+                const origin = originOf(this.localPath(key), changes, inVault);
+                return origin === null ? null : this.toKey(origin);
+            },
+            sameHere: async (record, key) => {
+                try {
+                    const data = await this.fs.readBinary(this.localPath(key));
+                    if (record.remote.hash && this.remote.hashOf) {
+                        return (await this.remote.hashOf(data)) === record.remote.hash;
+                    }
+                    const agreed = await this.agreedText({ key: record.key, prev: record });
+                    return agreed !== null && agreed === decodeText(data);
+                } catch {
+                    return false;
+                }
+            },
+            sameThere: async (record, key) => {
+                try {
+                    const agreed = await this.agreedText({ key: record.key, prev: record });
+                    if (agreed === null) return false;
+                    return agreed === decodeText(await this.remote.readBinary(key));
+                } catch {
+                    return false;
+                }
+            },
+            movesHere: this.fs.rename !== undefined,
+            movesThere: this.remote.move !== undefined,
+            etagIsHash: this.remote.etagIsHash === true,
+            leaveAlone: (key) =>
+                opts.isExcluded(key) ||
+                opts.nameFits?.(key) === false ||
+                (opts.ownerOf?.(key) ?? null) !== null,
+            maxFileSize: opts.maxFileSize,
+            mtimeToleranceMs: opts.mtimeToleranceMs,
+        });
     }
 
     /**
@@ -348,6 +412,7 @@ export class SyncEngine {
         const merges: MergeOutcomeReport[] = [];
         const settled = new Map<string, PrevSyncRecord | null>();
         const extras = new Map<string, PrevSyncRecord>();
+        const renamed = new Map<string, PrevSyncRecord>();
         const attempted = new Set<string>();
         const trashed: string[] = [];
         let done = 0;
@@ -355,7 +420,14 @@ export class SyncEngine {
 
         const totalBytes = work.reduce((sum, item) => sum + itemBytes(item), 0);
         const startedAt = Date.now();
-        const ctx: RunContext = { merges, extra: (record) => extras.set(record.key, record) };
+        const ctx: RunContext = {
+            merges,
+            extra: (record) => extras.set(record.key, record),
+            renamed: (record, was) => {
+                renamed.set(record.key, record);
+                if (was.local !== record.key) trashed.push(was.local);
+            },
+        };
 
         // Checkpoints are written one after another, never two at once, and
         // the final record waits for the last of them — two writes of one
@@ -363,7 +435,9 @@ export class SyncEngine {
         let writing: Promise<void> = Promise.resolve();
         let checkpointAt = startedAt;
         const checkpoint = () => {
-            const snapshot = new Map(settled);
+            // A renamed file is on record under its new name from the moment it
+            // has it, and what the item did next replaces that.
+            const snapshot = new Map([...renamed, ...settled]);
             const extraSnapshot = new Map(extras);
             writing = writing
                 .then(() => this.recordPrev(plan, snapshot, extraSnapshot))
@@ -372,7 +446,7 @@ export class SyncEngine {
 
         const run = async (item: SyncPlanItem) => {
             // Not under somebody's hands: the note waits for the next run.
-            if (writesHere(item) && this.opts.busy?.(this.localPath(item.key))) return;
+            if (writesHere(item) && this.isBusy(item)) return;
             attempted.add(item.key);
             try {
                 const record = await this.carryOut(item, ctx);
@@ -413,7 +487,7 @@ export class SyncEngine {
         await this.pool(deletions, run, opts.signal);
 
         await writing;
-        await this.recordPrev(plan, settled, extras);
+        await this.recordPrev(plan, new Map([...renamed, ...settled]), extras);
         await this.tidyFolders(trashed);
 
         const ownerOf = this.owner();
@@ -439,14 +513,26 @@ export class SyncEngine {
         };
     }
 
+    /** Under either of its names: the one it has here may be about to change. */
+    private isBusy({ key, renamed }: SyncPlanItem): boolean {
+        return [key, renamed?.local ?? key].some((k) => this.opts.busy?.(this.localPath(k)));
+    }
+
     // ── Carrying out one decision ────────────────────
 
     /**
      * Returns the record to remember for this path, or null when the path should
      * be forgotten (it no longer exists on either side).
      */
-    private async carryOut(item: SyncPlanItem, ctx: RunContext): Promise<PrevSyncRecord | null> {
+    private async carryOut(planned: SyncPlanItem, ctx: RunContext): Promise<PrevSyncRecord | null> {
+        const item = planned.renamed
+            ? await this.followRename(planned, planned.renamed, ctx)
+            : planned;
         switch (item.decision) {
+            case 'local_is_renamed_then_move_remote':
+            case 'remote_is_renamed_then_move_local':
+                return item.prev ?? null;
+
             case 'local_is_created_then_push':
                 // Another device may have made a note of the same name since
                 // the listing. A server that checks for itself needs no asking,
@@ -502,6 +588,67 @@ export class SyncEngine {
             default:
                 return null;
         }
+    }
+
+    /**
+     * Give a renamed file its new name on the side that still has the old one,
+     * and answer with the item as it is after that: an ordinary one.
+     *
+     * From here on the file is on record under its new name, whatever happens
+     * to the rest of the item. An edit that waited under the old name on the
+     * server keeps its old version there, so that it still counts as one.
+     */
+    private async followRename(
+        item: SyncPlanItem,
+        was: Rename,
+        ctx: RunContext
+    ): Promise<SyncPlanItem> {
+        const { key, prev, remote: planned } = item;
+        if (!prev || !planned) throw new ChangedHereError();
+
+        if (was.local !== key) await this.renameHere(item, was.local);
+        const remote = was.remote === key ? planned : await this.renameThere(item, was.remote);
+
+        const untouched = sameRemote(planned, prev.remote, MTIME_TOLERANCE_MS);
+        const asPlanned = !planned.hash || !remote.hash || planned.hash === remote.hash;
+        const record: PrevSyncRecord = {
+            key,
+            local: prev.local,
+            remote: untouched && asPlanned ? remoteSide(remote) : prev.remote,
+        };
+        await this.keepUnderNewName(was.from, record);
+        ctx.renamed(record, was);
+        // Edited there between the look and the move, which took the edit along.
+        if (!asPlanned) throw new RemoteChangedError();
+        return { ...item, remote, prev: record, renamed: undefined };
+    }
+
+    private async renameHere(item: SyncPlanItem, from: string): Promise<void> {
+        await this.expectLocalAsPlanned({ ...item, key: from });
+        const path = this.localPath(item.key);
+        if (!this.fs.rename || (await this.fs.stat(path))) throw new ChangedHereError();
+        const slash = path.lastIndexOf('/');
+        if (slash > 0) await this.fs.mkdirp(path.slice(0, slash));
+        await this.fs.rename(this.localPath(from), path);
+    }
+
+    /**
+     * A server that cannot rename gets the file anew. The old one goes last
+     * and only if it is still what was copied: cut short in between, there are
+     * two files, never none.
+     */
+    private async renameThere(item: SyncPlanItem, from: string): Promise<FileEntity> {
+        const { key, remote } = item;
+        const seen = await this.expectRemoteAsPlanned({ ...item, key: from });
+        if (!remote || seen === 'absent') throw new RemoteChangedError();
+        const moved = await this.remote.move?.(from, key);
+        if (moved) return moved;
+
+        const data = await this.remote.readBinary(from);
+        if (!this.remote.guardsWrites && (await this.remote.stat(key))) throw new RemoteChangedError();
+        const stored = await this.remote.write(key, data, remote.mtimeCli, 'absent');
+        await this.remote.remove(from, seen);
+        return stored;
     }
 
     /**
@@ -901,6 +1048,15 @@ export class SyncEngine {
         return record;
     }
 
+    /** The agreed text goes with the note: a later merge asks for it by the new name. */
+    private async keepUnderNewName(from: string, record: PrevSyncRecord): Promise<void> {
+        const { bases } = this.opts;
+        const id = bases ? await this.recordId() : null;
+        if (!bases || id === null) return;
+        const text = await bases.get(id, from, record.local);
+        if (text !== null) await bases.put(id, record.key, record.local, text);
+    }
+
     /**
      * The text a note had when this device and the server last agreed on it.
      *
@@ -908,7 +1064,10 @@ export class SyncEngine {
      * merge against the wrong one would take somebody's line for a deletion.
      * Then the server is asked, if it is one that keeps old versions by name.
      */
-    private async agreedText({ key, prev }: SyncPlanItem): Promise<string | null> {
+    private async agreedText({
+        key,
+        prev,
+    }: Pick<SyncPlanItem, 'key' | 'prev'>): Promise<string | null> {
         const { bases } = this.opts;
         if (!prev || !bases) return null;
         const id = await this.recordId();
@@ -1399,20 +1558,36 @@ function isPull(item: SyncPlanItem): boolean {
     );
 }
 
-/** Puts a file on the server and touches nothing else. */
+/** Whether the file here is about to get another name. */
+function renamesHere({ key, renamed }: SyncPlanItem): boolean {
+    return renamed !== undefined && renamed.local !== key;
+}
+
+/** Puts a file on the server, or renames it there, and touches nothing here. */
 function isSend(item: SyncPlanItem): boolean {
+    if (renamesHere(item)) return false;
     return (
         item.decision === 'local_is_created_then_push' ||
-        item.decision === 'local_is_modified_then_push'
+        item.decision === 'local_is_modified_then_push' ||
+        item.decision === 'local_is_renamed_then_move_remote'
     );
 }
 
 /** Replaces or removes the note as it is on this device. */
 function writesHere(item: SyncPlanItem): boolean {
     return (
+        renamesHere(item) ||
         isPull(item) ||
         item.decision === 'conflict_created_then_smart_merge' ||
         item.decision === 'remote_is_deleted_thus_also_delete_local'
+    );
+}
+
+/** The name and nothing else. */
+function isRename({ decision }: SyncPlanItem): boolean {
+    return (
+        decision === 'local_is_renamed_then_move_remote' ||
+        decision === 'remote_is_renamed_then_move_local'
     );
 }
 

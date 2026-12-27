@@ -1,5 +1,5 @@
 import type { ModuleFs } from '../../src/core/moduleFs';
-import type { FileEntity } from '../../src/modules/sync/fileSyncTypes';
+import type { FileEntity, SyncPlanItem } from '../../src/modules/sync/fileSyncTypes';
 import { PrevSyncStore } from '../../src/modules/sync/services/prevSyncStore';
 import {
     RemoteChangedError,
@@ -12,6 +12,7 @@ import {
 } from '../../src/modules/sync/services/remotes/keptListing';
 import { SyncEngine, type EngineOptions } from '../../src/modules/sync/services/SyncEngine';
 import type { SyncPaths } from '../../src/modules/sync/syncTypes';
+import type { PathChange } from '../../src/modules/sync/services/renames';
 import { MemoryBaseStore } from './memoryBaseStore';
 
 /**
@@ -129,6 +130,12 @@ export class MemoryVault implements ModuleFs {
     };
     writeBinary = async (path: string, data: ArrayBuffer) =>
         void this.files.set(this.clean(path), { data, mtime: this.clock() });
+    rename = async (from: string, to: string) => {
+        const file = this.files.get(this.clean(from));
+        if (!file || this.files.has(this.clean(to))) throw new Error(`cannot rename: ${from}`);
+        this.files.delete(this.clean(from));
+        this.files.set(this.clean(to), file);
+    };
     trashFile = async (path: string) => {
         const key = this.clean(path);
         if (!this.files.has(key)) return;
@@ -145,7 +152,11 @@ interface Stored {
     rev: number;
     mtimeCli: number;
     mtimeSvr: number;
+    id: string;
 }
+
+/** What a server can say of a renamed file: nothing, its contents, or that it is the same one. */
+export type Knows = 'nothing' | 'hash' | 'id';
 
 /** What can go wrong with a request. `lost-reply`: done, but we never heard. */
 export type Fault = 'refused' | 'lost-reply';
@@ -160,7 +171,8 @@ export class MemoryServer {
         private readonly clock: () => number,
         /** Waited on before every request: where other devices get to act. */
         private readonly turn: () => Promise<void>,
-        private readonly fault: (op: string) => Fault | null
+        private readonly fault: (op: string) => Fault | null,
+        private readonly knows: Knows = 'nothing'
     ) {}
 
     text(key: string): string {
@@ -175,6 +187,8 @@ export class MemoryServer {
             mtimeCli: o.mtimeCli,
             mtimeSvr: o.mtimeSvr,
             etag: `r${o.rev}`,
+            ...(this.knows === 'nothing' ? {} : { hash: `#${decode(o.data)}` }),
+            ...(this.knows === 'id' ? { id: o.id } : {}),
         };
     }
 
@@ -209,7 +223,7 @@ export class MemoryServer {
     /** With `kept`, a server that is asked for changes, as Dropbox is. */
     connect(kept?: KeptListing): SyncRemote {
         const all = () => [...this.objects].map(([key, object]) => this.entity(key, object));
-        const remote = this.whole(all);
+        const remote = { ...this.whole(all), ...this.known() };
         if (!kept) return remote;
         return {
             ...remote,
@@ -221,6 +235,26 @@ export class MemoryServer {
                     if (cursor === null) kept.replace('bench', all(), next, 0);
                     else kept.apply(this.since(Number(cursor)), next);
                     return kept.all();
+                }),
+        };
+    }
+
+    private known(): Partial<SyncRemote> {
+        if (this.knows === 'nothing') return {};
+        const hashOf = async (data: ArrayBuffer) => `#${decode(data)}`;
+        if (this.knows === 'hash') return { hashOf };
+        return {
+            hashOf,
+            move: (from, to) =>
+                this.request('move', () => {
+                    const object = this.objects.get(from);
+                    if (!object || this.objects.has(to)) throw new RemoteChangedError();
+                    // The same file, and yet another version of it.
+                    const moved = { ...object, rev: ++this.rev, mtimeSvr: this.clock() };
+                    this.objects.delete(from);
+                    this.objects.set(to, moved);
+                    this.journal.push(from, to);
+                    return this.entity(to, moved);
                 }),
         };
     }
@@ -246,7 +280,9 @@ export class MemoryServer {
             write: (key, data, mtimeCli, expected) =>
                 this.request('write', () => {
                     this.expect(key, expected);
-                    const object = { data, rev: ++this.rev, mtimeCli, mtimeSvr: this.clock() };
+                    const rev = ++this.rev;
+                    const id = this.objects.get(key)?.id ?? `id${rev}`;
+                    const object = { data, rev, mtimeCli, mtimeSvr: this.clock(), id };
                     this.objects.set(key, object);
                     this.journal.push(key);
                     return this.entity(key, object);
@@ -279,6 +315,8 @@ export interface WorldOptions {
      * which lags; a note somebody has just typed in is left alone.
      */
     quick?: boolean;
+    /** Files are renamed as often as they are edited, on a server that knows this much of it. */
+    renames?: Knows;
 }
 
 interface Device {
@@ -286,6 +324,8 @@ interface Device {
     vault: MemoryVault;
     bases?: MemoryBaseStore;
     kept?: KeptListing;
+    /** What Obsidian said was renamed; gone when it is restarted. */
+    pathChanges: PathChange[];
     walked?: boolean;
     /** The note being typed in, and since when it is not. */
     typing?: { path: string; until: number };
@@ -306,6 +346,8 @@ export class World {
     /** Notes merged into one, and notes left as two. */
     merges = 0;
     copies = 0;
+    /** Files that arrived under a new name instead of being made anew. */
+    followed = 0;
     now = Date.UTC(2026, 8, 24, 9, 0, 0);
 
     private readonly rng: Rng;
@@ -326,15 +368,17 @@ export class World {
             vault: new MemoryVault(() => this.now),
             bases: opts.noBases ? undefined : new MemoryBaseStore(),
             kept: opts.quick ? new KeptListing() : undefined,
+            pathChanges: [],
         }));
         this.server = new MemoryServer(
             () => this.now,
             () => new Promise((resolve) => this.waiting.push(resolve)),
             (op) => {
                 if (this.quiet || !this.rng.chance(opts.faults ?? 0)) return null;
-                const writes = op === 'write' || op === 'remove';
+                const writes = op === 'write' || op === 'remove' || op === 'move';
                 return writes && this.rng.chance(0.5) ? 'lost-reply' : 'refused';
-            }
+            },
+            opts.renames
         );
     }
 
@@ -356,7 +400,7 @@ export class World {
         this.now += 1000 + this.rng.int(60_000);
         const { vault, name } = device;
         const have = vault.notes();
-        const what = have.length === 0 ? 0 : this.rng.int(10);
+        const what = have.length === 0 ? 0 : this.rng.int(this.opts.renames ? 14 : 10);
 
         if (what < 3) {
             const path = this.rng.pick(PATHS);
@@ -389,6 +433,9 @@ export class World {
             vault.files.set(to, file);
             this.removed.add(from);
             this.created.add(to);
+            device.pathChanges.push({ from, to });
+            // Obsidian was closed, or restarted before anything was synced.
+            if (this.opts.renames && this.rng.chance(0.2)) device.pathChanges = [];
             this.log.push(`${name} переименовывает ${from} в ${to}`);
         }
     }
@@ -431,6 +478,7 @@ export class World {
             const { name, vault, bases, kept } = device;
             const engine = this.engineOf(name, vault, this.server.connect(kept), {
                 bases,
+                ...(this.opts.renames ? { pathChanges: () => device.pathChanges } : {}),
                 ...(kept
                     ? {
                           index: () => vault.index,
@@ -445,9 +493,17 @@ export class World {
             const plan = await engine.plan(this.now, { quick });
             device.walked = true;
             const todo = plan.items.filter((i) => i.decision !== 'equal');
-            this.log.push(
-                `${device.name} начинает: ${todo.map((i) => `${i.key} ${i.decision}`).join('; ') || 'нечего'}`
-            );
+            const line = ({ key, decision, renamed: r }: SyncPlanItem) =>
+                `${key} ${decision}${r ? ` (здесь ${r.local}, там ${r.remote})` : ''}`;
+            this.log.push(`${device.name} начинает: ${todo.map(line).join('; ') || 'нечего'}`);
+            for (const { key, renamed } of todo) {
+                if (!renamed) continue;
+                this.followed++;
+                // Two names for one file: the one that lost is nobody's loss.
+                for (const old of [renamed.local, renamed.remote]) {
+                    if (old !== key) this.removed.add(old);
+                }
+            }
             const onlySend = !!kept && !this.quiet && this.rng.chance(0.1);
             const result = await engine.apply(plan, { force: true, signal, onlySend });
             if (result.failed.length > 0) kept?.forget();

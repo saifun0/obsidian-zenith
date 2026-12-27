@@ -2814,6 +2814,8 @@ export const ZH: Record<string, string> = {
     'sync.act.merge': '合并',
     'sync.act.dropHere': '在此删除',
     'sync.act.dropThere': '在服务器上删除',
+    'sync.act.rename': '重命名',
+    'sync.act.renamedFrom': '原名 {name}',
     'sync.quick.changes.other': '{count} 处更改',
     'sync.quick.rest': '还有 {count} 个',
     'sync.quick.offline': '没有网络',

@@ -55,6 +55,13 @@ export interface ModuleFs {
      * "never removes anything".
      */
     removeEmptyDir?(path: string): Promise<boolean>;
+    /**
+     * Give a file another path. An open tab follows it, and links to it are
+     * left as they are. Throws when something is there already.
+     *
+     * Optional for the same reason: without it nothing is ever renamed.
+     */
+    rename?(from: string, to: string): Promise<void>;
 }
 
 export function vaultModuleFs(adapter: DataAdapter): ModuleFs {
@@ -126,6 +133,11 @@ export function vaultModuleFs(adapter: DataAdapter): ModuleFs {
             } catch {
                 return false;
             }
+        },
+
+        async rename(from, to) {
+            if (await adapter.exists(to)) throw new Error(`"${to}" is already there.`);
+            await adapter.rename(from, to);
         },
 
         stat: (path) => adapter.stat(path),

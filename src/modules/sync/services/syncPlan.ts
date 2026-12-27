@@ -6,6 +6,7 @@ import {
     type PlanOptions,
     type PrevSide,
     type PrevSyncRecord,
+    type Rename,
     type SyncDecision,
     type SyncPlan,
     type SyncPlanItem,
@@ -43,12 +44,16 @@ export function buildSyncPlan(
     const localMap = byKey(local);
     const remoteMap = byKey(remote);
     const prevMap = new Map(prev.map((p) => [p.key, p]));
+    const renamed = new Map((opts.renames ?? []).map((rename) => [rename.to, rename]));
+    for (const rename of renamed.values()) asRenamed(rename, localMap, remoteMap, prevMap);
 
     const keys = [...new Set([...localMap.keys(), ...remoteMap.keys(), ...prevMap.keys()])].sort();
 
-    const items: SyncPlanItem[] = keys.map((key) =>
-        planFor(key, localMap.get(key), remoteMap.get(key), prevMap.get(key), opts)
-    );
+    const items: SyncPlanItem[] = keys.map((key) => {
+        const item = planFor(key, localMap.get(key), remoteMap.get(key), prevMap.get(key), opts);
+        const rename = renamed.get(key);
+        return rename ? withRename(item, rename) : item;
+    });
 
     const stats = tally(items);
     const actionable = items.filter((i) => ACTIONABLE_DECISIONS.has(i.decision)).length;
@@ -169,6 +174,53 @@ function forcedVerdict(
         : {
               decision: 'remote_is_deleted_thus_also_delete_local',
               reason: 'forced: not on the server',
+          };
+}
+
+// ── Renamed files ────────────────────────────────────
+
+/**
+ * See a renamed file under its new name everywhere, so that what else happened
+ * to it is decided as for any other file.
+ */
+function asRenamed(
+    { from, to, local, remote, untouched }: Rename,
+    localMap: Map<string, FileEntity>,
+    remoteMap: Map<string, FileEntity>,
+    prevMap: Map<string, PrevSyncRecord>
+): void {
+    const mine = localMap.get(local);
+    const theirs = remoteMap.get(remote);
+    const prev = prevMap.get(from);
+    if (!mine || !theirs || !prev) return;
+    localMap.delete(local);
+    remoteMap.delete(remote);
+    prevMap.delete(from);
+    localMap.set(to, { ...mine, key: to });
+    remoteMap.set(to, { ...theirs, key: to });
+    // Still filed under the old name: until the rename is carried out, that is
+    // where the record belongs. The version is the server's for a file whose
+    // name alone is new.
+    prevMap.set(to, untouched ? { ...prev, remote: remoteSide(theirs) } : prev);
+}
+
+/** What was decided for the file, and the renaming that comes before it. */
+function withRename(item: SyncPlanItem, renamed: Rename): SyncPlanItem {
+    if (item.decision !== 'equal') return { ...item, renamed };
+    // The same new name on both sides already, or a run cut short in between.
+    if (renamed.local === renamed.remote) return { ...item, renamed };
+    return renamed.remote === renamed.to
+        ? {
+              ...item,
+              renamed,
+              decision: 'remote_is_renamed_then_move_local',
+              reason: `renamed remotely, was "${renamed.local}"`,
+          }
+        : {
+              ...item,
+              renamed,
+              decision: 'local_is_renamed_then_move_remote',
+              reason: `renamed here, was "${renamed.remote}"`,
           };
 }
 
@@ -484,11 +536,18 @@ export function toPrevRecord(local: FileEntity, remote: FileEntity): PrevSyncRec
     return {
         key: local.key,
         local: { size: local.size, mtime: local.mtimeCli },
-        remote: {
-            size: remote.size,
-            mtime: remote.mtimeSvr ?? remote.mtimeCli,
-            etag: remote.etag,
-        },
+        remote: remoteSide(remote),
+    };
+}
+
+/** A file on the server, as the record keeps it. */
+export function remoteSide({ size, mtimeSvr, mtimeCli, etag, hash, id }: FileEntity): PrevSide {
+    return {
+        size,
+        mtime: mtimeSvr ?? mtimeCli,
+        etag,
+        ...(hash ? { hash } : {}),
+        ...(id ? { id } : {}),
     };
 }
 
@@ -555,10 +614,12 @@ function tally(items: SyncPlanItem[]): SyncPlanStats {
         switch (item.decision) {
             case 'local_is_created_then_push':
             case 'local_is_modified_then_push':
+            case 'local_is_renamed_then_move_remote':
                 stats.push++;
                 break;
             case 'remote_is_created_then_pull':
             case 'remote_is_modified_then_pull':
+            case 'remote_is_renamed_then_move_local':
                 stats.pull++;
                 break;
             case 'remote_is_deleted_thus_also_delete_local':

@@ -41,6 +41,8 @@ const MTIME_META = 'x-amz-meta-zenith-mtime';
 
 export class S3Remote implements SyncRemote {
     readonly kind = 's3' as const;
+    /** An MD5 of the contents, or of its parts; a random string on some servers. */
+    readonly etagIsHash = true;
     readonly id: string;
 
     private readonly prefix: string;

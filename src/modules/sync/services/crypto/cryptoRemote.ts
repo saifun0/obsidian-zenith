@@ -185,8 +185,9 @@ export class CryptoRemote implements SyncRemote {
             const size = plainSize(entity.size);
             if (size === null) continue;
 
-            // Whatever hash the server has is of the encrypted file.
-            out.push({ ...entity, key, size, hash: undefined });
+            // Whatever hash the server has is of the encrypted file. And a file
+            // is encrypted for its path, so its id does not outlive a rename.
+            out.push({ ...entity, key, size, hash: undefined, id: undefined });
         }
 
         return out;
@@ -198,7 +199,7 @@ export class CryptoRemote implements SyncRemote {
         if (!stored) return null;
 
         const size = plainSize(stored.size);
-        return size === null ? null : { ...stored, key, size, hash: undefined };
+        return size === null ? null : { ...stored, key, size, hash: undefined, id: undefined };
     }
 
     // ── Transfer ─────────────────────────────────────
@@ -228,7 +229,7 @@ export class CryptoRemote implements SyncRemote {
         // The caller is owed back the file it handed over, described in its own
         // terms: its path, and its size before encryption. What the server
         // stored is the server's business.
-        return { ...stored, key, size: data.byteLength, hash: undefined };
+        return { ...stored, key, size: data.byteLength, hash: undefined, id: undefined };
     }
 
     async remove(key: string, expected?: ExpectedVersion): Promise<void> {

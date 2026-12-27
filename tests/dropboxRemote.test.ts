@@ -15,6 +15,7 @@ import {
 import { fnv1a } from '../src/core/hash';
 import type { Http } from '../src/modules/sync/services/remotes/http';
 import type { TokenStore } from '../src/modules/sync/services/remotes/oauthSession';
+import { RemoteChangedError } from '../src/modules/sync/services/remotes/types';
 
 const file = (over: Record<string, unknown> = {}) => ({
     '.tag': 'file',
@@ -435,6 +436,47 @@ describe('a Dropbox app that was not given a permission', () => {
             expect(describeScope(scope)).not.toContain(scope);
         }
         expect(describeScope('sharing.write')).toContain('sharing.write');
+    });
+});
+
+describe('DropboxRemote.move', () => {
+    it('renames in place, and keeps what the file is known by', async () => {
+        const fake = fakeHttp([
+            {
+                status: 200,
+                body: {
+                    metadata: file({
+                        path_display: '/vault/New/b.md',
+                        rev: 'r2',
+                        id: 'id:1',
+                        content_hash: 'h',
+                    }),
+                },
+            },
+        ]);
+        const moved = await remoteWith(fake).move('a.md', 'New/b.md');
+        expect(fake.sent[0].url).toBe('https://api.dropboxapi.com/2/files/move_v2');
+        expect(fake.sent[0].json).toEqual({
+            from_path: '/vault/a.md',
+            to_path: '/vault/New/b.md',
+            autorename: false,
+        });
+        expect(moved).toMatchObject({ key: 'New/b.md', etag: 'r2', id: 'id:1', hash: 'h' });
+    });
+
+    it('tells a file that moved on from a rename Dropbox will not do', async () => {
+        const answer = (error_summary: string) => ({ status: 409, body: { error_summary } });
+        const fake = fakeHttp([
+            answer('from_lookup/not_found/..'),
+            answer('to/conflict/file/..'),
+            answer('cant_move_shared_folder/..'),
+            { status: 400, text: 'no' },
+        ]);
+        const remote = remoteWith(fake);
+        await expect(remote.move('a.md', 'b.md')).rejects.toThrow(RemoteChangedError);
+        await expect(remote.move('a.md', 'b.md')).rejects.toThrow(RemoteChangedError);
+        expect(await remote.move('a.md', 'b.md')).toBeNull();
+        await expect(remote.move('a.md', 'b.md')).rejects.toThrow();
     });
 });
 

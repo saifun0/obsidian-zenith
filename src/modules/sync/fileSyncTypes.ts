@@ -29,6 +29,8 @@ export interface FileEntity {
     etag?: string;
     /** The server's own hash of the contents; `SyncRemote.hashOf` makes the same one here. */
     hash?: string;
+    /** The server's name for the file itself, which stays when the file is renamed. */
+    id?: string;
 }
 
 /**
@@ -47,6 +49,9 @@ export type SyncDecision =
     | 'remote_is_created_then_pull'
     | 'remote_is_modified_then_pull'
     | 'remote_is_deleted_thus_also_delete_local'
+    /** Only the name is new. With an edit as well, the edit decides; see `renamed`. */
+    | 'local_is_renamed_then_move_remote'
+    | 'remote_is_renamed_then_move_local'
     /** Both sides moved and disagree; the suffix is how it was settled. */
     | 'conflict_created_then_keep_local'
     | 'conflict_created_then_keep_remote'
@@ -72,6 +77,8 @@ export const ACTIONABLE_DECISIONS: ReadonlySet<SyncDecision> = new Set<SyncDecis
     'remote_is_created_then_pull',
     'remote_is_modified_then_pull',
     'remote_is_deleted_thus_also_delete_local',
+    'local_is_renamed_then_move_remote',
+    'remote_is_renamed_then_move_local',
     'conflict_created_then_keep_local',
     'conflict_created_then_keep_remote',
     'conflict_created_then_keep_both',
@@ -100,6 +107,9 @@ export interface PrevSide {
     mtime: number;
     /** Preferred over size and time when the remote offers one. */
     etag?: string;
+    /** As in `FileEntity`; what a renamed file is known by. */
+    hash?: string;
+    id?: string;
 }
 
 /** What both sides looked like when they last agreed. */
@@ -109,9 +119,25 @@ export interface PrevSyncRecord {
     remote: PrevSide;
 }
 
+/** One file that was given another name since the last run, here or elsewhere. */
+export interface Rename {
+    /** What it was called then: the key of its record. */
+    from: string;
+    /** What it is to be called on both sides. */
+    to: string;
+    /** What it is called here now, and on the server. */
+    local: string;
+    remote: string;
+    /** Renamed on the server and otherwise as it was, whatever its version says. */
+    untouched?: boolean;
+}
+
 export interface SyncPlanItem {
+    /** For a renamed file its new name; `renamed` has the others. */
     key: string;
     decision: SyncDecision;
+    /** The side that still has another name is renamed before anything else. */
+    renamed?: Rename;
     local?: FileEntity;
     remote?: FileEntity;
     prev?: PrevSyncRecord;
@@ -249,6 +275,8 @@ export interface PlanOptions {
     now: number;
     /** True when there is no previous sync record at all. */
     firstRun: boolean;
+    /** Files that changed their name since the last run; see `findRenames`. */
+    renames?: readonly Rename[];
     /** Paths whose two copies were read and hold the same bytes; see `lookalikes`. */
     identical?: ReadonlySet<string>;
     /**

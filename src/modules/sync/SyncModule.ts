@@ -61,6 +61,11 @@ export class SyncModule extends BaseModule {
             () => this.service?.getStatus().deviceName ?? 'device'
         );
         this.plugin.fileSync = this.files;
+        // Heard of whether or not runs start by themselves: a rename waits for
+        // a run started by hand just as well.
+        const { vault } = this.plugin.app;
+        const renames = vault.on('rename', (file, from) => this.files?.renamed(from, file.path));
+        this.disposers.push(() => vault.offref(renames));
 
         // The engine still has no timer of its own — it is a thing that plans
         // and applies, and it knows nothing about when. The scheduler above it

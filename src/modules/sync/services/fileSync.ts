@@ -16,6 +16,7 @@ import {
     type SyncRunResult,
 } from './SyncEngine';
 import { readMemory, summarizeRun, type RunSummary, type SyncMemory } from '../runSummary';
+import type { PathChange } from './renames';
 import { KeptListing } from './remotes/keptListing';
 import { WebdavRemote } from './remotes/webdavRemote';
 import { S3Remote } from './remotes/s3Remote';
@@ -82,6 +83,9 @@ const MEMORY_KEY = 'zenith-file-sync';
  */
 const OWN_WRITE_GRACE_MS = 10_000;
 
+/** Renames remembered between runs; past that a renamed file is only an upload again. */
+const MAX_PATH_CHANGES = 2000;
+
 /** How long after the last key a note still counts as being typed in. */
 const TYPING_MS = 4_000;
 
@@ -115,6 +119,10 @@ export class FileSyncService {
     private readonly listing = new KeptListing();
     /** What the last run could not move; see `apply`. */
     private lastFailed = '';
+    /** Renames made here since the last run that left nothing behind, oldest first. */
+    private pathChanges: PathChange[] = [];
+    /** The ones the current plan knows of. */
+    private planned: readonly PathChange[] = [];
     /** When a key was last pressed in each note. */
     private readonly typed = new Map<string, number>();
     /** The last agreed text of every note, for merges; see `BaseStore`. */
@@ -194,6 +202,14 @@ export class FileSyncService {
         this.typed.set(path, Date.now());
     }
 
+    /** Obsidian gave a file or a folder another path; see `findRenames`. */
+    renamed(from: string, to: string): void {
+        // A run's own renames are on its record already.
+        if (this.isOwnWrite(from) && this.isOwnWrite(to)) return;
+        this.pathChanges.push({ from, to });
+        if (this.pathChanges.length > MAX_PATH_CHANGES) this.pathChanges.shift();
+    }
+
     private isBusy(path: string): boolean {
         const at = this.typed.get(path);
         if (at === undefined) return false;
@@ -266,6 +282,7 @@ export class FileSyncService {
         }
 
         this.patch({ running: true, error: null, progress: null });
+        this.planned = [...this.pathChanges];
         try {
             const plan = await make(engine);
             this.patch({
@@ -348,6 +365,11 @@ export class FileSyncService {
             const failed = result.failed.map((f) => f.key).sort().join('\n');
             if (failed && failed !== this.lastFailed) this.listing.forget();
             this.lastFailed = failed;
+            // Everything the plan knew of is on record now, under its new name.
+            if (!failed && !result.refused && result.pending.length === 0) {
+                const known = new Set(this.planned);
+                this.pathChanges = this.pathChanges.filter((change) => !known.has(change));
+            }
             const now = Date.now();
             this.patch({
                 running: false,
@@ -581,6 +603,7 @@ export class FileSyncService {
                     mtime: stat.mtime,
                 })),
             busy: (path) => this.isBusy(path),
+            pathChanges: () => this.pathChanges,
         });
     }
 
@@ -624,6 +647,14 @@ export class FileSyncService {
                 mark(path);
                 return fs.trashFile(path);
             },
+            rename: fs.rename
+                ? async (from, to) => {
+                      mark(from);
+                      mark(to);
+                      await (fs.rename as (from: string, to: string) => Promise<void>)(from, to);
+                      await written(to);
+                  }
+                : undefined,
             removeFile: (path) => {
                 mark(path);
                 return fs.removeFile(path);

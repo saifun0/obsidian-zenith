@@ -3285,6 +3285,8 @@ export const AR: Record<string, string> = {
     'sync.act.merge': 'دمج',
     'sync.act.dropHere': 'حذف هنا',
     'sync.act.dropThere': 'حذف من الخادم',
+    'sync.act.rename': 'إعادة تسمية',
+    'sync.act.renamedFrom': 'كان {name}',
     'sync.quick.changes.zero': '{count} تغيير',
     'sync.quick.changes.one': '{count} تغيير',
     'sync.quick.changes.two': '{count} تغييران',

@@ -56,6 +56,8 @@ While Obsidian is open, edits travel by themselves:
 - **Your edit** goes five seconds after you stop typing, or once a minute while you do not stop.
 - **An edit on another device** reaches a computer within a few seconds, and a phone within a minute.
 - **A note you are typing in** is left alone until you pause.
+- **A renamed file** is renamed on your other devices too, not uploaded again. An edit made there
+  under the old name in the meantime ends up in the same file.
 - **When you leave the app,** what has not been sent goes at once, as far as there is time: a phone
   may stop it at any moment. The rest follows when you come back.
 

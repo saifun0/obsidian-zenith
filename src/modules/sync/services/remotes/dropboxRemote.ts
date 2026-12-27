@@ -283,7 +283,7 @@ export class DropboxRemote implements SyncRemote {
             mtimeCli: meta.clientModified,
             mtimeSvr: meta.serverModified,
             etag: meta.rev,
-            ...(meta.hash ? { hash: meta.hash } : {}),
+            ...known(meta),
         };
     }
 
@@ -333,6 +333,7 @@ export class DropboxRemote implements SyncRemote {
             mtimeCli: meta?.clientModified ?? floorToSecond(mtimeCli),
             mtimeSvr: meta?.serverModified ?? Date.now(),
             etag: meta?.rev,
+            ...known(meta),
         };
     }
 
@@ -345,6 +346,30 @@ export class DropboxRemote implements SyncRemote {
         if (isNotFound(res.status, res.text)) return;
         if (isConflict(res.status, res.text)) throw new RemoteChangedError();
         if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
+    }
+
+    async move(from: string, to: string): Promise<FileEntity | null> {
+        const res = await this.rpc('/files/move_v2', {
+            from_path: this.fullPath(from),
+            to_path: this.fullPath(to),
+            autorename: false,
+        });
+        if (isNotFound(res.status, res.text) || isConflict(res.status, res.text)) {
+            throw new RemoteChangedError();
+        }
+        // Refused for a reason of its own, such as a folder shared by others.
+        if (res.status === 409) return null;
+        if (res.status >= 400) throw new Error(describeDropboxError(res.text, res.status));
+        const meta = parseMetadata((safeJson(res.text) as { metadata?: unknown }).metadata);
+        if (!meta) return this.stat(to);
+        return {
+            key: to,
+            size: meta.size,
+            mtimeCli: meta.clientModified,
+            mtimeSvr: meta.serverModified,
+            etag: meta.rev,
+            ...known(meta),
+        };
     }
 
     // ── Uploading ────────────────────────────────────
@@ -467,6 +492,7 @@ export interface DropboxMetadata {
     serverModified: number;
     rev?: string;
     hash?: string;
+    id?: string;
 }
 
 /**
@@ -499,7 +525,7 @@ export function parseListing(raw: unknown): DropboxListing {
                 mtimeCli: meta.clientModified,
                 mtimeSvr: meta.serverModified,
                 etag: meta.rev,
-                ...(meta.hash ? { hash: meta.hash } : {}),
+                ...known(meta),
             }),
         });
     }
@@ -534,6 +560,15 @@ export function parseMetadata(raw: unknown): DropboxMetadata | null {
         serverModified: Number.isFinite(server) ? server : 0,
         rev: typeof item.rev === 'string' ? item.rev : undefined,
         ...(typeof item.content_hash === 'string' ? { hash: item.content_hash } : {}),
+        ...(typeof item.id === 'string' ? { id: item.id } : {}),
+    };
+}
+
+/** What Dropbox knows a file by besides its path, where it said. */
+function known(meta: DropboxMetadata | null): Pick<FileEntity, 'hash' | 'id'> {
+    return {
+        ...(meta?.hash ? { hash: meta.hash } : {}),
+        ...(meta?.id ? { id: meta.id } : {}),
     };
 }
 
